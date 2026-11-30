@@ -162,7 +162,40 @@ async function errList(env) {
   return { ok: true, now: Date.now(), items: out };
 }
 
-/* ---------- v60: تذكير المناسبات (Cron يومي 05:00 UTC = 8 الصبح بالرياض) ---------- */
+/* ---------- v61: إعدادات الإشعارات وسجلها (من تبويب «الإشعارات» في لوحة المشرف) ----------
+   cfg:push = {on:{news,moment,event,decision,inbox}, hour, when}. الافتراضي: الكل شغّال، 05:00 UTC، قبلها بيوم ويومها.
+   lg:<ترتيب عكسي> = سجل كل إرسال للأسرة في metadata (عشان القائمة تجيبه بدون قراءات إضافية)، ينتهي بعد 30 يوم */
+const PK = ['news', 'moment', 'event', 'decision', 'inbox'], HOURS = [5, 9, 13], WHEN = ['t', 'd', 'b'], LOG_TTL = 30 * 86400;
+async function pcfg(env) {
+  let c = null; try { c = await env.SUBS.get('cfg:push', 'json'); } catch (e) { }
+  c = c && typeof c === 'object' ? c : {}; const on = {};
+  PK.forEach(k => { on[k] = !(c.on && c.on[k] === false); });
+  return { on, hour: HOURS.includes(c.hour) ? c.hour : 5, when: WHEN.includes(c.when) ? c.when : 'b' };
+}
+async function pcfgSet(env, b) {
+  const c = await pcfg(env), on = {};
+  PK.forEach(k => { on[k] = b && b.on && typeof b.on[k] === 'boolean' ? b.on[k] : c.on[k]; });
+  const n = { on, hour: HOURS.includes(b && b.hour) ? b.hour : c.hour, when: WHEN.includes(b && b.when) ? b.when : c.when };
+  await env.SUBS.put('cfg:push', JSON.stringify(n)); return n;
+}
+async function logPush(env, src, title, r, total) {
+  const at = Date.now();
+  try { await env.SUBS.put('lg:' + (9e15 - at).toString(36) + Math.random().toString(36).slice(2, 5), '1', { expirationTtl: LOG_TTL, metadata: { s: src, t: clip(title, 70), ok: r.ok | 0, n: total | 0, at } }); } catch (e) { }
+}
+async function pushStats(env) {
+  const keys = []; let cursor;
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); keys.push(...l.keys); cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  const wk = Date.now() - 7 * 864e5; let fresh = 0, adm = 0; const old = [];
+  for (const k of keys) { const m = k.metadata || {}; if (m.admin === true) adm++; if (typeof m.at === 'number') { if (m.at > wk) fresh++; } else old.push(k.name); }
+  // اشتراكات v60 ما فيها at في metadata: نقرأ قيمتها (عددها محدود ويقل مع كل تحديث للاشتراك)
+  const vs = await Promise.all(old.slice(0, 300).map(k => env.SUBS.get(k, 'json').catch(() => null)));
+  vs.forEach(v => { if (v && v.at > wk) fresh++; });
+  const lg = await env.SUBS.list({ prefix: 'lg:', limit: 200 });
+  const log = lg.keys.map(k => k.metadata).filter(m => m && m.at > Date.now() - LOG_TTL * 1000);
+  return { ok: true, now: Date.now(), devices: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
+}
+
+/* ---------- v60: تذكير المناسبات (Cron 05/09/13 UTC، ويرسل بس في الساعة اللي اختارها المشرف) ---------- */
 const FS = env => 'https://firestore.googleapis.com/v1/projects/' + env.FB_PROJECT + '/databases/(default)/documents/jnd/';
 async function fsRead(env, k) {
   const g = async n => { const r = await fetch(FS(env) + encodeURIComponent(n)); if (r.status === 404) return null; if (!r.ok) throw new Error('fs ' + r.status); return r.json(); };
@@ -177,8 +210,11 @@ function timeAr(t) {
   let h = +m[1]; const mm = m[2], p = h < 5 ? 'فجراً' : h < 12 ? 'صباحاً' : h < 15 ? 'ظهراً' : h < 18 ? 'عصراً' : 'مساءً';
   h = h % 12 || 12; return AR(h + (mm !== '00' ? ':' + mm : '')) + ' ' + p;
 }
-async function remind(env) {
-  const now = Date.now() + 3 * 3600e3, today = dayOf(now), tom = dayOf(now + 86400e3);
+async function remind(env, at) {
+  const c = await pcfg(env), t0 = at || Date.now();
+  if (!c.on.event) return { ok: true, n: 0, why: 'off' };
+  if (new Date(t0).getUTCHours() !== c.hour) return { ok: true, n: 0, why: 'hour' };
+  const now = t0 + 3 * 3600e3, today = c.when === 't' ? '-' : dayOf(now), tom = c.when === 'd' ? '-' : dayOf(now + 86400e3);
   const evs = await fsRead(env, 'jnd-events-all'); if (!Array.isArray(evs)) return { ok: true, n: 0, why: 'no events' };
   const due = evs.filter(e => e && e.id && (e.date === today || e.date === tom) && !e.cancelled && !e.hidden);
   if (!due.length) return { ok: true, n: 0 };
@@ -198,9 +234,9 @@ async function remind(env) {
     if (await env.SUBS.get(mk)) continue;
     await env.SUBS.put(mk, '1', { expirationTtl: 4 * 86400 });
     const t = await title(e), tm = timeAr(e.time);
-    const msg = msgOf({ title: (w === 'd' ? 'اليوم: ' : 'غداً: ') + t, body: [w === 'd' && tm ? 'الساعة ' + tm : (tm ? 'بكرة الساعة ' + tm : ''), e.venue ? clip(e.venue, 50) : ''].filter(Boolean).join(' · ') || 'لا تفوّتها', url: './#events' }, 'jnd-ev-' + clip(e.id, 20).replace(/[^A-Za-z0-9_-]/g, '') + '-' + w);
+    const msg = msgOf({ title: (w === 'd' ? 'اليوم: ' : 'غداً: ') + t, body: [w === 'd' && tm ? 'الساعة ' + tm : (tm ? 'غداً الساعة ' + tm : ''), e.venue ? clip(e.venue, 50) : ''].filter(Boolean).join(' · ') || 'لا تفوّتها', url: './#events' }, 'jnd-ev-' + clip(e.id, 20).replace(/[^A-Za-z0-9_-]/g, '') + '-' + w);
     if (!ids) ids = await listIds(env, null);
-    await deliver(env, ids, msg); sent++;
+    const r = await deliver(env, ids, msg); await logPush(env, 'rem', msg.title, r, ids.length); sent++;
   }
   return { ok: true, n: sent };
 }
@@ -212,6 +248,11 @@ async function handle(req, env, ctx) {
     if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
     return json(req, await errList(env));
+  }
+  if (u.pathname === '/admin/push' && req.method === 'GET') {
+    if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    return json(req, await pushStats(env));
   }
   if (req.method !== 'POST') return json(req, { ok: true, name: 'junaidli-push' });
   if (u.pathname === '/fanout') {
@@ -226,8 +267,10 @@ async function handle(req, env, ctx) {
     if (!goodSub(b.sub)) return json(req, { error: 'sub' }, 400);
     const sub = { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, pid = pidOk(b.pid);
     // صلاحية المشرف ما تنعطى إلا بتوكن مشرف صحيح
-    const admin = !!b.admin && await verifyAdmin(env, req);
-    await env.SUBS.put(await idOf(sub.endpoint), JSON.stringify({ sub, pid, admin, at: Date.now() }), { metadata: { pid, admin } });
+    const admin = !!b.admin && await verifyAdmin(env, req), id = await idOf(sub.endpoint);
+    // v61: نحفظ وقت أول اشتراك (التحديث ما يغيّره) عشان رقم «جديد هذا الأسبوع» يكون صادق
+    const prev = await env.SUBS.get(id, 'json').catch(() => null), at = prev && typeof prev.at === 'number' ? prev.at : Date.now();
+    await env.SUBS.put(id, JSON.stringify({ sub, pid, admin, at }), { metadata: { pid, admin, at } });
     return json(req, { ok: true, admin });
   }
   if (u.pathname === '/unsubscribe') {
@@ -238,15 +281,28 @@ async function handle(req, env, ctx) {
   if (u.pathname === '/notify') {
     if (limited('n' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
-    const kind = /^(news|moment|decision|event|other)$/.test(b.kind) ? b.kind : 'other', msg = msgOf(b, 'jnd-' + kind + (kind === 'decision' ? '-' + Date.now() : ''));
+    const kind = /^(news|moment|decision|event|custom|other)$/.test(b.kind) ? b.kind : 'other', msg = msgOf(b, 'jnd-' + kind + (kind === 'decision' || kind === 'custom' ? '-' + Date.now() : ''));
+    // v61: «جرّبه عليّ» يروح لأجهزة المشرف بس، والنوع الموقوف من اللوحة ما يرسل للأسرة
+    const test = b.to === 'me', c = await pcfg(env);
+    if (!test && c.on[kind] === false) return json(req, { ok: true, sent: 0, off: true });
     let pick = null;
-    if (b.to && Array.isArray(b.to.pids)) { const set = new Set(b.to.pids.map(pidOk).filter(Boolean).slice(0, 50)); if (!set.size) return json(req, { ok: true, sent: 0 }); pick = m => set.has(m.pid); }
+    if (test) pick = m => m.admin === true;
+    else if (b.to && Array.isArray(b.to.pids)) { const set = new Set(b.to.pids.map(pidOk).filter(Boolean).slice(0, 50)); if (!set.size) return json(req, { ok: true, sent: 0 }); pick = m => set.has(m.pid); }
     else if (b.to !== 'all') return json(req, { error: 'to' }, 400);
-    const r = await deliver(env, await listIds(env, pick), msg); return json(req, { ok: true, ...r });
+    const ids = await listIds(env, pick), r = await deliver(env, ids, msg);
+    const src = { news: 'news', moment: 'mom', decision: 'dec', custom: 'me', event: 'me', other: 'me' }[kind];
+    if (!test) await logPush(env, src, kind === 'news' ? 'خبر جديد: ' + msg.body : kind === 'moment' ? 'لحظة جديدة من الأسرة' : msg.title, r, ids.length);
+    return json(req, { ok: true, total: ids.length, test, ...r });
+  }
+  if (u.pathname === '/admin/push/cfg') {
+    if (limited('n' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    return json(req, { ok: true, cfg: await pcfgSet(env, b) });
   }
   if (u.pathname === '/err') return json(req, await errPost(req, env, b, ip));
   if (u.pathname === '/visitor-event') {
     // نص ثابت للمشرفين فقط، وبدون أي نص من الزائر. حد صارم لكل IP، وحد عام يمنع الإغراق
+    if (!(await pcfg(env)).on.inbox) return json(req, { ok: true, sent: 0, off: true });
     if (limited('v' + ip, 3, 3600e3) || limited('vall', 20, 3600e3) || await kvLimited(env, 'rl:v:' + ip, 3) || await kvLimited(env, 'rl:vall', 20)) return json(req, { ok: true, sent: 0, rate: true });
     const sug = b.kind === 'sug';
     const msg = msgOf({ title: sug ? 'وصل اقتراح جديد' : 'وصل طلب جديد', body: sug ? 'فيه اقتراح جديد بانتظار قرارك في لوحة المشرف' : 'فيه طلب جديد بانتظار قرارك في لوحة المشرف', url: './#admin' }, 'jnd-admin-inbox');
@@ -257,5 +313,5 @@ async function handle(req, env, ctx) {
 }
 export default {
   fetch: (req, env, ctx) => handle(req, env, ctx).catch(e => json(req, { error: 'server' }, 500)),
-  scheduled: (ev, env, ctx) => ctx.waitUntil(remind(env).catch(() => null))
+  scheduled: (ev, env, ctx) => ctx.waitUntil(remind(env, ev.scheduledTime).catch(() => null))
 };

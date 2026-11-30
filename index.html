@@ -1630,13 +1630,15 @@ html,body{overflow-x:hidden}
     <a class="br-txt" href="#home"><b>أسرة <em>الجنيدلي</em></b></a><span class="br-badge">منصة</span>
   </div>
   <nav class="tabs" aria-label="أقسام الموقع">
-    <a href="#home" class="on">الرئيسية</a>
-    <a href="#tree">الشجرة</a>
-    <a href="#weddings">المناسبات</a>
-    <a href="#news">الأخبار</a>
-    <a href="#me">ملفي</a>
-    <a href="#report">الإحصائيات</a>
-    <a href="#admin" class="adm-only adm-tab" hidden>الإدارة</a>
+    <a href="#home" class="on"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>
+    <a href="#tree"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span>الشجرة</span></a>
+    <a href="#weddings"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>المناسبات</span></a>
+    <a href="#news"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M7 9h6M7 13h10M7 16h7"/></svg><span>الأخبار</span></a>
+    <a href="#me"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>ملفي</span></a>
+    <a href="#report"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>الإحصائيات</span></a>
+    <a href="#admin" class="adm-only adm-tab" hidden><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>الإدارة</span></a>
+    <i class="tb-sep" aria-hidden="true"></i>
+    <button type="button" class="tb-more" data-cmd="more" aria-haspopup="dialog" aria-controls="morem"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>المزيد</span></button>
   </nav>
   <div class="hdr-search" role="search">
     <label for="q" class="sr">ابحث عن اسم</label>
@@ -1900,12 +1902,18 @@ html,body{overflow-x:hidden}
 <div id="morem" class="modal sheetm" role="dialog" aria-modal="true" aria-label="المزيد">
   <div class="dlg st-dlg"><div class="grab"></div><div id="more-list" class="stx"></div></div>
 </div>
-<div id="guidem" class="modal gdm" role="dialog" aria-modal="true" aria-label="الدليل الإرشادي">
-  <div class="dlg gd"><div class="gd-top"><span class="gd-k">الدليل الإرشادي</span><span class="gd-n" id="gd-n"></span><button class="gd-x" data-close aria-label="إغلاق">×</button></div>
+<div id="guidem" class="modal gdm" role="dialog" aria-modal="true" aria-label="جولة الترحيب">
+  <div class="dlg gd"><div class="gd-top"><span class="gd-k" id="gd-k"></span><button class="gd-x" data-close aria-label="إغلاق">×</button></div>
   <div class="gd-dots" id="gd-dots"></div>
-  <div class="gd-prog"><i id="gd-p"></i></div>
   <div class="gd-vp" id="gd-vp"><div class="gd-tr" id="gd-tr"></div></div>
-  <div class="gd-nav"><button class="gd-prev" id="gd-prev">السابق</button><button class="gd-next" id="gd-next">التالي <svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></div>
+  <div class="gd-nav" id="gd-nav"></div>
+  <div class="gd-foot" id="gd-foot"></div></div>
+</div>
+<div id="gdlib" class="modal gdl-m" role="dialog" aria-modal="true" aria-labelledby="gdl-h">
+  <div class="dlg gdl"><div class="grab"></div>
+    <div class="gdl-hd"><div><h2 id="gdl-h">الدليل الإرشادي</h2><small id="gdl-sub">اختر اللي تبي تعرفه</small></div><button class="gdl-x" data-close aria-label="إغلاق">×</button></div>
+    <div id="gdl-body"></div>
+  </div>
 </div>
 <div id="symm" class="modal sheetm" role="dialog" aria-modal="true" aria-label="معاني الرموز">
  <div class="sym-c"><div class="sym-h"><div><small>دليل الشجرة</small><b>معاني الرموز والألوان</b></div><button data-close class="sym-x" aria-label="إغلاق">×</button></div>
@@ -3493,7 +3501,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         if (S.cfg.saveNews) { const r = await S.cfg.saveNews(n, NE.imgs, !!NE.edit); if (r) Object.assign(n, r); }
         const old = S.news.slice(); S.news = NE.edit ? S.news.map(x => x === NE.edit ? n : x) : S.news.concat(n);
         try { saveNews(); } catch (x) { S.news = old; btn.disabled = false; return; }
-        logIt(NE.edit ? 'تعديل خبر' : 'إضافة خبر', n.title); if (!NE.edit && window.JNDPush) JNDPush.notify({ kind: 'news', title: 'خبر جديد من الأسرة', body: n.title.replace(/\s+/g, ' ').slice(0, 90), url: './#news', to: 'all' }); $('#newsm').classList.remove('open'); toast(NE.edit ? 'تم حفظ التعديل' : 'نُشر الخبر'); if (S.view === 'admin') adminRender(); else { go('news'); newsRender(); }
+        logIt(NE.edit ? 'تعديل خبر' : 'إضافة خبر', n.title); if (!NE.edit && window.JNDPush) { const pq = () => JNDPush.notify({ kind: 'news', title: 'خبر جديد من الأسرة', body: n.title.replace(/\s+/g, ' ').slice(0, 90), url: './#news', to: 'all' }); admLoad().then(a => (a && a.newsAsk ? a.newsAsk(n) : pq())).catch(pq); } $('#newsm').classList.remove('open'); toast(NE.edit ? 'تم حفظ التعديل' : 'نُشر الخبر'); if (S.view === 'admin') adminRender(); else { go('news'); newsRender(); }
       } catch (x) { toast('ما انحفظ، جرّب مرة ثانية'); }
       btn.disabled = false;
     });
@@ -3885,10 +3893,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
 
   /* الدليل الإرشادي: الشارة والبانر يتبعان إصدار الدليل اللي شافه الشخص */
-  window.JND_GV = '58';
+  window.JND_GV = '61';
   const gdSt = () => { let a = '', v = ''; try { a = localStorage.getItem('jnd-guide') || ''; v = localStorage.getItem('jnd-gv') || ''; } catch (e) { } return v === window.JND_GV ? 'seen' : a ? 'new' : 'first'; };
   const gdBanner = () => { const st = gdSt(); if (st === 'seen') return ''; const nw = st === 'new';
-    return `<button class="gd-home" data-cmd="guide"><span class="gd-e-ic"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg></span><span><b>${nw ? 'جديد في الدليل الإرشادي' : 'أول مرة هنا؟'}</b><small>${nw ? 'ردّ الإدارة على طلباتك يطلع لك من الجرس' : 'الدليل الإرشادي يعرّفك على المنصة بجولة سريعة'}</small></span><i>${nw ? 'اعرف الجديد' : 'ابدأ الجولة'} ${ARW}</i></button>`; };
+    return `<button class="gd-home" data-cmd="guide"><span class="gd-e-ic"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg></span><span><b>${nw ? 'الدليل الإرشادي تجدّد' : 'أول مرة هنا؟'}</b><small>${nw ? 'جولة أقصر من أربع صفحات، وتلميحات تطلع في مكانها' : 'الدليل الإرشادي يعرّفك على المنصة بجولة سريعة'}</small></span><i>${nw ? 'اعرف الجديد' : 'ابدأ الجولة'} ${ARW}</i></button>`; };
   /* ───────── home ───────── */
   const greet = () => { const h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; };
   function homeRender() {
@@ -4207,6 +4215,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (cmd === 'push') pushCmd();
       if (cmd === 'install') { document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); window.showInstall && window.showInstall(); }
       if (cmd === 'guide') { document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); window.openGuide && window.openGuide(); }
+      if (cmd === 'guide-lib') { document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); window.openGuideLib && window.openGuideLib(); }
       if (cmd === 'moments') momOpen();
       if (cmd === 'add-news') { $('#morem').classList.remove('open'); go('news'); setTimeout(() => openNewsEd(), 200); }
       if (cmd === 'share-app') { const u = S.cfg.shareBase || location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent('منصة أسرة الجنيدلي: شجرة الأسرة ومناسباتها وأخبارها في مكان واحد\n' + u), '_blank'); }
@@ -4264,7 +4273,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <a href="#about" data-close class="q-teal"><span>${sv('book')}</span><b>النسب</b></a>
       </div>
       ${MOM.L.length ? `<button class="gd-entry" data-cmd="moments"><span class="gd-e-ic mom">${sv('mom')}</span><span class="st-t"><b>لحظات الأسرة</b><small>${momNew().length ? nCount(momNew().length, ['لحظة جديدة', 'لحظتان جديدتان', 'لحظات جديدة', 'لحظة جديدة']) : 'صور وأخبار الأسرة لهالأيام'}</small></span><i>شوفها ${ARW}</i></button>` : ''}
-      <button class="gd-entry" data-cmd="guide"${MOM.L.length ? ' style="margin-top:8px"' : ''}><span class="gd-e-ic"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg></span><span class="st-t"><b>الدليل الإرشادي</b><small>${gdSt() === 'new' ? 'فيه جديد: ردّ الإدارة يطلع لك من الجرس' : 'جولة سريعة في المنصة'}</small></span><i>${gdSt() === 'new' ? 'جديد' : 'ابدأ'} ${ARW}</i></button>
+      <button class="gd-entry" data-cmd="guide-lib"${MOM.L.length ? ' style="margin-top:8px"' : ''}><span class="gd-e-ic"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg></span><span class="st-t"><b>الدليل الإرشادي</b><small>${gdSt() === 'new' ? 'تجدّد: جولة أقصر وتلميحات في مكانها' : momGF() ? 'اختاري اللي تبين تعرفينه' : 'اختر اللي تبي تعرفه'}</small></span><i>${gdSt() === 'new' ? 'جديد' : 'افتح'} ${ARW}</i></button>
       <button class="gd-entry" data-cmd="install" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#3F7C69,#2D6369)"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span><span class="st-t"><b>ثبّت المنصة كتطبيق</b><small>على الشاشة الرئيسية لجوالك</small></span><i>ثبّت ${ARW}</i></button>
       <button class="gd-entry" data-cmd="push" id="st-push" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#C9A45C,#A8842F)">${sv('bell')}</span><span class="st-t"><b>التنبيهات على الجوال</b><small>توصلك الأخبار والمناسبات أول بأول</small></span><i>فعّل ${ARW}</i></button>
       ${S.site.contact ? `<a class="gd-entry st-wa" target="_blank" rel="noopener" href="https://wa.me/${esc(String(S.site.contact).replace(/\D/g, '').replace(/^0/, '966'))}" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#25D366,#128C7E)"><svg viewBox="0 0 24 24"><path d="M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.2z"/></svg></span><span class="st-t"><b>تواصل مع الإدارة</b><small>واتساب مباشر مع مشرف المنصة</small></span><i>راسل ${ARW}</i></a>` : ''}
@@ -4286,8 +4295,18 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $$('#fz [data-fz]').forEach(b => b.onclick = () => { try { localStorage.setItem('jnd-fz', b.dataset.fz); } catch (e) { } document.documentElement.dataset.fz = b.dataset.fz; $$('#fz button').forEach(x => x.classList.toggle('on', x === b)); });
     { const vv = $('#st-ver'); if (vv) { let c = 0, t = 0; vv.onclick = () => { const n = Date.now(); c = n - t < 1500 ? c + 1 : 1; t = n; if (c >= 5) { c = 0; if (isAdmin()) errOpen(); } }; } }
     pushRow();
-    $('#morem').classList.add('open');
+    morePop(); $('#morem').classList.add('open');
+    if ($('#morem').classList.contains('pop')) { const f1 = $('#more-list a,#more-list button'); try { f1 && f1.focus({ preventScroll: true }); } catch (e) { } }
   }
+  // v61: على الكمبيوتر «المزيد» قائمة منسدلة تحت زرها في الشريط العلوي (نفس المحتوى ونفس الأوامر)
+  function morePop() {
+    const m = $('#morem'), b = $('.tabs .tb-more'), on = !!(b && b.offsetParent !== null && matchMedia('(min-width:861px)').matches); m.classList.toggle('pop', on); if (!on) return;
+    const r = b.getBoundingClientRect(), W = Math.min(380, innerWidth - 24), cx = r.left + r.width / 2, l = Math.max(12, Math.min(innerWidth - 12 - W, cx - 60));
+    m.style.setProperty('--mt', Math.round(r.bottom + 12) + 'px'); m.style.setProperty('--ml', Math.round(l) + 'px'); m.style.setProperty('--mw', Math.round(W) + 'px'); m.style.setProperty('--nx', Math.round(cx) + 'px');
+  }
+  window.addEventListener('resize', () => { tabsFit(); if ($('#morem.pop.open')) morePop(); });
+  // v61: لو ما كفّت الترويسة (أزرار المشرف مثلاً) نخلي الأقسام غير النشطة أيقونة فقط
+  function tabsFit() { const t = $('.tabs'), h = $('.hdr'); if (!t || !h) return; t.classList.remove('fit'); if (t.offsetParent !== null && h.scrollWidth > h.clientWidth + 1) t.classList.add('fit'); }
   // v60: حالة التنبيهات في «المزيد»
   const PUSH_T = { on: ['التنبيهات مفعّلة', 'اضغط للإيقاف', 'إيقاف'], off: ['التنبيهات على الجوال', 'توصلك الأخبار والمناسبات أول بأول', 'فعّل'], ios: ['التنبيهات على الجوال', 'تحتاج تثبيت المنصة على الشاشة الرئيسية أول', 'كيف'], denied: ['التنبيهات موقوفة', 'من إعدادات المتصفح', 'كيف'], no: ['التنبيهات على الجوال', 'جهازك أو متصفحك ما يدعمها', ''] };
   function pushRow() {
@@ -4411,7 +4430,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
   /* ───────── v42: النسخ الاحتياطي / سجل الأخطاء / كشف التكرار ───────── */
   // v58: النسخة الاحتياطية فيها كل مفاتيح السحابة (jnd-sk ما تدخلها أبداً: مفتاح فك الأرقام يبقى في الجهاز)
-  const JND_V = '60'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
+  const JND_V = '61'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
   const bkDays = () => { const t = +localStorage.getItem('jnd-bk-at'); return t ? Math.floor((Date.now() - t) / 864e5) : Infinity; };
   const bkDue = () => isAdmin() && bkDays() >= 14 && (+localStorage.getItem('jnd-bk-snz') || 0) < Date.now();
    // أخضر لين أسبوع، أصفر لين أسبوعين، وبعدها أحمر
@@ -4431,7 +4450,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   /* لوحة المشرف (v58): رأس مختصر، ثم شريط أقسام ثابت بأربعة أقسام (بانتظارك، الشجرة، اللحظات، الأدوات).
      قسم واحد ظاهر في كل مرة، والأقسام الثانية ما تنرسم. داخل كل قسم صفوف تنفتح (واحد مفتوح بس) */
   const AD = { st: 'all', q: '', limit: 25, open: null, sec: '', tab: 'inbox', ib: '', evAll: false, evPast: false, nwAll: false, just: new Set(), more: new Set(), to: null };
-  const AD_TABS = [['inbox', 'inbox', 'بانتظارك'], ['tree', 'tree', 'الشجرة'], ['mom', 'mom', 'اللحظات'], ['tools', 'tools', 'الأدوات']];
+  const AD_TABS = [['inbox', 'inbox', 'بانتظارك'], ['tree', 'tree', 'الشجرة'], ['mom', 'mom', 'اللحظات'], ['tools', 'tools', 'الأدوات'], ['push', 'bell', 'الإشعارات']];
   // مفاتيح 57 القديمة (adOpen من الجرس والروابط) إلى القسم الجديد
   const AD_TAB = { inbox: 'inbox', req: 'inbox', sug: 'inbox', hist: 'inbox', ppl: 'tree', dup: 'tree', ev: 'mom', nw: 'mom', gr: 'mom', bk: 'tools', set: 'tools', sup: 'tools', log: 'tools', err: 'tools' };
   const AD_SECS = ['dup', 'ev', 'nw', 'gr', 'set', 'sup', 'log', 'err'];
@@ -4476,8 +4495,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
 
 
-  /* ── أدوات المشرف في ملف منفصل (assets/admin-60.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
-  const ADM_URL = 'assets/admin-60.js';
+  /* ── أدوات المشرف في ملف منفصل (assets/admin-61.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
+  const ADM_URL = 'assets/admin-61.js';
   let ADM = null, admP = null;
   function admLoad() {
     return admP || (admP = new Promise((res, rej) => {
@@ -4620,6 +4639,27 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (S.view === 'tree') { if (o.from === 'tree') treeRender(); else treeFocus(n); }
     if (S.view === 'poster') { posterRender(); if (o.from !== 'poster' && n.x != null) P.pz.center(n.x, n.y, Math.max(P.pz.v.k, 1.6)); }
   }
+  // v61: تلميحات في مكانها، مرة وحدة لكل تلميح (المحرك JNDCoach في آخر الصفحة)
+  const coBusy = () => performance.now() < 3200 || document.body.classList.contains('gated') || window.__afterGate || $$('.modal.open').length || DN.cur || DN.q.length || MOM.v || document.hidden || $('.sh') || $('#pv-card') || (window.JNDguidePending && window.JNDguidePending());
+  function coachTry(key, view, mk, k = 0) {
+    clearTimeout(coachTry[key]); const C = window.JNDCoach;
+    if (!C || C.seen(key) || S.view !== view || k > 40) return;
+    const again = () => { coachTry[key] = setTimeout(() => coachTry(key, view, mk, k + 1), 1500); };
+    if (coBusy() || C.open()) return again();
+    const st = mk(); if (!st || !C.show(key, st, { gf: momGF() })) again();
+  }
+  function coachMid() {   // اسم ظاهر في منتصف الشجرة
+    const sg = $('.stage'); if (!sg) return null; const R = sg.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2; let best = null, bd = 1e9;
+    $$('.stage .nd').forEach(n => { const r = n.getBoundingClientRect(); if (r.width < 24 || r.left < R.left + 8 || r.right > R.right - 8 || r.top < R.top + 8 || r.bottom > R.bottom - 8) return;
+      const d = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = n; } });
+    return best;
+  }
+  function coachView(view) {
+    const f = momGF();
+    if (view === 'tree') coachTry('jnd-co-tree', 'tree', () => { const nd = coachMid(); return nd ? [{ el: nd, x: f ? 'اضغطي أي اسم وتطلع لكِ بطاقته' : 'اضغط أي اسم وتطلع لك بطاقته' },
+      { el: () => { const b = $('#t-me'); return b && !b.hidden ? b : null; }, x: f ? '«اسمي» يوديكِ لمكانكِ في الشجرة' : '«اسمي» يوديك لمكانك في الشجرة' }] : null; });
+    if (view === 'me') coachTry('jnd-co-me', 'me', () => { const b = $('#mepg [data-cc]'); return b ? [{ el: b, x: f ? 'من هنا تسوين بطاقة تهنئة لقريبكِ' : 'من هنا تسوي بطاقة تهنئة لقريبك' }] : null; });
+  }
   function go(view, n) { if (location.hash !== '#' + view) location.hash = view; else show(view); if (n) setTimeout(() => select(n), 30); }
   function show(view) {
     if (view === 'greet') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => greetOpen(), 500); }
@@ -4632,6 +4672,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     S.view = view;
     $$('.tabs a,.bnav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + view));
     $$('.bnav [data-cmd=more]').forEach(b => b.classList.toggle('on', view === 'admin'));
+    $$('.tabs .tb-more').forEach(b => b.classList.toggle('on', !$$('.tabs a.on').some(a => !a.hidden)));   // v61: صفحة من داخل «المزيد»
+    tabsFit(); setTimeout(() => coachView(view), 0);
     $$('.bnav a[href="#home"]').forEach(a => a.classList.toggle('on', view === 'home'));
     if (!['tree', 'poster'].includes(view)) sheet('peek');
     $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
@@ -4911,7 +4953,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const momSeen = () => { try { const v = JSON.parse(localStorage.getItem(MOM_SEEN) || '[]'); return Array.isArray(v) ? v.map(String) : []; } catch (e) { return []; } };
   const momSee = id => { const s = momSeen(); if (s.includes(id)) return; s.push(id); try { localStorage.setItem(MOM_SEEN, JSON.stringify(s.slice(-300))); } catch (e) { } };
   const momNew = () => { const s = momSeen(); return MOM.L.filter(x => !s.includes(x.id)); };
-  const momGF = () => !!(S.me && S.me.gender === 'female');
+  const momGF = () => !!(S.me && S.me.gender === 'female'); window.JNDgf = momGF;
   const momLogoSrc = () => S.cfg.logo || ($('.brand img') || {}).src || '';
   // الشعار: إطار ذهبي وعلامة «جديد» إذا فيه لحظات ما شافها. ينرسم مرة وحدة في الجلسة ثم يثبت
   function momLogo() {
@@ -4941,22 +4983,16 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   // التلميح أول مرة (مرة وحدة طول العمر): بعد البوابة والدليل وفقاعة الجرس
   function momTipLater(k = 0) {
     clearTimeout(MOM.tipT); let done = '1'; try { done = localStorage.getItem(MOM_TIP) || ''; } catch (e) { }
-    if (done || $('#mm-tip') || !momNew().length || k > 60) return;
+    if (done || $('#mm-tip,#coach') || !momNew().length || k > 60) return;
     // فقاعة الجرس (تطلع بعد 1.8 ثانية) لها الأولوية: ما نطلع التلميح قبل 3 ثواني من فتح الصفحة
     const busy = performance.now() < 3200 || document.body.classList.contains('gated') || window.__afterGate || $$('.modal.open').length || DN.cur || DN.q.length || MOM.v || document.hidden || $('.sh');
     if (busy) { MOM.tipT = setTimeout(() => momTipLater(k + 1), 1500); return; }
     if (document.body.dataset.view === 'admin') { MOM.tipT = setTimeout(() => momTipLater(k + 1), 1500); return; }
-    const hdr = $('.hdr'), logo = $('#br-logo'); if (!hdr || !logo || logo.offsetParent === null) return;
-    try { localStorage.setItem(MOM_TIP, '1'); } catch (e) { }
-    hdr.insertAdjacentHTML('beforeend', `<div class="mm-tip" id="mm-tip" role="status"><p>${momGF() ? 'اضغطي على الشعار وشوفي لحظات الأسرة' : 'اضغط على الشعار وشف لحظات الأسرة'}</p><button type="button">تم</button></div>`);
-    const tip = $('#mm-tip'), lr = logo.getBoundingClientRect(), hr = hdr.getBoundingClientRect();
-    tip.style.top = Math.round(lr.bottom - hr.top + 18) + 'px';   // تحت علامة «جديد» (bottom:-6px)
-    const r = tip.getBoundingClientRect(); tip.style.setProperty('--ax', Math.round(Math.max(10, Math.min(r.width - 24, r.right - (lr.left + lr.width / 2) - 7))) + 'px');
-    $('button', tip).onclick = () => momTipClose();
-    const EV = ['scroll', 'wheel', 'touchmove', 'pointerdown', 'keydown', 'hashchange'], h = () => { EV.forEach(ev => window.removeEventListener(ev, h, true)); momTipClose(); };
-    EV.forEach(ev => window.addEventListener(ev, h, { capture: true, passive: true }));
+    // v61: التلميح صار من محرك التلميحات العام: حلقة على الشعار نفسه، والضغط عليه يفتح اللحظات
+    const logo = $('#br-logo'); if (!logo || logo.offsetParent === null || !window.JNDCoach) return;
+    if (JNDCoach.open() || !JNDCoach.show(MOM_TIP, [{ el: logo, x: momGF() ? 'فيه لحظة جديدة من الأسرة. اضغطي الشعار وشوفيها' : 'فيه لحظة جديدة من الأسرة. اضغط الشعار وشوفها' }], { gf: momGF() })) MOM.tipT = setTimeout(() => momTipLater(k + 1), 1500);
   }
-  function momTipClose() { const t = $('#mm-tip'); if (t) t.remove(); }
+  function momTipClose() { window.JNDCoach && window.JNDCoach.close(MOM_TIP); }
   /* v60: بطاقة «فعّل التنبيهات» مرة وحدة بعد الدخول. تنتظر دورها: بعد فقاعة الجرس وتلميح اللحظات والدليل وشريط التثبيت.
      ما تطلع لو التنبيهات مفعّلة أو مرفوضة أو الجهاز ما يدعمها. آيفون بالمتصفح: رابط شرح التثبيت بدل التفعيل */
   const PINV = 'jnd-pinv';
@@ -4966,10 +5002,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     let tipDone = '1'; try { tipDone = localStorage.getItem(MOM_TIP) || ''; } catch (e) { }
     const g = $('#guidem'), ins = $('.ins.on'), again = () => { pushInvLater.t = setTimeout(() => pushInvLater(k + 1), 1500); };
     if (performance.now() < 6000 || document.body.classList.contains('gated') || window.__afterGate || $$('.modal.open').length || DN.cur || DN.q.length || MOM.v || document.hidden || $('.sh')
-      || $('#mm-tip') || (!tipDone && momNew().length) || (g && g.classList.contains('open')) || ins || document.body.dataset.view === 'admin') return again();
+      || $('#mm-tip,#coach') || (!tipDone && momNew().length) || (g && g.classList.contains('open')) || ins || document.body.dataset.view === 'admin') return again();
     JNDPush.status().then(st => {
       if (st === 'on' || st === 'no' || st === 'denied') { try { localStorage.setItem(PINV, '1'); } catch (e) { } return; }
-      if ($('#pv-card') || $('#mm-tip') || DN.cur || $$('.modal.open').length) return again();
+      if ($('#pv-card') || $('#mm-tip,#coach') || DN.cur || $$('.modal.open').length) return again();
       try { localStorage.setItem(PINV, '1'); } catch (e) { }
       const f = !!((S.me || gateNode() || {}).gender === 'female'), ios = st === 'ios';
       document.body.insertAdjacentHTML('beforeend', `<aside class="pv-card" id="pv-card" role="dialog" aria-labelledby="pv-t" aria-describedby="pv-d">
@@ -5572,35 +5608,85 @@ JNDCloud.start({
 });
 </script>
 <script>
-/* الدليل الإرشادي: شرائح مولّدة من قائمة واحدة، والتنقل والتشغيل التلقائي في مكان واحد */
+/* v61: جولة ترحيب من أربع صفحات (مرة وحدة)، والدليل الكامل «مكتبة» في «المزيد» من نصوص الدليل السابق نفسها */
 (function(){
-  var SL=[["<path d=\"M4 11l8-7 8 7v9H4z\"/><path d=\"M10 20v-5h4v5\"/>", "حيّاك الله في منصة أسرة الجنيدلي", "دخلت باسمك الرباعي، فالمنصة صارت لك. شجرة الأسرة ومناسباتها وأخبارها في مكان واحد، وهذي جولة سريعة تعرّفك على كل شي، وترجع لها متى ما بغيت من «المزيد».", ["الشجرة والأسماء", "مناسبات وأخبار", "بطاقات التهنئة"], 0], ["<rect x=\"9\" y=\"3\" width=\"6\" height=\"5\" rx=\"1.5\"/><rect x=\"3\" y=\"16\" width=\"6\" height=\"5\" rx=\"1.5\"/><rect x=\"15\" y=\"16\" width=\"6\" height=\"5\" rx=\"1.5\"/><path d=\"M12 8v4M6 16v-4h12v4\"/>", "الشجرة", "تنقّل فيها بإصبعك، وكبّر وصغّر بالأزرار. اضغط أي اسم وتطلع لك بطاقته: نسبه كامل، وأبوه وإخوانه وأبناؤه. وزر «اسمي» يوديك لمكانك مباشرة.", ["اسحب للتنقل", "زر «اسمي»", "ملاءمة الشاشة"], 0], ["<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "البحث الذكي", "اكتب الاسم ثم اسم الأب ثم الجد، مثل «فهد عثمان»، وتطلع النتائج بالنسب كامل. اضغط النتيجة وتروح لها في الشجرة.", ["اسم + أب + جد", "النسب كامل", "يبحث وأنت تكتب"], 0], ["<path d=\"M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z\"/><path d=\"M9.5 14.5a2.6 2.6 0 0 0 2.5 2.4\"/>", "الألوان والرموز", "في الشجرة لكل اسم لونه: الجد والأب والابن والبنت، والإطار المتقطع لمن ما له عقب. وزر «معاني الرموز» يشرحها كلها. وعدّاد أقرب مناسبة يتدرّج من الأخضر للأحمر كل ما قرب الموعد.", ["بنات بلون خاص", "إطار متقطع = لا عقب", "عدّاد يحمرّ"], 0], ["<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"15\" rx=\"3\"/><circle cx=\"9\" cy=\"10.5\" r=\"2.2\"/><path d=\"M5.8 16c.7-1.7 1.8-2.4 3.2-2.4s2.5.7 3.2 2.4M14.5 9.5h4M14.5 13h3\"/>", "ملفي وهوية الأسرة", "صفحة «ملفي» هي بطاقتك في الأسرة: نسبك كامل وعدد أقاربك ومناسباتهم. وزر «شارك ملفي» يطلّع لك بطاقة «هوية الأسرة» الفاخرة، عمودية للستوري أو أفقية للمنشورات، تحفظها أو ترسلها. وللبنات تطلع بالوردي.", ["بطاقة عمودية وأفقية", "حفظ أو مشاركة", "«تغيير» لاسم ثاني"], 0], ["<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"3\"/><path d=\"M8 9h8M8 13h5\"/><path d=\"M15.5 17.5l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.8-1.4.8.3-1.5-1.1-1 1.5-.2z\" stroke-width=\"1.2\"/>", "بطاقات الأسرة", "من «ملفي» اضغط «بطاقات الأسرة» واختر المناسبة: مولود، تخرج، ختم القرآن، حج، سلامات، زواج، أو تهنئة المواسم. والبطاقة تنكتب بلسانك أنت، أو موجّهة لقريبك: تحسب لك المنصة صلتك به (ابن عمي، أخي، عمي…) وتصيغها «أبارك لك يا ابن عمي». وإذا قريبك مو في الشجرة اختر «قريب خارج الشجرة» واكتب اسمه. ولونها يتبع الجنس: وردي للبنت وأخضر للولد. وفي «تهنئة المواسم» اختر «باسمي» وتطلع لك تهنئة رمضان أو العيد باسمك للجميع. احفظها صورة أو شاركها، وتنزل بدون أي رابط، أو اطلب نشرها في أخبار الأسرة.", ["بلسانك أو لقريبك", "أختك وأمك وزوجتك", "اطلب نشرها"], 0], ["<rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>", "المناسبات", "الأفراح والاجتماعات القادمة مع عدّاد الأيام، والتاريخ الهجري، والدعوات والمواقع. شارك المناسبة في واتساب، أو أضفها لتقويمك، وتقدر تطلب إضافة مناسبتك وتعتمدها الإدارة.", ["شارك واتساب", "أضف للتقويم", "اطلب مناسبة"], 0], ["<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/>", "الأخبار والإشعارات", "تهاني ومواليد وإعلانات الأسرة بالصور، والجرس فوق ينبهك بكل خبر ومناسبة قريبة. وفي رمضان والأعياد تطلع لك على الرئيسية بطاقة تهنئة باسمك من الأسرة، تحفظها أو تشاركها.", ["أخبار بالصور", "تنبيهات", "تهنئة باسمك"], 0], ["<path d=\"M5 6h14M5 12h8M5 18h8\"/><path d=\"M15.5 16.5l2 2 3.5-4\"/>", "طلباتي وقرارات الإدارة", "كل طلب أو اقتراح ترسله تتابع حالته: أول ما ترد الإدارة تطلع لك فقاعة صغيرة من الجرس فيها الرد مرة وحدة، ويبقى في الجرس بنقطة ذهبية لين تفتحه: قيد المراجعة، أو تمت الموافقة، أو لم تتم الموافقة مع السبب، وتلقاها كلها في «طلباتي واقتراحاتي». وإذا بغيت يبلّغك المشرف على الواتس، اترك رقمك وقت الإرسال، ويوصل للمشرف مشفّر وما يشوفه غيره.", ["الرد في الجرس", "بانتظار الإدارة · تمت الموافقة", "واتساب اختياري"], 1], ["<path d=\"M5 20V11M12 20V5M19 20v-6\"/>", "الإحصائيات ونسب الأسرة", "الأسرة بالأرقام: الأجيال والفروع وأكثر الأسماء. وصفحة النسب فيها سلسلة النسب إلى عدنان، ورحلة الأسرة ومصادر الشجرة.", ["تقرير PDF", "الفروع بالنسب", "من قفار إلى بريدة"], 0], ["<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13 7l4 4\"/>", "شاركنا التصحيح", "لاحظت اسماً ناقصاً أو مولوداً جديداً؟ أرسل اقتراحك من «المزيد»، وتراجعه الإدارة وتضيفه. واسمك ما ظهر عند الدخول؟ اضغط «اقترح إضافة اسمي» وبنضيفك.", ["تصحيح اسم", "إضافة مولود", "فكرة للمنصة"], 0], ["<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "نصائح سريعة", "كبّر الخط من «المزيد ← حجم الخط». وأضف المنصة لشاشة جوالك الرئيسية من قائمة المتصفح «إضافة إلى الشاشة الرئيسية» وتصير مثل التطبيق. وإذا بغيت تدخل باسم ثاني اضغط «تغيير» في ملفي.", ["حجم الخط", "على الشاشة الرئيسية", "شارك الرابط"], 0]],V=window.JND_GV||'0',N=SL.length,i=0,m=document.getElementById('guidem'),tr=document.getElementById('gd-tr'),box=document.getElementById('gd-dots'),vp=document.getElementById('gd-vp'),
-      nx=document.getElementById('gd-next'),pv=document.getElementById('gd-prev'),pg=document.getElementById('gd-p'),cn=document.getElementById('gd-n'),
-      ar=function(n){return String(n)},esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-  if(!m||!tr)return;
-  tr.innerHTML=SL.map(function(x,k){return '<div class="gd-s"><div class="gd-art"><span class="gd-r1"></span><span class="gd-r2"></span><i><svg viewBox="0 0 24 24">'+x[0]+'</svg></i><em>'+ar(('0'+(k+1)).slice(-2))+'</em></div>'+
-    '<h2>'+esc(x[1])+'</h2><p>'+esc(x[2])+'</p><div class="gd-chips">'+x[3].map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div></div>'}).join('');
-  box.innerHTML=SL.map(function(x,k){return '<button data-gd="'+k+'" aria-label="'+(k+1)+'"></button>'}).join('');
-  var dots=[].slice.call(box.querySelectorAll('button')),firstNew=SL.reduce(function(a,x,k){return a<0&&x[4]?k:a},-1);
-  function restart(){var d=dots[i];if(!d)return;d.classList.add('rs');void d.offsetWidth;d.classList.remove('rs')}
-  var NXA='<svg class="arw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  var SL=[["<path d=\"M4 11l8-7 8 7v9H4z\"/><path d=\"M10 20v-5h4v5\"/>", "حيّاك الله في منصة أسرة الجنيدلي", "دخلت باسمك الرباعي، فالمنصة صارت لك. شجرة الأسرة ومناسباتها وأخبارها في مكان واحد، وهذي جولة سريعة تعرّفك على كل شي، وترجع لها متى ما بغيت من «المزيد».", ["الشجرة والأسماء", "مناسبات وأخبار", "بطاقات التهنئة"], 0], ["<rect x=\"9\" y=\"3\" width=\"6\" height=\"5\" rx=\"1.5\"/><rect x=\"3\" y=\"16\" width=\"6\" height=\"5\" rx=\"1.5\"/><rect x=\"15\" y=\"16\" width=\"6\" height=\"5\" rx=\"1.5\"/><path d=\"M12 8v4M6 16v-4h12v4\"/>", "الشجرة", "تنقّل فيها بإصبعك، وكبّر وصغّر بالأزرار. اضغط أي اسم وتطلع لك بطاقته: نسبه كامل، وأبوه وإخوانه وأبناؤه. وزر «اسمي» يوديك لمكانك مباشرة.", ["اسحب للتنقل", "زر «اسمي»", "ملاءمة الشاشة"], 0], ["<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "البحث الذكي", "اكتب الاسم ثم اسم الأب ثم الجد، مثل «فهد عثمان»، وتطلع النتائج بالنسب كامل. اضغط النتيجة وتروح لها في الشجرة.", ["اسم + أب + جد", "النسب كامل", "يبحث وأنت تكتب"], 0], ["<path d=\"M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z\"/><path d=\"M9.5 14.5a2.6 2.6 0 0 0 2.5 2.4\"/>", "الألوان والرموز", "في الشجرة لكل اسم لونه: الجد والأب والابن والبنت، والإطار المتقطع لمن ما له عقب. وزر «معاني الرموز» يشرحها كلها. وعدّاد أقرب مناسبة يتدرّج من الأخضر للأحمر كل ما قرب الموعد.", ["بنات بلون خاص", "إطار متقطع = لا عقب", "عدّاد يحمرّ"], 0], ["<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"15\" rx=\"3\"/><circle cx=\"9\" cy=\"10.5\" r=\"2.2\"/><path d=\"M5.8 16c.7-1.7 1.8-2.4 3.2-2.4s2.5.7 3.2 2.4M14.5 9.5h4M14.5 13h3\"/>", "ملفي وهوية الأسرة", "صفحة «ملفي» هي بطاقتك في الأسرة: نسبك كامل وعدد أقاربك ومناسباتهم. وزر «شارك ملفي» يطلّع لك بطاقة «هوية الأسرة» الفاخرة، عمودية للستوري أو أفقية للمنشورات، تحفظها أو ترسلها. وللبنات تطلع بالوردي.", ["بطاقة عمودية وأفقية", "حفظ أو مشاركة", "«تغيير» لاسم ثاني"], 0], ["<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"3\"/><path d=\"M8 9h8M8 13h5\"/><path d=\"M15.5 17.5l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.8-1.4.8.3-1.5-1.1-1 1.5-.2z\" stroke-width=\"1.2\"/>", "بطاقات الأسرة", "من «ملفي» اضغط «بطاقات الأسرة» واختر المناسبة: مولود، تخرج، ختم القرآن، حج، سلامات، زواج، أو تهنئة المواسم. والبطاقة تنكتب بلسانك أنت، أو موجّهة لقريبك: تحسب لك المنصة صلتك به (ابن عمي، أخي، عمي…) وتصيغها «أبارك لك يا ابن عمي». وإذا قريبك مو في الشجرة اختر «قريب خارج الشجرة» واكتب اسمه. ولونها يتبع الجنس: وردي للبنت وأخضر للولد. وفي «تهنئة المواسم» اختر «باسمي» وتطلع لك تهنئة رمضان أو العيد باسمك للجميع. احفظها صورة أو شاركها، وتنزل بدون أي رابط، أو اطلب نشرها في أخبار الأسرة.", ["بلسانك أو لقريبك", "أختك وأمك وزوجتك", "اطلب نشرها"], 0], ["<rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>", "المناسبات", "الأفراح والاجتماعات القادمة مع عدّاد الأيام، والتاريخ الهجري، والدعوات والمواقع. شارك المناسبة في واتساب، أو أضفها لتقويمك، وتقدر تطلب إضافة مناسبتك وتعتمدها الإدارة.", ["شارك واتساب", "أضف للتقويم", "اطلب مناسبة"], 0], ["<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/>", "الأخبار والإشعارات", "تهاني ومواليد وإعلانات الأسرة بالصور، والجرس فوق ينبهك بكل خبر ومناسبة قريبة. وفي رمضان والأعياد تطلع لك على الرئيسية بطاقة تهنئة باسمك من الأسرة، تحفظها أو تشاركها.", ["أخبار بالصور", "تنبيهات", "تهنئة باسمك"], 0], ["<path d=\"M5 6h14M5 12h8M5 18h8\"/><path d=\"M15.5 16.5l2 2 3.5-4\"/>", "طلباتي وقرارات الإدارة", "كل طلب أو اقتراح ترسله تتابع حالته: أول ما ترد الإدارة تطلع لك فقاعة صغيرة من الجرس فيها الرد مرة وحدة، ويبقى في الجرس بنقطة ذهبية لين تفتحه: قيد المراجعة، أو تمت الموافقة، أو لم تتم الموافقة مع السبب، وتلقاها كلها في «طلباتي واقتراحاتي». وإذا بغيت يبلّغك المشرف على الواتس، اترك رقمك وقت الإرسال، ويوصل للمشرف مشفّر وما يشوفه غيره.", ["الرد في الجرس", "بانتظار الإدارة · تمت الموافقة", "واتساب اختياري"], 1], ["<path d=\"M5 20V11M12 20V5M19 20v-6\"/>", "الإحصائيات ونسب الأسرة", "الأسرة بالأرقام: الأجيال والفروع وأكثر الأسماء. وصفحة النسب فيها سلسلة النسب إلى عدنان، ورحلة الأسرة ومصادر الشجرة.", ["تقرير PDF", "الفروع بالنسب", "من قفار إلى بريدة"], 0], ["<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13 7l4 4\"/>", "شاركنا التصحيح", "لاحظت اسماً ناقصاً أو مولوداً جديداً؟ أرسل اقتراحك من «المزيد»، وتراجعه الإدارة وتضيفه. واسمك ما ظهر عند الدخول؟ اضغط «اقترح إضافة اسمي» وبنضيفك.", ["تصحيح اسم", "إضافة مولود", "فكرة للمنصة"], 0], ["<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "نصائح سريعة", "كبّر الخط من «المزيد ← حجم الخط». وأضف المنصة لشاشة جوالك الرئيسية من قائمة المتصفح «إضافة إلى الشاشة الرئيسية» وتصير مثل التطبيق. وإذا بغيت تدخل باسم ثاني اضغط «تغيير» في ملفي.", ["حجم الخط", "على الشاشة الرئيسية", "شارك الرابط"], 0]];
+  var IC_BELL="<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/>",IC_ME="<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6\"/>",
+      IC_MOM="<circle cx=\"12\" cy=\"12\" r=\"9\" stroke-dasharray=\"3.2 2.2\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/>";
+  var EX={mom:[IC_MOM,"لحظات الأسرة","صور وأخبار قصيرة من أيام الأسرة، تطلع لك على شعار المنصة فوق. الحلقة الخضراء حول الشعار تعني فيه لحظة جديدة ما شفتها، والذهبية تعني شفتها كلها. اضغط الشعار وتنفتح لك وحدة ورا الثانية، وتلقاها بعد في «المزيد» ما دامها موجودة.",["الحلقة الخضراء = جديد","اضغط الشعار","موجودة في «المزيد»"]],
+          push:[IC_BELL,"التنبيهات على الجوال","فعّلها من «المزيد ← التنبيهات على الجوال»، وتوصلك الأخبار والمناسبات ورد الإدارة على طلبك أول بأول حتى والمنصة مسكّرة. في الآيفون ثبّت المنصة على الشاشة الرئيسية أول، وبعدها فعّلها. وتقدر توقفها متى ما بغيت من نفس المكان.",["حتى والمنصة مسكّرة","الآيفون: ثبّت أول","توقفها متى ما بغيت"]]};
+  var TOP=[["الشجرة والرموز","التنقل والبحث والألوان",[1,2,3]],["ملفي","نسبك وهوية الأسرة",[4]],["بطاقات الأسرة","التهاني والمواسم",[5]],["المناسبات","العدّاد والتقويم",[6]],["لحظات الأسرة","الحلقة حول الشعار",["mom"]],
+           ["طلباتي","الاقتراح ورد الإدارة",[8]],["الأخبار والتنبيهات","الجرس وتنبيهات الجوال",[7,"push"]],["الإحصائيات والنسب","الأسرة بالأرقام",[9]],["شاركنا التصحيح","اسم ناقص أو مولود جديد",[10]],["نصائح سريعة","الخط والتثبيت",[11]]];
+  var V=window.JND_GV||'0',D=document,m=D.getElementById('guidem'),tr=D.getElementById('gd-tr'),box=D.getElementById('gd-dots'),vp=D.getElementById('gd-vp'),nav=D.getElementById('gd-nav'),foot=D.getElementById('gd-foot'),kk=D.getElementById('gd-k'),
+      lib=D.getElementById('gdlib'),lb=D.getElementById('gdl-body'),N=4,i=0,TS=[],pst='',f=false,
+      AD=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})},
+      esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})},
+      gf=function(){try{return !!(window.JNDgf&&window.JNDgf())}catch(e){return false}},
+      ls=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+  if(!m||!tr||!lib)return;
+  function tour(){return [
+    [SL[0][0],f?'حيّاكِ الله في منصة أسرة الجنيدلي':'حيّاك الله في منصة أسرة الجنيدلي','شجرة الأسرة ومناسباتها وأخبارها في مكان واحد. أربع صفحات قصيرة و'+(f?'تعرفين':'تعرف')+' كل شي.',[]],
+    [SL[1][0],'الشجرة والبحث',f?'اكتبي الاسم ثم اسم الأب، مثل «فهد عثمان»، ويطلع لكِ بنسبه كامل. واضغطي أي اسم في الشجرة وتطلع لكِ بطاقته.':'اكتب الاسم ثم اسم الأب، مثل «فهد عثمان»، ويطلع لك بنسبه كامل. واضغط أي اسم في الشجرة وتطلع لك بطاقته.',['بحث بالنسب','زر «اسمي»']],
+    [IC_ME,'ملفي وبطاقات الأسرة',f?'«ملفي» بطاقتكِ في الأسرة: نسبكِ وقرابتكِ ومناسبات أقاربكِ. ومنه تسوين بطاقة تهنئة لقريبكِ وتشاركينها.':'«ملفي» بطاقتك في الأسرة: نسبك وقرابتك ومناسبات أقاربك. ومنه تسوي بطاقة تهنئة لقريبك وتشاركها.',[f?'نسبكِ كامل':'نسبك كامل','بطاقات التهنئة']],
+    [IC_BELL,f?'خلّي أخبار الأسرة توصلكِ':'خلّ أخبار الأسرة توصلك',f?'الأخبار والمناسبات ورد الإدارة على طلبكِ، توصلكِ على جوالكِ أول بأول حتى والمنصة مسكّرة.':'الأخبار والمناسبات ورد الإدارة على طلبك، توصلك على جوالك أول بأول حتى والمنصة مسكّرة.',[]]]}
+  var svg=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
+  function build(){f=gf();TS=tour();
+    tr.innerHTML=TS.map(function(x,k){return '<div class="gd-s" aria-hidden="'+(k?'true':'false')+'"><span class="gd-ic">'+svg(x[0])+'</span><h2>'+esc(x[1])+'</h2><p>'+esc(x[2])+'</p>'+(x[3].length?'<div class="gd-chips">'+x[3].map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div>':'')+'</div>'}).join('');
+    box.innerHTML=TS.map(function(x,k){return '<button type="button" data-gd="'+k+'" aria-label="'+esc('الصفحة '+AD(k+1))+'"></button>'}).join('');
+    [].forEach.call(box.querySelectorAll('button'),function(d,j){d.onclick=function(){show(j)}})}
+  function close(){m.classList.remove('open')}
+  function navHTML(){var skip='<button type="button" class="gd-skip" id="gd-skip">'+(f?'تخطَّي الجولة':'تخطَّ الجولة')+'</button>';
+    if(i===N-1){var pa=pst==='off'||pst==='ios';
+      nav.innerHTML='<button type="button" class="gd-prev" id="gd-prev">لاحقاً</button><button type="button" class="gd-next" id="gd-next"'+(pa?' data-cmd="push"':'')+'>'+(pa?(f?'فعّلي التنبيهات':'فعّل التنبيهات'):'ابدأ')+'</button>';
+      foot.innerHTML='<small>'+(f?'وباقي الشرح يطلع لكِ في مكانه وقت ما تحتاجينه':'وباقي الشرح يطلع لك في مكانه وقت ما تحتاجه')+'</small>';
+      D.getElementById('gd-prev').onclick=close;D.getElementById('gd-next').onclick=close;return}
+    nav.innerHTML=(i?'<button type="button" class="gd-prev" id="gd-prev">السابق</button>':'')+'<button type="button" class="gd-next" id="gd-next">التالي</button>';foot.innerHTML=skip;
+    if(i)D.getElementById('gd-prev').onclick=function(){show(i-1)};D.getElementById('gd-next').onclick=function(){show(i+1)};D.getElementById('gd-skip').onclick=close}
   function show(k){i=Math.max(0,Math.min(N-1,k));tr.style.transform='translateX('+(i*100)+'%)';
-    dots.forEach(function(d,j){d.classList.toggle('on',j===i);d.classList.toggle('done',j<i)});pg.style.width=((i+1)/N*100)+'%';
-    cn.textContent=ar(i+1)+' / '+ar(N);pv.disabled=!i;nx.innerHTML=i===N-1?'ابدأ الاستخدام':'التالي '+NXA;m.classList.toggle('last',i===N-1);restart()}
+    [].forEach.call(tr.children,function(s,j){s.setAttribute('aria-hidden',j===i?'false':'true')});
+    [].forEach.call(box.children,function(d,j){d.classList.toggle('on',j===i);d.classList.toggle('done',j<i)});
+    kk.textContent='جولة سريعة · '+AD(i+1)+' من '+AD(N);m.classList.toggle('last',i===N-1);navHTML();
+    if(i===N-1)ls('jnd-pinv','1');   // صفحة التنبيهات تغني عن بطاقة التفعيل المنفصلة
+    var d=box.children[i];if(d){d.classList.add('rs');void d.offsetWidth;d.classList.remove('rs')}}
   function seen(){var a='',v='';try{a=localStorage.getItem('jnd-guide')||'';v=localStorage.getItem('jnd-gv')||''}catch(e){}return v===V?'seen':a?'new':'first'}
-  window.openGuide=function(){var st=seen();show(st==='new'&&firstNew>=0?firstNew:0);m.classList.add('open');try{localStorage.setItem('jnd-guide','1');localStorage.setItem('jnd-gv',V)}catch(e){}
-    var h=document.querySelector('.gd-home');if(h)h.remove()};
-  nx.onclick=function(){if(i===N-1){m.classList.remove('open');return}show(i+1)};pv.onclick=function(){show(i-1)};
-  dots.forEach(function(d,j){d.onclick=function(){show(j)}});
-  box.addEventListener('animationend',function(e){if(e.animationName==='gdFill'&&m.classList.contains('open')&&i<N-1)nx.click()});
+  window.JNDguidePending=function(){return seen()!=='seen'&&!m.classList.contains('open')&&!window.__gdDone};
+  window.openGuide=function(){build();pst='';show(0);m.classList.add('open');window.__gdDone=1;ls('jnd-guide','1');ls('jnd-gv',V);
+    var h=D.querySelector('.gd-home');if(h)h.remove();
+    try{window.JNDPush&&window.JNDPush.status().then(function(s){pst=s;if(i===N-1&&m.classList.contains('open'))navHTML()}).catch(function(){})}catch(e){}
+    setTimeout(function(){var b=D.getElementById('gd-next');try{b&&b.focus({preventScroll:true})}catch(e){}},60)};
+  box.addEventListener('animationend',function(e){if(e.animationName==='gdFill'&&m.classList.contains('open')&&i<N-1)show(i+1)});
   var x0=null;
   vp.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
   vp.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx>0?1:-1));x0=null});
   ['touchstart','mousedown'].forEach(function(t){vp.addEventListener(t,function(){m.classList.add('hold')},{passive:true})});
   ['touchend','touchcancel','mouseup','mouseleave'].forEach(function(t){vp.addEventListener(t,function(){m.classList.remove('hold')},{passive:true})});
-  document.addEventListener('keydown',function(e){if(!m.classList.contains('open'))return;if(e.key==='ArrowLeft')show(i+1);if(e.key==='ArrowRight')show(i-1);if(e.key==='Escape')m.classList.remove('open')});
-  show(0);
-  try{if(seen()==='first')setTimeout(function(){if(document.body.classList.contains('gated'))window.__afterGate=window.openGuide;else window.openGuide()},1600)}catch(e){}
+  D.addEventListener('keydown',function(e){if(!m.classList.contains('open'))return;if(e.key==='ArrowLeft')show(i+1);if(e.key==='ArrowRight')show(i-1)});
+
+  /* المكتبة */
+  var q='';
+  var nrm=function(t){return String(t).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()};
+  var sec=function(k){return typeof k==='string'?EX[k]:SL[k]};
+  var hay=TOP.map(function(t){return nrm(t[0]+' '+t[1]+' '+t[2].map(function(k){var x=sec(k);return x[1]+' '+x[2]+' '+x[3].join(' ')}).join(' '))});
+  function grid(){var w=nrm(q.trim()).split(/\s+/).filter(Boolean),out='';
+    TOP.forEach(function(t,k){if(w.length&&!w.every(function(x){return hay[k].indexOf(x)>=0}))return;
+      out+='<button type="button" class="gdl-t" data-t="'+k+'"><span class="gdl-ic">'+svg(sec(t[2][0])[0])+'</span><b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small></button>'});
+    var g=D.getElementById('gdl-g');g.innerHTML=out||'<p class="gdl-no">'+(f?'ما لقينا موضوع بهالكلمة، جرّبي كلمة ثانية':'ما لقينا موضوع بهالكلمة، جرّب كلمة ثانية')+'</p>';
+    [].forEach.call(g.querySelectorAll('[data-t]'),function(b){b.onclick=function(){topic(+b.dataset.t)}})}
+  function home(){f=gf();D.getElementById('gdl-sub').textContent=f?'اختاري اللي تبين تعرفينه':'اختر اللي تبي تعرفه';
+    lb.innerHTML='<div class="gdl-s"><label for="gdl-q" class="sr">'+(f?'ابحثي في الدليل':'ابحث في الدليل')+'</label><input id="gdl-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+(f?'ابحثي في الدليل':'ابحث في الدليل')+'">'+svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')+'</div>'+
+      '<div class="gdl-g" id="gdl-g"></div><button type="button" class="gdl-re" id="gdl-re">'+svg('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>')+(f?'أعيدي جولة الترحيب':'أعد جولة الترحيب')+'</button>';
+    var inp=D.getElementById('gdl-q');inp.value=q;inp.oninput=function(){q=inp.value;grid()};grid();
+    D.getElementById('gdl-re').onclick=function(){lib.classList.remove('open');window.openGuide()}}
+  function topic(k){var t=TOP[k];
+    lb.innerHTML='<button type="button" class="gdl-bk" id="gdl-bk"><svg class="arw bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>كل المواضيع</button>'+
+      '<div class="gdl-d"><span class="gdl-ic big">'+svg(sec(t[2][0])[0])+'</span><h3>'+esc(t[0])+'</h3></div>'+
+      t[2].map(function(s){var x=sec(s);return '<section class="gdl-sec">'+(t[2].length>1?'<h4>'+esc(x[1])+'</h4>':'')+'<p>'+esc(x[2])+'</p><div class="gd-chips">'+x[3].map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div></section>'}).join('');
+    var bk=D.getElementById('gdl-bk');bk.onclick=home;try{bk.focus({preventScroll:true})}catch(e){}var dl=lib.querySelector('.gdl');if(dl)dl.scrollTop=0}
+  window.openGuideLib=function(){q='';home();lib.classList.add('open');var dl=lib.querySelector('.gdl');if(dl)dl.scrollTop=0};
+
+  function auto(n){if(seen()==='seen'||window.__gdDone||n>40)return;if(D.body.classList.contains('gated')){window.__afterGate=window.openGuide;return}
+    if(D.querySelector('.modal.open')||D.getElementById('coach'))return setTimeout(function(){auto(n+1)},1500);window.openGuide()}
+  try{if(seen()!=='seen')setTimeout(function(){auto(0)},1600)}catch(e){}
 })();
 </script>
 <script>
@@ -7127,6 +7213,177 @@ document.addEventListener('click',function(e){if(e.target.closest('#t-sym'))docu
   function upd() { document.body.classList.toggle('kb-open', mq.matches && isField(document.activeElement)); }
   document.addEventListener('focusin', function () { clearTimeout(t); t = setTimeout(upd, 30); });
   document.addEventListener('focusout', function () { clearTimeout(t); t = setTimeout(upd, 120); });
+})();
+</script>
+<style id="v61-ui">
+/* ===== v61: شريط الكمبيوتر بلغة شريط الجوال ===== */
+.tabs .tb-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .tb-sep,.tabs .tb-more{display:none}
+.tabs [hidden]{display:none!important}
+@media (min-width:861px){
+  .tabs{align-items:center;gap:2px!important;padding:4px!important}
+  .tabs a,.tabs .tb-more{display:inline-flex!important;align-items:center;gap:7px;min-height:44px;padding:0 15px!important;border-radius:999px;font-size:14px;color:rgba(220,235,229,.78)!important;background:none}
+  .tabs a:hover,.tabs .tb-more:hover{color:#fff!important;background:rgba(255,255,255,.1)!important}
+  .tabs a.on,.tabs .tb-more.on{color:#1C4448!important;font-weight:700;background:linear-gradient(135deg,#FFFEFA,#F1E6CC)!important;box-shadow:0 4px 12px rgba(0,0,0,.18)!important}
+  .tabs a.on .tb-ic,.tabs .tb-more.on .tb-ic{stroke:#8E7038;stroke-width:2}
+  .tabs a.on::after{display:none!important}
+  .tabs a:focus-visible,.tabs .tb-more:focus-visible{outline:2px solid #E2C483;outline-offset:2px}
+  .tabs .tb-sep{display:block;width:1px;height:22px;margin:0 6px;background:rgba(255,255,255,.2);flex:none}
+  .tabs .tb-more{border:0;font-family:inherit;cursor:pointer;color:#E2C483!important;font-weight:600}
+  .tabs .tb-more:hover{color:#F1DDA6!important}
+  .tabs .tb-more.on{color:#1C4448!important}
+  /* «المزيد» قائمة منسدلة تحت زرها */
+  #morem.pop{background:transparent;padding:0;display:none}
+  #morem.pop.open{display:block}
+  #morem.pop .st-dlg{position:fixed;top:var(--mt,80px);left:var(--ml,20px);width:var(--mw,380px)!important;max-width:none!important;max-height:min(80vh,calc(100vh - var(--mt,80px) - 16px))!important;overflow:auto;margin:0!important;
+    border-radius:22px!important;box-shadow:0 24px 60px rgba(20,50,53,.28),0 0 0 1px rgba(28,68,72,.08)!important;animation:none!important;transform:none!important;padding-bottom:14px!important}
+  #morem.pop .grab{display:none!important}
+  #morem.pop::before{content:'';position:fixed;top:calc(var(--mt,80px) - 7px);left:calc(var(--nx,40px) - 8px);width:16px;height:16px;border-radius:3px;background:#F4F6F4;transform:rotate(45deg);box-shadow:-1px -1px 0 rgba(28,68,72,.08)}
+}
+@media (min-width:861px) and (max-width:1100px){.tabs a,.tabs .tb-more{padding:0 11px!important;gap:6px;font-size:13.5px}}
+@media (min-width:861px){.tabs.fit a:not(.on) span,.tabs.fit .tb-more:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tabs.fit a:not(.on),.tabs.fit .tb-more:not(.on){padding:0 12px!important}}
+@media (min-width:861px) and (max-width:1180px){   /* تزاحم: الأقسام غير النشطة أيقونة فقط، والاسم يبقى للقارئ الصوتي */
+  .tabs a:not(.on) span,.tabs .tb-more:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tabs a:not(.on),.tabs .tb-more:not(.on){padding:0 12px!important}
+  .tabs .tb-sep{margin:0 3px}
+}
+/* الجهاز اللوحي: الشريط السفلي العائم بعرض محدود في الوسط */
+@media (min-width:700px) and (max-width:860px){.bnav{left:calc(50% - 260px)!important;right:calc(50% - 260px)!important}}
+
+/* ===== v61: جولة الترحيب ===== */
+#guidem .gd-top{padding:18px 20px 6px}
+#guidem .gd-k{border:0;padding:0;font-weight:500;color:#CFE0DA;font-size:12.5px}
+#guidem .gd-x{margin-inline-start:auto;width:44px;height:44px;margin-block:-6px}
+#guidem .gd-dots{margin:8px 20px 0!important}
+#guidem .gd-s{text-align:right;padding:26px 24px 6px}
+#guidem .gd-ic{display:grid;place-items:center;width:76px;height:76px;margin-bottom:22px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(226,196,131,.35)}
+#guidem .gd-ic svg{width:34px;height:34px;fill:none;stroke:#E2C483;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#guidem .gd-s h2{font-size:28px;margin:0 0 10px}
+#guidem .gd-s p{margin:0;max-width:none;min-height:0;font-size:14.5px;line-height:1.95}
+#guidem .gd-chips{justify-content:flex-start}
+#guidem .gd-nav{padding:22px 20px 6px}
+#guidem .gd-nav button{min-height:48px}
+#guidem .gd-prev{flex:0 0 auto;min-width:96px;padding:0 18px}
+#guidem .gd-foot{position:relative;z-index:2;text-align:center;padding:0 20px 16px;min-height:44px}
+#guidem .gd-foot small{display:block;padding-top:8px;font-size:12.5px;color:#CFE0DA}
+#guidem .gd-skip{min-height:44px;padding:0 14px;border:0;background:none;color:#CFE0DA;font:inherit;font-size:13px;cursor:pointer}
+#guidem .gd-skip:hover{color:#fff}
+#guidem button:focus-visible{outline:2px solid #E2C483;outline-offset:2px}
+@media (max-width:420px){#guidem .gd-s{padding:20px 20px 4px}#guidem .gd-s h2{font-size:24px}#guidem .gd-ic{width:64px;height:64px;margin-bottom:16px}#guidem .gd-ic svg{width:30px;height:30px}}
+
+/* ===== v61: الدليل الكامل (مكتبة) ===== */
+.gdl-m{align-items:flex-end!important;padding:0!important}
+.gdl{position:relative;width:min(560px,100%);max-height:88dvh;overflow:auto;background:#FBF8F0;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2);text-align:right}
+.gdl .grab{display:block;width:44px;height:5px;border-radius:3px;background:#DDD3BE;margin:0 auto 10px}
+@media (min-width:861px){.gdl-m{align-items:center!important;padding:16px!important}.gdl{border-radius:26px;max-height:86vh}.gdl .grab{display:none}}
+.gdl-hd{display:flex;align-items:flex-start;gap:12px;margin:4px 0 14px}
+.gdl-hd>div{flex:1;min-width:0}
+.gdl-hd h2{margin:0;font-family:var(--display);font-size:26px;line-height:1.4;color:#1C4448}
+.gdl-hd small{display:block;font-size:13px;color:#7A857F}
+.gdl-x{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid #E8DCC2;background:#fff;font-size:22px;color:#1C4448;cursor:pointer}
+.gdl-s{position:relative;margin-bottom:12px}
+.gdl-s input{width:100%;box-sizing:border-box;height:48px;padding:0 44px 0 14px;border-radius:16px;border:1px solid #E3D8BF;background:#fff;font:inherit;font-size:15px;color:#1C4448}
+.gdl-s input:focus{outline:2px solid #C9A45C;outline-offset:1px}
+.gdl-s svg{position:absolute;right:14px;top:14px;width:20px;height:20px;fill:none;stroke:#7A857F;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.gdl-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gdl-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;padding:14px;border-radius:18px;border:1px solid #EDE3CD;background:#fff;font-family:inherit;text-align:right;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.gdl-t:hover{border-color:#D9C79F;box-shadow:0 6px 16px rgba(167,134,75,.12)}
+.gdl-t:focus-visible,.gdl-re:focus-visible,.gdl-bk:focus-visible,.gdl-x:focus-visible{outline:2px solid #C9A45C;outline-offset:2px}
+.gdl-t b{font-size:15px;color:#1C4448}
+.gdl-t small{font-size:12.5px;color:#7A857F;line-height:1.5}
+.gdl-ic{display:grid;place-items:center;width:40px;height:40px;margin-bottom:6px;border-radius:13px;background:#EEF4F1}
+.gdl-ic svg{width:21px;height:21px;fill:none;stroke:#2D6369;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gdl-ic.big{width:52px;height:52px;border-radius:16px;margin:0}
+.gdl-ic.big svg{width:26px;height:26px}
+.gdl-no{grid-column:1/-1;margin:14px 0;text-align:center;color:#7A857F;font-size:14px}
+.gdl-re{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:14px;border:0;border-radius:16px;background:linear-gradient(135deg,#2D6369,#1C4448);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.gdl-re svg{width:19px;height:19px;fill:none;stroke:#E2C483;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gdl-bk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 14px;border:1px solid #E8DCC2;border-radius:14px;background:#fff;font:inherit;font-size:13.5px;color:#1C4448;cursor:pointer}
+.gdl-bk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gdl-d{display:flex;align-items:center;gap:12px;margin:16px 0 6px}
+.gdl-d h3{margin:0;font-family:var(--display);font-size:24px;color:#1C4448}
+.gdl-sec{margin-top:12px;padding:14px;border-radius:18px;background:#fff;border:1px solid #EDE3CD}
+.gdl-sec h4{margin:0 0 6px;font-size:15px;color:#8E7038}
+.gdl-sec p{margin:0;font-size:14.5px;line-height:1.95;color:#2E3B39}
+.gdl-sec .gd-chips{justify-content:flex-start;margin-top:10px}
+.gdl-sec .gd-chips span{color:#6E5527;background:#F7F1E3;border-color:#E6D6AF}
+
+/* ===== v61: التلميحات في مكانها ===== */
+.co{position:fixed;inset:0;z-index:85;pointer-events:none}
+.co-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(12,30,33,.62);transition:left .2s,top .2s,width .2s,height .2s}
+.co-hole::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid #E2C483;animation:coPulse 1.8s ease-out infinite}
+@keyframes coPulse{0%{box-shadow:0 0 0 0 rgba(226,196,131,.6)}70%,100%{box-shadow:0 0 0 12px rgba(226,196,131,0)}}
+.co-card{position:fixed;pointer-events:auto;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:14px 16px 2px;border-radius:18px;background:#fff;color:#1C4448;text-align:right;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.co-card p{margin:0;font-size:15px;font-weight:700;line-height:1.6}
+.co-ar{position:absolute;width:16px;height:16px;border-radius:3px;background:#fff;transform:rotate(45deg)}
+.co-card.dn .co-ar{top:-7px}
+.co-card.up .co-ar{bottom:-7px}
+.co-f{display:flex;align-items:center;gap:12px}
+.co-dots{display:flex;gap:4px}
+.co-dots i{width:6px;height:6px;border-radius:3px;background:#E5DCC8}
+.co-dots i.on{width:18px;background:#C9A45C}
+.co-skip{min-width:44px;min-height:44px;margin-inline-start:auto;padding:0 4px;border:0;background:none;color:#7A857F;font:inherit;font-size:13px;cursor:pointer}
+.co-skip:focus-visible{outline:2px solid #C9A45C;outline-offset:-4px;border-radius:10px}
+.toast .co-ok{width:16px;height:16px;margin-inline-end:6px;vertical-align:-3px;fill:none;stroke:#5FCB8F;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.co-hole{transition:none}.co-hole::after{animation:none}}
+</style>
+<script>
+/* v61: محرك التلميحات في مكانها: JNDCoach.show(key, [{el, x}], {gf}) . خطوة واحدة في كل مرة، وتلميح واحد في نفس الوقت */
+(function(){
+  var D=document,cur=null,eat=0,iv=0,
+      esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  function seen(k){try{return !!localStorage.getItem(k)}catch(e){return true}}
+  function mark(k){try{localStorage.setItem(k,'1')}catch(e){}}
+  function res(s){try{return typeof s.el==='function'?s.el():typeof s.el==='string'?D.querySelector(s.el):s.el}catch(e){return null}}
+  function inView(r){return r.width>=4&&r.height>=4&&r.left>=2&&r.top>=2&&r.right<=innerWidth-2&&r.bottom<=innerHeight-2}
+  function vis(el){if(!el||!el.isConnected)return false;var r=el.getBoundingClientRect();if(!inView(r))return false;
+    var h=D.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===el||el.contains(h))}
+  function blocked(){return !!D.querySelector('.modal.open')||D.body.classList.contains('gated')}
+  function ui(){var s=cur.steps[cur.i],n=cur.steps.length,root=D.createElement('div');root.className='co';root.id='coach';
+    root.innerHTML='<div class="co-hole"></div><div class="co-card" role="status" aria-live="polite"><i class="co-ar"></i><p>'+esc(s.x)+'</p><div class="co-f">'+
+      (n>1?'<span class="co-dots" aria-hidden="true">'+cur.steps.map(function(x,j){return '<i'+(j===cur.i?' class="on"':'')+'></i>'}).join('')+'</span>':'')+
+      '<button type="button" class="co-skip">'+(cur.o.gf?'تخطَّي':'تخطَّ')+'</button></div></div>';
+    D.body.appendChild(root);cur.root=root;cur.card=root.querySelector('.co-card');
+    root.querySelector('.co-skip').onclick=function(){end()};place()}
+  function place(){if(!cur||!cur.root)return;var el=cur.el;if(!el.isConnected){end();return}
+    var r=el.getBoundingClientRect();if(!inView(r)){end();return}
+    var p=6,hole=cur.root.firstChild,c=cur.card,W=innerWidth,H=innerHeight;
+    hole.style.cssText='left:'+(r.left-p)+'px;top:'+(r.top-p)+'px;width:'+(r.width+2*p)+'px;height:'+(r.height+2*p)+'px;border-radius:'+Math.min((r.height+2*p)/2,22)+'px';
+    var cw=c.offsetWidth,ch=c.offsetHeight,cx=r.left+r.width/2,l=Math.max(12,Math.min(W-12-cw,cx-cw/2)),
+        dn=(H-r.bottom-p)>=ch+20||(H-r.bottom)>r.top,t=dn?r.bottom+p+12:r.top-p-12-ch;
+    c.style.left=Math.round(l)+'px';c.style.top=Math.round(Math.max(8,Math.min(H-ch-8,t)))+'px';c.className='co-card '+(dn?'dn':'up');
+    c.firstChild.style.left=Math.round(Math.max(14,Math.min(cw-30,cx-l-8)))+'px'}
+  function un(){if(cur&&cur.root){cur.root.remove();cur.root=null}}
+  function bind(on){var f=on?'addEventListener':'removeEventListener';
+    ['pointerdown','click'].forEach(function(t){window[f](t,onPtr,true)});
+    window[f]('keydown',onKey,true);window[f]('resize',place);window[f]('scroll',place,true);
+    clearInterval(iv);if(on)iv=setInterval(place,250)}
+  function end(){if(!cur)return;mark(cur.key);un();clearTimeout(cur.t);cur=null;bind(false)}
+  function step(k){cur.i=k;cur.el=res(cur.steps[k]);ui()}
+  function next(n){if(!cur)return;var k=cur.i+1,el=res(cur.steps[k]);
+    if(!blocked()&&vis(el)){step(k);return}
+    if(n>40){end();return}cur.t=setTimeout(function(){next(n+1)},700)}
+  function hit(){var last=cur.i>=cur.steps.length-1,gf=cur.o.gf;mark(cur.key);un();
+    if(!last){cur.wait=1;cur.t=setTimeout(function(){cur&&(cur.wait=0,next(0))},1100);return}
+    end();setTimeout(function(){var t=D.getElementById('toast');if(!t)return;
+      t.innerHTML='<svg class="co-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+esc(gf?'كذا بالضبط، أحسنتِ':'كذا بالضبط، أحسنت');
+      t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2000)},350)}
+  function onPtr(e){
+    if(!cur||cur.wait||!cur.root)return;var t=e.target;if(cur.card.contains(t))return;
+    if(e.type==='click'){if(e.detail===0&&cur.el.contains(t))hit();return}
+    var r=cur.el.getBoundingClientRect(),x=e.clientX,y=e.clientY,p=8;
+    if(x>=r.left-p&&x<=r.right+p&&y>=r.top-p&&y<=r.bottom+p){hit();return}
+    e.preventDefault();e.stopPropagation();eat=Date.now();end()}
+  /* الضغطة اللي قفلت التلميح من خارجه ما توصل للصفحة (تبقى مسجّلة دايماً لأن التلميح ينقفل قبل ما يجي click) */
+  ['mousedown','touchstart','click'].forEach(function(t){window.addEventListener(t,function(e){if(!eat)return;if(Date.now()-eat>800){eat=0;return}
+    e.stopPropagation();if(t!=='touchstart')e.preventDefault();if(t==='click')eat=0},{capture:true,passive:false})});
+  function onKey(e){if(e.key==='Escape'&&cur&&cur.root){e.preventDefault();e.stopImmediatePropagation();end()}}
+  window.JNDCoach={
+    seen:seen,open:function(){return !!cur},
+    show:function(key,steps,o){if(cur||seen(key)||blocked())return false;steps=(steps||[]).filter(Boolean);if(!steps.length)return false;
+      var el=res(steps[0]);if(!vis(el))return false;cur={key:key,steps:steps,o:o||{},i:0,el:el};bind(true);ui();return true},
+    close:function(key){if(cur&&(!key||cur.key===key))end()}
+  };
 })();
 </script>
 </body>

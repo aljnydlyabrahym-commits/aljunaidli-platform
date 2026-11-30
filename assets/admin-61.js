@@ -1,4 +1,4 @@
-/* منصة أسرة الجنيدلي — أدوات المشرف (الإصدار 58)
+/* منصة أسرة الجنيدلي — أدوات المشرف (الإصدار 61)
    يتحمّل من index.html بعد دخول المشرف فقط (admLoad)، والزائر ما يحمّله أبد.
    الكود منقول كما هو من index.html، والدوال المشتركة توصل له من J (نفس الكائنات، مو نسخ). */
 window.JNDAdmin = function (J) {
@@ -444,7 +444,7 @@ window.JNDAdmin = function (J) {
     d.onclick = e => { if (e.target === d) close(); };
     setTimeout(() => { const b = $('[data-hs][aria-pressed="true"]', d); try { b && b.focus({ preventScroll: true }); } catch (e) { } }, 30);
   }
-  function adBindAll() { phBind(); grBind(); bindSup(); adBind(); momAdBind(); }
+  function adBindAll() { phBind(); grBind(); bindSup(); adBind(); momAdBind(); pnBind(); }
   function adToggle(k, force) {
     const hd = $(`#admin [data-fold="${k}"]`), bd = $('#ad-b-' + k); if (!hd || !bd) return;
     const y0 = hd.getBoundingClientRect().top, open = force === true || AD.sec !== k;
@@ -607,6 +607,7 @@ window.JNDAdmin = function (J) {
     const t = e.target, at = s => t.closest(s);
     let b;
     if ((b = at('[data-adt]'))) { adTab(b.dataset.adt); return; }
+    if ((b = at('[data-pn]'))) { pnClick(b); return; }
     if ((b = at('[data-fold]'))) { adToggle(b.dataset.fold); return; }
     if ((b = at('[data-adq]'))) { const k = b.dataset.adq; if (k === 'person') openAdd(null); else if (k === 'event') openEvent(null); else if (k === 'news') openNewsEd(); return; }
     if ((b = at('[data-ib]'))) { AD.ib = AD.ib === b.dataset.ib ? '' : b.dataset.ib; adInbox(dupScan()); return; }
@@ -728,6 +729,226 @@ window.JNDAdmin = function (J) {
     if (k === 'fx' && o) { const f = hlFix(); f[o.fp] = o.last; try { localStorage.setItem('jnd-errfix', JSON.stringify(f)); } catch (e) { } toast('انخفت، وترجع لو تكررت'); hlPaint(); return; }
     if (k === 'un') { try { localStorage.removeItem('jnd-errfix'); } catch (e) { } hlPaint(); }
   }
+  /* ── v61: الإشعارات. الأرقام والإعدادات والسجل من الخادم junaidli-push (للمشرف فقط بتوكن الدخول)، والإشعار المخصص ينزل أيضاً في جرس المنصة كخبر ── */
+  // الصياغات كلها هنا في مكان واحد عشان المراجعة اللغوية. {…} تتعبّى تلقائياً. bf = صيغة المؤنث
+  const PN_TXT = {
+    rem: { chip: 'تذكير بمناسبة', t: 'تذكير: {المناسبة}', b: '{اليوم} {الوقت} في {المكان}. حضوركم يسعدنا.', kind: 'إعلان' },
+    ann: { chip: 'إعلان مهم', t: 'إعلان من أسرة الجنيدلي', b: '{النص}', kind: 'إعلان' },
+    con: { chip: 'تعزية', t: 'تعزية', b: 'انتقل إلى رحمة الله {الاسم}. إنا لله وإنا إليه راجعون. نسأل الله أن يغفر له ويرحمه.', bf: 'انتقلت إلى رحمة الله {الاسم}. إنا لله وإنا إليه راجعون. نسأل الله أن يغفر لها ويرحمها.', kind: 'تعزية' },
+    cng: { chip: 'تهنئة', t: 'تهنئة', b: 'نبارك لـ{الاسم} {المناسبة}، جعلها الله مباركة.', kind: 'تهنئة' },
+    sick: { chip: 'دعاء لمريض', t: 'دعواتكم', b: '{الاسم} في المستشفى، نسأل الله له الشفاء العاجل. لا بأس طهور إن شاء الله.', bf: '{الاسم} في المستشفى، نسأل الله لها الشفاء العاجل. لا بأس طهور إن شاء الله.', kind: 'خبر' }
+  };
+  const PN_KINDS = [['news', 'news', 'الأخبار', 'أول ما تنشر خبر'], ['moment', 'mom', 'لحظات الأسرة', 'أول ما تنشر لحظة'], ['event', 'cal', 'تذكير المناسبات', 'للجميع، حسب الوقت تحت'],
+    ['decision', 'check', 'ردّك على الطلبات', 'لصاحب الطلب بس'], ['inbox', 'bell', 'طلب جديد يوصلني', 'لك أنت بس']];
+  const PN_H = [[5, '٨ الصبح'], [9, '١٢ الظهر'], [13, '٤ العصر']], PN_W = [['t', 'قبلها بيوم'], ['d', 'يومها'], ['b', 'الاثنين']];
+  const PN_SRC = { me: ['منك', 'pen'], rem: ['تذكير تلقائي', 'cal'], news: ['خبر', 'news'], mom: ['لحظة', 'mom'], dec: ['ردّ على طلب', 'check'] };
+  const PN_DEV = ['جهاز واحد', 'جهازين', 'أجهزة', 'جهازاً'], PN_TMAX = 60, PN_BMAX = 160;
+  const pi = p => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
+  const PI = { phone: pi('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'), send: pi('<path d="M21 3L10 14"/><path d="M21 3l-6.5 18-3.5-7-7-3.5z"/>'),
+    sl: pi('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), ok: pi('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), list: pi('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>') };
+  const PN = { d: null, at: 0, busy: false, err: '', tp: 'rem', p: { name: '', occ: '', txt: '', f: false }, ed: null, extra: null, ph: true, bl: true, conf: false, sending: '', msg: '', bad: false };
+  const pnAPI = () => (window.JNDPush ? JNDPush.API : 'https://junaidli-push.aljunaidli.workers.dev');
+  async function pnReq(path, body) {
+    const t = window.JNDCloud && JNDCloud.idTok ? await JNDCloud.idTok() : null; if (!t) throw new Error('nologin');
+    const r = await fetch(pnAPI() + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(body) } : { headers: { Authorization: 'Bearer ' + t }, cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status)); return r.json();
+  }
+  async function pnLoad(force) {
+    if (PN.busy || (!force && PN.d && Date.now() - PN.at < 60e3)) return;
+    PN.busy = true; PN.err = '';
+    try { const j = await pnReq('/admin/push'); if (!j || !Array.isArray(j.log) || !j.cfg || !j.cfg.on) throw new Error('bad'); PN.d = j; PN.at = Date.now(); }
+    catch (e) { PN.err = String(e && e.message) === 'nologin' ? 'سجّل دخول المشرف عشان تشوف الإشعارات' : 'ما قدرت أوصل لخادم الإشعارات'; }
+    PN.busy = false; if (S.view === 'admin' && AD.tab === 'push') pnPaint();
+  }
+  const pnFill = (s, v) => s.replace(/\{([^}]+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
+  function pnTime(t) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return '';
+    let h = +m[1]; const mm = m[2], p = h < 5 ? 'فجراً' : h < 12 ? 'صباحاً' : h < 15 ? 'ظهراً' : h < 18 ? 'عصراً' : 'مساءً';
+    h = h % 12 || 12; return 'الساعة ' + ar(h + (mm !== '00' ? ':' + mm : '')) + ' ' + p;
+  }
+  const pnEv = () => (upcoming() || [])[0] || null;
+  function pnDraft() {
+    const T = PN_TXT[PN.tp], p = PN.p; let t = '', b = '', miss = '';
+    if (PN.tp === 'rem') {
+      const e = pnEv(); if (!e && !PN.ed) return { t: '', b: '', miss: 'ما فيه مناسبة قادمة في «المناسبات»' };
+      if (e) { const d = daysTo(e.date), day = d === 0 ? 'اليوم' : d === 1 ? 'غداً' : (sd(() => wday(e.date)) || ''), tm = pnTime(e.time);
+        let bt = T.b; if (!e.venue) bt = bt.replace(' في {المكان}', ''); if (!tm) bt = bt.replace(' {الوقت}', ''); if (!day) bt = bt.replace('{اليوم} ', '');
+        t = pnFill(T.t, { 'المناسبة': String(evTitle(e) || '').replace(/\s+/g, ' ').trim() }); b = pnFill(bt, { 'اليوم': day, 'الوقت': tm, 'المكان': String(e.venue || '').trim() }); }
+    } else {
+      const nm = p.name.trim(), oc = p.occ.trim(), tx = p.txt.trim();
+      if (PN.tp === 'ann' && !tx) miss = 'اكتب نص الإعلان';
+      if (['con', 'sick', 'cng'].includes(PN.tp) && !nm) miss = 'اكتب الاسم';
+      if (PN.tp === 'cng' && !miss && !oc) miss = 'اكتب المناسبة';
+      t = T.t; b = pnFill(p.f && T.bf ? T.bf : T.b, { 'الاسم': nm || '…', 'المناسبة': oc || '…', 'النص': tx || '…' });
+    }
+    if (PN.ed) { t = PN.ed.t; b = PN.ed.b; miss = !t.trim() ? 'اكتب العنوان' : !b.trim() ? 'اكتب النص' : ''; }
+    if (PN.extra && PN.extra.trim()) b = b.trim() + ' ' + PN.extra.trim();
+    t = t.replace(/\s+/g, ' ').trim(); b = b.replace(/\s+/g, ' ').trim();
+    if (!miss && t.length > PN_TMAX) miss = 'العنوان أطول من ' + ar(PN_TMAX) + ' حرف';
+    if (!miss && b.length > PN_BMAX) miss = 'النص أطول من ' + ar(PN_BMAX) + ' حرف';
+    return { t, b, miss };
+  }
+  const pnWhen = at => { const d = new Date(at), day = sd(() => nDate(ymd(d))) || '', tm = sd(() => d.toLocaleTimeString('ar-SA', { hour: 'numeric', minute: '2-digit' })) || ''; return [day, tm].filter(Boolean).join(' · '); };
+  function pnTopHtml() {
+    const D = PN.d, c = D && D.cfg, L = D && D.last;
+    const tile = (v, t) => `<div><dd>${v}</dd><dt>${t}</dt></div>`;
+    const stats = `<dl class="pn-st" aria-label="أرقام الإشعارات" aria-busy="${!D}">${tile(D ? esc(ar(D.devices)) : '…', 'جهاز مفعّل')}${tile(D ? (L ? esc(ar(L.ok)) : '—') : '…', 'وصلهم آخر إشعار')}${tile(D ? '+' + esc(ar(D.fresh)) : '…', 'هذا الأسبوع')}</dl>`;
+    if (!D) return stats + (PN.err ? `<p class="hl-msg">${sv('alert')}${esc(PN.err)} <button type="button" class="hl-retry" data-pn="re">جرّب مرة ثانية</button></p>` : `<p class="hl-msg hl-ld"><i></i>نجيب أرقام الإشعارات…</p>`);
+    const kinds = `<section class="atl pn-sec"><div class="atl-h"><span class="atl-ic">${PI.sl}</span><span><b>وش يوصل للأسرة</b><small>أي نوع توقفه ما يرسل إشعار لين ترجّعه</small></span></div>
+      <ul class="pn-ks">${PN_KINDS.map(([k, ic, t, s]) => `<li><label class="pn-k"><span class="pn-ki">${sv(ic)}</span><span class="pn-kt"><b>${t}</b><small>${s}</small></span><input type="checkbox" role="switch" data-pnk="${k}"${c.on[k] ? ' checked' : ''}><i class="pn-sw" aria-hidden="true"></i></label></li>`).join('')}</ul></section>`;
+    const hn = (PN_H.find(x => x[0] === c.hour) || PN_H[0])[1];
+    const seg = (key, arr, cur, lbl) => `<div class="pn-seg" role="group" aria-label="${lbl}">${arr.map(([v, t]) => `<button type="button" data-pn="${key}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    const rem = `<section class="atl pn-sec${c.on.event ? '' : ' pn-dim'}"><div class="atl-h"><span class="atl-ic">${sv('clock')}</span><span><b>تذكير المناسبات</b><small>${c.on.event ? 'بتوقيت السعودية' : 'موقوف من «وش يوصل للأسرة»'}</small></span><span class="pn-now">الحين: ${hn}</span></div>
+      <p class="pn-lb">الوقت</p>${seg('hr', PN_H, c.hour, 'وقت التذكير')}<p class="pn-lb">متى يوصل</p>${seg('wh', PN_W, c.when, 'متى يوصل التذكير')}</section>`;
+    return stats + kinds + rem;
+  }
+  function pnLogHtml() {
+    const D = PN.d; if (!D) return '';
+    const L = D.log || [];
+    const rows = L.length ? `<ol class="pn-lg">${L.slice(0, 60).map(x => { const s = PN_SRC[x.s] || PN_SRC.me, n = Math.max(0, x.n | 0), ok = Math.min(n, Math.max(0, x.ok | 0)), pc = n ? Math.round(ok / n * 100) : 0;
+      const res = n === 1 ? (ok ? 'وصل' : 'ما وصل') : n ? `${ar(ok)} من ${ar(n)}` : 'ما فيه أجهزة';
+      return `<li><span class="pn-li ${esc(x.s)}">${sv(s[1])}</span><div class="pn-lt"><div class="pn-lr"><b>${esc(x.t || '')}</b><span class="pn-res">${esc(res)}</span></div><small>${esc(s[0])} · ${esc(pnWhen(x.at))}</small><div class="pn-bar" aria-hidden="true"><i style="width:${pc}%"></i></div></div></li>`; }).join('')}</ol>`
+      : `<p class="pn-empty">ما انرسل أي إشعار خلال آخر ٣٠ يوم.</p>`;
+    return `<section class="atl pn-sec"><div class="atl-h"><span class="atl-ic">${PI.list}</span><span><b>آخر الإشعارات</b><small>آخر ٣٠ يوم</small></span></div>${rows}</section>`;
+  }
+  function pnCmpHtml() {
+    const T = PN_TXT[PN.tp], d = pnDraft(), p = PN.p, dv = PN.d ? PN.d.devices : null;
+    const chips = `<div class="pn-chips" role="group" aria-label="اختر صياغة جاهزة">${Object.keys(PN_TXT).map(k => `<button type="button" data-pn="tp" data-v="${k}" aria-pressed="${PN.tp === k}">${PN_TXT[k].chip}</button>`).join('')}</div>`;
+    const fld = (id, lbl, v, ph, max) => `<label class="pn-f" for="${id}">${lbl}</label><input id="${id}" class="pn-in" value="${esc(v)}" placeholder="${ph}" maxlength="${max}" autocomplete="off">`;
+    const g = `<div class="pn-seg sm" role="group" aria-label="الصيغة">${[[false, 'رجل'], [true, 'امرأة']].map(([v, t]) => `<button type="button" data-pn="g" data-v="${v ? 1 : 0}" aria-pressed="${p.f === v}">${t}</button>`).join('')}</div>`;
+    let prm = '';
+    if (!PN.ed) {
+      if (PN.tp === 'ann') prm = `<label class="pn-f" for="pn-txt">نص الإعلان</label><textarea id="pn-txt" class="pn-in" rows="3" maxlength="${PN_BMAX}" placeholder="اكتب الإعلان باختصار">${esc(p.txt)}</textarea>`;
+      if (PN.tp === 'con' || PN.tp === 'sick') prm = fld('pn-name', PN.tp === 'con' ? 'اسم المتوفى' : 'اسم المريض', p.name, 'الاسم الكامل', 50) + g;
+      if (PN.tp === 'cng') prm = fld('pn-name', 'اسم المهنّأ', p.name, 'مثال: عبدالله بن محمد', 50) + fld('pn-occ', 'المناسبة', p.occ, 'مثال: بمناسبة تخرجه', 50);
+    }
+    const box = PN.ed ? `<div class="pn-ed"><label class="pn-f" for="pn-et">العنوان</label><input id="pn-et" class="pn-in" value="${esc(PN.ed.t)}" maxlength="${PN_TMAX}" autocomplete="off">
+        <label class="pn-f" for="pn-eb">النص</label><textarea id="pn-eb" class="pn-in" rows="3" maxlength="${PN_BMAX}">${esc(PN.ed.b)}</textarea></div>`
+      : `<div class="pn-box" id="pn-box">${pnBoxIn(d)}</div>`;
+    const ex = PN.extra != null ? `<label class="pn-f" for="pn-ex">سطر إضافي</label><input id="pn-ex" class="pn-in" value="${esc(PN.extra)}" maxlength="${PN_BMAX}" placeholder="مثال: والعزاء في بيت العائلة" autocomplete="off">` : '';
+    const ck = (k, ic, t, s, on) => `<label class="pn-ch"><input type="checkbox" data-pnc="${k}"${on ? ' checked' : ''}><span>${ic}<b>${t}</b><small>${s}</small></span></label>`;
+    const busy = PN.sending, can = !d.miss && d.t && (PN.ph || PN.bl);
+    const acts = PN.conf ? `<div class="pn-conf" role="group" aria-label="تأكيد الإرسال"><p>${PN.ph ? `يوصل ${dv != null ? 'لـ' + esc(nCount(dv, PN_DEV)) : 'لكل الأجهزة المفعّلة'}${PN.bl ? ' وفي جرس المنصة' : ''}` : 'ينزل في جرس المنصة للكل'}. متأكد؟</p>
+        <div class="adrow2"><button type="button" class="abtn pri pn-go" data-pn="go"${busy ? ' disabled' : ''}>${busy === 'all' ? 'نرسل…' : 'نعم، أرسل'}</button><button type="button" class="abtn line" data-pn="no"${busy ? ' disabled' : ''}>إلغاء</button></div></div>`
+      : `<div class="adrow2"><button type="button" class="abtn pri pn-go" data-pn="all"${can && !busy ? '' : ' disabled'}>${PI.send}أرسل للأسرة</button><button type="button" class="abtn line" data-pn="me"${!d.miss && d.t && !busy ? '' : ' disabled'}>${PI.phone}${busy === 'me' ? 'نرسل…' : 'جرّبه عليّ'}</button></div>`;
+    return `<div class="atl-h"><span class="atl-ic gold">${sv('pen')}</span><span><b>إشعار من عندك</b><small>صياغة جاهزة، وتقدر تعدّلها أو تضيف لها</small></span></div>
+      <p class="pn-lb">اختر صياغة جاهزة</p>${chips}${prm}${box}${ex}
+      <p class="pn-cnt" id="pn-cnt">${pnCnt(d)}</p>
+      <div class="adrow2"><button type="button" class="abtn soft" data-pn="ed">${sv('pen')}${PN.ed ? 'رجّع الصياغة المعتمدة' : 'عدّل الصياغة'}</button><button type="button" class="abtn soft" data-pn="ex"${PN.extra != null ? ' disabled' : ''}>${sv('plus')}أضف سطر</button></div>
+      <p class="pn-lb">يوصل لكل الأسرة في مكانين مع بعض</p>
+      <div class="pn-chs">${ck('ph', PI.phone, 'شاشة الجوال', 'حتى وهو مقفل', PN.ph)}${ck('bl', sv('bell'), 'جرس المنصة', 'يلقاه أول ما يفتح', PN.bl)}</div>
+      ${acts}<p class="pn-msg${PN.bad ? ' bad' : ''}" id="pn-msg" role="status">${esc(PN.msg)}</p>`;
+  }
+  function pnBoxIn(d) {
+    return `<p class="pn-ok">${PI.ok}صياغة معتمدة لغوياً</p>${d.t ? `<b>${esc(d.t)}</b>` : ''}<p>${esc(d.b || d.miss)}</p>${PN.tp === 'rem' && d.t ? '<small>عبّأنا المناسبة والوقت والمكان تلقائياً من «المناسبات»</small>' : ''}`;
+  }
+  function pnCnt(d) {
+    const tl = d.t.length, bl = d.b.length, w = (n, m) => `<span class="${n > m ? 'over' : ''}">${ar(n)} / ${ar(m)}</span>`;
+    return `العنوان ${w(tl, PN_TMAX)} · النص ${w(bl, PN_BMAX)}${d.miss ? ` · <em>${esc(d.miss)}</em>` : ''}`;
+  }
+  function adPushTab() {
+    return `<div class="adp-h"><h2>الإشعارات</h2><small>الأرقام، ووش يوصل، وإشعار من عندك</small></div>
+      <div id="pn-top" aria-live="polite">${pnTopHtml()}</div>
+      <section class="atl pn-sec pn-c" id="pn-cmp">${pnCmpHtml()}</section>
+      <div id="pn-log">${pnLogHtml()}</div>`;
+  }
+  function pnPaint() { const a = $('#pn-top'), b = $('#pn-log'); if (a) a.innerHTML = pnTopHtml(); if (b) b.innerHTML = pnLogHtml(); }
+  function pnCmpPaint() {
+    const c = $('#pn-cmp'); if (!c) return; const ae = document.activeElement, id = ae && c.contains(ae) ? ae.id || (ae.dataset.pn ? '[data-pn="' + ae.dataset.pn + '"]' + (ae.dataset.v != null ? '[data-v="' + ae.dataset.v + '"]' : '') : '') : '';
+    c.innerHTML = pnCmpHtml();
+    if (id) { const x = id[0] === '[' ? c.querySelector(id) : document.getElementById(id); if (x && !x.disabled) x.focus({ preventScroll: true }); }
+  }
+  // الكتابة تحدّث المعاينة والعدّاد والأزرار بس، عشان المؤشر ما يتحرك
+  function pnLive() {
+    const d = pnDraft(), bx = $('#pn-box'), cn = $('#pn-cnt'); if (bx) bx.innerHTML = pnBoxIn(d); if (cn) cn.innerHTML = pnCnt(d);
+    const ok = !d.miss && d.t, a = $('#pn-cmp [data-pn="all"]'), m = $('#pn-cmp [data-pn="me"]');
+    if (a) a.disabled = !(ok && (PN.ph || PN.bl)) || !!PN.sending; if (m) m.disabled = !ok || !!PN.sending;
+  }
+  async function pnCfg(patch) {
+    if (!PN.d) return; const old = PN.d.cfg;
+    PN.d.cfg = { on: Object.assign({}, old.on, patch.on || {}), hour: patch.hour != null ? patch.hour : old.hour, when: patch.when || old.when }; pnPaint();
+    try { const j = await pnReq('/admin/push/cfg', patch); if (!j || !j.cfg) throw new Error('bad'); PN.d.cfg = j.cfg; logIt('الإشعارات', 'تعديل إعدادات الإشعارات'); toast('انحفظ'); }
+    catch (e) { PN.d.cfg = old; toast('ما انحفظ، جرّب مرة ثانية'); }
+    pnPaint();
+  }
+  // الإشعار المخصص ينزل في الجرس كخبر (نفس مسار نشر الخبر بالضبط)، فيوصل للكل حتى اللي ما فعّل التنبيهات
+  async function pnBell(d) {
+    const n = { id: 'n' + Date.now(), title: d.t, body: d.b, kind: PN_TXT[PN.tp].kind, pinned: false, date: new Date().toISOString(), images: [] };
+    if (S.cfg.saveNews) { const r = await S.cfg.saveNews(n, [], false); if (r) Object.assign(n, r); }
+    const old = (S.news || []).slice(); S.news = old.concat(n);
+    try { saveNews(); } catch (x) { S.news = old; throw x; }
+    logIt('إضافة خبر', n.title); sd(bellBadge);
+  }
+  async function pnSend(test) {
+    const d = pnDraft(); if (d.miss || !d.t || PN.sending) return;
+    PN.sending = test ? 'me' : 'all'; PN.msg = ''; PN.bad = false; pnCmpPaint();
+    const url = PN.tp === 'rem' ? './#events' : (test || PN.bl) ? './#news' : './';
+    let bell = false;
+    try {
+      if (test) {
+        const r = await pnReq('/notify', { kind: 'custom', title: d.t, body: d.b, url, to: 'me' });
+        if (!r.total) { PN.bad = true; PN.msg = 'ما لقينا جهاز مشرف مفعّل. فعّل التنبيهات من «المزيد» وأنت داخل كمشرف، وبعدها جرّب.'; }
+        else if (r.ok) PN.msg = 'انرسل لـ' + nCount(r.ok, PN_DEV) + ' من أجهزتك. شف جوالك.';
+        else { PN.bad = true; PN.msg = 'ما وصل لأجهزتك، جرّب مرة ثانية.'; }
+      } else {
+        if (PN.bl) { await pnBell(d); bell = true; }
+        if (PN.ph) { const r = await pnReq('/notify', { kind: 'custom', title: d.t, body: d.b, url, to: 'all' });
+          PN.msg = (r.total ? `وصل لـ${ar(r.ok | 0)} من ${ar(r.total)} ${r.total > 10 ? 'جهازاً' : r.total > 2 ? 'أجهزة' : r.total === 2 ? 'جهازين' : 'جهاز'}` : 'ما فيه أجهزة مفعّلة للحين') + (bell ? '، ونزل في جرس المنصة.' : '.'); }
+        else PN.msg = 'نزل في جرس المنصة للكل.';
+        logIt('الإشعارات', 'إشعار للأسرة: ' + d.t);
+        PN.ed = null; PN.extra = null; PN.p = { name: '', occ: '', txt: '', f: false }; PN.conf = false;
+        PN.sending = ''; pnLoad(true);
+      }
+    } catch (e) {
+      PN.bad = true; PN.msg = bell ? 'نزل في جرس المنصة، بس إشعار الجوال ما انرسل. تأكد من النت.' : 'ما انرسل، تأكد من النت وجرّب مرة ثانية.';
+      if (bell) { PN.conf = false; PN.ed = null; PN.extra = null; }
+    }
+    PN.sending = ''; pnCmpPaint();
+  }
+  function pnClick(b) {
+    const k = b.dataset.pn, v = b.dataset.v;
+    if (k === 're') { pnLoad(true); pnPaint(); return; }
+    if (k === 'hr') { const h = +v; if (PN.d && PN.d.cfg.hour !== h) pnCfg({ hour: h }); return; }
+    if (k === 'wh') { if (PN.d && PN.d.cfg.when !== v) pnCfg({ when: v }); return; }
+    if (k === 'tp') { if (PN.tp !== v && PN_TXT[v]) { PN.tp = v; PN.ed = null; PN.conf = false; PN.msg = ''; } pnCmpPaint(); return; }
+    if (k === 'g') { PN.p.f = v === '1'; pnCmpPaint(); return; }
+    if (k === 'ed') { if (PN.ed) PN.ed = null; else { const d = pnDraft(), T = PN_TXT[PN.tp]; PN.ed = { t: d.t || T.t, b: d.b.replace(/…/g, '').trim() }; if (PN.extra) { PN.ed.b = d.b; PN.extra = null; } } PN.conf = false; pnCmpPaint(); const x = $('#pn-eb'); if (x) x.focus(); return; }
+    if (k === 'ex') { PN.extra = ''; pnCmpPaint(); const x = $('#pn-ex'); if (x) x.focus(); return; }
+    if (k === 'me') { pnSend(true); return; }
+    if (k === 'all') { if (!b.disabled) { PN.conf = true; PN.msg = ''; pnCmpPaint(); const x = $('#pn-cmp [data-pn="go"]'); if (x) x.focus(); } return; }
+    if (k === 'no') { PN.conf = false; pnCmpPaint(); return; }
+    if (k === 'go') { pnSend(false); }
+  }
+  function pnBind() {
+    const p = $('#adp-push'); if (!p) return;
+    p.oninput = e => { const t = e.target, v = t.value;
+      if (t.id === 'pn-name') PN.p.name = v; else if (t.id === 'pn-occ') PN.p.occ = v; else if (t.id === 'pn-txt') PN.p.txt = v;
+      else if (t.id === 'pn-et' && PN.ed) PN.ed.t = v; else if (t.id === 'pn-eb' && PN.ed) PN.ed.b = v; else if (t.id === 'pn-ex') PN.extra = v; else return;
+      if (PN.conf) { PN.conf = false; pnCmpPaint(); return; } pnLive(); };
+    p.onchange = e => { const t = e.target;
+      if (t.dataset.pnk) { const on = {}; on[t.dataset.pnk] = t.checked; pnCfg({ on }); return; }
+      if (t.dataset.pnc) { PN[t.dataset.pnc] = t.checked; PN.conf = false; pnCmpPaint(); } };
+    pnLoad();
+  }
+  // بعد نشر خبر جديد: نسأل المشرف يرسل إشعار ولا لا (الافتراضي: يرسل). Esc = بدون إشعار
+  function newsAsk(n) {
+    const old = document.getElementById('pn-ask'); if (old) old.remove();
+    const c = PN.d && PN.d.cfg, off = !!(c && c.on && c.on.news === false), dv = PN.d ? PN.d.devices : null, back = document.activeElement;
+    const m = document.createElement('div'); m.id = 'pn-ask'; m.className = 'modal open pn-ask'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'pn-ask-h');
+    m.innerHTML = `<div class="dlg"><div class="pn-ask-h"><span>${sv('news')}</span><h3 id="pn-ask-h">نشرت الخبر. ترسل إشعار؟</h3></div>
+      <label class="pn-opt"><input type="radio" name="pn-ask" value="1"${off ? '' : ' checked'}><span><b>أرسل إشعار للجميع</b><small>${dv ? 'يوصل لـ' + esc(nCount(dv, PN_DEV)) + ' الحين' : 'يوصل لكل جهاز مفعّل'}</small></span></label>
+      <label class="pn-opt"><input type="radio" name="pn-ask" value="0"${off ? ' checked' : ''}><span><b>بدون إشعار</b><small>للأخبار البسيطة والتصحيحات</small></span></label>
+      ${off ? '<p class="pn-note">إشعارات الأخبار موقوفة من تبويب «الإشعارات»، فما راح يوصل شي حتى لو اخترت الإرسال.</p>' : ''}
+      <button type="button" class="pn-done">تم</button></div>`;
+    document.body.appendChild(m);
+    const close = send => { m.remove(); document.removeEventListener('keydown', key, true);
+      if (send && window.JNDPush) JNDPush.notify({ kind: 'news', title: 'خبر جديد من الأسرة', body: String(n.title || '').replace(/\s+/g, ' ').slice(0, 90), url: './#news', to: 'all' }).then(() => { PN.at = 0; });
+      toast(send ? 'نرسل الإشعار للأسرة' : 'نُشر بدون إشعار'); if (back && back.isConnected) sd(() => back.focus()); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } };
+    document.addEventListener('keydown', key, true);
+    m.querySelector('.pn-done').onclick = () => { const r = m.querySelector('input[name=pn-ask]:checked'); close(!!r && r.value === '1'); };
+    const f = m.querySelector('input[name=pn-ask]:checked'); if (f) f.focus();
+  }
   const logBody = () => `<div class="as-bk ad-acts">${S.cfg.persistLocal ? '<button type="button" class="btn line" data-cmd="export">أرسل تعديلات الجهاز للمطوّر</button>' : ''}<button type="button" class="btn line" data-cmd="exportlog">نزّل سجل التعديلات (إكسل)</button></div>
       <div class="a-log" id="ad-log"></div>`;
   const AD_BODY = { ev: () => '<div class="ad-list" id="ad-lz-ev"></div>', nw: () => '<div class="ad-list" id="ad-lz-nw"></div>', gr: () => grAdminHtml(), dup: () => '<div id="ad-lz-dup"></div>',
@@ -820,7 +1041,7 @@ window.JNDAdmin = function (J) {
       </header>
       <nav class="adt" role="tablist" aria-label="أقسام لوحة المشرف">${AD_TABS.map(([k, ic, t]) => { const on = tab === k, n = k === 'inbox' ? P.n : 0;
         return `<button type="button" role="tab" id="adt-${k}" aria-controls="adp-${k}" data-adt="${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}"${n ? ` aria-label="${t}، ${nCount(n, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])}"` : ''}>${sv(ic)}<span>${t}</span>${n ? `<i class="adt-n" aria-hidden="true">${n > 99 ? '99+' : ar(n)}</i>` : ''}</button>`; }).join('')}</nav>
-      <section class="adp" id="adp-${tab}" role="tabpanel" aria-labelledby="adt-${tab}">${tab === 'tree' ? adTreeTab(all, dups) : tab === 'mom' ? adMomTab() : tab === 'tools' ? adToolsTab() : ''}</section>`;
+      <section class="adp" id="adp-${tab}" role="tabpanel" aria-labelledby="adt-${tab}">${tab === 'tree' ? adTreeTab(all, dups) : tab === 'mom' ? adMomTab() : tab === 'tools' ? adToolsTab() : tab === 'push' ? adPushTab() : ''}</section>`;
     if (tab === 'inbox') adInbox(dups);
     adBindAll();
     if (tab === 'tree') adDraw();
@@ -1198,11 +1419,99 @@ button.mm-th:focus-visible,.mm-vc:focus-visible{outline:3px solid var(--gold);ou
 .hl-m{display:flex;align-items:center;gap:6px}.hl-m svg{width:15px;height:15px;flex:none}
 .hl-hide{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 4px;border:0;background:none;font:inherit;font-size:12.5px;color:var(--muted);text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer}
 @media (max-width:340px){.hl .atl-h{flex-wrap:wrap}}
+/* v61 · الإشعارات */
+#admin .adt{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:374px){#admin .adt button{font-size:11.5px;letter-spacing:-.2px}#admin .adt{gap:2px}}
+.pn-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(150deg,#2D6369,#1C4448);box-shadow:0 10px 26px rgba(28,68,72,.22)}
+.pn-st div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center}
+.pn-st dd{margin:0;font-size:26px;font-weight:700;line-height:1.1;color:#E2C483;font-variant-numeric:tabular-nums}
+.pn-st dt{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.86)}
+.pn-sec{margin-top:14px}
+.pn-dim .pn-seg{opacity:.55}
+.pn-ks{list-style:none;margin:10px 0 0;padding:0}
+.pn-ks li+li{border-top:1px solid var(--line)}
+.pn-k{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;position:relative}
+.pn-ki{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#EEF3F2;color:#2D6369}
+.pn-ki svg{width:20px;height:20px}
+.pn-kt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pn-kt b{font-size:15px;color:var(--ink)}.pn-kt small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.pn-k input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pn-sw{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:#DCD6C8;transition:background .2s}
+.pn-sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.pn-k input:checked+.pn-sw{background:#2F7A57}
+.pn-k input:checked+.pn-sw::after{transform:translateX(-20px)}
+.pn-k input:focus-visible+.pn-sw{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.pn-sw,.pn-sw::after{transition:none}}
+.pn-now{flex:none;font-size:12.5px;font-weight:700;color:#8A6B33;white-space:nowrap}
+.pn-lb{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.pn-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pn-seg.sm{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.pn-seg button,.pn-chips button{min-height:44px;padding:0 8px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--g-dark);cursor:pointer}
+.pn-seg button[aria-pressed=true],.pn-chips button[aria-pressed=true]{background:#1C4448;border-color:#1C4448;color:#fff}
+.pn-seg button:focus-visible,.pn-chips button:focus-visible,.pn-ch input:focus-visible+span,.pn-in:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pn-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pn-chips button{border-radius:99px;padding:0 16px}
+.pn-f{display:block;margin:12px 0 5px;font-size:13px;font-weight:600;color:var(--ink)}
+.pn-in{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#FFFEFA;font:inherit;font-size:15px;color:var(--ink);resize:vertical}
+textarea.pn-in{min-height:84px;line-height:1.7}
+.pn-box{margin-top:14px;padding:14px;border-radius:16px;background:#FBF6EA;border:1.5px solid #EADFC4}
+.pn-box b{display:block;font-size:16px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.pn-box p{margin:4px 0 0;font-size:14.5px;line-height:1.8;color:var(--ink);overflow-wrap:anywhere}
+.pn-box small{display:block;margin-top:8px;font-size:12px;line-height:1.6;color:#8A6B33}
+.pn-box .pn-ok{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:12.5px;font-weight:700;color:#2F7A57}
+.pn-ok svg{width:16px;height:16px;flex:none}
+.pn-cnt{margin:8px 2px 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.7}
+.pn-cnt .over,.pn-cnt em{color:#A8432C;font-style:normal;font-weight:700}
+.abtn.soft{background:#EEF3F2;color:var(--g-dark)}
+.abtn svg{flex:none}
+.abtn:disabled{opacity:.5;cursor:not-allowed}
+.pn-chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pn-ch{position:relative;cursor:pointer}
+.pn-ch input{position:absolute;opacity:0;width:1px;height:1px}
+.pn-ch span{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;justify-content:center;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:center;color:var(--muted)}
+.pn-ch span svg{width:24px;height:24px}
+.pn-ch b{font-size:14.5px;color:var(--muted)}.pn-ch small{font-size:12px;line-height:1.5}
+.pn-ch input:checked+span{border-color:#2D6369;background:#F2F7F6;color:#2D6369;box-shadow:inset 0 0 0 1px #2D6369}
+.pn-ch input:checked+span b{color:var(--ink)}
+.abtn.pn-go{background:linear-gradient(135deg,#C9A45C,#A8863F);color:#fff}
+.pn-conf{margin-top:14px;padding:12px;border-radius:16px;background:#FBF6EA;border:1.5px solid #EADFC4}
+.pn-conf p{margin:0;font-size:14px;line-height:1.7;font-weight:600;color:var(--ink)}
+.pn-conf .adrow2{margin-top:10px}
+.pn-msg{margin:10px 2px 0;font-size:13.5px;line-height:1.7;color:#2F7A57;font-weight:600}
+.pn-msg:empty{display:none}.pn-msg.bad{color:#A8432C}
+.pn-lg{list-style:none;margin:10px 0 0;padding:0}
+.pn-lg li{display:flex;gap:12px;padding:12px 0}
+.pn-lg li+li{border-top:1px solid var(--line)}
+.pn-li{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#2D6369;color:#fff}
+.pn-li svg{width:19px;height:19px}
+.pn-li.me{background:#B8924A}.pn-li.dec{background:#7A5A1E}.pn-li.news{background:#3D7A6A}
+.pn-lt{flex:1;min-width:0}
+.pn-lr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pn-lr b{flex:1;min-width:0;font-size:14.5px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.pn-res{flex:none;font-size:12.5px;font-weight:700;color:#2F7A57;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pn-lt small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+.pn-bar{height:6px;margin-top:6px;border-radius:99px;background:#E6E1D4;overflow:hidden}
+.pn-bar i{display:block;height:100%;border-radius:99px;background:#2F7A57}
+.pn-empty{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+.pn-ask .dlg{width:min(420px,100%)}
+.pn-ask-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pn-ask-h span{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#EEF3F2;color:#2D6369}
+.pn-ask-h span svg{width:20px;height:20px}
+.pn-ask-h h3{font-size:19px;line-height:1.5}
+.pn-opt{display:flex!important;align-items:center;gap:12px;margin:10px 0 0!important;padding:14px;border-radius:16px;border:1.5px solid var(--line);cursor:pointer}
+.pn-opt:has(input:checked){border-color:#2D6369;background:#F2F7F6}
+.pn-opt input{flex:none;width:22px!important;height:22px;margin:0;padding:0!important;accent-color:#2D6369}
+.pn-opt span{display:flex;flex-direction:column;gap:2px}
+.pn-opt b{font-size:15px;color:var(--ink)}.pn-opt small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.pn-note{margin:10px 0 0;font-size:12.5px;line-height:1.7;color:#8A6420}
+.pn-done{display:block;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:16px;background:linear-gradient(135deg,#C9A45C,#A8863F);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.pn-done:focus-visible{outline:3px solid #1C4448;outline-offset:2px}
+@media (max-width:340px){.pn-st dd{font-size:22px}.pn-st dt{font-size:11.5px}.pn-chs{grid-template-columns:1fr}}
 `;
   // أنماط اللوحة نفسها: كانت في index.html، وانتقلت هنا عشان الزائر ما يحمّلها. ترجع لنفس مكانها بالضبط (وسوم style[data-adm] فاضية في index.html) فترتيب الأنماط ما يتغيّر
   const ADM_CSS_AT = [".ad-q{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:14px;background:#F4F6F4;border:1.5px solid transparent}\n.ad-q:focus-within{border-color:var(--gold);background:#fff}\n.ad-q svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:2} .ad-q input{flex:1;border:0;outline:0;background:none;font-family:inherit;font-size:14px}\n.ad-list{margin-top:6px}\n.ad-row{display:flex;align-items:center}\n.ad-row+.ad-row{border-top:1px solid #EEF1EE}\n.ad-av,.ad-d{flex-shrink:0;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;align-content:center;background:#E6EFEC;color:var(--g-dark);font-family:var(--display);font-size:18px;line-height:1}\n  .ad-d small{font-family:inherit} \n.ad-img{flex-shrink:0;width:40px;height:40px;border-radius:12px;object-fit:cover;object-position:top}\n.ad-rt{flex:1;min-width:0} .ad-rt b{display:block;font-size:14px;color:var(--ink)} .ad-rt small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}\n.ad-btns{display:flex;flex-shrink:0}\n.ad-btns button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--g-dark)}\n.ad-btns button.del{color:#B04A32} .ad-btns button.armed{width:auto;padding:0 10px;background:#C0533A;color:#fff;font-family:inherit;font-size:12px}\n.ad-empty{text-align:center;color:var(--muted);font-size:13px;padding:14px 0;margin:0}\n.ad-more{width:100%;margin-top:8px;height:38px;border-radius:12px;border:1px dashed var(--line);background:none;font-family:inherit;color:var(--g);cursor:pointer}", ".ad-date{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:12.5px;color:#CFE0DA}\n.ad-date svg{width:15px;height:15px;flex:none;color:#E3C98E}\n\n/* 3) أرقام المنصة: شريط داكن واحد بفواصل رفيعة */\n.ad-k2{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr;margin:14px 0 0;padding:0;border-radius:16px;\n  background:rgba(10,30,32,.22);border:1px solid rgba(255,255,255,.09)}\n.ad-k2>div{position:relative;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;padding:10px 2px 9px;text-align:center}\n.ad-k2>div+div::before{content:'';position:absolute;inset-inline-start:0;top:24%;bottom:24%;width:1px;background:rgba(255,255,255,.14)}\n.ad-k2 dt{font-size:12px;line-height:1.4;color:#D6E4DF;white-space:nowrap}\n.ad-k2 dd{margin:0;font-family:var(--num,var(--font));font-weight:700;font-size:22px;line-height:1.2;color:#F1E0B8;font-variant-numeric:lining-nums tabular-nums}\n\n/* 4) حالة التأكيد: شريط نسبة + ثلاثة أزرار تفتح «الشجرة» مفلترة */\n.ad-st2{margin-top:12px}\n.ad-st2-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;font-size:12px;color:#CFE0DA}\n.ad-st2-h b{font-weight:700;color:#fff}\n.ad-bar{display:flex;gap:2px;height:6px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.12)}\n.ad-bar i{display:block;height:100%;min-width:3px}\n.ad-bar .ok,.ad-st2 .ast-ok i{background:#7BD0A8} .ad-bar .pr,.ad-st2 .ast-pr i{background:#E3C27A} .ad-bar .un,.ad-st2 .ast-un i{background:#F29A8C}\n.ad-st2-b{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}\n.ad-st2 button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;border-radius:12px;\n  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#E3F0EB;font:inherit;cursor:pointer;transition:background .2s,transform .15s}\n.ad-st2 button:hover{background:rgba(255,255,255,.14)} .ad-st2 button:active{transform:scale(.97)}\n.ad-st2 button i{width:8px;height:8px;border-radius:50%;flex:none}\n.ad-st2 button b{font-family:var(--num,var(--font));font-size:16px;font-weight:700;color:#F1E0B8;font-variant-numeric:lining-nums tabular-nums}\n.ad-st2 button small{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}\n.ad-st2 button[aria-pressed=true]{background:#FFFEFA;border-color:#FFFEFA;color:var(--ink)} .ad-st2 button[aria-pressed=true] b{color:var(--g-dark)}\n\n/* 5) شريط «حالة اليوم» أسفل البطاقة: يفتح قسم «بانتظارك» */\n.ad-wait{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 16px;border:0;border-top:1px solid rgba(227,201,142,.28);\n  background:linear-gradient(90deg,rgba(201,168,102,.10),rgba(201,168,102,.22));color:#FFFEFA;font:inherit;font-size:13.5px;font-weight:700;text-align:start;cursor:pointer}\n.ad-wait:hover{background:rgba(201,168,102,.28)}\n.ad-wait .w-ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#C9A866;color:#1C4448}\n.ad-wait .w-ic svg{width:17px;height:17px}\n.ad-wait span{flex:1;min-width:0} .ad-wait small{display:block;font-size:12px;font-weight:500;color:#E7D8B4;text-wrap:balance} .ad-wait small .nw{white-space:nowrap}\n.ad-wait .w-go{width:18px;height:18px;flex:none;color:#E3C98E}\n[dir=ltr] .ad-wait .w-go{transform:scaleX(-1)}\n.ad-wait.calm{cursor:default;background:rgba(255,255,255,.05);border-top-color:rgba(255,255,255,.10)}\n.ad-wait.calm .w-ic{background:rgba(123,208,168,.18);color:#7BD0A8}\n\n/* الشريط السفلي .adt يبقى كما هو؛ نقرّبه من البطاقة */\n.ad-hero+.adt{margin-top:-2px}", ".adt{position:sticky;top:env(safe-area-inset-top);z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;\n  margin:0 -16px 14px;padding:8px 16px;background:rgba(251,249,243,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}\n.adt button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 2px;\n  border:0;border-radius:14px;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}\n.adt button svg{width:20px;height:20px}\n.adt button[aria-selected=true]{background:var(--g-dark);color:#fff}\n.adt button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}\n.adt-n{position:absolute;top:2px;inset-inline-end:auto;inset-inline-start:calc(50% + 14px);min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#C0533A;color:#fff;\n  font-style:normal;font-size:12px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--paper)}\n.adt button[aria-selected=true] .adt-n{box-shadow:0 0 0 2px var(--g-dark)}\n@media (max-width:340px){.adt button{font-size:12.5px}.adt-n{inset-inline-end:auto;inset-inline-start:calc(50% + 12px)}}\n/* عنوان القسم */\n.adp-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 2px 10px}\n.adp-h h2{margin:0;font-size:17px;color:var(--ink)}\n.adp-h small{font-size:12.5px;color:var(--muted);text-align:end}\n.adp-sub{margin:22px 2px 8px;font-size:13px;font-weight:700;color:var(--gold-dark);display:flex;align-items:center;gap:8px}\n.adp-sub::after{content:'';flex:1;height:1px;background:var(--line)}\n.adp>.adp-sub:first-child{margin-top:4px}\n/* 3) بطاقة الطلب الموحدة */\n.rq2{scroll-margin-top:84px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;box-shadow:var(--shadow-s)}\n.rq2+.rq2{margin-top:10px}\n.rq2.dec{background:#FBFAF6}\n.rq2-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.rq2-k{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 12px;border-radius:99px;background:var(--gold-soft);color:var(--gold-dark);font-size:12.5px;font-weight:700}\n.rq2-k svg{width:15px;height:15px}\n.rq2-k.k-sug{background:#E8F2ED;color:#2F6B5F}\n.rq2-rv{font-size:12px;font-weight:700;color:#7E6332;border:1px dashed #E6D3A2;border-radius:99px;padding:3px 9px}\n.rq2-t{margin-inline-start:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}\n.rq2 h4{margin:10px 0 4px;font-size:16px;line-height:1.6;color:var(--g-dark);overflow-wrap:anywhere}\n.rq2-d{margin:6px 0 0;display:grid;gap:4px}\n.rq2-d div{display:grid;grid-template-columns:20px 1fr;gap:6px;align-items:start;font-size:13.5px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}\n.rq2-d svg{width:16px;height:16px;margin-top:4px;color:var(--gold)}\n.rq2-d .nw{white-space:nowrap}\n.rq2-q{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:13.5px;line-height:1.8;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}\n.rq2-by{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.6}\n.rq2-by span{min-width:0;overflow-wrap:anywhere}\n.rq2-by b{color:var(--ink);font-weight:600}\n.rq2-by svg{width:16px;height:16px;flex:none}\n.rq2 .rq-cf{margin:10px 0 0}\n.rq2-wa{display:flex;align-items:center;gap:8px;margin-top:10px;padding:6px 6px 6px 12px;border-radius:14px;background:#EEF5F1;border:1px solid #D3E6DC}\n.rq2-wa>svg{width:18px;height:18px;color:#2F6B5F;flex:none;margin-inline-start:4px}\n.rq2-wa>span{flex:1;min-width:0;font-size:13px;font-weight:600;color:#2F6B5F;line-height:1.5}\n.rq2-wa>span small{display:block;font-weight:400;color:#4E6B62;text-align:start}\n.rq2-wa>span small a{color:#1F5A4E}\n.rq2-wa .rq-wa{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:11px;background:#fff;border:1.5px solid #BFDCCD;color:#1F5A4E;font-size:13.5px;font-weight:700;text-decoration:none;white-space:normal;text-align:center;line-height:1.3}\n.rq2-wa .rq-wa[hidden]{display:none}\n.rq2-res{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.6}\n.rq2-res svg{width:18px;height:18px;flex:none}\n.rq2-res.ok{background:#EEF5F1;color:#2F6B5F}.rq2-res.no{background:#FBEDEA;color:#8F3A26}\n.rq2-a{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:12px}\n.rq2-a.one{grid-template-columns:1fr}\n.rq2-a button{min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;line-height:1.25}\n.rq2-a button svg{width:17px;height:17px;flex:none}\n.rq2-a .ok{border:0;background:var(--g-dark);color:#fff}\n.rq2-a .no{border:1.5px solid #EFCFC6;background:#FBEDEA;color:#A8432C}\n.rq2-a .no[aria-expanded=true]{background:#A8432C;border-color:#A8432C;color:#fff}\n.rq2-a .more{border:1.5px solid var(--line);background:#fff;color:var(--g-dark)}\n.rq2-a .more[aria-expanded=true]{background:#E6EFEC;border-color:#BFD3CE;color:var(--g-dark)}", ".rq2-a button:disabled{opacity:.6;cursor:default}\n/* «التفاصيل» */\n.rq2-x{margin-top:10px;padding:12px;border-radius:14px;background:var(--paper);border:1px solid var(--line);display:grid;gap:10px}\n.rq2-x dl{margin:0;display:grid;gap:6px}\n.rq2-x dl div{display:flex;gap:10px;font-size:13px;line-height:1.6}\n.rq2-x dt{flex:none;min-width:84px;color:var(--muted)}\n.rq2-x dd{margin:0;min-width:0;color:var(--ink);overflow-wrap:anywhere}\n.rq2-x dd a{color:var(--g-dark);font-weight:700}\n.rq2-cc{display:grid;place-items:center;min-height:120px;border-radius:12px;background:#fff;border:1px dashed var(--line);color:var(--muted);font-size:13px;overflow:hidden}\n.rq2-cc img{display:block;width:100%;max-width:340px;height:auto;border-radius:10px}\n.rq2-rvh{display:block;margin-top:-4px;font-size:12.5px;color:var(--muted);text-align:center}\n.rq2-rvn{margin:0;font-size:13px;color:#7E6332;font-weight:600}\n/* أسباب الرفض الثابتة: قائمة عمودية، كل سبب سطر 44px */\n.rj.rj2{scroll-margin-bottom:calc(var(--bnav,68px) + 28px + env(safe-area-inset-bottom));scroll-margin-top:84px;margin-top:10px;padding:12px;border-radius:14px;background:#FFF8F6;border:1.5px solid #F0D5CD}\n.rj2 legend{float:right;width:100%;margin:0 0 8px;padding:0;font-size:13.5px;font-weight:700;color:#8F3A26}\n.rj2 legend small{display:block;font-weight:400;font-size:12.5px;color:#7A5A52}\n.rj2-l{clear:both;display:grid;gap:6px}\n.rj2-l label{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;border-radius:12px;background:#fff;border:1.5px solid #F0DDD7;font-size:14px;line-height:1.45;cursor:pointer}\n.rj2-l input{width:20px;height:20px;accent-color:#A8432C;flex:none;margin:0}\n.rj2-l label:has(input:checked){border-color:#A8432C;background:#FDF1EE;font-weight:700}\n.rj2 .rj-o{margin-top:8px}\n.rj2-ol{display:block;font-size:13px;font-weight:700;color:#8F3A26}\n.rj2-ol input{display:block;width:100%;min-height:48px;margin-top:6px;padding:0 12px;border:1.5px solid #F0DDD7;border-radius:12px;font:inherit;font-size:16px;background:#fff}\n.rj2 .rj-e{margin:6px 0 0;font-size:12.5px;color:#8F3A26}\n.rj2-a{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-top:10px}\n.rj2-a button{min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}\n.rj2-a .go{border:0;background:#A8432C;color:#fff}\n.rj2-a .go:disabled{background:#E9D3CD;color:#6E4F47;cursor:not-allowed}\n.rj2-a .bk{border:1.5px solid var(--line);background:#fff;color:var(--ink)}\n/* الصف القابل للفتح (موحد في كل الأقسام) */\n.adf{scroll-margin-top:84px}", ".al.al-col{flex-wrap:wrap;padding:12px}\n.al.al-col>span{flex:1 1 calc(100% - 40px)}\n.al-col .ph-row{flex:1 1 100%;display:flex;gap:8px;margin:2px 0 0}\n.al-col .ph-row input{flex:1;min-width:0;min-height:48px;border:1.5px solid #EFCFC6;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff}\n.al-col .ph-row button{flex:none;min-height:48px;padding:0 16px;border-radius:12px;border:0;background:#A8432C;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}\n.al-col .ph-err{flex:1 1 100%;margin:0}\n.al-col .ph-reset{flex:1 1 100%;min-height:44px;margin:0;text-align:start;color:#8F3A26}\n/* 5) الشجرة: البحث والقائمة (مرشّح الحالة من رقائق البطاقة فوق) */\n.ad-q2{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:10px;padding:0 14px;border-radius:14px;background:#fff;border:1.5px solid var(--line)}\n.ad-q2:focus-within{border-color:var(--g-dark);box-shadow:0 0 0 4px rgba(45,99,105,.1)}\n.ad-q2 svg{width:18px;height:18px;color:var(--muted);flex:none}\n.ad-q2 input{flex:1;min-width:0;min-height:46px;border:0;outline:0;background:none;font:inherit;font-size:16px;padding:0}\n#ad-list .ad-empty{padding:18px 4px;font-size:13.5px}\n#ad-list .ad-count{margin:12px 2px 0;font-size:12.5px}\n.pl{background:#fff;border:1px solid var(--line);border-radius:18px;margin-top:10px;padding:0 12px}\n.pl-r{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:12px 0}\n.pl-r>.ad-seg-w{flex:1 1 100%;padding:0 0 2px}\n.pl-r .ad-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}\n.pl-r .ad-seg button{min-height:44px;white-space:nowrap}\n.pl-r+.pl-r{border-top:1px solid #EEF1EE}\n.pl-av{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#E6EFEC;color:var(--g-dark);font-family:var(--display);font-size:18px}\n.pl-t{flex:1;min-width:0}\n.pl-t>b{font-size:14.5px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}\n.pl-t>small{display:block;font-size:12.5px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}\n.pl-st{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:32px;padding:0 10px;border-radius:99px;border:1.3px solid var(--c);color:var(--c);background:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}\n.pl-st i{width:7px;height:7px;border-radius:50%;background:var(--c)}\n.pl-st.ast-pr{border-style:dashed}.pl-st.ast-un{border-style:dotted}\n.pl-st::after{content:\"\";position:absolute;inset:-6px -2px}\n.pl-b{flex:none;display:flex;gap:6px}\n.pl-b button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid #E4E9E6;background:#fff;color:var(--g-dark);cursor:pointer}\n.pl-b button svg{width:19px;height:19px}\n#admin .ad-more{min-height:44px;height:auto;margin-top:10px}\n/* الأزرار العريضة */\n.abtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 14px;border-radius:14px;border:0;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:none;line-height:1.3;text-align:center}\n.abtn svg{width:19px;height:19px;flex:none}\n.abtn.pri{background:var(--g-dark);color:#fff}\n.abtn.gold{background:linear-gradient(135deg,#8A6B33,#6F5427);color:#fff}\n.abtn.line{background:#fff;color:var(--g-dark);border:1.5px solid var(--line)}\n.abtn.full{width:100%}\n.adrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}\n.adp>.adrow2:first-of-type{margin-top:0}\n.adrow2.one{grid-template-columns:1fr}\n/* 6) الأدوات: بطاقة لكل أداة */\n.atl{scroll-margin-top:84px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:10px}\n.atl-h{display:flex;align-items:flex-start;gap:12px}\n.atl-h>span:last-child{flex:1;min-width:0}\n.atl-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#E6EFEC;color:var(--g-dark)}\n.atl-ic svg{width:22px;height:22px}\n.atl-ic.gold{background:var(--gold-soft);color:var(--gold-dark)}\n.atl-h b{display:block;font-size:15.5px;color:var(--ink)}\n.atl-h small{display:block;font-size:13px;line-height:1.7;color:var(--muted)}\n.atl-last{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.5}\n.atl-last i{width:10px;height:10px;border-radius:50%;flex:none;background:currentColor}\n.atl-last.ok{background:#EEF5F1;color:#2F6B5F}.atl-last.warn{background:#FBF4E2;color:#6B5228}.atl-last.bad{background:#FBEDEA;color:#8F3A26}\n.atl-last small{font-weight:400;font-size:12.5px;opacity:.95}\n.atl-cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}\n.atl-cols span{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--ink)}\n.atl-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;counter-reset:s}\n.atl-steps span{font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center;padding:8px 4px;border-radius:12px;background:var(--paper)}\n.atl-steps span::before{counter-increment:s;content:counter(s);display:block;width:22px;height:22px;margin:0 auto 4px;border-radius:50%;background:#fff;border:1.5px solid var(--gold);color:var(--gold-dark);font-weight:700;line-height:19px}\n.atl .bk-conf .as-act .btn{min-height:44px}\n/* مكونات قديمة داخل اللوحة: كانت مكبّرة عشان التصغير، والحين المقاسات حقيقية */\n@media (max-width:860px){\n  #admin .as-bk .btn,#admin .as-act .btn,#admin .gr-acts .btn,#admin .dp-row button,#admin .rq-wa{min-height:44px}\n  #admin .ad-sub{min-height:48px}\n}\n#admin .as-f input{font-size:16px;min-height:48px}\n#admin .ad-btns button{min-width:44px;min-height:44px}\n#admin .ad-row .ad-rt{min-width:0}\n#admin .ad-rt b,#admin .ad-rt small{overflow-wrap:anywhere}", ".mm-l{background:#fff;border:1px solid var(--line);border-radius:18px;padding:0 12px;margin-top:10px}\n.mm-r{display:flex;align-items:center;gap:12px;padding:12px 0}\n.mm-r+.mm-r{border-top:1px solid #EEF1EE}\n.mm-th{flex:none;width:56px;height:56px;border-radius:14px;object-fit:cover;background:#E6EFEC;display:grid;place-items:center;color:#fff}\n.mm-th.auto{background:radial-gradient(130% 150% at 100% 0%,#4A8A75,#2D6369 55%,#173A3E)}\n.mm-th svg{width:24px;height:24px}\n.mm-t{flex:1;min-width:0}\n.mm-t b{display:block;font-size:14px;line-height:1.6;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}\n.mm-t small{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:2px}\n.mm-k{font-weight:700;padding:1px 8px;border-radius:99px;background:var(--gold-soft);color:var(--gold-dark)}\n.mm-k.auto{background:#E8F2ED;color:#2F6B5F}\n.mm-del{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:1px solid #F0D9D2;background:#FDF5F2;color:#A8432C;cursor:pointer}\n.mm-del svg{width:19px;height:19px}\n.mm-sw{background:#fff;border:1px solid var(--line);border-radius:18px;padding:2px 14px;margin-top:10px}\n.mm-sw label{display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;position:relative}\n.mm-sw label+label{border-top:1px dashed #EFE6D3}\n.mm-sw label>svg{width:20px;height:20px;color:var(--gold);flex:none}\n.mm-sw span{flex:1} .mm-sw b{display:block;font-size:14px;color:var(--ink)} .mm-sw small{font-size:12.5px;color:var(--muted)}\n.mm-sw input{position:absolute;opacity:0;pointer-events:none}\n.mm-sw i{flex:none;width:48px;height:28px;border-radius:99px;background:#CFC9BB;position:relative;transition:background .2s}\n.mm-sw i::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}\n.mm-sw input:checked+i{background:var(--g-dark)} .mm-sw input:checked+i::after{transform:translateX(-20px)}\n.mm-sw input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}", ".sh-c{width:min(560px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow:auto;background:var(--ivory);border-radius:24px 24px 0 0;\n  padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}\n.sh-grip{width:40px;height:4px;border-radius:4px;background:#D9D4C7;margin:4px auto 10px}\n.sh-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}\n.sh-h h3{flex:1;margin:0;font-size:17px;color:var(--g-dark)}\n.sh-x{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);cursor:pointer}\n.sh-x svg{width:20px;height:20px}\n.ph-pick{position:relative;border-radius:18px;overflow:hidden;background:#1C2B2A;aspect-ratio:4/5;max-height:46dvh;width:100%}\n.ph-pick img{width:100%;height:100%;object-fit:contain;display:block}\n.ph-chg{position:absolute;bottom:10px;inset-inline-start:10px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:rgba(255,255,255,.94);color:var(--g-dark);font:inherit;font-size:13.5px;font-weight:700}\n.ph-chg svg{width:17px;height:17px}\n.ph-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:180px;border:2px dashed #D9CCAE;border-radius:18px;background:#FFFDF7;color:var(--gold-dark);font-weight:700;font-size:14.5px}\n.ph-empty svg{width:32px;height:32px}\n.fld{display:block;margin-top:14px}\n.fld>span{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--g-dark);margin-bottom:6px}\n.fld>span small{font-weight:400;color:var(--muted)}\n.fld input{width:100%;min-height:48px;border:1.5px solid #E5DBC6;border-radius:14px;padding:0 14px;font:inherit;font-size:16px;background:#fff;outline:0}\n.fld input:focus{border-color:var(--g-dark);box-shadow:0 0 0 4px rgba(45,99,105,.1)}\n.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:#EFEBE1}\n.seg3 label{position:relative} .seg3 input{position:absolute;opacity:0}\n.seg3 span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:11px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}\n.seg3 input:checked+span{background:#fff;color:var(--g-dark);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.08)}\n.seg3 input:focus-visible+span{outline:3px solid var(--gold)}"];
   ADM_CSS_AT.forEach((c, i) => { const e = document.querySelector(`style[data-adm="${i}"]`); if (e && !e.textContent) e.textContent = c; });
   if (!document.getElementById('adm-css')) { const st = document.createElement('style'); st.id = 'adm-css'; st.textContent = ADM_CSS; document.head.appendChild(st); }
   bindEdit(); bindAdd();
-  return { decideReq, ccAdminPreview, exportLog, exportChanges, openEdit, openAdd, adminRender, momSweep };
+  return { decideReq, ccAdminPreview, exportLog, exportChanges, openEdit, openAdd, adminRender, momSweep, newsAsk };
 };
