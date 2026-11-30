@@ -4187,7 +4187,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (S.sel) panelPerson(S.sel); else panelWelcome();
     crumbs(); rerenderView();
   }
-  function applyRole() {
+  function applyRole() { setTimeout(() => tabsFit(), 0);
     if (!isAdmin() && S.review) { S.review = false; const b = $('#t-review'); if (b) b.classList.remove('on'); $$('.review').forEach(e => e.classList.remove('review')); document.body.classList.remove('review-on'); }
     setTimeout(rvDraw, 0);
     document.body.classList.toggle('is-admin', isAdmin());
