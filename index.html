@@ -7314,12 +7314,12 @@ document.addEventListener('click',function(e){if(e.target.closest('#t-sym'))docu
 .co-hole{position:fixed;right:auto!important;bottom:auto!important;border-radius:18px;box-shadow:0 0 0 9999px rgba(12,30,33,.62);transition:left .2s,top .2s,width .2s,height .2s}
 .co-hole::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid #E2C483;animation:coPulse 1.8s ease-out infinite}
 @keyframes coPulse{0%{box-shadow:0 0 0 0 rgba(226,196,131,.6)}70%,100%{box-shadow:0 0 0 12px rgba(226,196,131,0)}}
-.co-card{position:fixed;right:auto!important;bottom:auto!important;pointer-events:auto;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:14px 16px 2px;border-radius:18px;background:#fff;color:#1C4448;text-align:right;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.co-card{position:fixed;display:block!important;right:auto!important;bottom:auto!important;pointer-events:auto;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:14px 16px 2px;border-radius:18px;background:#fff;color:#1C4448;text-align:right;box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .co-card p{margin:0;font-size:15px;font-weight:700;line-height:1.6}
 .co-ar{position:absolute;width:16px;height:16px;border-radius:3px;background:#fff;transform:rotate(45deg)}
 .co-card.dn .co-ar{top:-7px}
 .co-card.up .co-ar{bottom:-7px}
-.co-f{display:flex;align-items:center;gap:12px}
+.co-f{display:flex;width:100%;align-items:center;gap:12px}
 .co-dots{display:flex;gap:4px}
 .co-dots i{width:6px;height:6px;border-radius:3px;background:#E5DCC8}
 .co-dots i.on{width:18px;background:#C9A45C}
