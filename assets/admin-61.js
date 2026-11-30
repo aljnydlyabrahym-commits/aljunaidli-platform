@@ -756,6 +756,7 @@ window.JNDAdmin = function (J) {
   async function pnLoad(force) {
     if (PN.busy || (!force && PN.d && Date.now() - PN.at < 60e3)) return;
     PN.busy = true; PN.err = '';
+    if (!PN.ref && window.JNDPush && JNDPush.refresh) { PN.ref = 1; try { await JNDPush.refresh(S.me ? S.me.id : null); } catch (e) { } }
     try { const j = await pnReq('/admin/push'); if (!j || !Array.isArray(j.log) || !j.cfg || !j.cfg.on) throw new Error('bad'); PN.d = j; PN.at = Date.now(); }
     catch (e) { PN.err = String(e && e.message) === 'nologin' ? 'سجّل دخول المشرف عشان تشوف الإشعارات' : 'ما قدرت أوصل لخادم الإشعارات'; }
     PN.busy = false; if (S.view === 'admin' && AD.tab === 'push') pnPaint();
@@ -886,6 +887,7 @@ window.JNDAdmin = function (J) {
     let bell = false;
     try {
       if (test) {
+        if (window.JNDPush && JNDPush.refresh) { try { await JNDPush.refresh(S.me ? S.me.id : null); } catch (e) { } }   // v61: اشتراك هذا الجهاز ينربط بالمشرف تلقائياً قبل التجربة
         const r = await pnReq('/notify', { kind: 'custom', title: d.t, body: d.b, url, to: 'me' });
         if (!r.total) { PN.bad = true; PN.msg = 'ما لقينا جهاز مشرف مفعّل. فعّل التنبيهات من «المزيد» وأنت داخل كمشرف، وبعدها جرّب.'; }
         else if (r.ok) PN.msg = 'انرسل لـ' + nCount(r.ok, PN_DEV) + ' من أجهزتك. شف جوالك.';

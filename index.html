@@ -5585,7 +5585,7 @@ if (!window.JNDCloud) window.JNDCloud = { start: function (c) { window.JunaidliA
     return cur().then(function (s) { if (!s) return 'off'; var ep = s.endpoint; return s.unsubscribe().catch(function () { }).then(function () { return post('/unsubscribe', { endpoint: ep }).catch(function (e) { log(e && e.message); }); }).then(function () { return 'off'; }); });
   }
   // نحدّث الاشتراك بهدوء (رقم الفرد وصفة المشرف) إذا كان مفعّل من قبل
-  function refresh(pid) { cur().then(function (s) { if (s && Notification.permission === 'granted') return send(s, pid); }).catch(function (e) { log(e && e.message); }); }
+  function refresh(pid) { return cur().then(function (s) { if (s && Notification.permission === 'granted') return send(s, pid); }).catch(function (e) { log(e && e.message); }); }
   // للمشرف: إرسال للكل أو لأفراد. ما يرمي خطأ أبداً
   function notify(o) {
     try { return adminTok().then(function (t) { if (!t) return null; return post('/notify', o, t); }).catch(function (e) { log(e && e.message); return null; }); } catch (e) { log(e && e.message); return Promise.resolve(null); }
