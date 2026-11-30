@@ -1630,15 +1630,15 @@ html,body{overflow-x:hidden}
     <a class="br-txt" href="#home"><b>أسرة <em>الجنيدلي</em></b></a><span class="br-badge">منصة</span>
   </div>
   <nav class="tabs" aria-label="أقسام الموقع">
-    <a href="#home" class="on"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>
-    <a href="#tree"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span>الشجرة</span></a>
-    <a href="#weddings"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>المناسبات</span></a>
-    <a href="#news"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M7 9h6M7 13h10M7 16h7"/></svg><span>الأخبار</span></a>
-    <a href="#me"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>ملفي</span></a>
-    <a href="#report"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>الإحصائيات</span></a>
-    <a href="#admin" class="adm-only adm-tab" hidden><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>الإدارة</span></a>
+    <a href="#home" class="on" title="الرئيسية"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>
+    <a href="#tree" title="الشجرة"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span>الشجرة</span></a>
+    <a href="#weddings" title="المناسبات"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>المناسبات</span></a>
+    <a href="#news" title="الأخبار"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M7 9h6M7 13h10M7 16h7"/></svg><span>الأخبار</span></a>
+    <a href="#me" title="ملفي"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>ملفي</span></a>
+    <a href="#report" title="الإحصائيات"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>الإحصائيات</span></a>
+    <a href="#admin" class="adm-only adm-tab" hidden title="الإدارة"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>الإدارة</span></a>
     <i class="tb-sep" aria-hidden="true"></i>
-    <button type="button" class="tb-more" data-cmd="more" aria-haspopup="dialog" aria-controls="morem"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>المزيد</span></button>
+    <button type="button" class="tb-more" data-cmd="more" aria-haspopup="dialog" aria-controls="morem" title="المزيد"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>المزيد</span></button>
   </nav>
   <div class="hdr-search" role="search">
     <label for="q" class="sr">ابحث عن اسم</label>
@@ -3896,7 +3896,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   window.JND_GV = '61';
   const gdSt = () => { let a = '', v = ''; try { a = localStorage.getItem('jnd-guide') || ''; v = localStorage.getItem('jnd-gv') || ''; } catch (e) { } return v === window.JND_GV ? 'seen' : a ? 'new' : 'first'; };
   const gdBanner = () => { const st = gdSt(); if (st === 'seen') return ''; const nw = st === 'new';
-    return `<button class="gd-home" data-cmd="guide"><span class="gd-e-ic"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg></span><span><b>${nw ? 'الدليل الإرشادي تجدّد' : 'أول مرة هنا؟'}</b><small>${nw ? 'جولة أقصر من أربع صفحات، وتلميحات تطلع في مكانها' : 'الدليل الإرشادي يعرّفك على المنصة بجولة سريعة'}</small></span><i>${nw ? 'اعرف الجديد' : 'ابدأ الجولة'} ${ARW}</i></button>`; };
+    return `<button class="gd-home" data-cmd="guide"><span class="gd-e-ic"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg></span><span><b>${nw ? 'الدليل الإرشادي تجدّد' : 'أول مرة هنا؟'}</b><small>${nw ? 'جولة قصيرة من أربع صفحات، وتلميحات تطلع في مكانها' : 'الدليل الإرشادي يعرّفك على المنصة بجولة سريعة'}</small></span><i>${nw ? 'اعرف الجديد' : 'ابدأ الجولة'} ${ARW}</i></button>`; };
   /* ───────── home ───────── */
   const greet = () => { const h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; };
   function homeRender() {
@@ -5614,7 +5614,7 @@ JNDCloud.start({
   var IC_BELL="<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/>",IC_ME="<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6\"/>",
       IC_MOM="<circle cx=\"12\" cy=\"12\" r=\"9\" stroke-dasharray=\"3.2 2.2\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/>";
   var EX={mom:[IC_MOM,"لحظات الأسرة","صور وأخبار قصيرة من أيام الأسرة، تطلع لك على شعار المنصة فوق. الحلقة الخضراء حول الشعار تعني فيه لحظة جديدة ما شفتها، والذهبية تعني شفتها كلها. اضغط الشعار وتنفتح لك وحدة ورا الثانية، وتلقاها بعد في «المزيد» ما دامها موجودة.",["الحلقة الخضراء = جديد","اضغط الشعار","موجودة في «المزيد»"]],
-          push:[IC_BELL,"التنبيهات على الجوال","فعّلها من «المزيد ← التنبيهات على الجوال»، وتوصلك الأخبار والمناسبات ورد الإدارة على طلبك أول بأول حتى والمنصة مسكّرة. في الآيفون ثبّت المنصة على الشاشة الرئيسية أول، وبعدها فعّلها. وتقدر توقفها متى ما بغيت من نفس المكان.",["حتى والمنصة مسكّرة","الآيفون: ثبّت أول","توقفها متى ما بغيت"]]};
+          push:[IC_BELL,"التنبيهات على الجوال","فعّلها من «المزيد ← التنبيهات على الجوال»، وتوصلك الأخبار والمناسبات وردّ الإدارة على طلبك أول بأول حتى والمنصة مسكّرة. في الآيفون ثبّت المنصة على الشاشة الرئيسية أول، وبعدها فعّلها. وتقدر توقفها متى ما بغيت من نفس المكان.",["حتى والمنصة مسكّرة","الآيفون: ثبّت أول","توقفها متى ما بغيت"]]};
   var TOP=[["الشجرة والرموز","التنقل والبحث والألوان",[1,2,3]],["ملفي","نسبك وهوية الأسرة",[4]],["بطاقات الأسرة","التهاني والمواسم",[5]],["المناسبات","العدّاد والتقويم",[6]],["لحظات الأسرة","الحلقة حول الشعار",["mom"]],
            ["طلباتي","الاقتراح ورد الإدارة",[8]],["الأخبار والتنبيهات","الجرس وتنبيهات الجوال",[7,"push"]],["الإحصائيات والنسب","الأسرة بالأرقام",[9]],["شاركنا التصحيح","اسم ناقص أو مولود جديد",[10]],["نصائح سريعة","الخط والتثبيت",[11]]];
   var V=window.JND_GV||'0',D=document,m=D.getElementById('guidem'),tr=D.getElementById('gd-tr'),box=D.getElementById('gd-dots'),vp=D.getElementById('gd-vp'),nav=D.getElementById('gd-nav'),foot=D.getElementById('gd-foot'),kk=D.getElementById('gd-k'),
@@ -5628,7 +5628,7 @@ JNDCloud.start({
     [SL[0][0],f?'حيّاكِ الله في منصة أسرة الجنيدلي':'حيّاك الله في منصة أسرة الجنيدلي','شجرة الأسرة ومناسباتها وأخبارها في مكان واحد. أربع صفحات قصيرة و'+(f?'تعرفين':'تعرف')+' كل شي.',[]],
     [SL[1][0],'الشجرة والبحث',f?'اكتبي الاسم ثم اسم الأب، مثل «فهد عثمان»، ويطلع لكِ بنسبه كامل. واضغطي أي اسم في الشجرة وتطلع لكِ بطاقته.':'اكتب الاسم ثم اسم الأب، مثل «فهد عثمان»، ويطلع لك بنسبه كامل. واضغط أي اسم في الشجرة وتطلع لك بطاقته.',['بحث بالنسب','زر «اسمي»']],
     [IC_ME,'ملفي وبطاقات الأسرة',f?'«ملفي» بطاقتكِ في الأسرة: نسبكِ وقرابتكِ ومناسبات أقاربكِ. ومنه تسوين بطاقة تهنئة لقريبكِ وتشاركينها.':'«ملفي» بطاقتك في الأسرة: نسبك وقرابتك ومناسبات أقاربك. ومنه تسوي بطاقة تهنئة لقريبك وتشاركها.',[f?'نسبكِ كامل':'نسبك كامل','بطاقات التهنئة']],
-    [IC_BELL,f?'خلّي أخبار الأسرة توصلكِ':'خلّ أخبار الأسرة توصلك',f?'الأخبار والمناسبات ورد الإدارة على طلبكِ، توصلكِ على جوالكِ أول بأول حتى والمنصة مسكّرة.':'الأخبار والمناسبات ورد الإدارة على طلبك، توصلك على جوالك أول بأول حتى والمنصة مسكّرة.',[]]]}
+    [IC_BELL,f?'خلّي أخبار الأسرة توصلكِ':'خلّ أخبار الأسرة توصلك',f?'الأخبار والمناسبات وردّ الإدارة على طلبكِ، توصلكِ على جوالكِ أول بأول حتى والمنصة مسكّرة.':'الأخبار والمناسبات وردّ الإدارة على طلبك، توصلك على جوالك أول بأول حتى والمنصة مسكّرة.',[]]]}
   var svg=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
   function build(){f=gf();TS=tour();
     tr.innerHTML=TS.map(function(x,k){return '<div class="gd-s" aria-hidden="'+(k?'true':'false')+'"><span class="gd-ic">'+svg(x[0])+'</span><h2>'+esc(x[1])+'</h2><p>'+esc(x[2])+'</p>'+(x[3].length?'<div class="gd-chips">'+x[3].map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div>':'')+'</div>'}).join('');
