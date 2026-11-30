@@ -4306,7 +4306,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   window.addEventListener('resize', () => { tabsFit(); if ($('#morem.pop.open')) morePop(); });
   // v61: لو ما كفّت الترويسة (أزرار المشرف مثلاً) نخلي الأقسام غير النشطة أيقونة فقط
-  function tabsFit() { const t = $('.tabs'), h = $('.hdr'); if (!t || !h) return; t.classList.remove('fit'); if (t.offsetParent !== null && h.scrollWidth > h.clientWidth + 1) t.classList.add('fit'); }
+  function tabsFit() { const t = $('.tabs'), h = $('.hdr'); if (!t || !h) return; t.classList.remove('fit'); h.classList.remove('fit2'); if (t.offsetParent === null || h.scrollWidth <= h.clientWidth + 1) return; t.classList.add('fit'); if (h.scrollWidth > h.clientWidth + 1) h.classList.add('fit2'); }
   // v60: حالة التنبيهات في «المزيد»
   const PUSH_T = { on: ['التنبيهات مفعّلة', 'اضغط للإيقاف', 'إيقاف'], off: ['التنبيهات على الجوال', 'توصلك الأخبار والمناسبات أول بأول', 'فعّل'], ios: ['التنبيهات على الجوال', 'تحتاج تثبيت المنصة على الشاشة الرئيسية أول', 'كيف'], denied: ['التنبيهات موقوفة', 'من إعدادات المتصفح', 'كيف'], no: ['التنبيهات على الجوال', 'جهازك أو متصفحك ما يدعمها', ''] };
   function pushRow() {
@@ -7247,6 +7247,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#t-sym'))docu
   .tabs a:not(.on),.tabs .tb-more:not(.on){padding:0 12px!important}
   .tabs .tb-sep{margin:0 3px}
 }
+@media (min-width:861px){.hdr.fit2 .hdr-act .member{display:none!important}}   /* «لوحة المشرف» موجودة في تبويب الإدارة */
 /* الجهاز اللوحي: الشريط السفلي العائم بعرض محدود في الوسط */
 @media (min-width:700px) and (max-width:860px){.bnav{left:calc(50% - 260px)!important;right:calc(50% - 260px)!important}}
 
