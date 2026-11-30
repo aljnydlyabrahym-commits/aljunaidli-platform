@@ -834,7 +834,7 @@ window.JNDAdmin = function (J) {
     return `<div class="atl-h"><span class="atl-ic gold">${sv('pen')}</span><span><b>إشعار من عندك</b><small>صياغة جاهزة، وتقدر تعدّلها أو تضيف لها</small></span></div>
       <p class="pn-lb">اختر صياغة جاهزة</p>${chips}${prm}${box}${ex}
       <p class="pn-cnt" id="pn-cnt">${pnCnt(d)}</p>
-      <div class="adrow2"><button type="button" class="abtn soft" data-pn="ed">${sv('pen')}${PN.ed ? 'رجّع الصياغة المعتمدة' : 'عدّل الصياغة'}</button><button type="button" class="abtn soft" data-pn="ex"${PN.extra != null ? ' disabled' : ''}>${sv('plus')}أضف سطر</button></div>
+      <div class="adrow2"><button type="button" class="abtn soft" data-pn="ed">${sv('pen')}${PN.ed ? 'الصياغة المعتمدة' : 'عدّل الصياغة'}</button><button type="button" class="abtn soft" data-pn="ex"${PN.extra != null ? ' disabled' : ''}>${sv('plus')}أضف سطر</button></div>
       <p class="pn-lb">يوصل لكل الأسرة في مكانين مع بعض</p>
       <div class="pn-chs">${ck('ph', PI.phone, 'شاشة الجوال', 'حتى وهو مقفل', PN.ph)}${ck('bl', sv('bell'), 'جرس المنصة', 'يلقاه أول ما يفتح', PN.bl)}</div>
       ${acts}<p class="pn-msg${PN.bad ? ' bad' : ''}" id="pn-msg" role="status">${esc(PN.msg)}</p>`;
