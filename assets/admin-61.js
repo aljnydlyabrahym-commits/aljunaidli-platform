@@ -788,7 +788,7 @@ window.JNDAdmin = function (J) {
     if (!miss && b.length > PN_BMAX) miss = 'النص أطول من ' + ar(PN_BMAX) + ' حرف';
     return { t, b, miss };
   }
-  const pnWhen = at => { const d = new Date(at), day = sd(() => nDate(ymd(d))) || '', tm = sd(() => d.toLocaleTimeString('ar-SA', { hour: 'numeric', minute: '2-digit' })) || ''; return [day, tm].filter(Boolean).join(' · '); };
+  const pnWhen = at => { const d = new Date(at), day = sd(() => nDate(ymd(d))) || '', h = d.getHours(), tm = ar((h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0')) + ' ' + (h < 12 ? 'ص' : 'م'); return [day, tm].filter(Boolean).join(' · '); };
   function pnTopHtml() {
     const D = PN.d, c = D && D.cfg, L = D && D.last;
     const tile = (v, t) => `<div><dd>${v}</dd><dt>${t}</dt></div>`;
@@ -1462,7 +1462,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 .pn-ok svg{width:16px;height:16px;flex:none}
 .pn-cnt{margin:8px 2px 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.7}
 .pn-cnt .over,.pn-cnt em{color:#A8432C;font-style:normal;font-weight:700}
-.abtn.soft{background:#EEF3F2;color:var(--g-dark)}
+#admin .abtn.soft{background:#EEF3F2;color:var(--g-dark)}
 .abtn svg{flex:none}
 .abtn:disabled{opacity:.5;cursor:not-allowed}
 .pn-chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1473,7 +1473,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 .pn-ch b{font-size:14.5px;color:var(--muted)}.pn-ch small{font-size:12px;line-height:1.5}
 .pn-ch input:checked+span{border-color:#2D6369;background:#F2F7F6;color:#2D6369;box-shadow:inset 0 0 0 1px #2D6369}
 .pn-ch input:checked+span b{color:var(--ink)}
-.abtn.pn-go{background:linear-gradient(135deg,#C9A45C,#A8863F);color:#fff}
+#admin .abtn.pn-go{background:linear-gradient(135deg,#C9A45C,#A8863F);color:#fff}
 .pn-conf{margin-top:14px;padding:12px;border-radius:16px;background:#FBF6EA;border:1.5px solid #EADFC4}
 .pn-conf p{margin:0;font-size:14px;line-height:1.7;font-weight:600;color:var(--ink)}
 .pn-conf .adrow2{margin-top:10px}
@@ -1496,7 +1496,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 .pn-ask .dlg{width:min(420px,100%)}
 .pn-ask-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .pn-ask-h span{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#EEF3F2;color:#2D6369}
-.pn-ask-h span svg{width:20px;height:20px}
+.pn-ask-h span svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pn-ask-h h3{font-size:19px;line-height:1.5}
 .pn-opt{display:flex!important;align-items:center;gap:12px;margin:10px 0 0!important;padding:14px;border-radius:16px;border:1.5px solid var(--line);cursor:pointer}
 .pn-opt:has(input:checked){border-color:#2D6369;background:#F2F7F6}
