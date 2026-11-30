@@ -1,7 +1,7 @@
 /* junaidli-push — إشعارات منصة أسرة الجنيدلي (Web Push معياري: VAPID + aes128gcm)
    الأسرار (Worker secrets، مو في الكود): VAPID_PRIVATE_JWK.  المتغيرات: VAPID_PUBLIC, ADMIN_EMAIL, FB_PROJECT, VAPID_SUB.
    الربط: SUBS (KV)، SELF (ربط خدمة بنفسه لتوزيع الإرسال على دفعات، لأن حد الطلبات الفرعية 50 لكل استدعاء). */
-const ORIGINS = [/^https:\/\/aljunaidli\.netlify\.app$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
+const ORIGINS = [/^https:\/\/aljunaidli\.netlify\.app$/, /^https:\/\/junaidli-preview\.aljunaidli\.workers\.dev$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const BATCH = 40, ICON = '/assets/icon-192.png';
 const enc = new TextEncoder();
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
