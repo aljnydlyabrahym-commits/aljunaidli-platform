@@ -1423,7 +1423,7 @@ button.mm-th:focus-visible,.mm-vc:focus-visible{outline:3px solid var(--gold);ou
 @media (max-width:340px){.hl .atl-h{flex-wrap:wrap}}
 /* v61 · الإشعارات */
 #admin .adt{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media (max-width:374px){#admin .adt button{font-size:11.5px;letter-spacing:-.2px}#admin .adt{gap:2px}}
+@media (max-width:374px){#admin .adt button{font-size:12px;letter-spacing:-.3px}#admin .adt{gap:2px}}
 .pn-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(150deg,#2D6369,#1C4448);box-shadow:0 10px 26px rgba(28,68,72,.22)}
 .pn-st div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center}
 .pn-st dd{margin:0;font-size:26px;font-weight:700;line-height:1.1;color:#E2C483;font-variant-numeric:tabular-nums}
