@@ -2129,7 +2129,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const r = { id: 'b' + Date.now() + Math.floor(Math.random() * 99), status: 'pending', kind: 'ميلاد', type: 'birth', pid: n.id, pname: lineage(n, 3), y, m, d,
       by: lineage(S.me, 3), byId: S.me.id, dev: DEV(), self: S.me.id === n.id, title: 'تاريخ ميلاد ' + n.name, at: new Date().toISOString(), ...(await waAuto()) };
     try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast('ما انرسل الطلب، جرّب مرة ثانية'); return false; }
-    if (same) { same.status = 'no'; same.sup = 1; } S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r);
+    if (same) { same.status = 'no'; same.sup = 1; } S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req');   // v61.1: تنبيه المشرف لطلب تاريخ الميلاد
     return r;
   }
   function rqBirth(r) {
@@ -3877,7 +3877,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     btn.dataset.busy = 1; btn.disabled = true;
     const r = { id: 'c' + Date.now() + Math.floor(Math.random() * 99), status: 'pending', kind: 'بطاقة', type: 'card', title: ccTitle(opts), spec: opts, by: lineage(S.me, 3), byId: S.me.id, dev: DEV(), at: new Date().toISOString(), ...(await waAuto()) };
     try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (e) { btn.dataset.busy = ''; btn.disabled = false; toast('ما انرسل الطلب، جرّب مرة ثانية'); return; }
-    S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r);
+    S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req');   // v61.1: تنبيه المشرف لطلب نشر البطاقة
     btn.innerHTML = sv('check') + 'وصل طلبك للإدارة'; toast('وصل طلبك للإدارة، وأول ما توافق الإدارة تنزل في الأخبار');
   }
   // طلب بطاقة في قائمة الإدارة
