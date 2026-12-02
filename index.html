@@ -4330,7 +4330,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!window.JNDPush || !r || !r.byId || !['ok', 'no'].includes(r.status) || !/^[0-9]{1,12}$/.test(String(r.byId))) return;
     const p = S.byId[r.byId], f = !!(p && p.gender === 'female'), ok = r.status === 'ok', t = String(r.title || '').replace(/\s+/g, ' ').trim().slice(0, 70);
     JNDPush.notify({ kind: 'decision', title: ok ? (f ? 'أبشري، انقبل طلبكِ' : 'أبشر، انقبل طلبك') : (f ? 'وصلكِ رد على طلبكِ' : 'وصلك رد على طلبك'),
-      body: ok ? (t ? t : (f ? 'افتحي المنصة وشوفي التفاصيل' : 'افتح المنصة وشف التفاصيل')) : (f ? 'افتحي المنصة وشوفي رد الإدارة' : 'افتح المنصة وشف رد الإدارة'), url: './', to: { pids: [String(r.byId)] } });
+      body: ok ? (t ? t : (f ? 'افتحي المنصة وشوفي التفاصيل' : 'افتح المنصة وشف التفاصيل')) : (f ? 'افتحي المنصة وشوفي رد الإدارة' : 'افتح المنصة وشف رد الإدارة'), url: './#mine', to: { pids: [String(r.byId)] } });
   }
 
   /* ───────── notifications ───────── */
@@ -4668,6 +4668,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const pm = /^p-(\d+)$/.exec(view || '');
     if (pm) { const n = S.byId[pm[1]]; view = 'tree'; if (n) setTimeout(() => select(n), 60); }
     if (view === 'girls') view = 'report';
+    // v61.1: روابط التنبيهات: كل تنبيه يفتح مكانه (المناسبات، طلباتي، اللحظات)
+    if (view === 'events') { view = 'weddings'; try { history.replaceState(null, '', '#weddings'); } catch (e) { } }
+    if (view === 'mine' || view === 'moments') { const k = view; try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { if (k === 'mine') { if (S.me) openMine(); } else if ((MOM.L = momList()).length) momOpen(); }, 700); }
     if (!['home', 'news', 'me', 'tree', 'weddings', 'poster', 'branches', 'generations', 'report', 'about', 'admin'].includes(view) || (view === 'admin' && !isAdmin()) || hidden(view)) view = 'home';
     S.view = view;
     $$('.tabs a,.bnav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + view));
@@ -4784,6 +4787,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const gr = e.target.closest('[data-greet]'); if (gr) greetOpen();
     });
     addEventListener('hashchange', () => show(location.hash.slice(1)));
+    // v61.1: الضغط على تنبيه والمنصة مفتوحة: عامل الخدمة يرسل الوجهة، فننتقل لها بدون إعادة تحميل
+    try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', (e) => { const u = e.data && e.data.jndNav; if (!u) return; const h = (String(u).split('#')[1] || 'home'); if (location.hash === '#' + h) show(h); else location.hash = h; }); } catch (e) { }
     bindGate(); if (!gateOk()) gateOpen();
     show(location.hash.slice(1) || 'home');
     setTimeout(() => { const g = grActive(); if (g && !seenN().includes('gr:' + g.id) && !$$('.modal.open').length) toast('وصلتك تهنئة من أسرة الجنيدلي، بطاقتك على الرئيسية'); }, 3000);

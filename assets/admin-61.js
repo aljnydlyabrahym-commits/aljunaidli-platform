@@ -1255,7 +1255,7 @@ window.JNDAdmin = function (J) {
         const now = Date.now();
         try { await momIdxWrite(I => { if (I.l.filter(x => x.exp > now).length >= MOM_MAX) throw new Error('full'); I.l.push({ id, at: now, exp: now + dur * MOM_DAY, cap: c }); }); }
         catch (e) { JNDCloud.momDel(id).catch(() => { }); throw e; }
-        IDB.set('img:' + id, MA.b); logIt('لحظات الأسرة', 'نشر لحظة' + (c ? ': ' + c : '')); close(); if (window.JNDPush) JNDPush.notify({ kind: 'moment', title: 'لحظة جديدة من الأسرة', body: c ? c.slice(0, 90) : 'افتحوا المنصة وشوفوا اللحظة من الشعار', url: './', to: 'all' }); toast('نُشرت اللحظة، وتطلع للأسرة في الشعار'); adminRender();
+        IDB.set('img:' + id, MA.b); logIt('لحظات الأسرة', 'نشر لحظة' + (c ? ': ' + c : '')); close(); if (window.JNDPush) JNDPush.notify({ kind: 'moment', title: 'لحظة جديدة من الأسرة', body: c ? c.slice(0, 90) : 'افتحوا المنصة وشوفوا اللحظة من الشعار', url: './#moments', to: 'all' }); toast('نُشرت اللحظة، وتطلع للأسرة في الشعار'); adminRender();
       } catch (e) { go.disabled = false; go.textContent = 'انشر اللحظة'; $('#ma-no', d).disabled = false; err(String(e && e.message) === 'full' ? 'مساحة اللحظات امتلأت، احذف لحظة أول' : 'ما تم النشر، جرّب مرة ثانية'); }
     };
     setTimeout(() => { const b = $('#ma-pick', d); try { b && b.focus({ preventScroll: true }); } catch (e) { } }, 50);
