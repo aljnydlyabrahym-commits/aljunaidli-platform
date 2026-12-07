@@ -11,7 +11,7 @@ const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]
 
 function cors(req) {
   const o = req.headers.get('Origin') || '';
-  return ORIGINS.some(r => r.test(o)) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
+  return ORIGINS.some(r => r.test(o)) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Exp', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
 }
 const json = (req, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req) } });
 
@@ -337,6 +337,68 @@ async function digest(env, at) {
 }
 
 const HL = { day: '' };   // حارس في ذاكرة النسخة فوق مفتاح hl:<اليوم>: تنبيه «صحة المنصة» مرة في اليوم كحد أعلى
+
+/* ---------- v62c: وسائط اللحظات + الصور الشخصية (KV، لأن R2 غير مفعّل في الحساب) ----------
+   md:<id>  ملف لحظة (صورة/فيديو) بجودته الأصلية، metadata {ct, sz, exp}. ينحذف تلقائياً مع انتهاء اللحظة (expiration) أو بحذف المشرف.
+   الحد: الملف 15MB (حد KV للقيمة 25MB)، والمجموع 100MB. الرفع والحذف للمشرف بتوكن Firebase، والقراءة عامة بالمعرّف (مع Range للفيديو في آيفون).
+   pq:<pid> صورة شخصية بانتظار المراجعة (JPEG ≤ 80KB)، pp:<pid> المعتمدة، pp:idx فهرس {pid: نسخة}. */
+const MD_ID = /^m[0-9a-z]{6,40}(-[0-9])?$/, MD_MAX = 15 * 1048576, MD_ALL = 100 * 1048576, MD_CT = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/;
+async function mdUsage(env) {
+  const items = []; let cursor, used = 0;
+  do { const l = await env.SUBS.list({ prefix: 'md:', cursor }); for (const k of l.keys) { const m = k.metadata || {}; used += +m.sz || 0; items.push({ id: k.name.slice(3), sz: +m.sz || 0, ct: m.ct || '', exp: +m.exp || 0 }); } cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  return { ok: true, used, max: MD_ALL, fileMax: MD_MAX, items };
+}
+async function mdGet(req, env, id) {
+  const r = await env.SUBS.getWithMetadata('md:' + id, 'arrayBuffer'); if (!r || !r.value) return new Response('not found', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
+  const buf = r.value, m = r.metadata || {}, n = buf.byteLength, H = { 'Content-Type': m.ct || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800, immutable', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' };
+  const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || '');
+  if (rg && (rg[1] || rg[2])) { let a = rg[1] ? +rg[1] : n - +rg[2], b = rg[1] && rg[2] ? Math.min(+rg[2], n - 1) : n - 1; if (a < 0) a = 0;
+    if (a > b || a >= n) return new Response(null, { status: 416, headers: { ...H, 'Content-Range': 'bytes */' + n } });
+    return new Response(buf.slice(a, b + 1), { status: 206, headers: { ...H, 'Content-Range': `bytes ${a}-${b}/${n}`, 'Content-Length': String(b - a + 1) } }); }
+  return new Response(buf, { headers: { ...H, 'Content-Length': String(n) } });
+}
+async function mdPut(req, env, id) {
+  const ct = String(req.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase(), len = +req.headers.get('Content-Length') || 0;
+  if (!MD_CT.test(ct)) return json(req, { error: 'type' }, 415);
+  if (len > MD_MAX) return json(req, { error: 'big' }, 413);
+  const exp = Math.floor(+req.headers.get('X-Exp') / 1000) || 0, now = Date.now() / 1000;
+  if (!(exp > now + 60 && exp < now + 8 * 86400 + 600)) return json(req, { error: 'exp' }, 400);
+  const buf = await req.arrayBuffer(), sz = buf.byteLength; if (!sz || sz > MD_MAX) return json(req, { error: sz ? 'big' : 'empty' }, sz ? 413 : 400);
+  const u = await mdUsage(env); if (u.used + sz > MD_ALL) return json(req, { error: 'full', used: u.used, max: MD_ALL }, 507);
+  // صلاحية KV: يحذف الملف بعد انتهاء اللحظة بيوم (احتياط لو المشرف ما فتح اللوحة)
+  await env.SUBS.put('md:' + id, buf, { expiration: Math.floor(exp + 86400), metadata: { ct, sz, exp: exp * 1000 } });
+  return json(req, { ok: true, id, sz, used: u.used + sz, max: MD_ALL });
+}
+const PP_MAX = 80 * 1024, isJpeg = u8 => u8.length > 4 && u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff;
+async function ppIdx(env) { const v = await env.SUBS.get('pp:idx', 'json').catch(() => null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+async function ppReq(env, b) {
+  const pid = pidOk(b.pid); if (!pid || typeof b.b !== 'string' || b.b.length > PP_MAX * 4 / 3 + 8 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.b)) return { error: 'bad' };
+  let u8; try { u8 = ub64(b.b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')); } catch (e) { return { error: 'bad' }; }
+  if (!isJpeg(u8) || u8.length > PP_MAX) return { error: 'bad' };
+  const sk = typeof b.s === 'string' && /^[a-z0-9]{16,40}$/.test(b.s) ? b64u(await crypto.subtle.digest('SHA-256', enc.encode(b.s))) : '';
+  await env.SUBS.put('pq:' + pid, u8, { expirationTtl: 30 * 86400, metadata: { at: Date.now(), sk } }); return { ok: true };
+}
+async function ppAdmin(env, b) {
+  const pid = pidOk(b.pid); if (!pid) return { error: 'pid' };
+  if (b.act === 'ok') { const r = await env.SUBS.getWithMetadata('pq:' + pid, 'arrayBuffer'); if (!r || !r.value) return { error: 'gone' };
+    await env.SUBS.put('pp:' + pid, r.value, { metadata: { at: Date.now(), sk: (r.metadata || {}).sk || '' } }); await env.SUBS.delete('pq:' + pid);
+    const I = await ppIdx(env); I[pid] = Date.now().toString(36); await env.SUBS.put('pp:idx', JSON.stringify(I)); return { ok: true, v: I[pid] }; }
+  if (b.act === 'no') { await env.SUBS.delete('pq:' + pid); return { ok: true }; }
+  if (b.act === 'del') { await env.SUBS.delete('pp:' + pid); const I = await ppIdx(env); delete I[pid]; await env.SUBS.put('pp:idx', JSON.stringify(I)); return { ok: true }; }
+  return { error: 'act' };
+}
+async function ppQueue(env) {
+  const out = []; const l = await env.SUBS.list({ prefix: 'pq:' });
+  for (const k of l.keys.slice(0, 30)) { const v = await env.SUBS.get(k.name, 'arrayBuffer'); if (v) out.push({ pid: k.name.slice(3), at: (k.metadata || {}).at || 0, b: (u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); })(new Uint8Array(v)) }); }
+  return { ok: true, q: out };
+}
+// صاحب الصورة يحذفها بالسر اللي أرسله مع الطلب (بدون حساب)
+async function ppSelfDel(env, b) {
+  const pid = pidOk(b.pid); if (!pid || typeof b.s !== 'string' || !/^[a-z0-9]{16,40}$/.test(b.s)) return { error: 'bad' };
+  const h = b64u(await crypto.subtle.digest('SHA-256', enc.encode(b.s))); let n = 0;
+  for (const k of ['pq:', 'pp:']) { const r = await env.SUBS.getWithMetadata(k + pid, 'arrayBuffer'); if (r && r.value && (r.metadata || {}).sk === h) { await env.SUBS.delete(k + pid); n++; if (k === 'pp:') { const I = await ppIdx(env); delete I[pid]; await env.SUBS.put('pp:idx', JSON.stringify(I)); } } }
+  return { ok: true, n };
+}
 async function handle(req, env, ctx) {
   const u = new URL(req.url), ip = req.headers.get('CF-Connecting-IP') || 'x';
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -354,6 +416,36 @@ async function handle(req, env, ctx) {
     if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
     return json(req, await stats(env));
+  }
+  // v62c: الوسائط والصور الشخصية (قبل حد 4KB لنص JSON)
+  const mm = /^\/m\/([^/]+)$/.exec(u.pathname);
+  if (mm && (req.method === 'GET' || req.method === 'HEAD')) { if (!MD_ID.test(mm[1])) return new Response('bad', { status: 400 }); return mdGet(req, env, mm[1]); }
+  if (mm && (req.method === 'PUT' || req.method === 'DELETE')) {
+    if (!cors(req)['Access-Control-Allow-Origin']) return json(req, { error: 'origin' }, 403);
+    if (limited('m' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!MD_ID.test(mm[1])) return json(req, { error: 'id' }, 400);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    if (req.method === 'DELETE') { await env.SUBS.delete('md:' + mm[1]); return json(req, { ok: true }); }
+    return mdPut(req, env, mm[1]);
+  }
+  if (u.pathname === '/admin/media' && req.method === 'GET') {
+    if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    return json(req, await mdUsage(env));
+  }
+  if (u.pathname === '/pp/idx' && req.method === 'GET') return new Response(JSON.stringify(await ppIdx(env)), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
+  const pm = /^\/pp\/([0-9]{1,12})$/.exec(u.pathname);
+  if (pm && req.method === 'GET') { const v = await env.SUBS.get('pp:' + pm[1], 'arrayBuffer'); return v ? new Response(v, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' } }) : new Response('not found', { status: 404 }); }
+  if (u.pathname === '/admin/pp' && req.method === 'GET') {
+    if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    return json(req, await ppQueue(env));
+  }
+  if (u.pathname === '/pp/req' && req.method === 'POST') {
+    if (!cors(req)['Access-Control-Allow-Origin']) return json(req, { error: 'origin' }, 403);
+    if (limited('p' + ip, 5, 3600e3) || await kvLimited(env, 'rl:pp:' + ip, 5)) return json(req, { error: 'rate' }, 429);
+    let b; try { const t = await req.text(); if (t.length > 120000) return json(req, { error: 'big' }, 413); b = JSON.parse(t); } catch (e) { return json(req, { error: 'json' }, 400); }
+    const r = await ppReq(env, b); return json(req, r, r.error ? 400 : 200);
   }
   if (req.method !== 'POST') return json(req, { ok: true, name: 'junaidli-push' });
   if (u.pathname === '/fanout') {
@@ -404,6 +496,12 @@ async function handle(req, env, ctx) {
     // v62: «صحة المنصة»: خلل جديد ما شفناه قبل يوصل المشرف، مرة في اليوم كحد أعلى
     if (r && r.fresh && HL.day !== dayOf()) { HL.day = dayOf(); ctx.waitUntil((async () => { if ((await pcfg(env)).on.health) await toAdmins(env, 'صحة المنصة: ظهر خلل جديد', 'التفاصيل في لوحة المشرف: «الأدوات ← صحة المنصة»', 'jnd-admin-health', 'hl:' + dayOf()); })().catch(() => null)); }
     return json(req, { ok: true, n: r.n }); }
+  if (u.pathname === '/admin/pp') {
+    if (limited('n' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    const r = await ppAdmin(env, b); return json(req, r, r.error ? 400 : 200);
+  }
+  if (u.pathname === '/pp/del') { if (limited('p' + ip, 10, 3600e3)) return json(req, { error: 'rate' }, 429); return json(req, await ppSelfDel(env, b)); }
   if (u.pathname === '/hello') {
     if (limited('h' + ip, 30, 3600e3) || limited('hall', 1200, 60e3)) return json(req, { ok: true, rate: true });
     const r = await hello(env, b); return json(req, r, r.error ? 400 : 200);

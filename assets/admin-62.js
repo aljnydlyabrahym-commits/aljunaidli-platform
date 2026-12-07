@@ -3,7 +3,7 @@
    الكود منقول كما هو من index.html، والدوال المشتركة توصل له من J (نفس الكائنات، مو نسخ). */
 window.JNDAdmin = function (J) {
   'use strict';
-  const { bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd } = J;
+  const { bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd } = J;
   function decideBirth(r, ok, why) {
     const p = S.byId[r.pid];
     if (ok) {
@@ -365,6 +365,19 @@ window.JNDAdmin = function (J) {
     const g = grActive(); if (g) A.push(alRow('ok', 'mail', `التهنئة شغّالة: ${GR[g.k].b}`, 'كل فرد توصله بطاقة باسمه في الجرس والرئيسية', '<button type="button" data-adsec="gr">افتحها</button>'));
     return A.length ? A.join('') : '<p class="ad-empty">ما فيه تنبيهات</p>';
   }
+  // v62c: طلبات الصور الشخصية (من الـWorker): اعتماد أو رفض
+  function ppCards() {
+    return ppAdm.list().map(x => { const n = S.byId[x.pid];
+      return `<article class="rq2 pp-rq" data-pprq="${esc(x.pid)}"><div class="rq2-h"><span class="rq2-k">${sv('cam')}صورة شخصية</span><span class="rq2-t">${x.at ? esc(rsWhen({ at: new Date(x.at).toISOString() })) : ''}</span></div>
+        <div class="pp-rqb"><img src="data:image/jpeg;base64,${esc(x.b)}" alt="الصورة المرسلة"><span><b>${esc(n ? n.name : 'شخص غير موجود')}</b><small>${esc(n ? lineage(n, 5) : 'رقم ' + x.pid)}</small><small>تطلع لأفراد الأسرة المسجّلين فقط</small></span></div>
+        <div class="rq2-a"><button type="button" class="ok" data-ppok>${sv('check')}اعتمدها</button><button type="button" class="no" data-ppno>ارفضها</button></div></article>`; }).join('');
+  }
+  function ppBindAd(el) {
+    $$('[data-pprq]', el).forEach(c => { const pid = c.dataset.pprq, n = S.byId[pid];
+      const go = async act => { $$('button', c).forEach(x => { x.disabled = true; }); try { await ppAdm.act(pid, act); logIt('الصور الشخصية', (act === 'ok' ? 'اعتماد صورة: ' : 'رفض صورة: ') + (n ? n.name : pid)); toast(act === 'ok' ? 'اعتمدت الصورة' : 'انرفضت الصورة'); adInbox(); }
+        catch (e) { $$('button', c).forEach(x => { x.disabled = false; }); toast('ما تم، جرّب مرة ثانية'); } };
+      $('[data-ppok]', c).onclick = () => go('ok'); $('[data-ppno]', c).onclick = e => armDelete(e.currentTarget, () => go('no')); });
+  }
   function adInbox(dups) {
     const el = $('#adp-inbox'); if (!el) return; const back = whyKeep(el);
     const jr = x => AD.just.has(String(x.id));
@@ -382,11 +395,12 @@ window.JNDAdmin = function (J) {
     if (AD.ib === 'hist' && !nH) AD.ib = '';
     const last = H[0] ? rsWhen(H[0]) : '';
     el.innerHTML = `<div class="adp-h"><h2>بانتظارك</h2>${tot ? `<small>${nCount(tot, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])} · الأحدث أول</small>` : ''}</div>
-      ${L.length ? L.map(([x, s]) => sd(() => rq2(x, s))).join('') : tot ? '' : `<div class="ad-zero"><i>${sv('check')}</i><b>ما فيه شي بانتظارك</b><small>أول ما يوصل طلب أو اقتراح يطلع هنا</small></div>`}
+      ${ppCards()}${L.length ? L.map(([x, s]) => sd(() => rq2(x, s))).join('') : tot ? '' : `<div class="ad-zero"><i>${sv('check')}</i><b>ما فيه شي بانتظارك</b><small>أول ما يوصل طلب أو اقتراح يطلع هنا</small></div>`}
       ${nH ? `<button type="button" class="adr" data-ib="hist" aria-expanded="${AD.ib === 'hist'}">${sv('clock')}<span><b>السابقة</b><small>${nCount(nH, ['قرار واحد', 'قراران', 'قرارات', 'قراراً'])}${last ? ' · آخرها ' + esc(last) : ''}</small></span>${CHV}</button>${AD.ib === 'hist' ? `<div class="ib-prev">${hfHtml()}</div>` : ''}` : ''}
       ${(() => { const al = adAlerts(P), n = (al.match(/class="al /g) || []).length, bad = (al.match(/class="al bad/g) || []).length;
         return fg('al', sv('bell'), 'التنبيهات', n ? nCount(n, ['تنبيه واحد', 'تنبيهان', 'تنبيهات', 'تنبيهاً']) + (bad ? ' · ' + ar(bad) + ' عاجلة' : '') : 'ما فيه تنبيهات', al, true); })()}`;
-    rqBind(el); sugBind(el); phBind(); back(); rqCcFill(el);
+    rqBind(el); sugBind(el); phBind(); back(); rqCcFill(el); ppBindAd(el);
+    if (!AD.ppAsk || Date.now() - AD.ppAsk > 60000) { AD.ppAsk = Date.now(); const n0 = ppAdm.list().length; ppAdm.load(true).then(q => { if (q.length !== n0 && $('#adp-inbox')) adInbox(); }).catch(() => { }); }
     if (AD.ib === 'hist') hfBind();
   }
   /* v59: فلتر «السابقة»: بحث بالاسم + رقائق النتيجة، والنوع والوقت في ورقة سفلية، وعدّاد «N من M» و«مسح الفلتر» */
@@ -1131,15 +1145,17 @@ window.JNDAdmin = function (J) {
   /* ── المشرف ── */
   const momLeft = x => { const d = Math.round((momDay0(x.exp - 1) - momDay0(Date.now())) / MOM_DAY);
     return d <= 0 ? 'تختفي اليوم' : d === 1 ? 'تختفي غداً' : d === 2 ? 'تختفي بعد يومين' : `تختفي بعد ${ar(d)} ${d <= 10 ? 'أيام' : 'يوماً'}`; };
-  const momTitle = m => m.k === 'p' ? (m.cap || 'صورة بدون تعليق') : m.k === 'b' ? `${m.n.gender === 'female' ? 'مولودة جديدة' : 'مولود جديد'}: ${m.n.name} ${m.n.gender === 'female' ? 'بنت' : 'بن'} ${m.n.parent.name}${m.n.parent.parent ? ' بن ' + m.n.parent.parent.name : ''}` : m.k === 'e' ? `اليوم ${evTitle(m.e)}` : `خبر جديد: ${m.n.title || ''}`;
+  const MOM_TN = { img: ['img', 'صورة'], pic: ['img', 'صورة'], txt: ['txt', 'نص'], url: ['link', 'رابط'], yt: ['vid', 'يوتيوب'], vid: ['vid', 'فيديو'] };
+  const momTitle = m => m.k === 'p' ? (m.t === 'txt' ? m.txt : m.cap || (m.t === 'url' ? m.url : m.t === 'yt' || m.t === 'vid' ? 'مقطع بدون تعليق' : 'صورة بدون تعليق')) : m.k === 'b' ? `${m.n.gender === 'female' ? 'مولودة جديدة' : 'مولود جديد'}: ${m.n.name} ${m.n.gender === 'female' ? 'بنت' : 'بن'} ${m.n.parent.name}${m.n.parent.parent ? ' بن ' + m.n.parent.parent.name : ''}` : m.k === 'e' ? `اليوم ${evTitle(m.e)}` : `خبر جديد: ${m.n.title || ''}`;
   const MOM_AUTO = [['b', 'baby', 'مولود جديد'], ['e', 'cal', 'مناسبة اليوم'], ['n', 'news', 'خبر جديد']];
   function adMomHtml() {
     const L = momList().slice().reverse(), I = MOM.idx || momClean({});
     return `<div class="adp-h"><h2>لحظات الأسرة</h2><small>تطلع للأسرة في الشعار فوق</small></div>
       <button type="button" class="abtn gold full" data-mom-add>${sv('plus')}أضف لحظة</button>
+      <p class="ma-use" id="mm-use">${MOM.use ? `مساحة الصور والمقاطع: ${mbAr(MOM.use.used)} من ${mbAr(MOM.use.max)} م.ب` : ''}</p>
       <div class="mm-sw mm-vt"><label>${sv('eye')}<span><b>اعرض عدد المشاهدات للأسرة</b><small>يشوف الأعضاء العدد فقط بدون أسماء</small></span><input type="checkbox" data-mmvc${S.site && S.site.momVc ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
-      ${fg('mp', vi('list'), `المنشورة الحين (${ar(L.length)})`, 'تختفي تلقائياً بعد مدتها', `${L.length ? `<div class="mm-l">${L.map(m => `<div class="mm-r"><button type="button" class="mm-th${m.k === 'p' ? '' : ' auto'}" data-mmopen="${esc(m.id)}"${m.k === 'p' ? ` data-mmth="${esc(m.id)}"` : ''} aria-label="اعرض اللحظة">${sv(m.k === 'p' ? 'img' : m.k === 'b' ? 'baby' : m.k === 'e' ? 'cal' : 'news')}</button>
-        <div class="mm-t"><b>${esc(momTitle(m))}</b><small><span class="mm-k${m.k === 'p' ? '' : ' auto'}">${m.k === 'p' ? 'صورة' : 'تلقائي'}</span>${momLeft(m)}</small></div>
+      ${fg('mp', vi('list'), `المنشورة الحين (${ar(L.length)})`, 'تختفي تلقائياً بعد مدتها', `${L.length ? `<div class="mm-l">${L.map(m => `<div class="mm-r"><button type="button" class="mm-th${m.k === 'p' ? '' : ' auto'}" data-mmopen="${esc(m.id)}"${m.k === 'p' && (m.t === 'img' || m.t === 'pic') ? ` data-mmth="${esc(m.id)}"` : ''} aria-label="اعرض اللحظة">${sv(m.k === 'p' ? MOM_TN[m.t][0] : m.k === 'b' ? 'baby' : m.k === 'e' ? 'cal' : 'news')}</button>
+        <div class="mm-t"><b>${esc(momTitle(m))}</b><small><span class="mm-k${m.k === 'p' ? '' : ' auto'}">${m.k === 'p' ? MOM_TN[m.t][1] : 'تلقائي'}</span>${momLeft(m)}</small></div>
         <button type="button" class="mm-vc" data-mmvcn="${esc(m.id)}" aria-label="من شاف اللحظة" disabled><b>…</b><span>شافها</span></button>
         <button type="button" class="mm-del" data-mmdel="${esc(m.id)}" aria-label="احذف اللحظة">${sv('trash')}</button></div>`).join('')}</div>
         <p class="mm-lock">${sv('lock')}الأسماء تطلع لك فقط لما تضغط على العدد</p>`
@@ -1167,7 +1183,8 @@ window.JNDAdmin = function (J) {
       catch (e) { vt.checked = !on; toast('ما انحفظ، جرّب مرة ثانية'); }
       vt.disabled = false;
     };
-    $$('[data-mmth]', box).forEach(async el => { try { const s = await momImg(el.dataset.mmth); if (document.body.contains(el)) el.innerHTML = `<img src="${s}" alt="">`; } catch (e) { } });
+    if (!MOM.use || Date.now() - MOM.use.at > 60000) momUsage().then(u => { const e = $('#mm-use'); if (e) e.textContent = `مساحة الصور والمقاطع: ${mbAr(u.used)} من ${mbAr(u.max)} م.ب`; }).catch(() => { });
+    $$('[data-mmth]', box).forEach(async el => { if ((MOM.idx && MOM.idx.l.find(x => x.id === el.dataset.mmth) || {}).t === 'pic') { el.innerHTML = `<img src="${esc(momSrc(el.dataset.mmth))}" alt="" loading="lazy">`; return; } try { const s = await momImg(el.dataset.mmth); if (document.body.contains(el)) el.innerHTML = `<img src="${s}" alt="">`; } catch (e) { } });
   }
   // نقرأ الفهرس من السحابة قبل الكتابة (مشرف ثاني يمكن عدّله)، ونطبّق التعديل، ونكتبه
   async function momIdxWrite(fn) {
@@ -1180,7 +1197,7 @@ window.JNDAdmin = function (J) {
   async function momDelete(id, btn) {
     const m = momList().find(x => x.id === id); if (!m) { adminRender(); return; } if (btn) btn.disabled = true;
     try {
-      if (m.k === 'p') { await JNDCloud.momDel(id); await momIdxWrite(I => { I.l = I.l.filter(x => x.id !== id); }); IDB.del('img:' + id); JNDCloud.momDel('v-' + id).catch(() => { }); }
+      if (m.k === 'p') { if (m.t === 'img') await JNDCloud.momDel(id); await momIdxWrite(I => { I.l = I.l.filter(x => x.id !== id); }); IDB.del('img:' + id); JNDCloud.momDel('v-' + id).catch(() => { }); if (m.t === 'pic' || m.t === 'vid') { momMediaDel(id); MOM.use = null; } }
       else await momIdxWrite(I => { I.hid[id] = m.exp; });
       logIt('لحظات الأسرة', 'حذف لحظة: ' + momTitle(m)); toast('انحذفت اللحظة');
     } catch (e) { toast('ما انحذفت، جرّب مرة ثانية'); }
@@ -1191,7 +1208,8 @@ window.JNDAdmin = function (J) {
     if (MOM.swept || !isAdmin() || !momCloud() || !JNDCloud.hasTok()) return; MOM.swept = 1;
     try {
       const now = Date.now(), d = await JNDCloud.momGet('idx'); let o = {}; if (d && typeof d.v === 'string') try { o = JSON.parse(d.v); } catch (e) { }
-      const I = momClean(o), old = I.l.filter(x => x.exp <= now).map(x => x.id);
+      const I = momClean(o), oldM = I.l.filter(x => x.exp <= now), old = oldM.map(x => x.id);
+      oldM.forEach(x => { if (x.t === 'pic' || x.t === 'vid') momMediaDel(x.id); });   // v62c: وسائط الـWorker تنحذف مع انتهاء لحظتها
       let orph = []; try { orph = (await JNDCloud.momList()).filter(x => {   // v59: مستندات المشاهدات v-… تنمسح مع لحظتها (والتلقائية بعد 10 أيام)، و vcfg يبقى
         if (x.id === 'idx' || x.id === 'vcfg') return false; const live = id => I.l.some(y => y.id === id && y.exp > now);
         if (x.id.startsWith('v-')) { const id = x.id.slice(2); return id.startsWith('m') ? !live(id) && now - x.ct > MOM_DAY : now - x.ct > 10 * MOM_DAY; }
@@ -1221,55 +1239,116 @@ window.JNDAdmin = function (J) {
     if (out && momB64Size(out) <= 200000) return { b: out, kb: Math.round(momB64Size(out) / 1024) };
     throw new Error('size');
   }
+  /* v62c: إضافة لحظة بأربعة أنواع (صورة · نص · رابط · فيديو). الصورة والمقطع بجودتهما الأصلية في الـWorker (KV)، والحد 15MB للملف و100MB للكل */
+  const MOM_FMAX = 15 * 1048576, MOM_VSEC = 60, MOM_TT = [['pic', 'img', 'صورة'], ['txt', 'txt', 'نص'], ['url', 'link', 'رابط'], ['vid', 'vid', 'فيديو']];
+  const mbAr = n => ar((n / 1048576).toFixed(n < 10485760 ? 1 : 0));
+  async function momTok() { const t = JNDCloud.idTok && await JNDCloud.idTok(); if (!t) throw new Error('nologin'); return t; }
+  async function momUsage() { const r = await fetch(MOM_W + '/admin/media', { cache: 'no-store', headers: { Authorization: 'Bearer ' + await momTok() } }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); MOM.use = { used: +j.used || 0, max: +j.max || 100 * 1048576, at: Date.now() }; return MOM.use; }
+  function momUpload(id, blob, exp, onp) {
+    return momTok().then(t => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('PUT', MOM_W + '/m/' + id); x.setRequestHeader('Authorization', 'Bearer ' + t); x.setRequestHeader('Content-Type', blob.type); x.setRequestHeader('X-Exp', String(exp));
+      x.upload.onprogress = e => { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
+      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { } if (x.status === 200 && j.ok) { if (MOM.use) MOM.use.used = +j.used || MOM.use.used; res(j); } else rej(new Error(j.error || 'http ' + x.status)); };
+      x.onerror = () => rej(new Error('net')); x.send(blob); }));
+  }
+  const momMediaDel = id => momTok().then(t => fetch(MOM_W + '/m/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + t } })).catch(() => { });
+  // الصورة بدقتها الأصلية: نعيد رسمها بنفس الأبعاد (يمسح بيانات الموقع من الملف) بجودة عالية، وإذا تعدّت الحد نصغّرها شوي
+  async function momFull(file) {
+    const im = await momDecode(file), W0 = im.naturalWidth, H0 = im.naturalHeight; if (!W0 || !H0) throw new Error('decode');
+    let s = Math.min(1, 4096 / Math.max(W0, H0));
+    for (let round = 0; round < 4; round++) {
+      const w = Math.round(W0 * s), h = Math.round(H0 * s), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h);
+      const bl = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.93)); c.width = c.height = 0; if (bl && bl.size <= MOM_FMAX) return { blob: bl, w, h, url: URL.createObjectURL(bl) }; s *= 0.8;
+    }
+    throw new Error('size');
+  }
+  function momVidMeta(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => res({ d: v.duration, url: u }); v.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); }; v.src = u; }); }
   function momAddOpen() {
     if (!momCloud() || !JNDCloud.hasTok()) { toast('سجّل دخول الإدارة عشان تنشر لحظة'); return; }
     const old = $('#mom-add'); if (old) old.remove();
-    const MA = { b: '' }, ret = document.activeElement;
+    const MA = { t: 'pic', bg: 0, f: null, url: '' }, ret = document.activeElement;
     const d = document.createElement('div'); d.className = 'sh'; d.id = 'mom-add'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'ma-h');
     d.innerHTML = `<div class="sh-c"><div class="sh-grip"></div>
-      <div class="sh-h"><h3 id="ma-h">أضف لحظة</h3><button class="sh-x" type="button" aria-label="إغلاق">${sv('xmark')}</button></div>
-      <div id="ma-ph"></div><input type="file" id="ma-file" accept="image/*" hidden>
-      <label class="fld"><span>تعليق قصير (اختياري)<small id="ma-n">${ar(0)} من ${ar(MOM_CAP)}</small></span><input id="ma-cap" maxlength="${MOM_CAP}" placeholder="مثال: من اجتماع الأسرة في بريدة" autocomplete="off"></label>
+      <div class="sh-h"><h3 id="ma-h">لحظة جديدة</h3><button class="sh-x" type="button" aria-label="إغلاق">${sv('xmark')}</button></div>
+      <div class="ma-tt" role="tablist" aria-label="نوع اللحظة">${MOM_TT.map(([k, ic, t]) => `<button type="button" role="tab" data-mat="${k}" aria-selected="${k === 'pic'}">${sv(ic)}<span>${t}</span></button>`).join('')}</div>
+      <div id="ma-body"></div>
+      <label class="fld" id="ma-capf"><span id="ma-capl">تعليق قصير (اختياري)<small id="ma-n">${ar(0)} من ${ar(MOM_CAP)}</small></span><input id="ma-cap" maxlength="${MOM_CAP}" placeholder="مثال: من اجتماع الأسرة في بريدة" autocomplete="off"></label>
       <div class="fld"><span id="ma-dl">تختفي بعد</span><div class="seg3" role="radiogroup" aria-labelledby="ma-dl">${[[1, 'يوم'], [3, '3 أيام'], [7, 'أسبوع']].map(([v, t]) => `<label><input type="radio" name="ma-d" value="${v}"${v === 3 ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+      <p class="ma-use" id="ma-use"></p>
       <p class="ma-err" id="ma-err" role="alert" hidden></p>
-      <p class="note">${sv('info')}<span>المنصة مفتوحة لكل من عنده الرابط، فاختر الصور بعناية.</span></p>
+      <p class="note">${sv('info')}<span>المنصة مفتوحة لكل من عنده الرابط، فاختر المحتوى بعناية.</span></p>
       <div class="adrow2"><button type="button" class="abtn gold" id="ma-go">انشر اللحظة</button><button type="button" class="abtn line" id="ma-no">إلغاء</button></div></div>`;
     document.body.appendChild(d); document.body.classList.add('sh-open');
-    const ph = $('#ma-ph', d), file = $('#ma-file', d), cap = $('#ma-cap', d), go = $('#ma-go', d), er = $('#ma-err', d);
+    const body = $('#ma-body', d), cap = $('#ma-cap', d), go = $('#ma-go', d), er = $('#ma-err', d), use = $('#ma-use', d);
     const err = t => { er.textContent = t; er.hidden = !t; };
-    const pick = () => { file.value = ''; file.click(); };
-    const draw = (t) => { ph.innerHTML = MA.b ? `<div class="ph-pick"><img src="data:image/jpeg;base64,${MA.b}" alt="معاينة الصورة"><button type="button" class="ph-chg" id="ma-chg">${sv('img')}غيّر الصورة</button></div>`
-      : `<button type="button" class="ph-empty" id="ma-pick"${t ? ' disabled' : ''}>${sv('img')}${t || 'اختر صورة'}</button>`; const b = $('#ma-pick, #ma-chg', ph); if (b) b.onclick = pick; };
-    draw();
-    file.onchange = async () => {
-      const f = file.files && file.files[0]; if (!f) return; err('');
+    const useTxt = () => { const u = MOM.use; use.textContent = u ? `المساحة المستخدمة للصور والمقاطع: ${mbAr(u.used)} من ${mbAr(u.max)} م.ب` : ''; use.classList.toggle('hi', !!u && u.used > u.max * 0.85); };
+    momUsage().then(useTxt).catch(() => { }); useTxt();
+    const freeUrl = () => { if (MA.f && MA.f.url) URL.revokeObjectURL(MA.f.url); };
+    const fileBox = (kind) => { const f = MA.f; if (!f) return `<button type="button" class="ph-empty" id="ma-pick">${sv(kind === 'vid' ? 'up' : 'img')}${kind === 'vid' ? 'ارفع مقطعاً قصيراً<small>حتى ${ar(MOM_VSEC)} ثانية و${ar(15)} م.ب</small>' : 'اختر صورة<small>تنحفظ بجودتها الأصلية</small>'}</button>`;
+      return `<div class="ph-pick">${kind === 'vid' ? `<video src="${f.url}" muted playsinline preload="metadata"></video>` : `<img src="${f.url}" alt="معاينة الصورة">`}<span class="ph-sz">${mbAr(f.blob.size)} م.ب${f.d ? ' · ' + ar(Math.round(f.d)) + ' ث' : ''}</span><button type="button" class="ph-chg" id="ma-chg">${sv(kind === 'vid' ? 'vid' : 'img')}${kind === 'vid' ? 'غيّر المقطع' : 'غيّر الصورة'}</button></div>`; };
+    const draw = () => {
+      $$('[data-mat]', d).forEach(b => b.setAttribute('aria-selected', String(b.dataset.mat === MA.t)));
+      $('#ma-capf', d).hidden = MA.t === 'txt'; $('#ma-capl', d).firstChild.textContent = MA.t === 'url' ? 'عنوان الرابط (يطلع للأسرة)' : 'تعليق قصير (اختياري)';
+      if (MA.t === 'pic') body.innerHTML = `<div id="ma-ph">${fileBox('pic')}</div><input type="file" id="ma-file" accept="image/*" hidden>`;
+      else if (MA.t === 'txt') body.innerHTML = `<div class="ma-tp" id="ma-tp" style="background:${MOM_BG[MA.bg]}"${MA.bg === MOM_BG.length - 1 ? ' data-lt' : ''}><p id="ma-tpv"></p></div>
+        <div class="fld"><span id="ma-bgl">لون الخلفية</span><div class="ma-bg" role="radiogroup" aria-labelledby="ma-bgl">${MOM_BG.map((c, k) => `<button type="button" role="radio" data-mabg="${k}" aria-checked="${k === MA.bg}" aria-label="لون ${ar(k + 1)}" style="background:${c}"></button>`).join('')}</div></div>
+        <label class="fld"><span>النص<small id="ma-tn">${ar(0)} من ${ar(MOM_TXT)}</small></span><textarea id="ma-txt" rows="3" maxlength="${MOM_TXT}" placeholder="مثال: جمعة مباركة يا أهلنا"></textarea></label>`;
+      else if (MA.t === 'url') body.innerHTML = `<label class="fld"><span>الرابط</span><input id="ma-url" type="url" inputmode="url" dir="ltr" maxlength="300" placeholder="https://" autocomplete="off"></label><p class="ma-hint">${sv('lock')}روابط https فقط، وتطلع للأسرة بزر «افتح الرابط»</p>`;
+      else body.innerHTML = `<label class="fld"><span>رابط يوتيوب</span><input id="ma-yt" type="url" inputmode="url" dir="ltr" maxlength="300" placeholder="https://youtu.be/…" autocomplete="off"></label>
+        <div class="ma-or"><span>أو</span></div><div id="ma-ph">${fileBox('vid')}</div><input type="file" id="ma-file" accept="video/mp4,video/webm,video/quicktime" hidden>`;
+      const pk = $('#ma-pick, #ma-chg', body), fi = $('#ma-file', body); if (pk) pk.onclick = () => { fi.value = ''; fi.click(); };
+      if (fi) fi.onchange = () => onFile(fi.files && fi.files[0]);
+      const tx = $('#ma-txt', body); if (tx) { tx.value = MA.txt || ''; const up = () => { MA.txt = tx.value; $('#ma-tpv', body).textContent = tx.value || 'اكتب نصك هنا'; $('#ma-tn', body).textContent = `${ar(tx.value.length)} من ${ar(MOM_TXT)}`; }; tx.oninput = up; up(); }
+      $$('[data-mabg]', body).forEach(b => b.onclick = () => { MA.bg = +b.dataset.mabg; draw(); });
+      const ui = $('#ma-url', body); if (ui) { ui.value = MA.url || ''; ui.oninput = () => { MA.url = ui.value; }; }
+      const yi = $('#ma-yt', body); if (yi) { yi.value = MA.yt || ''; yi.oninput = () => { MA.yt = yi.value; }; }
+    };
+    const onFile = async f => {
+      if (!f) return; err('');
+      if (MA.t === 'vid') {
+        if (!/^video\/(mp4|webm|quicktime)$/.test(f.type)) { err('المقطع لازم يكون MP4 أو MOV أو WebM'); return; }
+        if (f.size > MOM_FMAX) { err(`المقطع أكبر من ${ar(15)} م.ب، قصّره أو صوّره بجودة أقل`); return; }
+        let mt; try { mt = await momVidMeta(f); } catch (e) { err('ما انفتح المقطع في هالمتصفح، جرّب مقطع MP4'); return; }
+        if (!(mt.d > 0) || mt.d > MOM_VSEC + 0.5) { URL.revokeObjectURL(mt.url); err(`المقطع أطول من ${ar(MOM_VSEC)} ثانية، قصّره أول`); return; }
+        freeUrl(); MA.f = { blob: f, url: mt.url, d: mt.d }; draw(); return;
+      }
       const heic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || '');
       if (!heic && !/^image\//.test(f.type || '')) { err('الملف مو صورة، اختر صورة JPG أو PNG'); return; }
-      const keep = MA.b; MA.b = ''; draw('جاري تجهيز الصورة…'); go.disabled = true;
-      try { const r = await momCompress(f); MA.b = r.b; MA.kb = r.kb; }
-      catch (e) { MA.b = keep; err(heic ? 'صورة HEIC ما انفتحت في هالمتصفح، اختر صورة JPG أو PNG' : String(e && e.message) === 'decode' ? 'الملف مو صورة، اختر صورة JPG أو PNG' : 'ما تجهّزت الصورة، جرّب صورة ثانية'); }
+      go.disabled = true; $('#ma-ph', body).innerHTML = `<button type="button" class="ph-empty" disabled>${sv('img')}جاري تجهيز الصورة…</button>`;
+      try { const r = await momFull(f); freeUrl(); MA.f = r; } catch (e) { err(heic ? 'صورة HEIC ما انفتحت في هالمتصفح، اختر صورة JPG أو PNG' : String(e && e.message) === 'size' ? 'الصورة كبيرة جداً، اختر صورة ثانية' : 'الملف مو صورة، اختر صورة JPG أو PNG'); }
       go.disabled = false; draw();
     };
+    $$('[data-mat]', d).forEach(b => b.onclick = () => { if (go.disabled || MA.t === b.dataset.mat) return; freeUrl(); MA.f = null; MA.t = b.dataset.mat; err(''); draw(); });
+    draw();
     cap.oninput = () => { $('#ma-n', d).textContent = `${ar(cap.value.length)} من ${ar(MOM_CAP)}`; };
-    const close = () => { d.remove(); document.body.classList.remove('sh-open'); document.removeEventListener('keydown', key, true); try { ret && ret.focus({ preventScroll: true }); } catch (e) { } };
+    const close = () => { freeUrl(); d.remove(); document.body.classList.remove('sh-open'); document.removeEventListener('keydown', key, true); try { ret && ret.focus({ preventScroll: true }); } catch (e) { } };
     const key = e => { if (e.key === 'Escape' && !go.disabled) { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
     document.addEventListener('keydown', key, true);
-    $('.sh-x', d).onclick = $('#ma-no', d).onclick = close;
+    $('.sh-x', d).onclick = $('#ma-no', d).onclick = () => { if (!go.disabled) close(); };
     d.addEventListener('click', e => { if (e.target === d && !go.disabled) close(); });
     go.onclick = async () => {
-      err(''); const c = cap.value.trim().replace(/\s+/g, ' ');
-      if (!MA.b) { err('اختر صورة أول'); return; }
+      err(''); const c = cap.value.trim().replace(/\s+/g, ' '), now0 = Date.now();
+      const dur = +(($('input[name=ma-d]:checked', d) || {}).value || 3), id = 'm' + now0.toString(36) + Math.random().toString(36).slice(2, 8), exp = now0 + dur * MOM_DAY;
+      const it = { id, at: now0, exp, cap: MA.t === 'txt' ? '' : c, t: MA.t };
       if (c.length > MOM_CAP) { err('التعليق طويل، اختصره'); return; }
+      if (MA.t === 'txt') { const tx = String(MA.txt || '').trim(); if (!tx) { err('اكتب النص أول'); return; } it.txt = tx.slice(0, MOM_TXT); it.bg = MA.bg; }
+      else if (MA.t === 'url') { const u = momUrl(MA.url); if (!u) { err('الرابط لازم يبدأ بـ https:// ويكون صحيحاً'); return; } it.url = u; }
+      else if (MA.t === 'vid') { const y = String(MA.yt || '').trim(); if (y) { const yid = momYt(y); if (!yid) { err('رابط يوتيوب غير صحيح'); return; } it.t = 'yt'; it.yt = yid; } else if (!MA.f) { err('الصق رابط يوتيوب أو ارفع مقطعاً'); return; } else it.d = Math.round(MA.f.d); }
+      else if (!MA.f) { err('اختر صورة أول'); return; }
       if ((MOM.idx || momClean({})).l.filter(x => x.exp > Date.now()).length >= MOM_MAX) { err('مساحة اللحظات امتلأت، احذف لحظة أول'); return; }
-      const dur = +(($('input[name=ma-d]:checked', d) || {}).value || 3), id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const up = (it.t === 'pic' || it.t === 'vid') ? MA.f.blob : null;
+      if (up && MOM.use && MOM.use.used + up.size > MOM.use.max) { err(`المساحة ما تكفي (${mbAr(MOM.use.used)} من ${mbAr(MOM.use.max)} م.ب)، احذف لحظة فيها مقطع أول`); return; }
       go.disabled = true; go.textContent = 'جاري النشر…'; $('#ma-no', d).disabled = true;
       try {
-        await JNDCloud.momPut(id, { b: MA.b });
-        const now = Date.now();
-        try { await momIdxWrite(I => { if (I.l.filter(x => x.exp > now).length >= MOM_MAX) throw new Error('full'); I.l.push({ id, at: now, exp: now + dur * MOM_DAY, cap: c }); }); }
-        catch (e) { JNDCloud.momDel(id).catch(() => { }); throw e; }
-        IDB.set('img:' + id, MA.b); logIt('لحظات الأسرة', 'نشر لحظة' + (c ? ': ' + c : '')); close(); if (window.JNDPush) JNDPush.notify({ kind: 'moment', title: 'لحظة جديدة من الأسرة', body: c ? c.slice(0, 90) : 'افتحوا المنصة وشوفوا اللحظة من الشعار', url: './#moments', to: 'all' }); toast('نُشرت اللحظة، وتطلع للأسرة في الشعار'); adminRender();
-      } catch (e) { go.disabled = false; go.textContent = 'انشر اللحظة'; $('#ma-no', d).disabled = false; err(String(e && e.message) === 'full' ? 'مساحة اللحظات امتلأت، احذف لحظة أول' : 'ما تم النشر، جرّب مرة ثانية'); }
+        if (up) await momUpload(id, up, exp, p => { go.textContent = `جاري الرفع ${ar(Math.round(p * 100))}٪`; });
+        try { await momIdxWrite(I => { if (I.l.filter(x => x.exp > Date.now()).length >= MOM_MAX) throw new Error('full'); I.l.push(it); }); }
+        catch (e) { if (up) momMediaDel(id); throw e; }
+        const kind = { pic: 'صورة', txt: 'نص', url: 'رابط', yt: 'يوتيوب', vid: 'فيديو' }[it.t];
+        logIt('لحظات الأسرة', 'نشر لحظة (' + kind + ')' + (c ? ': ' + c : it.txt ? ': ' + it.txt.slice(0, 60) : '')); close();
+        if (window.JNDPush) JNDPush.notify({ kind: 'moment', title: 'لحظة جديدة من الأسرة', body: (c || it.txt || '').slice(0, 90) || 'افتحوا المنصة وشوفوا اللحظة من الشعار', url: './#moments', to: 'all' });
+        toast('نُشرت اللحظة، وتطلع للأسرة في الشعار'); adminRender();
+      } catch (e) { const m = String(e && e.message); go.disabled = false; go.textContent = 'انشر اللحظة'; $('#ma-no', d).disabled = false;
+        err(m === 'full' ? 'مساحة اللحظات امتلأت، احذف لحظة أول' : m === 'big' ? `الملف أكبر من ${ar(15)} م.ب` : m === 'nologin' || m === 'auth' ? 'سجّل دخول الإدارة من جديد' : 'ما تم النشر، جرّب مرة ثانية'); momUsage().then(useTxt).catch(() => { }); }
     };
     setTimeout(() => { const b = $('#ma-pick', d); try { b && b.focus({ preventScroll: true }); } catch (e) { } }, 50);
   }
@@ -1522,6 +1601,37 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 .pn-done{display:block;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:16px;background:linear-gradient(135deg,#C9A45C,#A8863F);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .pn-done:focus-visible{outline:3px solid #1C4448;outline-offset:2px}
 @media (max-width:340px){.pn-st dd{font-size:22px}.pn-st dt{font-size:11.5px}.pn-chs{grid-template-columns:1fr}}
+
+/* v62c: طلب صورة شخصية في «بانتظارك» */
+.pp-rqb{display:flex;align-items:center;gap:12px;margin-top:10px}
+.pp-rqb img{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #C9A866}
+.pp-rqb span{min-width:0} .pp-rqb b{display:block;font-size:15px;color:var(--g-dark)} .pp-rqb small{display:block;font-size:12.5px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
+.pp-rq .rq2-a{grid-template-columns:1.35fr 1fr}
+/* v62c: لحظة جديدة بأربعة أنواع (design/v76 board-2) */
+.ma-tt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.ma-tt button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ma-tt button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ma-tt button[aria-selected=true]{border-color:var(--g-dark);background:#EEF5F3;color:var(--g-dark);font-weight:700}
+.ma-tt button:focus-visible,.ma-bg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ma-tp{display:grid;place-items:center;min-height:190px;padding:24px 18px;border-radius:18px;color:#FFFEFA;text-align:center}
+.ma-tp[data-lt]{color:#1C4448;border:1px solid var(--line)}
+.ma-tp p{margin:0;font-family:var(--display);font-weight:700;font-size:22px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.ma-bg{display:flex;flex-wrap:wrap;gap:10px}
+.ma-bg button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.ma-bg button[aria-checked=true]{box-shadow:0 0 0 3px var(--g-dark)}
+.fld textarea{width:100%;min-height:96px;border:1.5px solid #E5DBC6;border-radius:14px;padding:10px 14px;font:inherit;font-size:16px;line-height:1.7;background:#fff;outline:0;resize:vertical}
+.fld textarea:focus{border-color:var(--g-dark);box-shadow:0 0 0 4px rgba(45,99,105,.1)}
+.fld input[dir=ltr]{text-align:left}
+.ma-hint{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+.ma-hint svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9}
+.ma-or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:13px}
+.ma-or::before,.ma-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.ph-empty small{font-weight:500;font-size:12.5px;color:var(--muted)}
+.ph-pick video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.ph-sz{position:absolute;top:10px;inset-inline-end:10px;padding:3px 10px;border-radius:99px;background:rgba(8,20,22,.7);color:#fff;font-size:12.5px;font-weight:600}
+.ma-use{margin:10px 2px 0;font-size:12.5px;color:var(--muted)}
+.ma-use:empty{display:none}
+.ma-use.hi{color:#8F3A26;font-weight:700}
 `;
   // أنماط اللوحة نفسها: كانت في index.html، وانتقلت هنا عشان الزائر ما يحمّلها. ترجع لنفس مكانها بالضبط (وسوم style[data-adm] فاضية في index.html) فترتيب الأنماط ما يتغيّر
   /* ══════════ v62: الإحصائيات، التقرير، التحديث الفوري، طيّ الأقسام ══════════

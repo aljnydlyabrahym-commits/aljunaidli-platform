@@ -2716,7 +2716,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     x.fillStyle = t.g2; x.beginPath(); x.arc(ac[0], ac[1], avr + (V ? .32 : .2) * R, 0, 7); x.fill();
     { const g = x.createRadialGradient(ac[0] - avr * .3, ac[1] - avr * .4, 0, ac[0], ac[1], avr * 1.1); g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(.7, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,.08)'); x.fillStyle = t.c; x.beginPath(); x.arc(ac[0], ac[1], avr, 0, 7); x.fill(); x.fillStyle = g; x.beginPath(); x.arc(ac[0], ac[1], avr, 0, 7); x.fill(); }
     { const cg = x.createLinearGradient(ac[0] - avr, ac[1] - avr, ac[0] + avr * .25, ac[1] + avr * .25); cg.addColorStop(0, 'rgba(255,255,255,.55)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); x.save(); x.strokeStyle = cg; x.lineWidth = V ? 2.6 : 1.9; x.lineCap = 'round'; x.beginPath(); x.arc(ac[0], ac[1], avr - (V ? 8 : 5.5), Math.PI * 1.03, Math.PI * 1.6); x.stroke(); x.restore(); }
-    { const lf = D(400, V ? 13 * R : 8.4 * R), ch = d.name[0]; x.font = lf; x.textAlign = 'center'; const mm = x.measureText(ch); tx(ch, ac[0] - (mm.actualBoundingBoxRight - mm.actualBoundingBoxLeft) / 2, ac[1] + (mm.actualBoundingBoxAscent - mm.actualBoundingBoxDescent) / 2, lf, t.g1); }
+    if (PP.ci) { x.save(); x.beginPath(); x.arc(ac[0], ac[1], avr, 0, 7); x.clip(); x.drawImage(PP.ci, ac[0] - avr, ac[1] - avr, avr * 2, avr * 2); x.restore(); }
+    else { const lf = D(400, V ? 13 * R : 8.4 * R), ch = d.name[0]; x.font = lf; x.textAlign = 'center'; const mm = x.measureText(ch); tx(ch, ac[0] - (mm.actualBoundingBoxRight - mm.actualBoundingBoxLeft) / 2, ac[1] + (mm.actualBoundingBoxAscent - mm.actualBoundingBoxDescent) / 2, lf, t.g1); }
     { const f = P(800, V ? 2.5 * R : 1.45 * R); x.font = f; const w = x.measureText(d.th.role).width + (V ? 4.8 : 4.8) * R / (V ? 1 : 1), h = (V ? 2.5 : 1.45) * R * 1.65, bx = ac[0] - w / 2, by = ac[1] + (V ? 14.5 * R - 1.2 * R + 1 * R : 9 * R - .8 * R + .6 * R) - h / 2 - 2;
       x.save(); x.fillStyle = t.a + 'dd'; rr(bx, by, w, h, h / 2); x.fill(); x.strokeStyle = gold(bx, by, bx + w, by + h); x.lineWidth = V ? 2 : 1.6; x.stroke(); x.restore();
       tx(d.th.role, ac[0], by + h / 2 + (V ? 2.5 : 1.45) * R * .3, f, t.g1); }
@@ -2835,7 +2836,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       fmt = k; try { localStorage.setItem('jnd-cardfmt', k); } catch (e) { }
       $$('#cd-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.f === k));
       const tok = m._tok = (m._tok || 0) + 1; m.classList.toggle('wide', k === 'h'); img.style.opacity = .25; ld.hidden = false; fr.classList.remove('fx');
-      try { if (!m._c[k]) m._c[k] = await cardImage(m._me, k); } catch (e) { console.error(e); ld.textContent = gw('ما تجهّزت البطاقة، جرّب مرة ثانية', 'ما تجهّزت البطاقة، جرّبي مرة ثانية'); return; }
+      try { if (!m._c[k]) { PP.ci = await ppCardImg(m._me); try { m._c[k] = await cardImage(m._me, k); } finally { PP.ci = null; } } } catch (e) { console.error(e); ld.textContent = gw('ما تجهّزت البطاقة، جرّب مرة ثانية', 'ما تجهّزت البطاقة، جرّبي مرة ثانية'); return; }
       if (tok !== m._tok) return;
       const blob = m._c[k]; if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); const u = URL.createObjectURL(blob); img.dataset.u = u; img.src = u; img.style.opacity = 1; ld.hidden = true; m._blob = blob; m._fmt = k; fx.show();
     };
@@ -3577,6 +3578,150 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
 
   /* ───────── my profile ───────── */
+  /* ── v62c: صورتي الشخصية (للرجال فقط، البنات ما يطلع لهن الخيار أبداً) ──
+     «لي فقط»: الصورة على هالجهاز بس (jnd-pp). «أفراد الأسرة»: ترتفع للـWorker بانتظار موافقة المشرف، وبعد الموافقة تطلع للأعضاء المسجّلين فقط (الزائر ما يشوفها) */
+  const PP_K = 'jnd-pp', PP_W = 'https://junaidli-push.aljunaidli.workers.dev', PP_RX = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+  const PP = { idx: null, at: 0, q: null, qAt: 0 };
+  try { const c = JSON.parse(localStorage.getItem('jnd-ppidx') || 'null'); if (c && typeof c === 'object' && !Array.isArray(c)) PP.idx = c; } catch (e) { }
+  const ppAllowed = () => !!(S.me && S.me.gender !== 'female');
+  function ppMine() { try { const o = JSON.parse(localStorage.getItem(PP_K) || 'null'); return o && S.me && String(o.pid) === String(S.me.id) && PP_RX.test(o.b || '') && ['me', 'fam'].includes(o.vis) ? o : null; } catch (e) { return null; } }
+  function ppSave(o) { try { if (o) localStorage.setItem(PP_K, JSON.stringify(o)); else localStorage.removeItem(PP_K); return true; } catch (e) { return false; } }
+  // رابط الصورة لأي شخص، أو '' (الحرف)
+  function ppUrl(n) {
+    if (!n || !S.me || n.gender === 'female') return '';
+    if (n === S.me) { const o = ppMine(); return o && ppAllowed() ? o.b : ''; }
+    const v = PP.idx && PP.idx[n.id]; return v && /^[0-9a-z]{1,12}$/.test(String(v)) && /^[0-9]{1,12}$/.test(String(n.id)) ? `${PP_W}/pp/${n.id}?v=${v}` : '';
+  }
+  const ppAv = (n, letter) => { const u = ppUrl(n); return u ? `<img class="pp-img" src="${esc(u)}" alt="" decoding="async">` : `<span>${esc(letter)}</span>`; };
+  async function ppLoad(force) {
+    if (!S.me || !navigator.onLine || (!force && PP.at && Date.now() - PP.at < 10 * 60e3)) return; PP.at = Date.now();
+    try { const r = await fetch(PP_W + '/pp/idx', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(), o = {};
+      if (j && typeof j === 'object' && !Array.isArray(j)) Object.keys(j).slice(0, 5000).forEach(k => { if (/^[0-9]{1,12}$/.test(k) && /^[0-9a-z]{1,12}$/.test(String(j[k]))) o[k] = String(j[k]); });
+      const ch = JSON.stringify(o) !== JSON.stringify(PP.idx || {}); PP.idx = o; try { localStorage.setItem('jnd-ppidx', JSON.stringify(o)); } catch (e) { }
+      const m = ppMine(); if (m && m.vis === 'fam' && m.st === 'pend' && o[S.me.id]) { m.st = 'ok'; ppSave(m); }
+      if (ch) ppRefresh(); } catch (e) { }
+  }
+  function ppRefresh() { sd(() => { if (S.view === 'me') meRender(); if (S.sel && $('#panel .p-av')) panelPerson(S.sel); }); }
+  // قص دائري → 400px وحجم ≈ 40KB
+  function ppJpeg(c) { let q = 0.86, u = c.toDataURL('image/jpeg', q); while (u.length * 0.75 > 41000 && q > 0.4) { q -= 0.08; u = c.toDataURL('image/jpeg', q); } return u; }
+  function ppPick() {
+    if (!ppAllowed()) return;
+    const f = momGF(), d = document.createElement('div'); d.className = 'pp-sh'; d.id = 'pp-pick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pp-h1');
+    d.innerHTML = `<div class="pp-c"><div class="pp-grip"></div><h3 id="pp-h1">أضف صورتك</h3><p class="pp-sub">اختيارية تماماً، وتقدر تحذفها متى ما تبي.</p>
+      <button type="button" class="pp-opt" data-src="cam"><span class="pp-oi">${sv('cam')}</span><span><b>التقط صورة</b><small>بالكاميرا الحين</small></span></button>
+      <button type="button" class="pp-opt" data-src="lib"><span class="pp-oi">${sv('img')}</span><span><b>من الصور</b><small>اختر من جهازك</small></span></button>
+      <p class="pp-note">${sv('lock')}<span>ما تظهر لأي زائر من خارج الأسرة، وتمر على المشرف قبل ما يشوفها أحد.</span></p>
+      <button type="button" class="pp-btn line" data-x>إلغاء</button>
+      <input type="file" accept="image/*" capture="user" hidden id="pp-fc"><input type="file" accept="image/*" hidden id="pp-fl"></div>`;
+    ppOpen(d);
+    const on = inp => { inp.onchange = () => { const fl = inp.files && inp.files[0]; if (!fl) return; ppClose(d); ppCrop(fl); }; };
+    on($('#pp-fc', d)); on($('#pp-fl', d));
+    $('[data-src=cam]', d).onclick = () => { $('#pp-fc', d).value = ''; $('#pp-fc', d).click(); };
+    $('[data-src=lib]', d).onclick = () => { $('#pp-fl', d).value = ''; $('#pp-fl', d).click(); };
+  }
+  function ppOpen(d) { d._ret = document.activeElement; document.body.appendChild(d); document.body.classList.add('pp-open');
+    d._key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ppClose(d); } }; document.addEventListener('keydown', d._key, true);
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) ppClose(d); });
+    setTimeout(() => { const b = $('button', d); try { b && b.focus({ preventScroll: true }); } catch (e) { } }, 40); }
+  function ppClose(d) { if (!d || !d.isConnected) return; document.removeEventListener('keydown', d._key, true); d.remove(); if (!$('.pp-sh,.pp-crop')) document.body.classList.remove('pp-open'); try { d._ret && d._ret.focus({ preventScroll: true }); } catch (e) { } }
+  async function ppCrop(file) {
+    let im; try { im = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(); }; i.src = u; }); }
+    catch (e) { toast('ما انفتحت الصورة، اختر صورة JPG أو PNG'); return; }
+    const d = document.createElement('div'); d.className = 'pp-crop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pp-h2');
+    d.innerHTML = `<div class="ppc-h"><button type="button" class="ppc-x" data-x aria-label="إغلاق">${sv('xmark')}</button><h3 id="pp-h2">اضبط صورتك</h3><span></span></div>
+      <div class="ppc-st"><canvas></canvas><i class="ppc-ring" aria-hidden="true"></i></div>
+      <p class="ppc-hint">اسحب لتحريك الصورة، وقرّب بإصبعين</p>
+      <label class="ppc-z"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="التكبير"><span aria-hidden="true">+</span></label>
+      <div class="ppc-a"><button type="button" class="pp-btn line dk" data-rot>${sv('rot')}تدوير</button><button type="button" class="pp-btn pri" data-ok>تمام، التالي</button></div>
+      <p class="ppc-tip">تُصغَّر تلقائياً (400px، نحو 40KB)</p>`;
+    ppOpen(d);
+    const cv = $('canvas', d), st = $('.ppc-st', d), zr = $('input', d), g = cv.getContext('2d'), C = { k: 1, x: 0, y: 0, r: 0 };
+    const size = () => { const w = st.clientWidth, h = st.clientHeight, dp = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dp; cv.height = h * dp; cv.style.width = w + 'px'; cv.style.height = h + 'px'; C.dp = dp; C.D = Math.min(w, h) * 0.78; draw(); };
+    const dims = () => C.r % 2 ? [im.naturalHeight, im.naturalWidth] : [im.naturalWidth, im.naturalHeight];
+    const base = () => { const [w, h] = dims(); return C.D / Math.min(w, h); };
+    const clamp = () => { const [w, h] = dims(), s = base() * C.k, mx = Math.max(0, (w * s - C.D) / 2), my = Math.max(0, (h * s - C.D) / 2); C.x = Math.max(-mx, Math.min(mx, C.x)); C.y = Math.max(-my, Math.min(my, C.y)); };
+    function paint(ctx, cx, cy, s) { ctx.save(); ctx.translate(cx + C.x, cy + C.y); ctx.rotate(C.r * Math.PI / 2); ctx.drawImage(im, -im.naturalWidth * s / 2, -im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); ctx.restore(); }
+    function draw() { clamp(); const W = cv.width, H = cv.height; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#111'; g.fillRect(0, 0, W, H); g.setTransform(C.dp, 0, 0, C.dp, 0, 0);
+      paint(g, W / C.dp / 2, H / C.dp / 2, base() * C.k);
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.rect(0, 0, W / C.dp, H / C.dp); g.arc(W / C.dp / 2, H / C.dp / 2, C.D / 2, 0, Math.PI * 2, true); g.fill('evenodd'); }
+    const P = new Map(); let p0 = null;
+    st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); p0 = null; });
+    st.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const a = P.get(e.pointerId), nw = { x: e.clientX, y: e.clientY };
+      if (P.size === 1) { C.x += nw.x - a.x; C.y += nw.y - a.y; }
+      else { const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(a.x - o.x, a.y - o.y), d1 = Math.hypot(nw.x - o.x, nw.y - o.y); if (d0 > 0) { C.k = Math.max(1, Math.min(4, C.k * d1 / d0)); zr.value = C.k; } }
+      P.set(e.pointerId, nw); draw(); });
+    const up = e => { P.delete(e.pointerId); }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    st.addEventListener('wheel', e => { e.preventDefault(); C.k = Math.max(1, Math.min(4, C.k * (e.deltaY < 0 ? 1.08 : 0.92))); zr.value = C.k; draw(); }, { passive: false });
+    zr.oninput = () => { C.k = +zr.value; draw(); };
+    $('[data-rot]', d).onclick = () => { C.r = (C.r + 1) % 4; const t = C.x; C.x = -C.y; C.y = t; draw(); };
+    $('[data-ok]', d).onclick = () => { const o = document.createElement('canvas'); o.width = o.height = 400; const c2 = o.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, 400, 400); c2.imageSmoothingQuality = 'high';
+      const sc = 400 / C.D; c2.save(); c2.translate(200 + C.x * sc, 200 + C.y * sc); c2.rotate(C.r * Math.PI / 2); const s = base() * C.k * sc; c2.drawImage(im, -im.naturalWidth * s / 2, -im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); c2.restore();
+      const b = ppJpeg(o); o.width = o.height = 0; ppClose(d); ppWho(b); };
+    const ro = new ResizeObserver(size); ro.observe(st); d._ro = ro; size();
+  }
+  function ppWho(b) {
+    const d = document.createElement('div'), cur = ppMine(); let vis = cur ? cur.vis : 'fam'; d.className = 'pp-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pp-h3');
+    const draw = () => { d.innerHTML = `<div class="pp-c"><div class="pp-hd"><h3 id="pp-h3">من يشوف صورتك؟</h3><button type="button" class="pp-x" data-x aria-label="إغلاق">${sv('xmark')}</button></div>
+      <div class="pp-pv"><img src="${esc(b)}" alt="معاينة صورتك"></div>
+      <div class="pp-rg" role="radiogroup" aria-labelledby="pp-h3">
+        <button type="button" role="radio" aria-checked="${vis === 'fam'}" data-v="fam"><span class="pp-oi">${sv('users')}</span><span><b>لأفراد الأسرة</b><small>الأعضاء المسجّلون فقط</small></span><i></i></button>
+        <button type="button" role="radio" aria-checked="${vis === 'me'}" data-v="me"><span class="pp-oi">${sv('lock')}</span><span><b>لي فقط</b><small>ما يشوفها غيرك، وتبقى على هالجهاز</small></span><i></i></button></div>
+      <p class="pp-note">${sv('lock')}<span>الزائر غير المسجّل ما يشوفها أبداً. تقدر تغيّر الاختيار أو تحذفها متى ما تبي.</span></p>
+      <p class="pp-err" role="alert" hidden></p>
+      <button type="button" class="pp-btn pri" data-go>${vis === 'fam' ? 'أرسلها للمراجعة' : 'احفظها'}</button></div>`;
+      $$('[data-v]', d).forEach(x => x.onclick = () => { vis = x.dataset.v; draw(); $(`[data-v="${vis}"]`, d).focus(); });
+      $('[data-go]', d).onclick = () => ppSend(d, b, vis); };
+    draw(); ppOpen(d);
+  }
+  async function ppSend(d, b, vis) {
+    const me = S.me; if (!me || !ppAllowed()) return; const btn = $('[data-go]', d), er = $('.pp-err', d), prev = ppMine();
+    if (vis === 'me') { if (prev && prev.vis === 'fam' && prev.s) ppDelCloud(prev); if (!ppSave({ pid: String(me.id), b, vis: 'me', st: 'local', at: Date.now() })) { er.hidden = false; er.textContent = 'ما انحفظت، مساحة الجهاز ممتلئة'; return; }
+      ppClose(d); toast('انحفظت صورتك على هالجهاز'); ppRefresh(); return; }
+    btn.disabled = true; btn.textContent = 'جاري الإرسال…';
+    const s = (prev && prev.s) || Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(36).padStart(2, '0')).join('').slice(0, 24);
+    try { const r = await fetch(PP_W + '/pp/req', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid: String(me.id), b: b.split(',')[1], s }) });
+      if (!r.ok) throw new Error('http ' + r.status);
+      ppSave({ pid: String(me.id), b, vis: 'fam', st: 'pend', s, at: Date.now() });
+      if (window.JNDPush && JNDPush.visitor) JNDPush.visitor('req', 'photo');
+      ppClose(d); toast('وصلت صورتك للمشرف، وأول ما يعتمدها تطلع لأفراد الأسرة'); ppRefresh();
+    } catch (e) { btn.disabled = false; btn.textContent = 'أرسلها للمراجعة'; er.hidden = false; er.textContent = 'ما وصلت، تأكد من النت وجرّب مرة ثانية'; }
+  }
+  function ppDelCloud(o) { return fetch(PP_W + '/pp/del', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid: String(o.pid), s: o.s }) }).then(r => r.ok).catch(() => false); }
+  async function ppRemove(btn) {
+    const o = ppMine(); if (!o) return; if (btn) btn.disabled = true;
+    if (o.vis === 'fam' && o.s && !(await ppDelCloud(o))) { if (btn) btn.disabled = false; toast('ما انحذفت من الأسرة، تأكد من النت وجرّب مرة ثانية'); return; }
+    ppSave(null); if (PP.idx) delete PP.idx[o.pid]; toast('انحذفت صورتك'); ppRefresh();
+  }
+  // قسم «صورتي» في ملفي
+  function ppSec(me) {
+    if (me.gender === 'female') return '';
+    const o = ppMine(), stt = !o ? 'لا توجد صورة' : o.vis === 'me' ? 'على هالجهاز فقط' : o.st === 'ok' || (PP.idx && PP.idx[me.id]) ? 'معتمدة' : 'بانتظار مراجعة المشرف';
+    let cardOn = false; try { cardOn = localStorage.getItem('jnd-pp-card') === '1'; } catch (e) { }
+    return `<section class="mp-sec pp-sec" id="pp-sec"><h3>صورتي</h3>
+      <dl class="pp-dl"><div><dt>من يشوفها</dt><dd>${!o ? '—' : o.vis === 'me' ? 'لي فقط' : 'أفراد الأسرة'}</dd></div><div><dt>الحالة</dt><dd class="${o && o.vis === 'fam' && stt !== 'معتمدة' ? 'pend' : ''}">${stt}</dd></div></dl>
+      ${o ? `<label class="pp-sw"><span><b>صورتي في بطاقة الهوية</b><small>تطلع مكان الحرف لما تشارك البطاقة</small></span><input type="checkbox" id="pp-card"${cardOn ? ' checked' : ''}><i aria-hidden="true"></i></label>` : ''}
+      <div class="pp-acts"><button type="button" class="pp-btn pri" data-pp-add>${sv('cam')}${o ? 'غيّر الصورة' : 'أضف صورتك'}</button>${o ? `<button type="button" class="pp-btn line" data-pp-del>${sv('trash')}احذفها</button>` : ''}</div></section>`;
+  }
+  function ppBind(box) {
+    $$('[data-pp-add]', box).forEach(b => b.onclick = () => ppPick());
+    const del = $('[data-pp-del]', box); if (del) del.onclick = () => armDelete ? armDelete(del, () => ppRemove(del)) : ppRemove(del);
+    const cd = $('#pp-card', box); if (cd) cd.onchange = () => { try { localStorage.setItem('jnd-pp-card', cd.checked ? '1' : '0'); } catch (e) { } const m = $('#cardm'); if (m) m._c = {}; toast(cd.checked ? 'بتطلع صورتك في بطاقة الهوية' : 'البطاقة بالحرف'); };
+  }
+  // للبطاقة: صورتي إذا المفتاح شغّال
+  async function ppCardImg(me) {
+    let on = false; try { on = localStorage.getItem('jnd-pp-card') === '1'; } catch (e) { } if (!on || me !== S.me) return null;
+    const u = ppUrl(me); if (!u) return null; const i = new Image(); i.src = u; try { await i.decode(); return i; } catch (e) { return null; }
+  }
+  /* للمشرف: طلبات الصور في «بانتظارك» */
+  const ppAdm = {
+    async load(force) { if (!isAdmin() || !(window.JNDCloud && JNDCloud.idTok)) return PP.q || []; if (!force && PP.q && Date.now() - PP.qAt < 60000) return PP.q;
+      try { const t = await JNDCloud.idTok(); if (!t) return PP.q || []; const r = await fetch(PP_W + '/admin/pp', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }); if (!r.ok) return PP.q || [];
+        const j = await r.json(); PP.q = (Array.isArray(j.q) ? j.q : []).filter(x => x && /^[0-9]{1,12}$/.test(String(x.pid)) && typeof x.b === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(x.b)).slice(0, 30); PP.qAt = Date.now(); bellBadge(); } catch (e) { }
+      return PP.q || []; },
+    list: () => PP.q || [],
+    async act(pid, act) { const t = await JNDCloud.idTok(); const r = await fetch(PP_W + '/admin/pp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ pid: String(pid), act }) });
+      if (!r.ok) throw new Error('http ' + r.status); PP.q = (PP.q || []).filter(x => String(x.pid) !== String(pid)); if (act === 'ok') ppLoad(true); bellBadge(); return true; }
+  };
   function meRender() {
     const box = $('#mepg');
     if (!S.me) { const gn = gateNode(); if (gn) { S.me = gn; try { localStorage.setItem(meKey, gn.id); } catch (e) { } meBtn(); } }
@@ -3605,9 +3750,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       <section class="mp-card${me.gender === 'female' ? ' girl' : ''}">
         <div class="mp-pat"></div>
         <div class="mp-top"><span class="mp-badge">ملفي في الأسرة</span><button id="mp-chg" class="mp-chg">تغيير</button></div>
-        <div class="mp-av"><span>${esc(me.name[0])}</span><i>${sv('check')}</i></div>
+        <div class="mp-av${ppUrl(me) ? ' has-ph' : ''}">${ppAv(me, me.name[0])}${ppAllowed() ? `<button type="button" class="mp-cam" data-pp-add aria-label="${ppMine() ? 'غيّر صورتك' : 'أضف صورتك'}">${sv('cam')}</button>` : `<i>${sv('check')}</i>`}</div>
         <h1>${esc(me.name)}</h1>
-        <p class="mp-lin">${esc(lineageUp(me, 4))}</p>
+        <p class="mp-lin">${esc(lineageUp(me, 4))}</p>${ppAllowed() && !ppMine() ? `<button type="button" class="mp-addph" data-pp-add>${sv('cam')}أضف صورتك</button>` : ''}
         <div class="mp-meta"><span>الجيل <b>${ar(me.depth + 1)}</b></span>${big ? `<span>فرع <b>${esc(big.name)} بن ${esc(big.parent.name)}</b></span>` : ''}</div>
         <div class="mp-stats${fem ? ' s3' : ''}">
           <div><b>${ar(sib.length)}</b><small>إخوان</small></div><div><b>${ar(unc.length)}</b><small>أعمام</small></div>
@@ -3620,6 +3765,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <ol class="mp-chain">${anc.map((p, i) => `<li class="${p === me ? 'me' : ''}${p === big ? ' big' : ''}"><button data-go="${p.id}"><span class="mc-n">${ar(i + 1)}</span><b>${esc(dispName(p))}</b>${p === big ? '<em>رأس فرعك</em>' : p === me ? `<em>${fem ? 'أنتِ' : 'أنت'}</em>` : `<small>${ar(p.desc)} من الذرية</small>`}</button></li>`).join('')}</ol></section>
       <section class="mp-sec"><h3>قرابتي</h3>${grp('إخواني', sv('users'), sib)}${grp('أعمامي', sv('tree'), unc)}${fem ? grp('بنات عمي', sv('users'), girlCous) : grp('أبناء عمي', sv('users'), cous) + grp('أبنائي', sv('user'), me.kids)}${!fem && grand ? `<p class="mp-sub">ولك ${ar(grand)} من الأحفاد.</p>` : ''}</section>
       ${birthMe(me)}
+      ${ppSec(me)}
       ${mineAll().length ? `<button class="mp-mine" id="mp-mine" type="button"><span>${sv('inbox')}</span><div><b>طلباتي واقتراحاتي</b><small>${mqCount(mineAll(), false)} · ${fem ? 'تابعي' : 'تابع'} حالتها</small></div>${mineNotifs().some(x => x.unread !== false && !seenN().includes(x.id)) ? '<em class="mp-nw">جديد</em>' : ''}<i>${ARW}</i></button>` : ''}
       <button class="mp-sug" data-cmd="suggest"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><div><b>فيه اسم ناقص أو خطأ في قرابتك؟</b><small>${gw('أرسل اقتراحك', 'أرسلي اقتراحكِ')} للإدارة ويُصحَّح</small></div><i>${ARW}</i></button>`;
     $('#mp-chg').onclick = () => confirmSwitch();
@@ -3627,7 +3773,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#mp-tree').onclick = () => go('tree', me);
     $('#mp-share').onclick = () => cardShow(me);
     const ccb = $('[data-cc]', box); if (ccb) ccb.onclick = () => ccOpen();
-    bBind(box);
+    bBind(box); ppBind(box); ppLoad();
     const tg = $('[data-bdtg]', box); if (tg) tg.onclick = () => { const kb = $('#bd-kids'), o = tg.getAttribute('aria-expanded') !== 'true'; bdOpen = o; tg.setAttribute('aria-expanded', o); kb.hidden = !o; if (o) setTimeout(() => kb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); };
     $$('#mepg [data-bsend]').forEach(b => b.onclick = async () => { const n = S.byId[b.dataset.bsend], pk = b.closest('.bd-row').querySelector('.bd-pick');
       if (b._busy) return; b._busy = 1; b.disabled = true;
@@ -3922,7 +4068,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
           <div class="hx-t"><small>${me ? (me.gender === 'female' ? 'حيّاكِ الله يا بنت العم' : 'حيّاك الله يا ابن العم') : esc(S.site.welcome)}</small>
             <h1>${me ? esc(me.name) : esc(S.site.name)}${me ? `<i class="hx-v">${sv('check')}</i>` : ''}</h1>
             <p>${me ? esc(lineageUp(me, 4)) : esc(S.site.lineage)}</p></div>
-          ${me ? `<button class="hx-av" data-href="#me"><span>${esc(me.name[0])}</span></button>` : ''}
+          ${me ? `<button class="hx-av${ppUrl(me) ? ' has-ph' : ''}" data-href="#me">${ppAv(me, me.name[0])}</button>` : ''}
         </div>
         <div class="hx-stats"><div><b>${ar(all.length)}</b><small>اسماً</small></div><div><b>${ar(gens)}</b><small>أجيال</small></div><div><b>${ar(bigs)}</b><small>فروع كبيرة</small></div><div><b>${ar(upcoming().length)}</b><small>مناسبات</small></div><div><b>${ar((S.news || []).length)}</b><small>أخبار</small></div></div>
         ${!me ? `<button class="hx-cta" id="h-me">${gw('حدّد مكانك في الشجرة', 'حدّدي مكانكِ في الشجرة')}<i>${ARW}</i></button>` : ''}
@@ -4269,7 +4415,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const me = S.me, nN = noteCount(), pA = admPend().n; MOM.L = momList();
     $('#more-list').innerHTML = `
       <a href="#me" data-close class="st-me">
-        <span class="st-av">${me ? esc(me.name[0]) : sv('user')}</span>
+        <span class="st-av${me && ppUrl(me) ? ' has-ph' : ''}">${me ? ppAv(me, me.name[0]) : sv('user')}</span>
         <span class="st-t"><b>${me ? esc(me.name) : gw('حدّد مكانك في الأسرة', 'حدّدي مكانكِ في الأسرة')}</b><small>${me ? esc(lineageUp(me, 4)) : gw('اختر', 'اختاري') + ' اسمك، ويصير لك ملف ونسب وقرابة'}</small></span>
         <span class="st-pill">${me ? 'ملفي' : gw('ابدأ', 'ابدئي')} ${ARW}</span></a>
       <div class="stq">
@@ -4364,7 +4510,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function admPend(dups) {
     if (!isAdmin()) return { r: 0, s: 0, d: 0, n: 0 };
     const r = (S.reqs || []).filter(x => !x.sup && x.status === 'pending').length, sg = (S.sugs || []).filter(sgOpen).length, d = (dups || dupScan()).length;
-    return { r, s: sg, d, n: r + sg + d };
+    const p = (PP.q || []).length; return { r: r + p, s: sg, d, p, n: r + sg + d + p };
   }
   const noteCount = L => (L || notifs()).reduce((a, x) => a + (x.task ? x.task : x.unread ? 1 : 0), 0);
   function bellBadge() { const b = $('#bell-n'), bl = $('#bell'); if (!b || !bl) return; const L = notifs(), U = L.filter(x => x.unread), n = noteCount(L); b.hidden = !n; b.textContent = n > 99 ? '99+' : ar(n); bl.classList.toggle('ring', !!n); bl.classList.toggle('rp', U.some(x => x.k === 'mine'));
@@ -4508,7 +4654,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     return admP || (admP = new Promise((res, rej) => {
       if (window.JNDAdmin) return res();
       const sc = document.createElement('script'); sc.src = ADM_URL; sc.onload = () => res(); sc.onerror = () => { sc.remove(); rej(new Error('adm-load')); }; document.head.appendChild(sc);
-    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ rqPush, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
+    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ rqPush, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
   }
   const admFail = () => toast('ما انحمّلت أدوات الإدارة، تأكد من النت وجرّب مرة ثانية');
   const admCall = (k, a) => { if (ADM) return ADM[k](...a); admLoad().then(M => M[k](...a)).catch(admFail); };
@@ -4599,7 +4745,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const lin = chain(n).map((p, i) => i === 0 ? `<b>${esc(dispName(p))}</b>` : `<button data-go="${p.id}">${esc(dispName(p))}</button>`).map((h, i) => i === 0 ? h : (i === 1 && n.gender === 'female' ? ' <span class="bn">بنت</span> ' : ' <span class="bn">بن</span> ') + h).join('').replace(/ <span class="bn">بنت?<\/span> (<button data-go="[^"]+">آل جنيدلي<\/button>)/, ' $1');
     $('#panel-body').innerHTML = `
       <div class="p-head ph-${n.role}">
-        <div class="ph-row"><div class="p-av"><span>${esc((dispName(n) || '؟')[0])}</span>${S.me === n ? `<i>${sv('user')}</i>` : ''}</div>
+        <div class="ph-row"><div class="p-av${ppUrl(n) ? ' has-ph' : ''}">${ppAv(n, (dispName(n) || '؟')[0])}${S.me === n ? `<i>${sv('user')}</i>` : ''}</div>
           <div class="ph-id"><span class="p-role ro-${n.role}">${r.t}${r.d ? ' · ' + r.d : ''}</span>
             <div class="p-name">${esc(dispName(n))}${n.nick ? ` <small>(${esc(n.nick)})</small>` : ''}</div>${n.dead ? `<div class="p-rip">${n.gender === 'female' ? 'رحمها الله' : 'رحمه الله'}${n.dy ? ` <small>· ${n.gender === 'female' ? 'توفيت' : 'توفي'} ${esc(n.dy)}هـ</small>` : ''}</div>` : ''}</div></div>
         <div class="p-lin">${lin}</div>
@@ -4867,7 +5013,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const MOM = { idx: null, L: [], v: null, at: 0, busy: 0, swept: 0, vc: {}, vcAt: 0, vcP: null };
   // v59: أيقونات اللحظات والفلتر (خطية)
   Object.assign(IC, { eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
-    replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>' });
+    replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
+    link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+    ext: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    vid: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>', play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    txt: '<path d="M5 5h14M12 5v14M9 19h6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    rot: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/>', snd: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+    mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l4.5 5M21.5 9.5l-4.5 5"/>' });
   /* v59: مشاهدات اللحظات بالأشخاص. mom/v-{معرّف اللحظة}: كل شخص داخل باسمه ينحسب مرة لكل لحظة */
   const MOM_VC = 'jnd-mom-vc', MOM_VID = /^(m[0-9a-z]{6,40}|[bne]:[\w:.\-]{1,120})$/;
   const momVcOn = () => !!(S.site && S.site.momVc);
@@ -4938,11 +5090,28 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       keys: () => tx('readonly', s => s.getAllKeys()).catch(() => Object.keys(mem)),
     };
   })();
+  /* v62c: أنواع اللحظة t: img (صورة مضغوطة في Firestore، القديمة) | pic (صورة بجودتها الأصلية في الـWorker) | txt (نص بخلفية) | url (رابط https) | yt (يوتيوب) | vid (مقطع مرفوع ≤ 60 ثانية) */
+  const MOM_W = 'https://junaidli-push.aljunaidli.workers.dev', MOM_BG = ['#2D6369', '#173A3E', '#9E4D63', '#6B7A45', '#B08A4A', '#F4EFE4'], MOM_TXT = 200;
+  const momStr = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n) : '';
+  function momUrl(u) { try { u = String(u || '').trim(); if (!u || u.length > 300) return ''; const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password && /\./.test(x.hostname) ? x.href : ''; } catch (e) { return ''; } }
+  function momYt(u) { const s = String(u || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s; const h = momUrl(s); if (!h) return '';
+    const x = new URL(h), host = x.hostname.replace(/^(www|m|music)\./, ''); let id = '';
+    if (host === 'youtu.be') id = x.pathname.slice(1).split('/')[0]; else if (host === 'youtube.com' || host === 'youtube-nocookie.com') id = x.searchParams.get('v') || (x.pathname.match(/^\/(shorts|embed|live)\/([^/?]+)/) || [])[2] || '';
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : ''; }
+  const momSrc = id => MOM_W + '/m/' + id;
+  function momItem(x) {
+    const t = /^(img|pic|txt|url|yt|vid)$/.test(x.t) ? x.t : 'img', r = { id: String(x.id), at: +x.at, exp: +x.exp, cap: momStr(x.cap, MOM_CAP), t };
+    if (t === 'txt') { r.txt = typeof x.txt === 'string' ? x.txt.replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').replace(/\n{3,}/g, '\n\n').slice(0, MOM_TXT).trim() : ''; r.bg = Math.max(0, Math.min(MOM_BG.length - 1, Math.floor(+x.bg) || 0)); if (!r.txt) return null; }
+    if (t === 'url') { r.url = momUrl(x.url); if (!r.url) return null; }
+    if (t === 'yt') { r.yt = momYt(x.yt); if (!r.yt) return null; }
+    if (t === 'vid') r.d = Math.max(1, Math.min(60, Math.round(+x.d) || 60));
+    return r;
+  }
   // تنظيف الفهرس (يكتبه المشرف بس، لكن ننظفه مثل أي بيانات من السحابة)
   function momClean(o) {
     o = o && typeof o === 'object' && !Array.isArray(o) ? o : {};
     const l = (Array.isArray(o.l) ? o.l : []).filter(x => x && typeof x === 'object' && MOM_ID.test(String(x.id)) && Number.isFinite(+x.at) && Number.isFinite(+x.exp))
-      .map(x => ({ id: String(x.id), at: +x.at, exp: +x.exp, cap: typeof x.cap === 'string' ? x.cap.replace(/[\u0000-\u001f]/g, ' ').slice(0, MOM_CAP) : '' })).slice(0, 60);
+      .map(momItem).filter(Boolean).slice(0, 60);
     const a = o.auto && typeof o.auto === 'object' ? o.auto : {}, hid = {};
     if (o.hid && typeof o.hid === 'object' && !Array.isArray(o.hid)) Object.keys(o.hid).slice(0, 300).forEach(k => { if (/^[bne]:[\w:.\-]{1,120}$/.test(k) && Number.isFinite(+o.hid[k])) hid[k] = +o.hid[k]; });
     return { l, auto: { b: a.b !== false, e: a.e !== false, n: a.n !== false }, hid };
@@ -5084,7 +5253,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     // الضغطة المطوّلة توقف، والسحب للأسفل يقفل
     let x0 = 0, y0 = 0, pid = null, ht = 0;
     v.addEventListener('pointerdown', e => {
-      if (e.target.closest('.mv-x,.mv-cta,.mv-retry,.mv-bot button,.mv-end button') || pid !== null) return; pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; V.eat = false;
+      if (e.target.closest('.mv-x,.mv-cta,.mv-retry,.mv-snd,.mv-bot button,.mv-end button') || pid !== null) return; pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; V.eat = false;
       clearTimeout(ht); ht = setTimeout(() => { if (pid === null || V.drag) return; V.hold = true; v.classList.add('hold'); momPause(true); $('.mv-live', v).textContent = momGF() ? 'موقوفة، ارفعي إصبعك وتكمل' : 'موقوفة، ارفع إصبعك وتكمل'; }, 350);
     });
     v.addEventListener('pointermove', e => {
@@ -5119,14 +5288,16 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     momShow(i);
   }
   async function momShow(i) {
-    const V = MOM.v; if (!V) return; const L = MOM.L, m = L[i], v = V.el, tok = ++V.n; V.i = i; cancelAnimationFrame(V.raf); V.run = false; V.acc = 0;
+    const V = MOM.v; if (!V) return; const L = MOM.L, m = L[i], v = V.el, tok = ++V.n; V.i = i; cancelAnimationFrame(V.raf); V.run = false; V.acc = 0; momStop(V);
     V.end = false; v.classList.remove('end'); $$('[data-mvd]', v).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     $$('.mv-bars li', v).forEach((li, k) => { li.className = k < i ? 'done' : ''; li.firstChild.style.setProperty('--p', k < i ? 1 : 0); });
     $('.mv-n', v).textContent = `${ar(i + 1)} من ${ar(L.length)}`;
     $('.mv-src', v).textContent = (m.k === 'p' ? 'من المشرف' : 'من أخبار الأسرة') + ' · ' + nDate(ymd(new Date(m.at)));
     const st = $('.mv-st', v), cap = $('.mv-cap', v);
     cap.hidden = !(m.k === 'p' && m.cap); cap.textContent = m.k === 'p' ? m.cap || '' : '';
-    if (m.k === 'p') {
+    v.classList.toggle('mv-media', m.k === 'p' && m.t === 'yt');
+    if (m.k === 'p' && m.t !== 'img') { cap.hidden = !(m.cap && m.t !== 'url'); if (m.t === 'url') cap.textContent = ''; momShowX(m, st, V, tok, i); }
+    else if (m.k === 'p') {
       st.innerHTML = '<p class="mv-msg">جاري التحميل…</p>';
       let src = null; try { src = await momImg(m.id); } catch (e) { }
       if (MOM.v !== V || V.n !== tok) return;
@@ -5140,23 +5311,61 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         if (m.k === 'b') go('tree', S.byId[m.n.id]); else if (m.k === 'e') { W.sel = m.e.id; W.tab = 'up'; go('weddings'); } else { go('news'); setTimeout(() => openNews(m.n.id), 200); } }, 0); };
     }
     momSee(m.id); momView(m); momSeenUi();
-    const nx = L[i + 1]; if (nx && nx.k === 'p') momImg(nx.id).then(s => { new Image().src = s; }).catch(() => { });
+    const nx = L[i + 1]; if (nx && nx.k === 'p' && nx.t === 'img') momImg(nx.id).then(s => { new Image().src = s; }).catch(() => { }); else if (nx && nx.t === 'pic') new Image().src = momSrc(nx.id);
+  }
+  const momFail = (st, i) => { const f = momGF(); st.innerHTML = `<div class="mv-fail"><p class="mv-msg">ما انحمّلت اللحظة، ${f ? 'تأكدي' : 'تأكد'} من النت و${f ? 'جرّبي' : 'جرّب'} مرة ثانية</p><button type="button" class="mv-retry">${f ? 'جرّبي' : 'جرّب'} مرة ثانية</button></div>`;
+    $('.mv-retry', st).onclick = e => { e.stopPropagation(); momShow(i); }; momRun(8000); };
+  function momStop(V) { const c = V.ctl; V.ctl = null; if (c) try { c.stop(); } catch (e) { } }
+  // v62c: الأنواع الجديدة. الفيديو يحدد مدة الشريط، والضغطة المطوّلة توقفه
+  async function momShowX(m, st, V, tok, i) {
+    const live = () => MOM.v === V && V.n === tok, f = momGF();
+    if (m.t === 'txt') { const bg = MOM_BG[m.bg] || MOM_BG[0];
+      st.innerHTML = `<article class="mv-txt${m.bg === MOM_BG.length - 1 ? ' lt' : ''}" style="background:${bg}"><p>${esc(m.txt)}</p></article>`; momRun(Math.min(12000, 5000 + m.txt.length * 45)); return; }
+    if (m.t === 'url') { let host = ''; try { host = new URL(m.url).hostname.replace(/^www\./, ''); } catch (e) { }
+      st.innerHTML = `<article class="mv-auto mv-url"><span class="mv-ai">${sv('link')}</span><span class="mv-ak">رابط</span><h3>${esc(m.cap || host)}</h3><p dir="ltr">${esc(host)}</p>
+        <a class="mv-cta" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${sv('ext')}افتح الرابط</a></article>`;
+      $('.mv-cta', st).addEventListener('click', e => { e.stopPropagation(); momPause(true); }); momRun(8000); return; }
+    if (m.t === 'pic') { st.innerHTML = '<p class="mv-msg">جاري التحميل…</p>'; const img = new Image(); img.alt = m.cap || 'صورة من المشرف'; img.decoding = 'async'; img.src = momSrc(m.id);
+      let ok = true; try { await img.decode(); } catch (e) { ok = img.complete && img.naturalWidth > 0; } if (!live()) return; if (!ok) { momFail(st, i); return; } st.replaceChildren(img); momRun(6000); return; }
+    if (m.t === 'vid') {
+      st.innerHTML = `<p class="mv-msg">جاري التحميل…</p><video playsinline webkit-playsinline preload="auto"></video><button type="button" class="mv-snd" hidden aria-label="${f ? 'شغّلي' : 'شغّل'} الصوت">${sv('mute')}</button>`;
+      const vd = $('video', st), snd = $('.mv-snd', st), msg = $('.mv-msg', st); vd.src = momSrc(m.id); let ended = false;
+      V.ctl = { stop: () => { vd.pause(); vd.removeAttribute('src'); vd.load(); }, pause: () => vd.pause(), play: () => { vd.play().catch(() => { }); },
+        prog: () => ended ? 1 : vd.duration > 0 ? Math.min(1, vd.currentTime / vd.duration) : 0 };
+      vd.onended = () => { ended = true; }; vd.onerror = () => { if (live()) { V.ctl = null; momFail(st, i); } };
+      vd.onplaying = () => { if (msg) msg.remove(); };
+      snd.onclick = e => { e.stopPropagation(); vd.muted = !vd.muted; snd.innerHTML = sv(vd.muted ? 'mute' : 'snd'); };
+      try { await vd.play(); } catch (e) { if (!live()) return; vd.muted = true; snd.hidden = false; try { await vd.play(); } catch (x) { } }
+      if (!live()) return; momRun(1); return; }
+    if (m.t === 'yt') {
+      st.innerHTML = `<iframe class="mv-yt" src="https://www.youtube-nocookie.com/embed/${esc(m.yt)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(m.cap || 'مقطع يوتيوب')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      const fr = $('iframe', st), Y = { t: 0, d: 0, end: false }, cmd = fn => { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); } catch (e) { } };
+      const onm = e => { if (e.source !== fr.contentWindow) return; let d; try { d = JSON.parse(e.data); } catch (x) { return; } const inf = d && d.info; if (!inf || typeof inf !== 'object') return;
+        if (+inf.duration > 0) Y.d = +inf.duration; if (+inf.currentTime >= 0) Y.t = +inf.currentTime; if (inf.playerState === 0) Y.end = true; };
+      window.addEventListener('message', onm); fr.onload = () => { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) { } };
+      const t0 = performance.now();
+      // إذا ما وصلت مدة المقطع من يوتيوب (حجب أو نت ضعيف) ما يتقدم الشريط لحاله: التالية باللمس
+      V.ctl = { stop: () => { window.removeEventListener('message', onm); fr.src = 'about:blank'; }, pause: () => cmd('pauseVideo'), play: () => cmd('playVideo'),
+        prog: () => Y.end ? 1 : Y.d > 0 ? Math.min(1, Y.t / Y.d) : 0 };
+      momRun(1); return; }
   }
   // خط التقدّم الحالي يتعبّى، وإذا كمل ننتقل للتالية
   function momRun(dur) { const V = MOM.v; if (!V) return; V.dur = dur; V.acc = 0; V.run = !V.hold && !V.drag && !document.hidden; V.t0 = performance.now(); momTick(); }
   function momTick() {
     const V = MOM.v; if (!V) return; cancelAnimationFrame(V.raf);
     const bar = $$('.mv-bars li', V.el)[V.i], fill = bar && bar.firstChild;
-    const f = now => { if (MOM.v !== V) return; if (V.run && V.dur) { const p = Math.min(1, V.acc + (now - V.t0) / V.dur); if (fill) fill.style.setProperty('--p', p); if (p >= 1) { momNext(); return; } } V.raf = requestAnimationFrame(f); };
+    const f = now => { if (MOM.v !== V) return; if (V.ctl && V.ctl.prog) { const p = V.ctl.prog(); if (fill) fill.style.setProperty('--p', p); if (p >= 1) { momNext(); return; } }
+      else if (V.run && V.dur) { const p = Math.min(1, V.acc + (now - V.t0) / V.dur); if (fill) fill.style.setProperty('--p', p); if (p >= 1) { momNext(); return; } } V.raf = requestAnimationFrame(f); };
     V.raf = requestAnimationFrame(f);
   }
   function momPause(on) { const V = MOM.v; if (!V || !V.dur) return; const now = performance.now();
+    if (V.ctl) { if (on) { V.ctl.pause(); V.run = false; } else if (!V.hold && !V.drag && !document.hidden) { V.ctl.play(); V.run = true; } return; }
     if (on && V.run) { V.acc = Math.min(1, V.acc + (now - V.t0) / V.dur); V.run = false; } else if (!on && !V.run && !V.hold && !V.drag && !document.hidden) { V.t0 = now; V.run = true; } }
   function momNext() { const V = MOM.v; if (!V || V.end) return; if (V.i < MOM.L.length - 1) momShow(V.i + 1); else momEnd(); }
   function momPrev() { const V = MOM.v; if (!V) return; momShow(V.end ? MOM.L.length - 1 : Math.max(0, V.i - 1)); }
   // v59: نهاية العارض: «شفت كل لحظات الأسرة» + «أعد من البداية» و«إغلاق»
   function momEnd() {
-    const V = MOM.v; if (!V) return; const v = V.el, f = momGF(); V.end = true; V.n++; cancelAnimationFrame(V.raf); V.run = false; V.dur = 0;
+    const V = MOM.v; if (!V) return; const v = V.el, f = momGF(); V.end = true; V.n++; cancelAnimationFrame(V.raf); V.run = false; V.dur = 0; momStop(V); v.classList.remove('mv-media');
     v.classList.add('end'); $$('.mv-bars li', v).forEach(li => { li.className = 'done'; li.firstChild.style.setProperty('--p', 1); });
     $('.mv-n', v).textContent = ''; $('.mv-src', v).textContent = ''; $('.mv-cap', v).hidden = true; $('.mv-seen', v).hidden = true;
     $$('[data-mvd]', v).forEach(b => b.removeAttribute('aria-current'));
@@ -5169,7 +5378,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     setTimeout(() => { try { MOM.v === V && V.end && $('[data-mve="re"]', st).focus({ preventScroll: true }); } catch (e) { } }, 30);
   }
   function momClose() {
-    const V = MOM.v; if (!V) return; MOM.v = null; cancelAnimationFrame(V.raf);
+    const V = MOM.v; if (!V) return; MOM.v = null; cancelAnimationFrame(V.raf); momStop(V);
     window.removeEventListener('keydown', V.key, true); window.removeEventListener('hashchange', V.hc); document.removeEventListener('visibilitychange', V.vis);
     V.el.remove(); document.body.classList.remove('mv-open'); momLogo();
     const r = V.ret && document.body.contains(V.ret) ? V.ret : $('#br-logo'); try { r && r.focus({ preventScroll: true }); } catch (e) { }
@@ -5293,6 +5502,25 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
         return Promise.all(ps).then(function (rest) { return { k: k, v: v + rest.join(''), ut: ut }; });
       });
     });
+  }
+  function bget(names, signal, h) {
+    var P = 'projects/' + C.projectId + '/databases/(default)/documents/jnd/';
+    return fetch('https://firestore.googleapis.com/v1/projects/' + C.projectId + '/databases/(default)/documents:batchGet' + KEYQ, { method: 'POST', signal: signal, cache: 'no-store', headers: Object.assign({ 'Content-Type': 'application/json' }, h || {}),
+      body: JSON.stringify({ documents: names.map(function (k) { return P + k; }) }) })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (arr) { if (!Array.isArray(arr)) throw 'bad'; var o = {}; arr.forEach(function (x) { if (x.found) o[x.found.name.split('/').pop()] = x.found; else if (x.missing) o[String(x.missing).split('/').pop()] = null; }); return o; });
+  }
+  function readMany(keys, signal) {
+    return authH().then(function (h) { return bget(keys, signal, h).then(function (o) {
+      var more = [], res = keys.map(function (k) {
+        var d = o[k]; if (d === undefined) throw 'bad'; if (!d) return { k: k, miss: 1 };
+        var f = d.fields || {}, v = f.v && f.v.stringValue, n = f.n ? +f.n.integerValue : 1; if (v == null) return { k: k, miss: 1 };
+        for (var i = 1; i < n; i++) more.push(k + '~' + i); return { k: k, v: v, ut: d.updateTime, n: n };
+      });
+      if (!more.length) return res;
+      return bget(more, signal, h).then(function (p) { return res.map(function (x) { if (!x.n || x.n <= 1) return x;
+        var v = x.v; for (var i = 1; i < x.n; i++) { var d = p[x.k + '~' + i]; if (!d) throw 'part'; v += d.fields.v.stringValue; } return { k: x.k, v: v, ut: x.ut }; }); });
+    }); });
   }
   function writeDoc(k, v, h) {
     if (v == null) return fetch(BASE + encodeURIComponent(k), { method: 'DELETE', headers: h }).then(function (r) { if (!r.ok) throw r.status; });
@@ -5445,7 +5673,9 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
     var VER = String(cfg.dataVersion || 1), admin = !!tok(), wasAdm = get0('jnd-admin') != null, pend = [], booted = false;
     if (wasAdm && !admin) { rem0('jnd-admin'); setTimeout(function () { msg('سجّل دخول الإدارة من جديد عشان تعديلاتك تنحفظ للجميع'); }, 1500); }
     var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 6000);
-    var fetched = Promise.all(KEYS.filter(function (k) { return admin || !isLocked(k); }).map(function (k) { return readDoc(k, ctl.signal).then(function (x) { return x && x.skip ? null : x; }).catch(function () { return null; }); }));
+    // v62c: كل مفاتيح الإقلاع بطلب batchGet واحد (والأجزاء k~i بطلب ثاني إن وجدت)، وإذا فشل نرجع للقراءة مفتاح مفتاح
+    var BK = KEYS.filter(function (k) { return admin || !isLocked(k); });
+    var fetched = readMany(BK, ctl.signal).catch(function () { return Promise.all(BK.map(function (k) { return readDoc(k, ctl.signal).then(function (x) { return x && x.skip ? null : x; }).catch(function () { return null; }); })); });
 
     // يطبّق اللي قرأناه من السحابة على التخزين المحلي، ويرجع المفاتيح اللي تغيّرت فعلاً
     function apply(res) {
@@ -7045,6 +7275,91 @@ button.br-logo::before{content:'';position:absolute;inset:-6px;border-radius:50%
 .mv-cta{position:relative;z-index:4;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:18px;padding:0 20px;border:0;border-radius:14px;
   background:#FFFEFA;color:#1C4448;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:none}
 .mv-cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* v62c: أنواع اللحظات: نص بخلفية، رابط، فيديو */
+.mv-txt{position:absolute;inset:0;display:grid;place-items:center;padding:110px 28px 120px;color:#FFFEFA}
+.mv-txt.lt{color:#1C4448}
+.mv-txt p{margin:0;max-width:440px;font-family:var(--display);font-weight:700;font-size:clamp(24px,7.4vw,34px);line-height:1.7;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
+.mv-url p{direction:ltr;unicode-bidi:isolate;font-size:13.5px;color:#D6E4DF}
+.mv-url .mv-cta{width:100%}
+.mv-st video,.mv-st iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.mv-st .mv-msg{position:relative;z-index:1}
+.mv-snd{position:absolute;z-index:4;inset-inline-end:14px;bottom:calc(96px + env(safe-area-inset-bottom));width:44px;height:44px;border:0;border-radius:50%;background:rgba(8,20,22,.6);color:#fff;display:grid;place-items:center;cursor:pointer}
+.mv-snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mv-snd[hidden]{display:none}
+/* يوتيوب: مناطق اللمس على الأطراف بس، عشان أزرار المقطع تشتغل */
+.mv.mv-media .mv-st iframe{top:76px;bottom:70px;height:auto}
+.mv.mv-media .mv-prev{width:16%} .mv.mv-media .mv-next{width:16%;inset-inline-end:0}
+.mv.mv-media .mv-st{z-index:2}
+.mv.mv-media .mv-prev,.mv.mv-media .mv-next{z-index:3}
+/* v62c: صورتي الشخصية (design/v75 board-1) */
+.pp-img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.mp-av.has-ph,.p-av.has-ph,.st-av.has-ph,.hx-av.has-ph{overflow:visible;padding:0}
+.mp-av.has-ph>.pp-img{box-shadow:0 0 0 3px #C9A866}
+.st-av.has-ph,.hx-av.has-ph{background:none}
+.hx-av .pp-img,.st-av .pp-img{border-radius:50%}
+.mp-cam{position:absolute;bottom:2px;left:2px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;padding:0;background:#C9A866;color:#fff;border:3px solid #FFFEFA;cursor:pointer}
+.mp-cam svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mp-cam::after{content:'';position:absolute;inset:-6px}
+.mp-addph{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:8px auto 0;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.mp-addph svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mp-card .mp-addph{display:flex;width:max-content;max-width:100%}
+.pp-dl{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:2px 14px}
+.pp-dl div{display:flex;justify-content:space-between;gap:10px;min-height:46px;align-items:center;font-size:14px}
+.pp-dl div+div{border-top:1px solid #EEF1EE}
+.pp-dl dt{color:var(--muted)} .pp-dl dd{margin:0;color:var(--ink);font-weight:600;text-align:end} .pp-dl dd.pend{color:#8A6B33}
+.pp-sw{display:flex;align-items:center;gap:12px;min-height:60px;margin-top:10px;padding:6px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;cursor:pointer;position:relative}
+.pp-sw span{flex:1;min-width:0} .pp-sw b{display:block;font-size:14px;color:var(--ink)} .pp-sw small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+.pp-sw input{position:absolute;opacity:0;pointer-events:none}
+.pp-sw i{flex:none;width:48px;height:28px;border-radius:99px;background:#CFC9BB;position:relative;transition:background .2s}
+.pp-sw i::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.pp-sw input:checked+i{background:var(--g-dark)} .pp-sw input:checked+i::after{transform:translateX(-20px)}
+.pp-sw input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
+.pp-acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.pp-acts .pp-btn:only-child{grid-column:1/-1}
+.pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;border:0;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;width:100%}
+.pp-btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pp-btn.pri{background:var(--g-dark);color:#fff} .pp-btn.line{background:#fff;color:var(--g-dark);border:1.5px solid var(--line)}
+.pp-btn.armed{background:#C0533A;color:#fff;border-color:#C0533A}
+.pp-btn:disabled{opacity:.6;cursor:default}
+.pp-btn:focus-visible,.pp-opt:focus-visible,.pp-rg button:focus-visible,.mp-cam:focus-visible,.mp-addph:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+body.pp-open{overflow:hidden}
+.pp-sh{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,40,42,.55)}
+.pp-c{width:min(560px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:var(--ivory,#FBF9F3);border-radius:24px 24px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.pp-c svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pp-grip{width:40px;height:4px;border-radius:4px;background:#D9D4C7;margin:4px auto 10px}
+.pp-c h3{margin:6px 0 2px;font-size:19px;color:var(--g-dark)}
+.pp-sub{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.pp-hd{display:flex;align-items:center;gap:10px;margin:8px 0 6px} .pp-hd h3{flex:1;margin:0;text-align:center}
+.pp-x{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.pp-x svg{width:20px;height:20px}
+.pp-opt,.pp-rg button{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;margin-top:8px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font:inherit;text-align:start;cursor:pointer;color:var(--ink)}
+.pp-opt>span:last-child,.pp-rg button>span:nth-child(2){flex:1;min-width:0} .pp-opt b,.pp-rg b{display:block;font-size:15px} .pp-opt small,.pp-rg small{display:block;font-size:12.5px;color:var(--muted)}
+.pp-oi{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#E6EFEC;color:var(--g-dark)}
+.pp-oi svg{width:21px;height:21px}
+.pp-rg button i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #C9C3B5}
+.pp-rg button[aria-checked=true]{border-color:var(--g-dark);background:#EEF5F3}
+.pp-rg button[aria-checked=true] i{border:7px solid var(--g-dark)}
+.pp-pv{width:120px;height:120px;margin:6px auto 4px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #C9A866}
+.pp-pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pp-note{display:flex;gap:8px;margin:12px 0;padding:10px 12px;border-radius:12px;background:#F3EEE2;color:#5E5444;font-size:13px;line-height:1.7}
+.pp-note svg{width:16px;height:16px;flex:none;margin-top:4px}
+.pp-err{margin:0 0 10px;color:#8F3A26;font-size:13.5px;font-weight:600}
+.pp-err[hidden]{display:none}
+.pp-crop{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;background:#111;color:#fff}
+.pp-crop svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ppc-h{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.ppc-h h3{margin:0;text-align:center;font-size:17px}
+.ppc-x{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer} .ppc-x svg{width:20px;height:20px}
+.ppc-st{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+.ppc-st canvas{position:absolute;inset:0;display:block}
+.ppc-ring{position:absolute;left:50%;top:50%;width:min(78vw,78%);aspect-ratio:1;max-height:78%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px #E3C98E;pointer-events:none}
+.ppc-hint{margin:10px 16px 0;text-align:center;font-size:13.5px;color:#E3F0EB}
+.ppc-z{display:flex;align-items:center;gap:12px;margin:8px 24px 0;font-size:20px;color:#fff}
+.ppc-z input{flex:1;accent-color:#E3C98E;height:44px}
+.ppc-a{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:8px 16px 0}
+.pp-btn.dk{background:none;color:#fff;border-color:rgba(255,255,255,.45)}
+.ppc-tip{margin:8px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:#B8C7C2}
+@media (prefers-reduced-motion:reduce){.pp-sw i,.pp-sw i::after{transition:none}}
 /* 7) اللحظات (المشرف) */
 </style><style data-adm="5"></style><style>
 
