@@ -140,6 +140,7 @@ async function errPost(req, env, b, ip) {
     const k = 'e:' + it.fp, now = Date.now(), n = Math.max(1, Math.min(50, it.n | 0));
     // «جديد» = بصمة ما شفناها أبداً خلال سنة (fs:<fp> يبقى 365 يوماً)، فالخلل القديم اللي رجع بعد ما انتهى سجله ما يرسل تنبيه
     const o0 = await env.SUBS.get(k, 'json'); if (!o0 && !(await env.SUBS.get('fs:' + it.fp))) { fresh = true; await env.SUBS.put('fs:' + it.fp, '1', { expirationTtl: 365 * 86400 }); }
+    if (o0 && !o0.fsk) { o0.fsk = 1; await env.SUBS.put('fs:' + it.fp, '1', { expirationTtl: 365 * 86400 }); }   // البصمات المسجّلة قبل v62 تنعلّم «معروفة» مرة وحدة
     const o = o0 || { fp: it.fp, t: '', msg: '', where: '', first: now, last: now, n: 0, vers: {}, fam: {}, days: {} };
     o.t = /^[a-z]{2,10}$/.test(it.t || '') ? it.t : 'js'; o.msg = scrub(it.msg, 160); o.where = scrub(it.where, 80);
     if (/^[a-z]{1,12}$/.test(it.pg || '')) o.pg = it.pg;
