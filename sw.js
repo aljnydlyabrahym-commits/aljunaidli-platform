@@ -1,7 +1,8 @@
 /* منصة أسرة الجنيدلي — تشغيل بدون نت + فتح فوري */
 // v58: ملفات الإدارة (admin-62.js) وقارئ الإكسل (xl-58.js) والبطاقات (cc-60.js) مستثناة من SHELL عن قصد: الزائر ما يحمّل الأولين أبد، والثالث يتحمّل لما يفتح البطاقات،
 // وتنحفظ في الكاش أول ما تنطلب (مسار /assets/ تحت). رقم الكاش الجديد يمسح كاش 57 كامل عند التفعيل
-const V = 'jnd-v37', SHELL = ['./', 'index.html', 'og6.jpg', 'manifest.webmanifest', 'assets/logo-61.png', 'assets/poster.jpg', 'assets/icon-192.png', 'assets/apple-touch-icon.png', 'assets/invite-1.jpg', 'assets/invite-2.jpg'];
+// v62c: الصور الكبيرة (البرواز، الدعوات، صورة المشاركة) خرجت من التثبيت الأول: تنحفظ أول ما تنطلب (مسار /assets/ تحت)، فالتثبيت أخف بـ 740KB تقريباً
+const V = 'jnd-v38', SHELL = ['./', 'index.html', 'manifest.webmanifest', 'assets/logo-61.png', 'assets/icon-192.png', 'assets/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const tag = r => r && (r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length'));
@@ -11,6 +12,8 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   // بيانات Firebase والدخول: دايم من الشبكة
   if (/firestore\.googleapis|identitytoolkit|securetoken/.test(u.hostname)) return;
+  // v62c: وسائط اللحظات والصور الشخصية من الـWorker (فيديو بطلبات Range): من الشبكة مباشرة، ما تنخزن
+  if (/workers\.dev$|youtube/.test(u.hostname)) return;
   // الخطوط: من المحفوظ أولاً ويتحدث بالخلفية
   if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
     e.respondWith(caches.open(V).then(c => c.match(r).then(hit => { const net = fetch(r).then(res => { if (res.ok || res.type === 'opaque') c.put(r, res.clone()); return res; }).catch(() => hit); return hit || net; })));

@@ -24,8 +24,8 @@
 <link rel="icon" sizes="192x192" href="assets/icon-192.png">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||!e.data.jndUpdate||document.getElementById('jnd-upd'))return;var b=document.createElement('button');b.id='jnd-upd';b.type='button';b.textContent='فيه تحديث جديد للمنصة — اضغط للتحديث';b.style.cssText='position:fixed;z-index:99998;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));padding:12px 20px;border:0;border-radius:99px;background:#1C4448;color:#fff;font:700 14px/1.4 inherit;font-family:inherit;box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer;max-width:92vw';b.onclick=function(){location.reload()};document.body.appendChild(b)})})}</script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript><script>window.addEventListener('load',function(){var l=document.querySelector('link[rel=preload][as=style]');if(l)l.rel='stylesheet'})</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"></noscript><script>window.addEventListener('load',function(){var l=document.querySelector('link[rel=preload][as=style]');if(l)l.rel='stylesheet'})</script>
 <style>/* ═══════════════════════════════════════════════
    موقع أسرة الجنيدلي — الهوية مأخوذة من ألوان الشعار
    ═══════════════════════════════════════════════ */
@@ -2335,7 +2335,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function posterMount() {
     const host = $('#v-poster .canvas');
     P.svg = svgEl('svg', {}, host); P.world = svgEl('g', {}, P.svg);
-    svgEl('image', { href: S.cfg.poster, x: 0, y: 0, width: 1200, height: 1600 }, P.world);
+    // v62c: البرواز WebP (أخف) وإذا ما انفتح في المتصفح نرجع لـ JPG
+    { const src = S.cfg.poster, wp = /\/poster\.jpg$/.test(src || '') ? src.replace(/\.jpg$/, '.webp') : '', im = svgEl('image', { href: wp || src, x: 0, y: 0, width: 1200, height: 1600 }, P.world);
+      if (wp) im.addEventListener('error', () => im.setAttribute('href', src), { once: true }); }
     P.path = svgEl('path', { class: 'ppath', d: '' }, P.world);
     P.pins = svgEl('g', {}, P.world);
     P.pz = PanZoom(host, P.world, { min: .2, max: 5 });
@@ -3629,7 +3631,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     catch (e) { toast('ما انفتحت الصورة، اختر صورة JPG أو PNG'); return; }
     const d = document.createElement('div'); d.className = 'pp-crop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pp-h2');
     d.innerHTML = `<div class="ppc-h"><button type="button" class="ppc-x" data-x aria-label="إغلاق">${sv('xmark')}</button><h3 id="pp-h2">اضبط صورتك</h3><span></span></div>
-      <div class="ppc-st"><canvas></canvas><i class="ppc-ring" aria-hidden="true"></i></div>
+      <div class="ppc-st"><canvas></canvas></div>
       <p class="ppc-hint">اسحب لتحريك الصورة، وقرّب بإصبعين</p>
       <label class="ppc-z"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="التكبير"><span aria-hidden="true">+</span></label>
       <div class="ppc-a"><button type="button" class="pp-btn line dk" data-rot>${sv('rot')}تدوير</button><button type="button" class="pp-btn pri" data-ok>تمام، التالي</button></div>
@@ -3643,7 +3645,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     function paint(ctx, cx, cy, s) { ctx.save(); ctx.translate(cx + C.x, cy + C.y); ctx.rotate(C.r * Math.PI / 2); ctx.drawImage(im, -im.naturalWidth * s / 2, -im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); ctx.restore(); }
     function draw() { clamp(); const W = cv.width, H = cv.height; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#111'; g.fillRect(0, 0, W, H); g.setTransform(C.dp, 0, 0, C.dp, 0, 0);
       paint(g, W / C.dp / 2, H / C.dp / 2, base() * C.k);
-      g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.rect(0, 0, W / C.dp, H / C.dp); g.arc(W / C.dp / 2, H / C.dp / 2, C.D / 2, 0, Math.PI * 2, true); g.fill('evenodd'); }
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.rect(0, 0, W / C.dp, H / C.dp); g.arc(W / C.dp / 2, H / C.dp / 2, C.D / 2, 0, Math.PI * 2, true); g.fill('evenodd');
+      g.strokeStyle = '#E3C98E'; g.lineWidth = 2; g.beginPath(); g.arc(W / C.dp / 2, H / C.dp / 2, C.D / 2, 0, Math.PI * 2); g.stroke(); }
     const P = new Map(); let p0 = null;
     st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); p0 = null; });
     st.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const a = P.get(e.pointerId), nw = { x: e.clientX, y: e.clientY };
@@ -3668,13 +3671,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <button type="button" role="radio" aria-checked="${vis === 'me'}" data-v="me"><span class="pp-oi">${sv('lock')}</span><span><b>لي فقط</b><small>ما يشوفها غيرك، وتبقى على هالجهاز</small></span><i></i></button></div>
       <p class="pp-note">${sv('lock')}<span>الزائر غير المسجّل ما يشوفها أبداً. تقدر تغيّر الاختيار أو تحذفها متى ما تبي.</span></p>
       <p class="pp-err" role="alert" hidden></p>
-      <button type="button" class="pp-btn pri" data-go>${vis === 'fam' ? 'أرسلها للمراجعة' : 'احفظها'}</button></div>`;
+      <button type="button" class="pp-btn pri" data-ppgo>${vis === 'fam' ? 'أرسلها للمراجعة' : 'احفظها'}</button></div>`;
       $$('[data-v]', d).forEach(x => x.onclick = () => { vis = x.dataset.v; draw(); $(`[data-v="${vis}"]`, d).focus(); });
-      $('[data-go]', d).onclick = () => ppSend(d, b, vis); };
+      $('[data-ppgo]', d).onclick = () => ppSend(d, b, vis); };
     draw(); ppOpen(d);
   }
   async function ppSend(d, b, vis) {
-    const me = S.me; if (!me || !ppAllowed()) return; const btn = $('[data-go]', d), er = $('.pp-err', d), prev = ppMine();
+    const me = S.me; if (!me || !ppAllowed()) return; const btn = $('[data-ppgo]', d), er = $('.pp-err', d), prev = ppMine();
     if (vis === 'me') { if (prev && prev.vis === 'fam' && prev.s) ppDelCloud(prev); if (!ppSave({ pid: String(me.id), b, vis: 'me', st: 'local', at: Date.now() })) { er.hidden = false; er.textContent = 'ما انحفظت، مساحة الجهاز ممتلئة'; return; }
       ppClose(d); toast('انحفظت صورتك على هالجهاز'); ppRefresh(); return; }
     btn.disabled = true; btn.textContent = 'جاري الإرسال…';
@@ -4992,7 +4995,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (ks.has('jnd-site')) loadSite();
       if (ks.has('jnd-sugs')) S.sugs = cleanItems(rd('jnd-sugs', null) || S.cfg.suggestions || []);
       if (ks.has('jnd-reqs')) S.reqs = cleanItems(rd('jnd-reqs', null) || S.cfg.requests || []);
-      if (ks.has('jnd-rows')) { const saved = rd('jnd-rows', null); S.rows = saved && saved.length ? saved : JSON.parse(JSON.stringify(S.original.rows)); refresh(); }
+      // v62c: إذا الشجرة نفسها ما تغيّرت (رجعت نفس نسختنا من السحابة) ما نعيد رسمها
+      if (ks.has('jnd-rows')) { const saved = rd('jnd-rows', null), nx = saved && saved.length ? saved : JSON.parse(JSON.stringify(S.original.rows)); if (JSON.stringify(nx) !== JSON.stringify(S.rows)) { S.rows = nx; refresh(); } else if (!['tree', 'poster'].includes(S.view)) rerenderView(); }
       else if (!['tree', 'poster'].includes(S.view)) rerenderView();
       if ($('#bell')) bellBadge();
       if (ks.has('jnd-greet') && S.view === 'home') homeRender();
@@ -7352,7 +7356,6 @@ body.pp-open{overflow:hidden}
 .ppc-x{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer} .ppc-x svg{width:20px;height:20px}
 .ppc-st{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
 .ppc-st canvas{position:absolute;inset:0;display:block}
-.ppc-ring{position:absolute;left:50%;top:50%;width:min(78vw,78%);aspect-ratio:1;max-height:78%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px #E3C98E;pointer-events:none}
 .ppc-hint{margin:10px 16px 0;text-align:center;font-size:13.5px;color:#E3F0EB}
 .ppc-z{display:flex;align-items:center;gap:12px;margin:8px 24px 0;font-size:20px;color:#fff}
 .ppc-z input{flex:1;accent-color:#E3C98E;height:44px}
