@@ -1,0 +1,15 @@
+/* المقترح الثاني، نسخة مدمجة */
+#ccm .cc2-seg{gap:7px;padding-top:6px}
+#ccm .cc2-seg button{position:relative;min-height:44px;padding:7px 8px;border-radius:12px;background:#FBF8F1;border:1px solid #EADFC4;gap:1px}
+#ccm .cc2-seg button b{font-size:13px;color:#2D6369}
+#ccm .cc2-seg button small{font-size:11px}
+/* صلة القرابة: بلاطات صغيرة منتظمة */
+#ccm .cc2-rels{gap:4px}
+#ccm .cc2-rg small{font-size:11px;margin:8px 2px 5px;color:#8E7038;font-weight:600}
+#ccm .cc2-rels .cc2-rg{display:block}#ccm .cc2-rels .cc2-rg > div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#ccm .cc2-rels button{position:relative;padding:0 4px;height:36px;border-radius:10px;border:1px solid #EADFC4;background:#FBF8F1;font-size:12.5px;font-weight:600;color:#2D6369;white-space:nowrap}
+
+/* الاختيار كما هو في السابق: تعبئة مصمتة */
+#ccm .cc2-rels button.on{background:#C9A866;border-color:#C9A866;color:#fff}
+#ccm .cc2-seg button.on{background:#1C4448;border-color:#1C4448}#ccm .cc2-seg button.on b{color:#fff}#ccm .cc2-seg button.on small{color:#EBD39A}
+#ccm.girl .cc2-seg button.on{background:#84304F;border-color:#84304F}
