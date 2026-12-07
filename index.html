@@ -1872,8 +1872,8 @@ html,body{overflow-x:hidden}
       <label for="sg-text" data-gf="اكتبي اقتراحكِ">اكتب اقتراحك</label><textarea id="sg-text" rows="4" required placeholder="مثال: اسم جد فلان مكتوب «عبدالله»، والصحيح «عبدالرحمن»"></textarea>
       <label for="sg-by" data-gf="اسمكِ">اسمك</label><input id="sg-by" required placeholder="الاسم الثلاثي">
       <div class="wa-box" id="sg-wab"><label class="as-sw wa-sw" id="sg-wal"><span><b>بلّغوني على الواتس</b><small data-gf="يوصلكِ الرد على جوالكِ">يوصلك الرد على جوالك</small></span><input type="checkbox" id="sg-wa"><i></i></label>
-        <div id="sg-phw" class="wa-ph"><label for="sg-ph">رقم الواتس</label><input id="sg-ph" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"><p class="wa-note" aria-live="polite">رقمك مشفّر، وما يشوفه إلا المشرف</p></div></div>
-      <div class="row"><button class="btn gold" type="submit">إرسال</button><button class="btn line" type="button" data-close>إلغاء</button></div>
+        <div id="sg-phw" class="wa-ph"><label for="sg-ph">رقم الواتس</label><input id="sg-ph" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"><p class="wa-need" id="sg-need" hidden></p><p class="wa-note" aria-live="polite">رقمك مشفّر، وما يشوفه إلا المشرف</p></div></div>
+      <div class="row"><button class="btn gold" type="submit" id="sg-go">إرسال</button><button class="btn line" type="button" data-close>إلغاء</button></div>
     </form>
     <div id="sg-done" class="rq-done" hidden><div class="rq-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3 id="sg-done-h">شكراً لك</h3><p id="sg-done-t"></p><div class="row" id="sg-done-a"></div></div>
   </div>
@@ -2968,7 +2968,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#gt-pick-l').addEventListener('click', e => { const b = e.target.closest('[data-gp]'); if (b && S.byId[b.dataset.gp]) gateEnter(S.byId[b.dataset.gp]); });
     const back = () => { $('#gt-pick').hidden = true; $('#gt-nf').hidden = true; $('#gt-form').hidden = false; $('#gt-in').focus(); gateChips(); };
     $('#gt-pick-x').onclick = $('#gt-nf-x').onclick = back;
-    $('#gt-sug').onclick = () => { openSug(); $('#sg-text').value = 'أبي أضيف اسمي في الشجرة: ' + last; $('#sg-by').value = last; };
+    $('#gt-sug').onclick = () => { openSug(true); $('#sg-text').value = 'أبي أضيف اسمي في الشجرة: ' + last; $('#sg-by').value = last; };
   }
 
   /* ───────── المشرفون بالاسم ───────── */
@@ -3529,13 +3529,20 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function sgBdSync() { const k = ($('[name=sg-kind]:checked') || {}).value, on = k === 'إضافة مولود', w = $('#sg-bdw'); if (!w) return;
     w.classList.toggle('on', on); w.inert = !on; $('#sg-text').placeholder = SG_PH[k] || SG_PH['أخرى'];
     if (!on) { $$('#sg-bd select').forEach(x => { x.value = ''; }); const dd = $('#sg-bd .bd-d'); if (dd) dd.disabled = true; } sgBdErr(''); }
-  function openSug() { $('#sg-form').reset(); $('#sg-form').hidden = false; $('#sg-done').hidden = true; if (S.me) $('#sg-by').value = lineage(S.me, 3);
-    $('#sg-bd').innerHTML = bPick('sg'); bBind($('#sg-bdw')); sgBdSync(); waInit('sg'); $('#sugm').classList.add('open'); }
+  // v62e: من البوابة (ما لقى اسمه): رقم الجوال إلزامي، لأنه ما يقدر يفتح المنصة قبل إضافة اسمه
+  const sgPhOk = () => /^9665\d{8}$/.test(waNorm($('#sg-ph').value));
+  function sgGateSync() { const g = !!S.sgGate; $('#sg-wal').hidden = g; $('#sg-need').hidden = !g; const ph = $('#sg-ph');
+    if (g) { $('#sg-wa').checked = true; $('#sg-phw').hidden = false; ph.required = true; ph.setAttribute('aria-describedby', 'sg-need'); $('#sg-need').textContent = gw('نحتاج رقمك عشان نرد عليك، لأنك ما تقدر تفتح المنصة قبل إضافة اسمك', 'نحتاج رقمكِ عشان نرد عليكِ، لأنكِ ما تقدرين تفتحين المنصة قبل إضافة اسمكِ'); }
+    else { ph.required = false; ph.removeAttribute('aria-describedby'); }
+    $('#sg-go').disabled = g && !sgPhOk(); }
+  function openSug(gate) { S.sgGate = !!gate; $('#sg-form').reset(); $('#sg-form').hidden = false; $('#sg-done').hidden = true; if (S.me) $('#sg-by').value = lineage(S.me, 3);
+    $('#sg-bd').innerHTML = bPick('sg'); bBind($('#sg-bdw')); sgBdSync(); waInit('sg'); sgGateSync(); $('#sugm').classList.add('open'); }
   function bindSug() {
     $$('[name=sg-kind]').forEach(r => r.addEventListener('change', sgBdSync));
     $('#sg-bdw').addEventListener('change', () => { if (!$('#sg-bdw').classList.contains('err')) return; const p = $('#sg-bd .bd-pick'); sgBdErr(bdCheck(+$('.bd-y', p).value, +$('.bd-m', p).value, +$('.bd-d', p).value)); });
+    $('#sg-ph').addEventListener('input', () => { if (S.sgGate) sgGateSync(); });
     $('#sg-form').addEventListener('submit', async e => {
-      e.preventDefault();
+      e.preventDefault(); if (S.sgGate) { $('#sg-wa').checked = true; if (!sgPhOk()) { sgGateSync(); toast(gw('اكتب رقم جوالك كامل، مثل 05xxxxxxxx', 'اكتبي رقم جوالكِ كامل، مثل 05xxxxxxxx')); $('#sg-ph').focus(); return; } }
       const x = { id: 's' + Date.now(), status: 'new', kind: ($('[name=sg-kind]:checked') || {}).value || 'أخرى', text: $('#sg-text').value.trim(), by: $('#sg-by').value.trim(), at: new Date().toISOString(), ...who() };
       if (x.kind === 'إضافة مولود') { const p = $('#sg-bd .bd-pick'), y = +$('.bd-y', p).value, m = +$('.bd-m', p).value, d = +$('.bd-d', p).value, er = bdCheck(y, m, d);
         if (er) { sgBdErr(er); $(`.bd-${er === 'fut' || !y ? 'y' : !m ? 'm' : 'd'}`, p).focus(); return; } x.bd = { y, m, d }; }
@@ -6757,7 +6764,7 @@ body.hide-reqs .cc-pub,body.hide-news .cc-pub{display:none!important}
 .cc2-gs.three{grid-template-columns:1fr 1fr 1fr} .cc2-gs.three button{padding:11px 4px} .cc2-gs.three b{font-size:13.5px}
 .wa-box{margin-top:10px;padding:2px 12px 12px;border:1.5px solid #E9DFC8;border-radius:16px;background:#FFFCF4}
 .wa-box .as-sw{display:flex!important;border-bottom:0;padding:11px 0;margin:0} .wa-box [hidden]{display:none!important} .wa-ph label{display:block;margin:2px 0 6px;font-size:13px;font-weight:700;color:#1C4448}
-.wa-ph input{width:100%} .wa-note{margin:7px 0 0;font-size:12px;color:#6C7670;line-height:1.7} 
+#sg-go:disabled{opacity:.45;cursor:not-allowed;box-shadow:none} .wa-ph input{width:100%} .wa-need{margin:8px 0 0;padding:8px 11px;border-radius:12px;background:#FBF4E4;border:1px solid #EAD9AE;font-size:12.5px;font-weight:600;color:#6E5527;line-height:1.7} .wa-note{margin:7px 0 0;font-size:12px;color:#6C7670;line-height:1.7} 
 .rq-wrow{margin-top:10px} .rq-wa{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:12px;background:#E8F4EE;color:#1E6B4F;border:1.5px solid #BFDCCB;font-weight:700;font-size:13.5px;text-decoration:none}
 .rq-wa[hidden]{display:none} .ph-c{letter-spacing:2px;color:#8E7038}
 .ph-card{border-inline-start:4px solid #3F7C69} .ph-card.warn{border-inline-start-color:#C9A24A;background:#FFFBF0}
