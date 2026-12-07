@@ -1869,13 +1869,13 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function rpBody() {
     const W = rpWin(), B = brList(), sw = (k, t, s, ic) => `<label class="v62sw">${ic}<span><b>${t}</b><small>${s}</small></span><input type="checkbox" role="switch" data-rp="${k}"${RP[k] ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
     const mos = [...Array(12)].map((_, i) => { const n = new Date(Date.now() + 3 * 3600e3); const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - i, 1)); return [i, GM[d.getUTCMonth()] + ' ' + AI(d.getUTCFullYear())]; });
-    return `<p class="v62lead">صمّم حصاد الفترة كما تحب أن يراه أهلك، ثم عاينه قبل المشاركة.</p>
+    return `<p class="v62lead">صمّم حصاد الفترة كما تحب يشوفه أهلك، ثم عاينه قبل المشاركة.</p>
       <div class="v62card"><div class="v62h"><b>${sv('cal')}الفترة</b></div>${segB('rper', [['m', 'الشهر'], ['q', 'الربع'], ['y', 'السنة']], RP.per, 'الفترة').replace(/data-st=/g, 'data-rps=')}
         <label class="v62br"><span>${RP.per === 'm' ? 'الشهر' : 'ينتهي في'}</span><select id="rp-mo" aria-label="اختر الشهر">${mos.map(([i, t]) => `<option value="${i}"${RP.mo === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         <p class="v62sub2">${esc(W.label)}${W.sub ? ' · ' + W.sub : ''}</p></div>
       <div class="v62card"><div class="v62h"><b>${vi('list')}ما يدخل التقرير</b></div><div class="v62sws">
         ${sw('num', 'الأرقام العامة', 'الأعضاء والتفعيل والإضافات', vi('bars'))}${sw('vis', 'الزيارات', 'رسم يومي للفترة', vi('chart'))}${sw('push', 'التنبيهات', 'عدد ما أُرسل من تنبيهات', sv('bell'))}${sw('bd', 'الأسماء المضافة', 'عدد فقط، بلا أسماء', sv('plus'))}</div></div>
-      <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i>', 'فعّله للمعاينة، وطفّه متى شئت', vi('bars'))}</div>
+      <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i>', 'فعّله للمعاينة، وطفّه متى ما بغيت', vi('bars'))}</div>
         <div class="v62rk"${RP.rank ? '' : ' hidden'}><p class="v62lb">مقياس الترتيب</p>${segB('rby', [['eng', 'التفاعل'], ['vis', 'الزيارات'], ['act', 'نسبة التفعيل']], RP.by, 'مقياس الترتيب').replace(/data-st=/g, 'data-rps=')}
           <div class="v62fair"><label class="v62sw">${vi('scale')}<span><b>الترتيب العادل</b><small>تُحسب النسبة داخل كل فرع لا العدد الخام، فلا يُظلم الفرع الصغير أمام الكبير.</small></span><input type="checkbox" role="switch" data-rp="fair"${RP.fair ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
           <p class="v62note">${sv('info')}<span>يظهر في التقرير اسم الفرع فقط، بلا أسماء أفراد، مع عبارة تشجيعية ودّية.</span></p></div></div>
@@ -2165,14 +2165,14 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const gr = gx + dw - 28, rem = c0.n - c0.a, pa = npPc(c0.a, c0.n);
     nic(x, 'flag', gr - 13, DY + 46, 26, NC.gold2); tx(x, 'الخطوة الجاية', gr - 36, DY + 55, FNT(700, 24), NC.gold2);
     const big = rem ? 'باقي ' + npCnt(rem, NPF) : 'اكتملت منصة فرعكم'; tx(x, big, gr, DY + 114, fitF(x, big, dw - 56, 700, 46), '#fff');
-    tx(x, rem ? 'لتكتمل منصة فرعكم كاملة.' : 'كل أفراد الفرع معنا، أحسنتم.', gr, DY + 154, FNT(400, 24), '#CFE0DA');
+    tx(x, rem ? 'لتكتمل منصة فرعكم.' : 'كل أفراد الفرع معنا، أحسنتم.', gr, DY + 154, FNT(400, 24), '#CFE0DA');
     const bw = dw - 56, by = DY + 182; rr(x, 'rgba(255,255,255,.15)', gx + 28, by, bw, 14, 7);
     if (pa > 0) { const fw = Math.max(14, bw * Math.min(pa, 100) / 100), [c1, c2] = npBarC(pa), bg = x.createLinearGradient(gx + 28 + bw, 0, gx + 28 + bw - fw, 0); bg.addColorStop(0, c1); bg.addColorStop(1, c2); rr(x, bg, gx + 28 + bw - fw, by, fw, 14, 7); }
     tx(x, 'أقل من ٤٠٪', gr, by + 44, FNT(600, 17), '#E07A4F'); tx(x, '٤٠–٧٠٪', gx + 28 + bw / 2, by + 44, FNT(600, 17), '#E9B04F', 'center'); tx(x, 'أكثر من ٧٠٪', gx + 28, by + 44, FNT(600, 17), '#5FCB8F', 'left');
     // كيف يفعّلونها؟
     nsec(x, 'كيف يفعّلونها؟', 'ثلاث خطوات', X, 1242, CW, 40);
     const SY = 1290, SH = 255, sw = (CW - 92) / 3;
-    [['link', 'افتح الرابط', 'من رسالة الأسرة'], ['user', 'اختر اسمك', 'من شجرة الأسرة'], ['bell', 'فعّل التنبيهات', 'لتصلك الأخبار']].forEach(([k, t, s], i) => {
+    [['link', 'افتحوا الرابط', 'من رسالة الأسرة'], ['user', 'اختاروا أسماءكم', 'من شجرة الأسرة'], ['bell', 'فعّلوا التنبيهات', 'لتصلكم الأخبار']].forEach(([k, t, s], i) => {
       const r = X + CW - i * (sw + 46), cx = r - sw / 2; ncard(x, r - sw, SY, sw, SH, 26, '#fff', 1);
       if (i) nic(x, 'chev', r + 23, SY + 128, 34, NC.gold, 2.2);
       x.beginPath(); x.arc(cx, SY, 20, 0, 7); x.fillStyle = NC.gold; x.fill(); tx(x, IN(i + 1), cx, SY + 8, FNT(700, 22), NC.deep, 'center');
@@ -2194,7 +2194,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   // الأكثر تقدماً: أكثر فرع زاد فيه المفعّلون خلال أسبوع، وإن ما فيه جديد فالأعلى نسبة
   function npBest(B) { const f = B.slice().sort((a, b) => b.f - a.f || npPc(b.a, b.n) - npPc(a.a, a.n))[0];
     if (f && f.f) return { cap: 'الأكثر تقدماً هذا الأسبوع', t: f.t, s: (f.f === 1 ? 'فرد جديد فعّل' : f.f === 2 ? 'فردان جديدان فعّلا' : IN(f.f) + (f.f <= 10 ? ' أفراد جدد فعّلوا' : ' فرداً جديداً فعّلوا')) + ' خلال أسبوع، أحسنتم.' };
-    const t = B[0]; return { cap: 'الأعلى تفعيلاً', t: t.t, s: IN(npPc(t.a, t.n)) + '٪ من أفراده فعّلوا المنصة، أحسنتم.' }; }
+    const t = B[0]; return { cap: 'الأعلى نسبة تفعيل', t: t.t, s: IN(npPc(t.a, t.n)) + '٪ من أفراده فعّلوا المنصة، أحسنتم.' }; }
   function nqr(x, X, Y, S) { const m = qrM(NP_URL); if (!m) return; const N = m.length, q = 2, u = S / (N + 2 * q);
     x.save(); x.shadowColor = '#E2D6B9'; x.shadowBlur = 0; rr(x, '#E2D6B9', X - 1, Y - 1, S + 2, S + 2, 13); rr(x, '#fff', X, Y, S, S, 12); x.restore(); x.fillStyle = NC.deep;
     for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (m[r][k]) x.fillRect(X + (q + k) * u, Y + (q + r) * u, u + .4, u + .4); }
@@ -2218,9 +2218,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       wrapT(x, b.s, W - 60, FNT(400, 23)).slice(0, 2).forEach((l, i) => tx(x, l, r, top + 164 + i * 34, FNT(400, 23), '#CFE0DA')); }
     else { nic(x, 'up', X + W - 20 - 22, Y + H / 2, 44, NC.gold2, 2); const r = X + W - 20 - 44 - 20, tw = r - X - 20; tx(x, b.cap, r, Y + H / 2 - 30, fitF(x, b.cap, tw, 700, 24), NC.gold2); tx(x, b.t, r, Y + H / 2 + 18, fitF(x, b.t, tw, 700, 34, 'd'), '#fff'); tx(x, b.s, r, Y + H / 2 + 52, fitF(x, b.s, tw, 400, 20), '#CFE0DA'); } }
   function npCta(x, X, Y, W, H, st) { ncard(x, X, Y, W, H, 24, '#fff', 0); x.save(); rr(x, null, X + 1, Y + 1, W - 2, H - 2, 23); x.setLineDash([9, 7]); x.strokeStyle = NC.gold; x.lineWidth = 2; x.stroke(); x.restore();
-    if (st) { const S = 170, cx = X + W / 2; nqr(x, cx - S / 2, Y + 16, S); tx(x, 'فعّلها اليوم،', cx, Y + S + 66, FNT(700, 38, 'd'), NC.deep, 'center'); tx(x, 'وتصلك أخبار الأسرة أول بأول.', cx, Y + S + 104, fitF(x, 'وتصلك أخبار الأسرة أول بأول.', W - 32, 600, 22), NC.ink, 'center');
-      tx(x, 'امسح الرمز بكاميرا جوالك', cx, Y + S + 136, FNT(400, 19), NC.mut, 'center'); }
-    else { const S = 150; nqr(x, X + 20, Y + (H - S) / 2, S); const r = X + W - 20, tw = W - S - 60; tx(x, 'فعّلها اليوم', r, Y + H / 2 - 8, fitF(x, 'فعّلها اليوم', tw, 700, 36, 'd'), NC.deep); tx(x, 'وتصلك أخبار الأسرة أول بأول', r, Y + H / 2 + 30, fitF(x, 'وتصلك أخبار الأسرة أول بأول', tw, 600, 21), NC.ink); } }
+    if (st) { const S = 170, cx = X + W / 2; nqr(x, cx - S / 2, Y + 16, S); tx(x, 'فعّلوها اليوم،', cx, Y + S + 66, FNT(700, 38, 'd'), NC.deep, 'center'); tx(x, 'وتصلكم أخبار الأسرة أول بأول.', cx, Y + S + 104, fitF(x, 'وتصلكم أخبار الأسرة أول بأول.', W - 32, 600, 22), NC.ink, 'center');
+      tx(x, 'امسحوا الرمز بكاميرا الجوال', cx, Y + S + 136, FNT(400, 19), NC.mut, 'center'); }
+    else { const S = 150; nqr(x, X + 20, Y + (H - S) / 2, S); const r = X + W - 20, tw = W - S - 60; tx(x, 'فعّلوها اليوم', r, Y + H / 2 - 8, fitF(x, 'فعّلوها اليوم', tw, 700, 36, 'd'), NC.deep); tx(x, 'وتصلكم أخبار الأسرة أول بأول', r, Y + H / 2 + 30, fitF(x, 'وتصلكم أخبار الأسرة أول بأول', tw, 600, 21), NC.ink); } }
   function npFam(D, img, hj, sq) {
     const W = 1080, H = sq ? 1080 : 1920, [c, x] = npCan(W, H), B = D.B, best = npBest(B);
     if (!sq) {

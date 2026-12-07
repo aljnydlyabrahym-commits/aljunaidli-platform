@@ -3520,7 +3520,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function saveSugs() { if (S.cfg.persistLocal) try { localStorage.setItem('jnd-sugs', JSON.stringify(S.sugs)); } catch (e) { } }
   // v57: نص المثال حسب النوع، وتاريخ ميلاد المولود (هجري) إجباري في «إضافة مولود»
   const SG_PH = { 'تصحيح اسم أو نسب': 'مثال: اسم جد فلان مكتوب «عبدالله»، والصحيح «عبدالرحمن»', 'إضافة مولود': 'مثال: محمد بن فهد بن عثمان رُزق بمولود سمّاه عبدالله', 'فكرة للمنصة': 'مثال: يا ليت تضيفون صفحة لصور الأسرة', 'أخرى': 'اكتب ملاحظتك هنا' };
-  const SG_BDE = { get miss() { return gw('اختر تاريخ الميلاد كاملاً: اليوم والشهر والسنة', 'اختاري تاريخ الميلاد كاملاً: اليوم والشهر والسنة'); }, get fut() { return gw('التاريخ اللي اخترته ما جاء للحين', 'التاريخ اللي اخترتيه ما جاء للحين'); } };
+  const SG_BDE = { get miss() { return gw('اختر تاريخ الميلاد كاملاً: اليوم والشهر والسنة', 'اختاري تاريخ الميلاد كاملاً: اليوم والشهر والسنة'); }, get fut() { return gw('التاريخ اللي اخترته ما جاء للحين', 'التاريخ اللي اخترتِه ما جاء للحين'); } };
   // تاريخ هجري كامل وصحيح، وما هو بعد اليوم
   const bdCheck = (y, m, d) => { if (!(y && m && d) || y < 1300 || m < 1 || m > 12 || d < 1 || d > 30) return 'miss'; let t = null; try { t = hp(new Date()); } catch (e) { } return t && y * 1e4 + m * 100 + d > t.y * 1e4 + t.m * 100 + t.d ? 'fut' : ''; };
   function sgBdErr(k) { const w = $('#sg-bdw'), e = $('#sg-bd-e'), on = !!k; w.classList.toggle('err', on); e.hidden = !on; $('span', e).textContent = on ? SG_BDE[k] : ''; $('#sg-bd-h').hidden = on;
