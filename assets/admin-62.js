@@ -1224,21 +1224,8 @@ window.JNDAdmin = function (J) {
     } catch (e) { MOM.swept = 0; }
   }
   /* ── ضغط الصورة في الجوال: عرض 1080 بالكثير وحجم ≈120KB، والرسم على canvas يمسح بيانات الصورة (ومنها الموقع) ── */
-  const momB64Size = s => Math.floor(s.length * 3 / 4);
   function momDecode(file) {
     return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); }; im.src = u; });
-  }
-  async function momCompress(file) {
-    const im = await momDecode(file), W0 = im.naturalWidth, H0 = im.naturalHeight; if (!W0 || !H0) throw new Error('decode');
-    let s = Math.min(1, 1080 / W0, 1920 / H0), out = '';
-    for (let round = 0; round < 4; round++) {
-      const w = Math.max(1, Math.round(W0 * s)), h = Math.max(1, Math.round(H0 * s)), c = document.createElement('canvas'); c.width = w; c.height = h;
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h);
-      for (const q of [0.82, 0.74, 0.66, 0.58, 0.5]) { out = c.toDataURL('image/jpeg', q).split(',')[1] || ''; if (momB64Size(out) <= 125000) return { b: out, w, h, kb: Math.round(momB64Size(out) / 1024) }; }
-      s *= 0.8; c.width = c.height = 0;
-    }
-    if (out && momB64Size(out) <= 200000) return { b: out, kb: Math.round(momB64Size(out) / 1024) };
-    throw new Error('size');
   }
   /* v62c: إضافة لحظة بأربعة أنواع (صورة · نص · رابط · فيديو). الصورة والمقطع بجودتهما الأصلية في الـWorker (KV)، والحد 15MB للملف و100MB للكل */
   const MOM_FMAX = 15 * 1048576, MOM_VSEC = 60, MOM_TT = [['pic', 'img', 'صورة'], ['txt', 'txt', 'نص'], ['url', 'link', 'رابط'], ['vid', 'vid', 'فيديو']];
