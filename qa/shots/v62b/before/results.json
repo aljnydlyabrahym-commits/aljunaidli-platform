@@ -1,0 +1,114 @@
+{
+ "boy-390": {
+  "boy-390 cc styles": {
+   "on": {
+    "bg": "rgb(201, 168, 102)",
+    "bc": "rgb(201, 168, 102)",
+    "h": 39,
+    "r": "99px",
+    "fs": "14px",
+    "col": "rgb(255, 255, 255)"
+   },
+   "off": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(229, 219, 198)",
+    "h": 39,
+    "r": "99px",
+    "fs": "14px",
+    "col": "rgb(74, 90, 85)"
+   },
+   "seg": {
+    "bg": "rgb(28, 68, 72)",
+    "bc": "rgb(28, 68, 72)",
+    "h": 97.1875,
+    "r": "15px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "segOff": {
+    "bg": "rgb(255, 255, 255)",
+    "bc": "rgb(229, 219, 198)",
+    "h": 97.1875,
+    "r": "15px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "gh": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "bc": "rgb(122, 133, 127)",
+    "h": 17,
+    "r": "0px",
+    "fs": "11.5px",
+    "col": "rgb(122, 133, 127)"
+   },
+   "cols": 1,
+   "clip": []
+  },
+  "boy-390 rels selected gold solid": "ok",
+  "boy-390 rels tile 36px, 4 cols": "FAIL [{\"bg\":\"rgb(251, 248, 241)\",\"bc\":\"rgb(229, 219, 198)\",\"h\":39,\"r\":\"99px\",\"fs\":\"14px\",\"col\":\"rgb(74, 90, 85)\"},1]",
+  "boy-390 group title gold 11px": "FAIL {\"bg\":\"rgba(0, 0, 0, 0)\",\"bc\":\"rgb(122, 133, 127)\",\"h\":17,\"r\":\"0px\",\"fs\":\"11.5px\",\"col\":\"rgb(122, 133, 127)\"}",
+  "boy-390 seg selected solid": "ok",
+  "boy-390 no clipped chip text": "ok",
+  ".n-chips": true,
+  ".w-tabs": true,
+  ".gseg": true,
+  "errors": "ok",
+  "h-overflow": "ok"
+ },
+ "girl-390": {
+  "girl-390 cc styles": {
+   "on": {
+    "bg": "rgb(201, 168, 102)",
+    "bc": "rgb(201, 168, 102)",
+    "h": 39,
+    "r": "99px",
+    "fs": "14px",
+    "col": "rgb(255, 255, 255)"
+   },
+   "off": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(229, 219, 198)",
+    "h": 39,
+    "r": "99px",
+    "fs": "14px",
+    "col": "rgb(74, 90, 85)"
+   },
+   "seg": {
+    "bg": "rgb(28, 68, 72)",
+    "bc": "rgb(28, 68, 72)",
+    "h": 97.1875,
+    "r": "15px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "segOff": {
+    "bg": "rgb(255, 255, 255)",
+    "bc": "rgb(229, 219, 198)",
+    "h": 97.1875,
+    "r": "15px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "gh": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "bc": "rgb(122, 133, 127)",
+    "h": 17,
+    "r": "0px",
+    "fs": "11.5px",
+    "col": "rgb(122, 133, 127)"
+   },
+   "cols": 1,
+   "clip": []
+  },
+  "girl-390 rels selected gold solid": "ok",
+  "girl-390 rels tile 36px, 4 cols": "FAIL [{\"bg\":\"rgb(251, 248, 241)\",\"bc\":\"rgb(229, 219, 198)\",\"h\":39,\"r\":\"99px\",\"fs\":\"14px\",\"col\":\"rgb(74, 90, 85)\"},1]",
+  "girl-390 group title gold 11px": "FAIL {\"bg\":\"rgba(0, 0, 0, 0)\",\"bc\":\"rgb(122, 133, 127)\",\"h\":17,\"r\":\"0px\",\"fs\":\"11.5px\",\"col\":\"rgb(122, 133, 127)\"}",
+  "girl-390 seg selected solid": "ok",
+  "girl-390 no clipped chip text": "ok",
+  ".n-chips": true,
+  ".w-tabs": true,
+  ".gseg": true,
+  "errors": "ok",
+  "h-overflow": "ok"
+ }
+}

@@ -1,7 +1,7 @@
 /* منصة أسرة الجنيدلي — تشغيل بدون نت + فتح فوري */
-// v58: ملفات الإدارة (admin-61.js) وقارئ الإكسل (xl-58.js) والبطاقات (cc-60.js) مستثناة من SHELL عن قصد: الزائر ما يحمّل الأولين أبد، والثالث يتحمّل لما يفتح البطاقات،
+// v58: ملفات الإدارة (admin-62.js) وقارئ الإكسل (xl-58.js) والبطاقات (cc-60.js) مستثناة من SHELL عن قصد: الزائر ما يحمّل الأولين أبد، والثالث يتحمّل لما يفتح البطاقات،
 // وتنحفظ في الكاش أول ما تنطلب (مسار /assets/ تحت). رقم الكاش الجديد يمسح كاش 57 كامل عند التفعيل
-const V = 'jnd-v36', SHELL = ['./', 'index.html', 'og6.jpg', 'manifest.webmanifest', 'assets/logo-61.png', 'assets/poster.jpg', 'assets/icon-192.png', 'assets/apple-touch-icon.png', 'assets/invite-1.jpg', 'assets/invite-2.jpg'];
+const V = 'jnd-v37', SHELL = ['./', 'index.html', 'og6.jpg', 'manifest.webmanifest', 'assets/logo-61.png', 'assets/poster.jpg', 'assets/icon-192.png', 'assets/apple-touch-icon.png', 'assets/invite-1.jpg', 'assets/invite-2.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const tag = r => r && (r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length'));
@@ -41,7 +41,7 @@ self.addEventListener('push', e => {
   const url = /^[#./a-z0-9_?=&-]*$/i.test(d.url || '') && d.url ? d.url : './';
   e.waitUntil(self.registration.showNotification(s(d.title, 60) || 'منصة أسرة الجنيدلي', {
     body: s(d.body, 160), icon: 'assets/icon-192.png', badge: 'assets/icon-192.png', tag: s(d.tag, 40) || 'jnd', renotify: true, lang: 'ar', dir: 'rtl', data: { url }
-  }));
+  }).then(() => self.clients.matchAll({ type: 'window' })).then(L => L.forEach(c => c.postMessage({ t: 'jnd-push', tag: s(d.tag, 40) }))).catch(() => null));   // v62: الصفحة المفتوحة تحدّث أرقامها فوراً
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

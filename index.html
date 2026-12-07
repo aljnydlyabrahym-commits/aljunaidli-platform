@@ -1642,7 +1642,7 @@ html,body{overflow-x:hidden}
   </nav>
   <div class="hdr-search" role="search">
     <label for="q" class="sr">ابحث عن اسم</label>
-    <input id="q" type="search" placeholder="ابحث عن أي اسم، أو عن اسمك" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="ابحث عن أي اسم، أو عن اسمك" data-gf="ابحثي عن أي اسم، أو عن اسمكِ" autocomplete="off" enterkeyhint="search">
     <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <div id="drop" class="drop"></div>
   </div>
@@ -1676,7 +1676,7 @@ html,body{overflow-x:hidden}
       <div class="crumbs" id="crumbs"></div>
       <div class="tools"><button id="t-in" title="تكبير">+</button><button id="t-out" title="تصغير">−</button><button id="t-fit" title="ملاءمة الشاشة" aria-label="ملاءمة الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="t-me" class="t-me" hidden title="وديني لاسمي"><svg viewBox="0 0 24 24"></svg><span>اسمي</span></button></div>
       <div class="ctl"><button id="t-open"><svg viewBox="0 0 24 24"><path d="M4 6h6M4 12h10M4 18h16M17 4v6M14 7h6"/></svg>فتح كل الفروع</button><button id="t-close" hidden></button><span class="lay" role="group" aria-label="شكل الشجرة"><button id="t-lh" class="on" title="شجرة أفقية" aria-label="شجرة أفقية"><svg viewBox="0 0 24 24"><circle cx="19" cy="12" r="2"/><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><path d="M17 12h-5M12 12V6H7M12 12v6H7"/></svg></button><button id="t-lv" title="شجرة عمودية" aria-label="شجرة عمودية"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v4M12 11H6v6M12 11h6v6"/></svg></button></span><button id="t-sym"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>معاني الرموز</button><button id="t-review" class="adm-only" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg> وضع المراجعة</button></div>
-      <div class="t-hint">مرّر للتنقل · Ctrl + عجلة للتكبير · اضغط أي اسم يطلع نسبه</div>
+      <div class="t-hint" data-gf="مرّري للتنقل · Ctrl + عجلة للتكبير · اضغطي أي اسم يطلع نسبه">مرّر للتنقل · Ctrl + عجلة للتكبير · اضغط أي اسم يطلع نسبه</div>
     </div>
 
     <div id="v-home" class="view scroll"><div class="page home" id="home"></div></div>
@@ -1686,19 +1686,19 @@ html,body{overflow-x:hidden}
 
     <div id="v-poster" class="view">
       <div class="canvas" style="background:#2A2620"></div>
-      <div class="poster-hint">هذي صورة البرواز الأصلي. كل نقطة اسم؛ اضغط عليها يطلع لك نسبه، ويُرسم خطه على الشجرة لين الجذع.</div>
+      <div class="poster-hint" data-gf="هذي صورة البرواز الأصلي. كل نقطة اسم؛ اضغطي عليها يطلع لكِ نسبه، ويُرسم خطه على الشجرة لين الجذع.">هذي صورة البرواز الأصلي. كل نقطة اسم؛ اضغط عليها يطلع لك نسبه، ويُرسم خطه على الشجرة لين الجذع.</div>
       <div class="tools"><button id="p-in">+</button><button id="p-out">−</button><button id="p-fit" title="ملاءمة الشاشة" aria-label="ملاءمة الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     </div>
 
     <div id="v-branches" class="view scroll"><div class="page">
       <h1>فروع الأسرة</h1>
-      <p>الفروع الكبيرة كما في البرواز، وتحت كل فرع أبناؤه وأحفاده. اضغط أي اسم يطلع نسبه.</p>
+      <p data-gf="الفروع الكبيرة كما في البرواز، وتحت كل فرع أبناؤه وأحفاده. اضغطي أي اسم يطلع نسبه.">الفروع الكبيرة كما في البرواز، وتحت كل فرع أبناؤه وأحفاده. اضغط أي اسم يطلع نسبه.</p>
       <div id="branches" class="bgrid"></div>
     </div></div>
 
     <div id="v-generations" class="view scroll"><div class="page">
       <h1>الأجيال</h1>
-      <p>كل جيل في بطاقة، من الجد الأول إلى أحدث جيل. اضغط على الجيل تشوف أسماءه.</p>
+      <p data-gf="كل جيل في بطاقة، من الجد الأول إلى أحدث جيل. اضغطي على الجيل تشوفين أسماءه.">كل جيل في بطاقة، من الجد الأول إلى أحدث جيل. اضغط على الجيل تشوف أسماءه.</p>
       <div id="gens" class="gens"></div>
     </div></div>
 
@@ -1869,9 +1869,9 @@ html,body{overflow-x:hidden}
         <p class="sg-bd-h" id="sg-bd-h">مثل ما هو في شهادة الميلاد</p>
         <p class="sg-bd-e" id="sg-bd-e" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span></span></p>
       </div></div></div>
-      <label for="sg-text">اكتب اقتراحك</label><textarea id="sg-text" rows="4" required placeholder="مثال: اسم جد فلان مكتوب «عبدالله»، والصحيح «عبدالرحمن»"></textarea>
-      <label for="sg-by">اسمك</label><input id="sg-by" required placeholder="الاسم الثلاثي">
-      <div class="wa-box" id="sg-wab"><label class="as-sw wa-sw" id="sg-wal"><span><b>بلّغوني على الواتس</b><small>يوصلك الرد على جوالك</small></span><input type="checkbox" id="sg-wa"><i></i></label>
+      <label for="sg-text" data-gf="اكتبي اقتراحكِ">اكتب اقتراحك</label><textarea id="sg-text" rows="4" required placeholder="مثال: اسم جد فلان مكتوب «عبدالله»، والصحيح «عبدالرحمن»"></textarea>
+      <label for="sg-by" data-gf="اسمكِ">اسمك</label><input id="sg-by" required placeholder="الاسم الثلاثي">
+      <div class="wa-box" id="sg-wab"><label class="as-sw wa-sw" id="sg-wal"><span><b>بلّغوني على الواتس</b><small data-gf="يوصلكِ الرد على جوالكِ">يوصلك الرد على جوالك</small></span><input type="checkbox" id="sg-wa"><i></i></label>
         <div id="sg-phw" class="wa-ph"><label for="sg-ph">رقم الواتس</label><input id="sg-ph" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"><p class="wa-note" aria-live="polite">رقمك مشفّر، وما يشوفه إلا المشرف</p></div></div>
       <div class="row"><button class="btn gold" type="submit">إرسال</button><button class="btn line" type="button" data-close>إلغاء</button></div>
     </form>
@@ -1880,7 +1880,7 @@ html,body{overflow-x:hidden}
 </div>
 <div id="reqm" class="modal" role="dialog" aria-modal="true" aria-labelledby="rq-h">
   <div class="dlg rq-dlg">
-    <div class="rq-top"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><h3 id="rq-h">طلب إضافة مناسبة</h3><small>يوصل طلبك للإدارة، وإذا وافقت ينزل في المناسبات للجميع.</small></div></div>
+    <div class="rq-top"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><h3 id="rq-h">طلب إضافة مناسبة</h3><small data-gf="يوصل طلبكِ للإدارة، وإذا وافقت ينزل في المناسبات للجميع.">يوصل طلبك للإدارة، وإذا وافقت ينزل في المناسبات للجميع.</small></div></div>
     <form id="rq-form">
       <label>نوع المناسبة</label>
       <div class="rq-kinds"><label><input type="radio" name="rq-kind" value="زواج" checked><span>زواج</span></label><label><input type="radio" name="rq-kind" value="اجتماع"><span>اجتماع</span></label><label><input type="radio" name="rq-kind" value="عقيقة"><span>عقيقة</span></label><label><input type="radio" name="rq-kind" value="تخرج"><span>تخرج</span></label><label><input type="radio" name="rq-kind" value="أخرى"><span>أخرى</span></label></div>
@@ -1890,8 +1890,8 @@ html,body{overflow-x:hidden}
       <label for="rq-venue">المكان</label><input id="rq-venue" placeholder="مثال: قصر الرصافة — الخبراء">
       <label for="rq-map">رابط الموقع (اختياري)</label><input id="rq-map" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/…">
       <label for="rq-note">تفاصيل (اختياري)</label><input id="rq-note" placeholder="مثال: الرجال بعد صلاة العشاء">
-      <label for="rq-by">اسمك</label><input id="rq-by" required placeholder="الاسم الثلاثي">
-      <div class="wa-box" id="rq-wab"><label class="as-sw wa-sw" id="rq-wal"><span><b>بلّغوني على الواتس</b><small>يوصلك الرد على جوالك</small></span><input type="checkbox" id="rq-wa"><i></i></label>
+      <label for="rq-by" data-gf="اسمكِ">اسمك</label><input id="rq-by" required placeholder="الاسم الثلاثي">
+      <div class="wa-box" id="rq-wab"><label class="as-sw wa-sw" id="rq-wal"><span><b>بلّغوني على الواتس</b><small data-gf="يوصلكِ الرد على جوالكِ">يوصلك الرد على جوالك</small></span><input type="checkbox" id="rq-wa"><i></i></label>
         <div id="rq-phw" class="wa-ph"><label for="rq-ph">رقم الواتس</label><input id="rq-ph" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"><p class="wa-note" aria-live="polite">رقمك مشفّر، وما يشوفه إلا المشرف</p></div></div>
       <div class="row"><button class="btn gold" type="submit">إرسال الطلب</button><button class="btn line" type="button" data-close>إلغاء</button></div>
     </form>
@@ -1927,7 +1927,7 @@ html,body{overflow-x:hidden}
   <div class="sym-i"><svg viewBox="0 0 90 30"><path d="M4 26C40 26 50 4 86 4" fill="none" stroke="#A7864B" stroke-width="3"/></svg><div><b>خط النسب</b><small>الخط الذهبي يوصل الاسم المختار لين الجد</small></div></div>
   <div class="sym-i"><svg viewBox="0 0 90 30"><rect x="3" y="4" width="84" height="22" rx="11" fill="#2D6369" stroke="#fff" stroke-width="2.5" style="filter:drop-shadow(0 0 5px rgba(167,134,75,.95))"/><text x="45" y="20" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">المختار</text></svg><div><b>الاسم المختار</b><small>يتوهّج بالذهبي لما تضغطه</small></div></div>
  </div>
- <p class="sym-f">اضغط أي اسم يطلع لك نسبه وإخوته وأبناؤه، ومنه تروح للبرواز الأصلي.</p></div></div>
+ <p class="sym-f" data-gf="اضغطي أي اسم يطلع لكِ نسبه وإخوته وأبناؤه، ومنه تروحين للبرواز الأصلي.">اضغط أي اسم يطلع لك نسبه وإخوته وأبناؤه، ومنه تروح للبرواز الأصلي.</p></div></div>
 <div id="notifm" class="modal sheetm" role="dialog" aria-modal="true" aria-label="الإشعارات">
   <div class="dlg st-dlg"><div class="grab"></div><div id="notif-body" class="nt"></div></div>
 </div>
@@ -2119,17 +2119,17 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const bReqOf = n => (S.reqs || []).filter(r => r.type === 'birth' && r.status === 'pending' && String(r.pid) === String(n.id));
   async function birthSend(n, y, m, d) {
     if (!birthOn()) { toast('تسجيل تاريخ الميلاد مقفل حالياً'); return false; }
-    if (!canBirth(n)) { toast('تقدر تسجّل تاريخك أو تاريخ أبنائك بس'); return false; }
+    if (!canBirth(n)) { toast(gw('تقدر تسجّل تاريخك أو تاريخ أبنائك بس', 'تقدرين تسجّلين تاريخكِ أو تاريخ أبنائكِ بس')); return false; }
     y = +y || 0; m = +m || 0; d = +d || 0;
-    if (!y || y < 1300 || y > hYearNow()) { toast('اختر سنة الميلاد'); return false; }
+    if (!y || y < 1300 || y > hYearNow()) { toast(gw('اختر سنة الميلاد', 'اختاري سنة الميلاد')); return false; }
     if (m && (m < 1 || m > 12)) { toast('الشهر غير صحيح'); return false; }
-    if (d && (!m || d < 1 || d > 30)) { toast('اختر الشهر ثم اليوم'); return false; }
+    if (d && (!m || d < 1 || d > 30)) { toast(gw('اختر الشهر ثم اليوم', 'اختاري الشهر ثم اليوم')); return false; }
     const same = bReqOf(n).find(r => r.byId === S.me.id);
-    if (same && same.y === y && (same.m || 0) === m && (same.d || 0) === d) { toast('طلبك بانتظار الإدارة'); return false; }
+    if (same && same.y === y && (same.m || 0) === m && (same.d || 0) === d) { toast(gw('طلبك بانتظار الإدارة', 'طلبكِ بانتظار الإدارة')); return false; }
     const r = { id: 'b' + Date.now() + Math.floor(Math.random() * 99), status: 'pending', kind: 'ميلاد', type: 'birth', pid: n.id, pname: lineage(n, 3), y, m, d,
       by: lineage(S.me, 3), byId: S.me.id, dev: DEV(), self: S.me.id === n.id, title: 'تاريخ ميلاد ' + n.name, at: new Date().toISOString(), ...(await waAuto()) };
-    try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast('ما انرسل الطلب، جرّب مرة ثانية'); return false; }
-    if (same) { same.status = 'no'; same.sup = 1; } S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req');   // v61.1: تنبيه المشرف لطلب تاريخ الميلاد
+    try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast(gw('ما انرسل الطلب، جرّب مرة ثانية', 'ما انرسل الطلب، جرّبي مرة ثانية')); return false; }
+    if (same) { same.status = 'no'; same.sup = 1; } S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req', 'birth');   // v61.1: تنبيه المشرف لطلب تاريخ الميلاد
     return r;
   }
   function rqBirth(r) {
@@ -2149,12 +2149,12 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const mine = bReqOf(me).find(r => r.byId === me.id), b = bGet(me);
     const row = (n, self) => { const pend = bReqOf(n).find(r => r.byId === me.id), has = n.birth;
       return `<div class="bd-row" data-bn="${n.id}"><div class="bd-t"><b>${self ? 'تاريخ ميلادي' : esc(n.name)}</b>${has ? `<em>${esc(n.birth)}هـ</em>` : '<em class="no">غير مسجّل</em>'}</div>
-        ${bPick(n.id, self ? b : bGet(n))}${pend ? `<p class="bd-w">طلبك بانتظار الإدارة: ${esc(bFmt(pend.y, pend.m, pend.d))}</p>` : ''}
-        <button class="btn gold bd-go" data-bsend="${n.id}">${has || pend ? 'عدّل وأرسل للإدارة' : 'أرسل للإدارة'}</button></div>`; };
+        ${bPick(n.id, self ? b : bGet(n))}${pend ? `<p class="bd-w">${gw('طلبك', 'طلبكِ')} بانتظار الإدارة: ${esc(bFmt(pend.y, pend.m, pend.d))}</p>` : ''}
+        <button class="btn gold bd-go" data-bsend="${n.id}">${has || pend ? gw('عدّل وأرسل للإدارة', 'عدّلي وأرسلي للإدارة') : gw('أرسل للإدارة', 'أرسلي للإدارة')}</button></div>`; };
     const kids = me.gender === 'female' ? [] : bSorted(me.kids), open = bdOpen || kids.some(k => bReqOf(k).some(r => r.byId === me.id));
     return `<section class="mp-sec bd-sec"><h3>تاريخ الميلاد (هجري)</h3>${row(me, true)}
       ${kids.length ? `<button type="button" class="bd-tg" data-bdtg aria-expanded="${open}" aria-controls="bd-kids"><span>تواريخ أبنائي</span><em>${ar(kids.length)}</em><i aria-hidden="true"></i></button>
-      <div id="bd-kids" class="bd-kids"${open ? '' : ' hidden'}><p class="mp-sub">تقدر تسجّل لأبنائك المباشرين بس.</p>${kids.map(k => row(k, false)).join('')}</div>` : ''}</section>`;
+      <div id="bd-kids" class="bd-kids"${open ? '' : ' hidden'}><p class="mp-sub">${gw('تقدر تسجّل لأبنائك المباشرين بس.', 'تقدرين تسجّلين لأبنائكِ المباشرين بس.')}</p>${kids.map(k => row(k, false)).join('')}</div>` : ''}</section>`;
   }
   // البداية: نفتح الشجرة لين الدوائر الكبيرة (أجداد الفروع) ونطوي ما بعدها
   const isBig = n => n.kind === 'دائرة كبيرة' && n.depth > 2;
@@ -2467,7 +2467,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <h1>الأسرة في أرقام</h1>
         <p>من <b>آل جنيدلي</b> تفرّعت الأسرة على <b>${nCount(maxD + 1, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])}</b> و<b>${nCount(bigs.length, ['فرع كبير واحد', 'فرعين كبيرين', 'فروع كبيرة', 'فرعاً كبيراً'])}</b>، أكبرها فرع <b>${esc(bigs[0].name)} بن ${esc(bigs[0].parent.name)}</b> بـ${ar(bigs[0].desc)} من الذرية.
           وأكثر الأسماء حضوراً «<b>${esc(topNames[0][0])}</b>».${hasF ? ` وفي الشجرة <b>${menN(M)}</b> و<b>${girlsN(F)}</b>.` : ''}</p>
-        <div class="r-actions no-print"><button class="btn" id="r-img"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>شارك التقرير</button><button class="btn line" id="r-copy">انسخ الملخص</button></div>
+        <div class="r-actions no-print"><button class="btn" id="r-img"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>${gw('شارك التقرير', 'شاركي التقرير')}</button><button class="btn line" id="r-copy">${gw('انسخ الملخص', 'انسخي الملخص')}</button></div>
       </div>
       <div class="rc-medal" aria-label="${N} اسم في الشجرة">
         <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" class="m1"/><circle cx="100" cy="100" r="78" class="m2"/>
@@ -2543,7 +2543,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     <footer class="r-foot">أُعدّ هذا التقرير آلياً من بيانات شجرة أسرة الجنيدلي · ${esc(nowH)}</footer>`;
 
     const summary = `تقرير أسرة الجنيدلي\n• ${nCount(N, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} في ${nCount(maxD + 1, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])}\n• ${nCount(bigs.length, ['فرع كبير واحد', 'فرعان كبيران', 'فروع كبيرة', 'فرعاً كبيراً'])}: ${bigs.map(b => `${b.name} (${b.desc})`).join('، ')}${hasF ? `\n• ${menN(M)} و${girlsN(F)}` : ''}\n• أكبر أسرة: ${families[0].name} بن ${families[0].parent.name} (${nCount(families[0].kids.length, ['ابن واحد', 'ابنان', 'أبناء', 'ابناً'])})\n• المؤكد: ${ar(st[0][1])} من ${ar(N)}`;
-    $('#r-copy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(summary) : Promise.reject()).then(() => toast('انتسخ ملخص التقرير'), () => toast('ما انتسخ، جرّب مرة ثانية'));
+    $('#r-copy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(summary) : Promise.reject()).then(() => toast('انتسخ ملخص التقرير'), () => toast(gw('ما انتسخ، جرّب مرة ثانية', 'ما انتسخ، جرّبي مرة ثانية')));
     
     $('#r-img').onclick = () => reportImage({ N, gens: maxD + 1, byGen: byGen.map(g => g.length), peak, bigs: bigs.slice(0, 5).map(b => [b.name + ' بن ' + b.parent.name, b.desc]), fathers: fathers.length, avg, up, nowH, roles, rp: RP, M, F, fByGen });
     $$('#report .gseg[data-for=names] button').forEach(bt => bt.onclick = () => { $$('#report .gseg[data-for=names] button').forEach(x => x.classList.toggle('on', x === bt)); const r = namesBlock(bt.dataset.m); $('#rn-sub').textContent = r.sub; $('#rn-body').innerHTML = r.body; });
@@ -2554,15 +2554,15 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!m) { m = document.createElement('div'); m.id = 'rpm'; m.className = 'modal rpm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
       m.innerHTML = `<div class="rp-c"><div class="rp-h"><b>تقرير الأسرة</b><button class="rp-x" data-close aria-label="إغلاق">×</button></div>
         <div class="rp-fr"><img id="rp-img" alt="تقرير أسرة الجنيدلي"></div>
-        <button class="rp-b rp-share" id="rp-share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>شارك الصورة</button>
-        <button class="rp-b rp-save" id="rp-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>احفظ الصورة</button>
-        <p class="rp-tip" id="rp-tip">تقدر بعد تضغط مطوّلاً على الصورة وتختار «حفظ» أو «مشاركة».</p></div>`;
+        <button class="rp-b rp-share" id="rp-share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${gw('شارك الصورة', 'شاركي الصورة')}</button>
+        <button class="rp-b rp-save" id="rp-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${gw('احفظ الصورة', 'احفظي الصورة')}</button>
+        <p class="rp-tip" id="rp-tip">${gw('تقدر بعد تضغط مطوّلاً على الصورة وتختار «حفظ» أو «مشاركة».', 'تقدرين بعد تضغطين مطوّلاً على الصورة وتختارين «حفظ» أو «مشاركة».')}</p></div>`;
       document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); }
     const url = URL.createObjectURL(blob); const img = $('#rp-img', m); if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); img.src = url; img.dataset.u = url;
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     $('#rp-share', m).hidden = !canShare;
-    $('#rp-share', m).onclick = async () => { try { await navigator.share({ files: [file], title: 'تقرير أسرة الجنيدلي' }); } catch (e) { if (!e || e.name !== 'AbortError') toast('ما تمت المشاركة، جرّب «احفظ الصورة»'); } };
+    $('#rp-share', m).onclick = async () => { try { await navigator.share({ files: [file], title: 'تقرير أسرة الجنيدلي' }); } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، جرّب «احفظ الصورة»', 'ما تمت المشاركة، جرّبي «احفظي الصورة»')); } };
     $('#rp-save', m).onclick = () => { try { const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('انحفظت الصورة في التنزيلات'); } catch (e) { toast('اضغط مطوّلاً على الصورة واختر حفظ'); } };
     m.classList.add('open');
   }
@@ -2640,7 +2640,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
       const file = new File([blob], 'تقرير-أسرة-الجنيدلي.png', { type: 'image/png' });
       rpShow(blob, file);
-    } catch (e) { console.error(e); toast('ما تجهّزت الصورة، جرّب مرة ثانية'); }
+    } catch (e) { console.error(e); toast(gw('ما تجهّزت الصورة، جرّب مرة ثانية', 'ما تجهّزت الصورة، جرّبي مرة ثانية')); }
     finally { btn.innerHTML = old; delete btn.dataset.busy; }
   }
   /* ───────── بطاقة «هوية الأسرة»: صورة مصمّمة تُحفظ أو تُشارك (عمودي / أفقي — للرجال والبنات) ───────── */
@@ -2823,9 +2823,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       m.innerHTML = `<div class="rp-c cd-c"><div class="rp-h"><b>بطاقة هوية الأسرة</b><button class="rp-x" data-close aria-label="إغلاق">×</button></div>
         <div class="gseg cd-seg" id="cd-seg"><button data-f="v">عمودي</button><button data-f="h">أفقي</button></div>
         <div class="rp-fr cd-fr"><div class="cd-ld" id="cd-ld">جاري تجهيز البطاقة…</div><img id="cd-img" alt="بطاقة هوية الأسرة"><i class="cd-sheen"></i><i class="cd-sweep"></i></div>
-        <button class="rp-b rp-share" id="cd-share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>شارك البطاقة</button>
-        <button class="rp-b rp-save" id="cd-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>احفظ الصورة</button>
-        <p class="rp-tip">تقدر بعد تضغط مطوّلاً على الصورة وتختار «حفظ» أو «مشاركة».</p></div>`;
+        <button class="rp-b rp-share" id="cd-share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${gw('شارك البطاقة', 'شاركي البطاقة')}</button>
+        <button class="rp-b rp-save" id="cd-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${gw('احفظ الصورة', 'احفظي الصورة')}</button>
+        <p class="rp-tip">${gw('تقدر بعد تضغط مطوّلاً على الصورة وتختار «حفظ» أو «مشاركة».', 'تقدرين بعد تضغطين مطوّلاً على الصورة وتختارين «حفظ» أو «مشاركة».')}</p></div>`;
       document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { m.classList.remove('open'); if (m._fx) m._fx.stop(); } }); }
     m.classList.toggle('girl', f); m._me = me; m._c = {};
@@ -2835,14 +2835,14 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       fmt = k; try { localStorage.setItem('jnd-cardfmt', k); } catch (e) { }
       $$('#cd-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.f === k));
       const tok = m._tok = (m._tok || 0) + 1; m.classList.toggle('wide', k === 'h'); img.style.opacity = .25; ld.hidden = false; fr.classList.remove('fx');
-      try { if (!m._c[k]) m._c[k] = await cardImage(m._me, k); } catch (e) { console.error(e); ld.textContent = 'ما تجهّزت البطاقة، جرّب مرة ثانية'; return; }
+      try { if (!m._c[k]) m._c[k] = await cardImage(m._me, k); } catch (e) { console.error(e); ld.textContent = gw('ما تجهّزت البطاقة، جرّب مرة ثانية', 'ما تجهّزت البطاقة، جرّبي مرة ثانية'); return; }
       if (tok !== m._tok) return;
       const blob = m._c[k]; if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); const u = URL.createObjectURL(blob); img.dataset.u = u; img.src = u; img.style.opacity = 1; ld.hidden = true; m._blob = blob; m._fmt = k; fx.show();
     };
     $$('#cd-seg button', m).forEach(b => b.onclick = () => render(b.dataset.f));
     const fname = () => `بطاقة-${m._me.name}-${m._fmt === 'h' ? 'أفقي' : 'عمودي'}.png`, file = () => new File([m._blob], fname(), { type: 'image/png' });
     const sh = $('#cd-share', m); sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })] }));
-    sh.onclick = async () => { if (!m._blob) return; try { await navigator.share({ files: [file()], }); } catch (e) { if (!e || e.name !== 'AbortError') toast('ما تمت المشاركة، جرّب «احفظ الصورة»'); } };
+    sh.onclick = async () => { if (!m._blob) return; try { await navigator.share({ files: [file()], }); } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، جرّب «احفظ الصورة»', 'ما تمت المشاركة، جرّبي «احفظي الصورة»')); } };
     $('#cd-save', m).onclick = () => { if (!m._blob) return; try { const a = document.createElement('a'); a.href = img.dataset.u; a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); toast('انحفظت البطاقة في التنزيلات'); } catch (e) { toast('اضغط مطوّلاً على الصورة واختر حفظ'); } };
     m.classList.add('open'); fx.start(); render(fmt);
   }
@@ -2906,6 +2906,12 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   const gateId = () => { try { return localStorage.getItem(GATE_K); } catch (e) { return null; } };
   const gateNode = () => { const n = S.byId[gateId()]; return n || null; };
+  /* v62: الصياغة حسب الجنس. gw(مذكر, مؤنث) يتبع جنس العضو (S.me أو صاحب البوابة)، وgw(مذكر, مؤنث, فرد) يتبع جنس ذاك الفرد (القريب).
+     والنصوص الثابتة في HTML: data-gf فيها صيغة المؤنث، وgApply() تبدّلها (النص أو placeholder) */
+  const meF = () => { try { return ((S.me || gateNode() || {}).gender === 'female'); } catch (e) { return false; } };
+  const gw = (m, f, n) => ((n === undefined ? meF() : !!(n && (n === 'f' || n.gender === 'female'))) ? f : m);
+  window.JNDgw = (m, f) => gw(m, f);
+  function gApply() { const f = meF(); $$('[data-gf]').forEach(e => { const ph = 'placeholder' in e && e.tagName !== 'BUTTON'; if (e.dataset.gm == null) e.dataset.gm = ph ? e.placeholder : e.textContent; const v = f ? e.dataset.gf : e.dataset.gm; if (ph) e.placeholder = v; else e.textContent = v; }); }
   function gateOk() { if (isAdmin()) return true; const n = gateNode(); return !!(n && n.link === 'مؤكد' && chain(n).length >= 4); }
   const gateBy = () => { const n = gateNode(); return n ? quad(n) : (isAdmin() ? 'مشرف' : ''); };
   function gateOpen() {
@@ -2928,7 +2934,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (T.svg) treeRender(); meBtn(); if (S.view && !['tree', 'poster'].includes(S.view)) rerenderView();
     applyRole();
     if (window.__afterGate) { const f = window.__afterGate; window.__afterGate = null; setTimeout(f, 1900); }
-    sd(momLogo); setTimeout(() => sd(momTipLater), 2600); setTimeout(() => sd(pushInvLater), 4000); if (window.JNDPush) JNDPush.refresh(n.id);
+    sd(momLogo); setTimeout(() => sd(momTipLater), 2600); setTimeout(() => sd(pushInvLater), 4000); sd(gApply); if (window.JNDPush) { JNDPush.refresh(n.id); setTimeout(() => sd(() => JNDPush.hello(n.id)), 5000); }
   }
   function gateChips() {
     const box = $('#gt-chips'), go = $('#gt-go'); if (!box) return;
@@ -2967,7 +2973,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   /* القائمة فاضية = ما حد انحجب (حماية من القفل)؛ كلمة المرور تظل مطلوبة دايماً */
   function canAdmin() { const a = adminIds(); return !a.length || a.includes(String(gateId())); }
 
-  function setMe(n) { S.me = n; try { localStorage.setItem(meKey, n.id); } catch (e) { } toast(n.gender === 'female' ? 'تم، الحين تشوفين صلتكِ بكل اسم' : 'تم، الحين تشوف صلتك بكل اسم'); panelPerson(n); if (T.svg) treeRender(); meBtn(); }
+  function setMe(n) { S.me = n; try { localStorage.setItem(meKey, n.id); } catch (e) { } sd(gApply); toast(n.gender === 'female' ? 'تم، الحين تشوفين صلتكِ بكل اسم' : 'تم، الحين تشوف صلتك بكل اسم'); panelPerson(n); if (T.svg) treeRender(); meBtn(); }
 
 
   /* ───────── الأفراح: مواعيد زواجات الأسرة ───────── */
@@ -3019,9 +3025,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   function evActions(e, big) {
     return `<div class="ev-acts${big ? ' big' : ''}">
-      <a href="${wa(e)}" target="_blank" rel="noopener" class="ea wa pri"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></i>شارك واتساب</a>
+      <a href="${wa(e)}" target="_blank" rel="noopener" class="ea wa pri"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></i>${gw('شارك واتساب', 'شاركي واتساب')}</a>
       ${e.invite ? `<button class="ea" data-invite="${e.id}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg></i>بطاقة الدعوة</button>` : ''}
-      <a href="${gcal(e)}" target="_blank" rel="noopener" class="ea"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M12 13v4M10 15h4"/></svg></i>أضف للتقويم</a>
+      <a href="${gcal(e)}" target="_blank" rel="noopener" class="ea"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M12 13v4M10 15h4"/></svg></i>${gw('أضف للتقويم', 'أضيفي للتقويم')}</a>
       ${S.cfg.icsUrl ? `<a href="${S.cfg.icsUrl(e)}" class="ea"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i>ملف تقويم</a>` : ''}
       ${e.venue ? `<a ${e.map ? `href="${esc(e.map)}" target="_blank" rel="noopener"` : ''} class="ea${e.map ? '' : ' plain'}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></i>${esc(e.venue)}</a>` : ''}
     </div>`;
@@ -3055,10 +3061,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
           ${isAdmin() ? `<button data-wt="req" class="${W.tab === 'req' ? 'on' : ''}">الطلبات <i class="${admPend().r ? 'hot' : ''}">${ar(admPend().r)}</i></button>` : ''}
         </div>
         <label class="w-srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="w-q" type="search" placeholder="ابحث في المناسبات: اسم، قاعة…" value="${esc(W.q || '')}"></label>
+          <input id="w-q" type="search" placeholder="${gw('ابحث', 'ابحثي')} في المناسبات: اسم، قاعة…" value="${esc(W.q || '')}"></label>
       </div>
       <div id="w-pane" class="w-pane"></div>
-      ${!isAdmin() ? '<button class="w-fab" id="w-req"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>اطلب مناسبة</button>' : ''}`;
+      ${!isAdmin() ? '<button class="w-fab" id="w-req"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' + gw('اطلب مناسبة', 'اطلبي مناسبة') + '</button>' : ''}`;
     wPane();
     $$('#weddings [data-wt]').forEach(b => b.onclick = () => { W.tab = b.dataset.wt; $$('#weddings [data-wt]').forEach(x => x.classList.toggle('on', x === b)); wPane(); });
     $('#w-q').oninput = e => { W.q = e.target.value; if (W.tab === 'cal' || W.tab === 'req') { W.tab = 'up'; $$('#weddings [data-wt]').forEach(x => x.classList.toggle('on', x.dataset.wt === 'up')); } wPane(); };
@@ -3083,7 +3089,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     }
     if (W.tab === 'past') box.innerHTML = past.length ? `<section class="w-list">${past.map((e, i) => evRow(e, i, true)).join('')}</section>` : empty('ما فيه مناسبات سابقة');
     if (W.tab === 'cal') { box.innerHTML = `<section class="w-cal"><div class="wc-head"><div><small>التقويم الهجري</small><h3>أيام المناسبات</h3></div><span class="wc-key"><i></i>يوم مناسبة</span></div>
-        <div class="cal" id="cal"></div><p class="wc-note">رقم اليوم هجري وتحته الميلادي. اضغط اليوم المذهّب وتطلع مناسبته تحت.</p></section>
+        <div class="cal" id="cal"></div><p class="wc-note">رقم اليوم هجري وتحته الميلادي. ${gw('اضغط', 'اضغطي')} اليوم المذهّب وتطلع مناسبته تحت.</p></section>
         <section class="w-list" id="cal-list"></section>`; calRender(); }
     if (W.tab === 'req') { const R = (S.reqs || []).filter(r => !r.sup).reverse(); box.innerHTML = R.length ? rqListHtml(R) : empty('ما فيه طلبات'); }
     bindInvites(box);
@@ -3229,7 +3235,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!n && !isAdmin()) { if (grWait++ < 40) setTimeout(() => greetOpen(), 700); return; }
     markSeen(['gr:' + g.id]); const m = ccModal(); m.classList.add('open');
     if (!n) { grPick(g); return; }
-    try { await ccLoad(); } catch (e) { toast('ما انحمّلت البطاقات، تأكد من النت وجرّب مرة ثانية'); m.classList.remove('open'); return; }
+    try { await ccLoad(); } catch (e) { toast(gw('ما انحمّلت البطاقات، تأكد من النت وجرّب مرة ثانية', 'ما انحمّلت البطاقات، تأكدي من النت وجرّبي مرة ثانية')); m.classList.remove('open'); return; }
     const J = window.JCC, o = { occ: 'eid', fam: 1, eid: g.k, g: ccG(n), name: J.cleanText(ccName(n, false), 60), date: ccEidDate2(g.k) };
     const pr = ccPreview(o, false); $('#cc-h').textContent = GR[g.k].t; await pr; if (!CC.blob) return;
     $('#cc-ac').insertAdjacentHTML('beforeend', `<div class="gr-more"><p>${(S.me && S.me.gender === 'female') ? 'تبين تهنّين أحد من أقاربكِ؟' : 'تبي تهنّي أحد من أقاربك؟'}</p><button class="rp-b gr-oth" id="gr-oth" type="button">بطاقة باسم شخص ثاني</button></div>`);
@@ -3237,12 +3243,12 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   function grPick(g) {
     CC.tok = (CC.tok || 0) + 1; ccModal().classList.add('open'); $('#cc-h').textContent = GR[g.k].t; ccTheme('m');
-    $('#cc-b').innerHTML = `<div class="gr-pk"><p class="gr-pk-t">اكتب اسم الشخص اللي تبي تسوي له بطاقة</p>
+    $('#cc-b').innerHTML = `<div class="gr-pk"><p class="gr-pk-t">${gw('اكتب اسم الشخص اللي تبي تسوي له بطاقة', 'اكتبي اسم الشخص اللي تبين تسوين له بطاقة')}</p>
       <label class="mp-srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gr-q" type="search" autocomplete="off" placeholder="ابحث بالاسم"></label>
-      <div id="gr-res" class="gr-res"></div><button class="gr-ext" id="gr-ext" type="button">مو موجود في الشجرة؟ اكتب اسمه</button>
+      <div id="gr-res" class="gr-res"></div><button class="gr-ext" id="gr-ext" type="button">مو موجود في الشجرة؟ ${gw('اكتب اسمه', 'اكتبي اسمه')}</button>
       <div id="gr-xb" class="gr-xb" hidden><input id="gr-xn" maxlength="30" placeholder="الاسم (مثال: نورة بنت فيصل)"><div class="gr-xg" id="gr-xg"><button type="button" data-g="m" class="on">رجل</button><button type="button" data-g="f">امرأة</button></div><button class="btn gold" id="gr-xgo" type="button">جهّز البطاقة</button></div>
       ${S.me ? '<button class="gr-back" id="gr-me" type="button">رجوع لبطاقتي</button>' : ''}</div>`;
-    const q = $('#gr-q'); q.oninput = () => { const R = ccFind(q.value); $('#gr-res').innerHTML = R.map((n, i) => `<button type="button" data-i="${i}"><span class="mr-av">${esc(n.name[0])}</span><span><b>${esc(ccName(n, true))}</b></span></button>`).join('') || (q.value.trim() ? '<p class="hint">ما لقينا الاسم، جرّب اسمه واسم أبوه، أو اكتبه بنفسك تحت.</p>' : '');
+    const q = $('#gr-q'); q.oninput = () => { const R = ccFind(q.value); $('#gr-res').innerHTML = R.map((n, i) => `<button type="button" data-i="${i}"><span class="mr-av">${esc(n.name[0])}</span><span><b>${esc(ccName(n, true))}</b></span></button>`).join('') || (q.value.trim() ? gw('<p class="hint">ما لقينا الاسم، جرّب اسمه واسم أبوه، أو اكتبه بنفسك تحت.</p>', '<p class="hint">ما لقينا الاسم، جرّبي اسمه واسم أبوه، أو اكتبيه بنفسكِ تحت.</p>') : '');
       $$('#gr-res [data-i]').forEach(b => b.onclick = () => greetOpen(R[b.dataset.i])); };
     $('#gr-ext').onclick = () => { $('#gr-xb').hidden = false; $('#gr-ext').hidden = true; $('#gr-xn').focus(); };
     $$('#gr-xg button').forEach(b => b.onclick = () => $$('#gr-xg button').forEach(x => x.classList.toggle('on', x === b)));
@@ -3303,7 +3309,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
      تختفي بعد ٦ ثواني أو مع أول تمرير، ومرة وحدة في الزيارة. الجرس تبقى عليه نقطة ذهبية لين ينفتح الرد */
   const BL_K = 'jnd-blt', blOnce = () => { try { return sessionStorage.getItem(BL_K) === '1'; } catch (e) { return !!DN.done; } };
   function blText(x) {
-    if (x.sum) return `عندك ${nCount(x.n, ['رد جديد', 'ردّان جديدان', 'ردود جديدة', 'رداً جديداً'])} من الإدارة`;
+    if (x.sum) return `${gw('عندك', 'عندكِ')} ${nCount(x.n, ['رد جديد', 'ردّان جديدان', 'ردود جديدة', 'رداً جديداً'])} من الإدارة`;
     const it = mineAll().find(y => String(y.id) === String(x.rid)) || {}, f = rsGen(it, S.me) === 'f', K = f ? 'كِ' : 'ك';
     const obj = (it.text != null && !it.title ? 'اقتراح' : 'طلب') + K;
     if (x.st === 'ok') return (f ? 'أبشري' : 'أبشر') + '، وافق المشرف على ' + obj;
@@ -3391,12 +3397,12 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const r = { id: 'q' + Date.now(), status: 'pending', kind: ($('[name=rq-kind]:checked') || {}).value || 'أخرى', title: $('#rq-title').value.trim(), date: $('#rq-date').value,
         time: $('#rq-time').value || null, venue: $('#rq-venue').value.trim() || null, map: $('#rq-map').value.trim() || null, note: $('#rq-note').value.trim() || null,
         by: $('#rq-by').value.trim(), at: new Date().toISOString(), ...who() };
-      if (!r.title || !r.date || !r.by) { toast('أكمل العنوان والتاريخ واسمك'); return; }
+      if (!r.title || !r.date || !r.by) { toast(gw('أكمل العنوان والتاريخ واسمك', 'أكملي العنوان والتاريخ واسمكِ')); return; }
       const wq = await waGet('rq'); if (wq === null) return; Object.assign(r, wq);
-      try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast('ما انرسل الطلب، جرّب مرة ثانية'); return; }
-      S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req');
+      try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast(gw('ما انرسل الطلب، جرّب مرة ثانية', 'ما انرسل الطلب، جرّبي مرة ثانية')); return; }
+      S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req', 'event');
       $('#rq-form').hidden = true; $('#rq-done').hidden = false;
-      $('#rq-done-t').textContent = 'وصل طلبك للإدارة، وأول ما توافق عليه ينزل في المناسبات. الله يتمم على خير.' + (r.phq ? ' ' + WA_Q() + '.' : '');
+      $('#rq-done-t').textContent = gw('وصل طلبك', 'وصل طلبكِ') + ' للإدارة، وأول ما توافق عليه ينزل في المناسبات. الله يتمم على خير.' + (r.phq ? ' ' + WA_Q() + '.' : '');
       $('#rq-done-a').innerHTML = '<button class="btn" type="button" data-close>تمام</button>';
     });
   }
@@ -3426,11 +3432,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const card = (n, big) => { const has = n.images && n.images.length; return `<article class="nc ${big && has ? 'nc-big' : ''} ${has ? '' : 'nc-txt'}" data-nid="${n.id}" tabindex="0">
         ${has ? `<div class="nc-media">${nImg(n, 'nc-img')}${n.images.length > 1 ? `<span class="nc-cnt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>${ar(n.images.length)}</span>` : ''}${n.pinned ? '<span class="nc-pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>مثبّت</span>' : ''}</div>` : ''}
         <div class="nc-b">${has ? '' : `<span class="nc-emo">${sv('news')}</span>`}<span class="nc-k k-${esc(n.kind || 'خبر')}">${esc(n.kind || 'خبر')}</span>${!has && n.pinned ? '<span class="nc-pin2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>مثبّت</span>' : ''}<h3>${esc(n.title)}</h3><p>${esc(n.body || '')}</p>
-          <div class="nc-f"><time>${nDate(n.date)}</time><span>اقرأ الخبر ${ARW}</span></div></div>
+          <div class="nc-f"><time>${nDate(n.date)}</time><span>${gw('اقرأ الخبر', 'اقرئي الخبر')} ${ARW}</span></div></div>
         ${adm ? `<div class="nc-adm"><button data-ned="${n.id}" title="عدّل" aria-label="عدّل الخبر">${sv('pen')}</button><button data-ndel="${n.id}" title="احذف" aria-label="احذف الخبر">${sv('trash')}</button></div>` : ''}
       </article>`; };
     const vis = L.slice(0, NV.shown); let body = '';
-    if (!L.length) body = `<div class="w-empty n-empty"><span>${filtering ? sv('search') : sv('news')}</span><p>${filtering ? 'ما لقينا خبر بهالبحث. جرّب كلمة ثانية أو اختر «الكل».' : 'ما فيه أخبار للحين.' + (adm ? ' اضغط «أضف خبراً» وابدأ.' : ' ترقّب أخبار الأسرة هنا قريباً.')}</p></div>`;
+    if (!L.length) body = `<div class="w-empty n-empty"><span>${filtering ? sv('search') : sv('news')}</span><p>${filtering ? gw('ما لقينا خبر بهالبحث. جرّب كلمة ثانية أو اختر «الكل».', 'ما لقينا خبر بهالبحث. جرّبي كلمة ثانية أو اختاري «الكل».') : 'ما فيه أخبار للحين.' + (adm ? ' اضغط «أضف خبراً» وابدأ.' : gw(' ترقّب أخبار الأسرة هنا قريباً.', ' ترقّبي أخبار الأسرة هنا قريباً.'))}</p></div>`;
     else if (filtering) body = `<div class="n-grid">${vis.map(n => card(n, false)).join('')}</div>`;
     else { const nw = c => nCount(c, ['خبر واحد', 'خبران', 'أخبار', 'خبراً']); const pins = vis.filter(n => n.pinned), rest = vis.filter(n => !n.pinned); let lead = pins;
       if (!pins.length && rest.length) lead = [rest.shift()];
@@ -3464,14 +3470,14 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       ${imgs.length ? `<div class="nv-gal"><img id="nv-main" src="${esc(imgs[0])}" alt="">${imgs.length > 1 ? `<div class="nv-th">${imgs.map((u, i) => `<button data-ni="${i}" class="${i ? '' : 'on'}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}</div>` : `<div class="nv-ph">${sv('news')}</div>`}
       <div class="nv-c"><div class="nv-m"><span class="nc-k">${esc(n.kind || 'خبر')}</span><time>${wday(n.date.slice(0, 10))} ${hStr(n.date.slice(0, 10))}</time></div>
         <h2>${esc(n.title)}</h2>${String(n.body || '').split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}
-        <div class="row"><button class="btn" id="nv-sh">${sv('share')}${n.kind === 'تهنئة' && imgs.length ? 'شارك البطاقة' : 'شارك الخبر'}</button><button class="btn line" data-close>إغلاق</button></div></div>`;
+        <div class="row"><button class="btn" id="nv-sh">${sv('share')}${n.kind === 'تهنئة' && imgs.length ? gw('شارك البطاقة', 'شاركي البطاقة') : gw('شارك الخبر', 'شاركي الخبر')}</button><button class="btn line" data-close>إغلاق</button></div></div>`;
     $$('#nv-body [data-ni]').forEach(b => b.onclick = () => { $('#nv-main').src = imgs[b.dataset.ni]; $$('#nv-body [data-ni]').forEach(x => x.classList.toggle('on', x === b)); });
     $('#nv-sh').onclick = async () => {
       if (n.kind === 'تهنئة' && imgs.length) {   // بطاقات التهنئة تنتشر خارج الأسرة: نشارك الصورة وحدها بلا رابط
         try { const bl = await (await fetch(imgs[0])).blob(), f = new File([bl], 'بطاقة-تهنئة.jpg', { type: bl.type || 'image/jpeg' });
           if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
           const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('انحفظت البطاقة في التنزيلات');
-        } catch (e) { if (!e || e.name !== 'AbortError') toast('ما تمت المشاركة، اضغط مطوّلاً على الصورة واحفظها'); }
+        } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، اضغط مطوّلاً على الصورة واحفظها', 'ما تمت المشاركة، اضغطي مطوّلاً على الصورة واحفظيها')); }
         return; }
       const u = (S.cfg.shareBase || location.href.split('#')[0]) + '#news';
       window.open('https://wa.me/?text=' + encodeURIComponent(`${n.title}\n\n${String(n.body || '').slice(0, 300)}\n\nمنصة أسرة الجنيدلي:\n${u}`), '_blank'); };
@@ -3511,7 +3517,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function saveSugs() { if (S.cfg.persistLocal) try { localStorage.setItem('jnd-sugs', JSON.stringify(S.sugs)); } catch (e) { } }
   // v57: نص المثال حسب النوع، وتاريخ ميلاد المولود (هجري) إجباري في «إضافة مولود»
   const SG_PH = { 'تصحيح اسم أو نسب': 'مثال: اسم جد فلان مكتوب «عبدالله»، والصحيح «عبدالرحمن»', 'إضافة مولود': 'مثال: محمد بن فهد بن عثمان رُزق بمولود سمّاه عبدالله', 'فكرة للمنصة': 'مثال: يا ليت تضيفون صفحة لصور الأسرة', 'أخرى': 'اكتب ملاحظتك هنا' };
-  const SG_BDE = { miss: 'اختر تاريخ الميلاد كاملاً: اليوم والشهر والسنة', fut: 'التاريخ اللي اخترته ما جاء للحين' };
+  const SG_BDE = { get miss() { return gw('اختر تاريخ الميلاد كاملاً: اليوم والشهر والسنة', 'اختاري تاريخ الميلاد كاملاً: اليوم والشهر والسنة'); }, get fut() { return gw('التاريخ اللي اخترته ما جاء للحين', 'التاريخ اللي اخترتيه ما جاء للحين'); } };
   // تاريخ هجري كامل وصحيح، وما هو بعد اليوم
   const bdCheck = (y, m, d) => { if (!(y && m && d) || y < 1300 || m < 1 || m > 12 || d < 1 || d > 30) return 'miss'; let t = null; try { t = hp(new Date()); } catch (e) { } return t && y * 1e4 + m * 100 + d > t.y * 1e4 + t.m * 100 + t.d ? 'fut' : ''; };
   function sgBdErr(k) { const w = $('#sg-bdw'), e = $('#sg-bd-e'), on = !!k; w.classList.toggle('err', on); e.hidden = !on; $('span', e).textContent = on ? SG_BDE[k] : ''; $('#sg-bd-h').hidden = on;
@@ -3529,9 +3535,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const x = { id: 's' + Date.now(), status: 'new', kind: ($('[name=sg-kind]:checked') || {}).value || 'أخرى', text: $('#sg-text').value.trim(), by: $('#sg-by').value.trim(), at: new Date().toISOString(), ...who() };
       if (x.kind === 'إضافة مولود') { const p = $('#sg-bd .bd-pick'), y = +$('.bd-y', p).value, m = +$('.bd-m', p).value, d = +$('.bd-d', p).value, er = bdCheck(y, m, d);
         if (er) { sgBdErr(er); $(`.bd-${er === 'fut' || !y ? 'y' : !m ? 'm' : 'd'}`, p).focus(); return; } x.bd = { y, m, d }; }
-      if (!x.text || !x.by) { toast('اكتب الاقتراح واسمك'); return; }
+      if (!x.text || !x.by) { toast(gw('اكتب الاقتراح واسمك', 'اكتبي الاقتراح واسمكِ')); return; }
       const wq = await waGet('sg'); if (wq === null) return; Object.assign(x, wq);
-      try { if (S.cfg.addSuggestion) { const r = await S.cfg.addSuggestion(x); if (r && r.id) x.id = r.id; } } catch (er) { toast('ما انرسل، جرّب مرة ثانية'); return; }
+      try { if (S.cfg.addSuggestion) { const r = await S.cfg.addSuggestion(x); if (r && r.id) x.id = r.id; } } catch (er) { toast(gw('ما انرسل، جرّب مرة ثانية', 'ما انرسل، جرّبي مرة ثانية')); return; }
       S.sugs = (S.sugs || []).concat(x); saveSugs(); phqMark(x); if (S.cfg.addSuggestion && window.JNDPush) JNDPush.visitor('sug');
       const f = S.me && S.me.gender === 'female';
       $('#sg-form').hidden = true; $('#sg-done').hidden = false; $('#sg-done-h').textContent = f ? 'شكراً لكِ' : 'شكراً لك';
@@ -3546,9 +3552,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       m = document.createElement('div'); m.id = 'chgm'; m.className = 'modal'; m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'chg-h');
       m.innerHTML = `<div class="dlg chg"><span class="chg-ic"><svg viewBox="0 0 24 24"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg></span>
         <h3 id="chg-h">متأكد؟</h3>
-        <p id="chg-p">إذا كمّلت بتطلع من المنصة بالكامل، وتبدأ من جديد من صفحة الدخول وتكتب اسمك الرباعي (أو اسم شخص ثاني).</p>
+        <p id="chg-p">${gw('إذا كمّلت بتطلع من المنصة بالكامل، وتبدأ من جديد من صفحة الدخول وتكتب اسمك الرباعي', 'إذا كمّلتِ بتطلعين من المنصة بالكامل، وتبدئين من جديد من صفحة الدخول وتكتبين اسمكِ الرباعي')} (أو اسم شخص ثاني).</p>
         <p class="chg-adm" id="chg-adm" hidden>وبما إنك مشرف، بيتسجّل خروجك من الإدارة كذلك.</p>
-        <div class="chg-b"><button type="button" class="chg-yes" id="chg-yes">نعم، ابدأ من جديد</button><button type="button" class="chg-no" data-close>إلغاء</button></div></div>`;
+        <div class="chg-b"><button type="button" class="chg-yes" id="chg-yes">${gw('نعم، ابدأ من جديد', 'نعم، ابدئي من جديد')}</button><button type="button" class="chg-no" data-close>إلغاء</button></div></div>`;
       document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); });
       $('#chg-yes', m).onclick = switchUser;
@@ -3578,13 +3584,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!me) {
       box.innerHTML = `<section class="mp-intro">
           <div class="mp-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-          <h1>ملفي في الأسرة</h1><p>اكتب اسمك واختره من النتائج، ويصير لك ملف فيه نسبك كامل، وإخوانك وأعمامك وأبناء عمك، ومكانك في الشجرة.</p>
+          <h1>ملفي في الأسرة</h1><p>${gw('اكتب اسمك واختره من النتائج، ويصير لك ملف فيه نسبك كامل، وإخوانك وأعمامك وأبناء عمك، ومكانك في الشجرة.', 'اكتبي اسمكِ واختاريه من النتائج، ويصير لكِ ملف فيه نسبكِ كامل، وإخوانكِ وأعمامكِ وأبناء عمكِ، ومكانكِ في الشجرة.')}</p>
           <label class="mp-srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="mp-q" type="search" placeholder="اكتب اسمك" autocomplete="off"></label>
+            <input id="mp-q" type="search" placeholder="${gw('اكتب اسمك', 'اكتبي اسمكِ')}" autocomplete="off"></label>
           <div id="mp-res" class="mp-res"></div></section>`;
       $('#mp-q').oninput = e => { const R = search(e.target.value).slice(0, 8);
         $('#mp-res').innerHTML = R.map(n => `<button data-id="${n.id}"><span class="mr-av">${esc(n.name[0])}</span><span><b>${esc(n.name)}</b><small>${esc(chain(n).slice(1, 5).map(dispName).join(' بن ').replace(' بن آل جنيدلي', ' آل جنيدلي'))}</small></span><i>${n.gender === 'female' ? 'هذي أنا' : 'هذا أنا'}</i></button>`).join('')
-          || (e.target.value.trim() ? '<p class="hint">ما لقينا الاسم، جرّب اسمك واسم أبوك وجدك.</p>' : '');
+          || (e.target.value.trim() ? gw('<p class="hint">ما لقينا الاسم، جرّب اسمك واسم أبوك وجدك.</p>', '<p class="hint">ما لقينا الاسم، جرّبي اسمكِ واسم أبوكِ وجدكِ.</p>') : '');
         $$('#mp-res [data-id]').forEach(b => b.onclick = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setMe(S.byId[b.dataset.id]); sheet('peek'); meRender(); toTop('me'); }); };
       setTimeout(() => $('#mp-q').focus(), 200); return;
     }
@@ -3606,16 +3612,16 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <div class="mp-stats${fem ? ' s3' : ''}">
           <div><b>${ar(sib.length)}</b><small>إخوان</small></div><div><b>${ar(unc.length)}</b><small>أعمام</small></div>
           ${fem ? `<div><b>${ar(girlCous.length)}</b><small>بنات عم</small></div>` : `<div><b>${ar(cous.length)}</b><small>أبناء عم</small></div><div><b>${ar(me.kids.length)}</b><small>أبناء</small></div>`}</div>
-        <div class="mp-acts"><button class="btn gold" id="mp-tree">مكاني في الشجرة</button><button class="btn line light" id="mp-share">شارك ملفي</button></div>
+        <div class="mp-acts"><button class="btn gold" id="mp-tree">مكاني في الشجرة</button><button class="btn line light" id="mp-share">${gw('شارك ملفي', 'شاركي ملفي')}</button></div>
       </section>
       <button class="mp-cc${fem ? ' girl' : ''}" data-cc type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zM12 9c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/></svg></span><div><b>بطاقات الأسرة</b><small>بطاقات تهنئة ${fem ? 'لكِ' : 'لك'} ولأقاربك: مولود، تخرج، ختم القرآن، حج…</small></div><i>${ARW}</i></button>
       ${myEv.length ? `<section class="mp-sec"><h3>مناسبات أقاربك</h3>${nx2HTML(myEv[0], daysTo(myEv[0].date), 'mp-nx')}${myEv.slice(1).map(e => { const d = daysTo(e.date); return `<button class="mp-ev" data-u="${urg(d)}" style="${ustyle(d)}" data-wed="${e.id}"><span class="he-cd" role="img" aria-label="${cdAria(d)}">${cdRing(d)}${cdIn(d)}</span><span class="he-t"><b>${esc(evTitle(e))}</b><em>${wday(e.date)} ${hStr(e.date)}${e.venue ? ' · ' + esc(e.venue) : ''}</em></span></button>`; }).join('')}</section>` : ''}
-      <section class="mp-sec"><h3>سلسلة نسبي</h3><p class="mp-sub">${nCount(anc.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} من الجد الأول إلى ${esc(me.name)} — اضغط أي اسم وتنفتح بطاقته.</p>
+      <section class="mp-sec"><h3>سلسلة نسبي</h3><p class="mp-sub">${nCount(anc.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} من الجد الأول إلى ${esc(me.name)} — ${gw('اضغط', 'اضغطي')} أي اسم وتنفتح بطاقته.</p>
         <ol class="mp-chain">${anc.map((p, i) => `<li class="${p === me ? 'me' : ''}${p === big ? ' big' : ''}"><button data-go="${p.id}"><span class="mc-n">${ar(i + 1)}</span><b>${esc(dispName(p))}</b>${p === big ? '<em>رأس فرعك</em>' : p === me ? `<em>${fem ? 'أنتِ' : 'أنت'}</em>` : `<small>${ar(p.desc)} من الذرية</small>`}</button></li>`).join('')}</ol></section>
       <section class="mp-sec"><h3>قرابتي</h3>${grp('إخواني', sv('users'), sib)}${grp('أعمامي', sv('tree'), unc)}${fem ? grp('بنات عمي', sv('users'), girlCous) : grp('أبناء عمي', sv('users'), cous) + grp('أبنائي', sv('user'), me.kids)}${!fem && grand ? `<p class="mp-sub">ولك ${ar(grand)} من الأحفاد.</p>` : ''}</section>
       ${birthMe(me)}
       ${mineAll().length ? `<button class="mp-mine" id="mp-mine" type="button"><span>${sv('inbox')}</span><div><b>طلباتي واقتراحاتي</b><small>${mqCount(mineAll(), false)} · ${fem ? 'تابعي' : 'تابع'} حالتها</small></div>${mineNotifs().some(x => x.unread !== false && !seenN().includes(x.id)) ? '<em class="mp-nw">جديد</em>' : ''}<i>${ARW}</i></button>` : ''}
-      <button class="mp-sug" data-cmd="suggest"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><div><b>فيه اسم ناقص أو خطأ في قرابتك؟</b><small>أرسل اقتراحك للإدارة ويُصحَّح</small></div><i>${ARW}</i></button>`;
+      <button class="mp-sug" data-cmd="suggest"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><div><b>فيه اسم ناقص أو خطأ في قرابتك؟</b><small>${gw('أرسل اقتراحك', 'أرسلي اقتراحكِ')} للإدارة ويُصحَّح</small></div><i>${ARW}</i></button>`;
     $('#mp-chg').onclick = () => confirmSwitch();
     const mm = $('#mp-mine'); if (mm) mm.onclick = () => openMine();
     $('#mp-tree').onclick = () => go('tree', me);
@@ -3692,7 +3698,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   function ccClose() { const m = $('#ccm'); if (m) m.classList.remove('open'); if (CC.url) { try { URL.revokeObjectURL(CC.url); } catch (e) { } CC.url = null; } CC.blob = null; }
   function ccOpen() {
-    if (!S.me) { toast('حدّد مكانك في الشجرة أول'); return; }
+    if (!S.me) { toast(gw('حدّد مكانك في الشجرة أول', 'حدّدي مكانكِ في الشجرة أول')); return; }
     CC.who = String(S.me.id); CC.trio = false; CC.baby = ''; CC.babyG = 'm'; CC.lvl = 'بكالوريوس'; CC.major = ''; CC.hadiths = ['a', 'b']; CC.eid = 'fitr'; CC.relMode = 'auto'; CC.relPick = ''; CC.dir = true; CC.hdOpen = false; CC.xn = ''; CC.xg = 'f'; CC.eidTo = 'all'; CC.admin = false;
     ccModal().classList.add('open'); ccTheme(ccG(S.me)); ccStepOcc(); ccLoad().catch(() => { });   // نحمّل المحرك بالخلفية وقت ما يختار
   }
@@ -3726,10 +3732,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function ccWhoHtml(o) {
     const sel = ccSub(), f = sel && ccG(sel) === 'f', isMe = sel === S.me, ext = CC.who === 'x', meId = String(S.me.id);
     const mode = ext ? 'ext' : CC.who === meId ? 'me' : 'tree', noSelf = NOSELF.includes(o), bi = o === 'birth';
-    const seg = `<div class="cc2-seg${noSelf ? ' two' : ''}" id="cc-wm">${noSelf ? '' : `<button type="button" data-wm="me" class="${mode === 'me' ? 'on' : ''}"><b>أنا</b><small>${bi ? (S.me.gender === 'female' ? 'أنا الوالدة' : 'أنا الوالد') : 'بلسانك أنت'}</small></button>`}<button type="button" data-wm="tree" class="${mode === 'tree' ? 'on' : ''}"><b>قريب في الشجرة</b><small>ابحث باسمه</small></button><button type="button" data-wm="ext" class="${mode === 'ext' ? 'on' : ''}"><b>قريب خارج الشجرة</b><small>أختي، أمي، زوجتي…</small></button></div>`;
+    const seg = `<div class="cc2-seg${noSelf ? ' two' : ''}" id="cc-wm">${noSelf ? '' : `<button type="button" data-wm="me" class="${mode === 'me' ? 'on' : ''}"><b>أنا</b><small>${bi ? (S.me.gender === 'female' ? 'أنا الوالدة' : 'أنا الوالد') : gw('بلسانك أنت', 'بلسانكِ أنتِ')}</small></button>`}<button type="button" data-wm="tree" class="${mode === 'tree' ? 'on' : ''}"><b>قريب في الشجرة</b><small>ابحث باسمه</small></button><button type="button" data-wm="ext" class="${mode === 'ext' ? 'on' : ''}"><b>قريب خارج الشجرة</b><small>أختي، أمي، زوجتي…</small></button></div>`;
     let body = '';
-    if (mode === 'tree' && !sel) body = `<div class="cc2-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="cc-in cc-q" id="cc-q" type="search" placeholder="اكتب اسم القريب…" autocomplete="off" enterkeyhint="search"></div><div class="cc-res" id="cc-res"></div><p class="cc-note" id="cc-qh">اكتب جزءاً من الاسم، مثل «خالد» أو «عبدالله بن محمد».</p>`;
-    if (mode === 'ext') body = `<div class="cc2-xb"><label class="cc2-l"><i>أ</i>الاسم كما تبيه على البطاقة</label><input class="cc-in" id="cc-xn" maxlength="40" placeholder="${bi ? 'مثال: نورة بنت محمد (الوالد أو الوالدة)' : 'مثال: نورة بنت محمد'}" autocomplete="off" value="${esc(CC.xn)}">
+    if (mode === 'tree' && !sel) body = `<div class="cc2-sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="cc-in cc-q" id="cc-q" type="search" placeholder="${gw('اكتب اسم القريب…', 'اكتبي اسم القريب…')}" autocomplete="off" enterkeyhint="search"></div><div class="cc-res" id="cc-res"></div><p class="cc-note" id="cc-qh">${gw('اكتب', 'اكتبي')} جزءاً من الاسم، مثل «خالد» أو «عبدالله بن محمد».</p>`;
+    if (mode === 'ext') body = `<div class="cc2-xb"><label class="cc2-l"><i>أ</i>الاسم كما ${gw('تبيه', 'تبينه')} على البطاقة</label><input class="cc-in" id="cc-xn" maxlength="40" placeholder="${bi ? 'مثال: نورة بنت محمد (الوالد أو الوالدة)' : 'مثال: نورة بنت محمد'}" autocomplete="off" value="${esc(CC.xn)}">
       <label class="cc2-l"><i>ب</i>${bi ? 'الوالد ولا الوالدة؟' : 'ذكر ولا أنثى؟'}</label><div class="cc2-seg two" id="cc-xg"><button type="button" data-xg="m" class="${CC.xg === 'm' ? 'on' : ''}"><b>${bi ? 'الوالد' : 'ذكر'}</b></button><button type="button" data-xg="f" class="${CC.xg === 'f' ? 'on' : ''}"><b>${bi ? 'الوالدة' : 'أنثى'}</b></button></div></div>`;
     return `<section class="cc2-sec"><div class="cc2-h"><i>1</i>${bi ? 'من الوالد أو الوالدة؟' : 'لمن البطاقة؟'}</div>${seg}${body}
       ${sel && !(ext && sel.name.length < 2) ? `<div class="cc2-pt${f ? ' g' : ''}"><span class="av">${esc((sel.name || '؟')[0])}</span><div><small>${isMe ? 'البطاقة عنك أنت، وتنكتب بلسانك' : (bi ? (f ? 'الوالدة' : 'الوالد') : 'البطاقة باسم')}</small><b>${esc(ccName(sel, false))}</b></div>${mode === 'tree' ? '<button type="button" class="cc2-chg" id="cc-chg">تغيير</button>' : ''}</div>` : ''}</section>`;
@@ -3742,8 +3748,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       <div class="cc2-seg" id="cc-rm"><button type="button" data-rm="auto" class="${mode === 'auto' ? 'on' : ''}"${auto ? '' : ' disabled'}><b>تلقائي</b><small>${auto ? esc(auto) : 'ما انحسبت'}</small></button><button type="button" data-rm="manual" class="${manual ? 'on' : ''}"><b>أختار بنفسي</b><small>${CC.relPick ? esc(CC.relPick) : 'من القائمة'}</small></button><button type="button" data-rm="none" class="${mode === 'none' ? 'on' : ''}"><b>بدون صلة</b><small>صياغة عامة</small></button></div>
       ${manual ? `<div class="cc2-rels" id="cc-rl">${CC_RELS[g].map((r, gi) => `<div class="cc2-rg"><small>${CC_RG[g][gi]}</small><div>${r.map(x => `<button type="button" data-r="${x}" class="${CC.relPick === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>`).join('')}</div>` : ''}
       ${ccRelNow(sel) ? `<div class="cc2-dir"><div class="cc2-sl">صياغة البطاقة</div><div class="cc2-seg two" id="cc-dir"><button type="button" data-dir="1" class="${CC.dir ? 'on' : ''}"><b>موجّهة ${g === 'f' ? 'لها' : 'له'}</b><small>«بارك الله ل${g === 'f' ? 'كِ' : 'ك'}»، للإرسال الخاص</small></button><button type="button" data-dir="0" class="${CC.dir ? '' : 'on'}"><b>صياغة عامة</b><small>تناسب النشر للجميع</small></button></div></div>` : ''}
-      ${manual && !CC.relPick ? `<p class="cc-note">اختر صلتك ${g === 'f' ? 'بها' : 'به'} من القائمة فوق، أو اضغط «بدون صلة».</p>` : ''}
-      ${!auto && mode !== 'manual' ? `<p class="cc-note">القرابة البعيدة ما تنحسب تلقائياً، اختر «أختار بنفسي» وحدّد صلتك ${g === 'f' ? 'بها' : 'به'}.</p>` : ''}</section>`;
+      ${manual && !CC.relPick ? `<p class="cc-note">${gw('اختر', 'اختاري')} ${gw('صلتك', 'صلتكِ')} ${g === 'f' ? 'بها' : 'به'} من القائمة فوق، أو ${gw('اضغط', 'اضغطي')} «بدون صلة».</p>` : ''}
+      ${!auto && mode !== 'manual' ? `<p class="cc-note">القرابة البعيدة ما تنحسب تلقائياً، ${gw('اختر «أختار بنفسي» وحدّد صلتك', 'اختاري «أختار بنفسي» وحدّدي صلتكِ')} ${g === 'f' ? 'بها' : 'به'}.</p>` : ''}</section>`;
   }
   function ccStepForm() {
     const o = CC.occ, meta = ccMeta(o);
@@ -3754,8 +3760,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     ccTheme(o === 'birth' ? CC.babyG : o === 'eid' && !one ? ccG(S.me) : ccG(sel));
     let h = `${ccStepper(1)}<div class="cc2-oc"><span>${meta.ic}</span><div><small>المناسبة</small><b>${meta.t}</b></div><button class="cc-back" type="button" data-ccb>تغيير</button></div>`;
     if (o === 'eid') h += `<section class="cc2-sec"><div class="cc2-h"><i>1</i>المناسبة</div><div class="cc2-gs three" id="cc-eid"><button type="button" data-e="ramadan" class="${CC.eid === 'ramadan' ? 'on' : ''}"><b>رمضان</b><small>المبارك</small></button><button type="button" data-e="fitr" class="${CC.eid === 'fitr' ? 'on' : ''}"><b>عيد الفطر</b><small>المبارك</small></button><button type="button" data-e="adha" class="${CC.eid === 'adha' ? 'on' : ''}"><b>عيد الأضحى</b><small>المبارك</small></button></div></section>
-      <section class="cc2-sec"><div class="cc2-h"><i>2</i>لمن التهنئة؟</div><div class="cc2-seg" id="cc-to"><button type="button" data-to="all" class="${CC.eidTo === 'all' ? 'on' : ''}"><b>من الأسرة</b><small>تهنئة عامة</small></button><button type="button" data-to="one" class="${one ? 'on' : ''}"><b>لقريب</b><small>باسمه وبصلتك به</small></button><button type="button" data-to="me" class="${CC.eidTo === 'me' ? 'on' : ''}"><b>باسمي</b><small>للجميع واسمك عليها</small></button></div></section>`;
-    if (o === 'eid' && CC.eidTo === 'me') h += `<section class="cc2-sec"><div class="cc2-h"><i>3</i>اسمك على البطاقة</div><div class="cc2-seg two" id="cc-tr"><button type="button" data-t="0" class="${CC.trio ? '' : 'on'}"><b>${esc(ccName(S.me, false))}</b><small>اسمك واسم أبيك</small></button><button type="button" data-t="1" class="${CC.trio ? 'on' : ''}"><b>${esc(ccName(S.me, true))}</b><small>مع اسم جدك</small></button></div>
+      <section class="cc2-sec"><div class="cc2-h"><i>2</i>لمن التهنئة؟</div><div class="cc2-seg" id="cc-to"><button type="button" data-to="all" class="${CC.eidTo === 'all' ? 'on' : ''}"><b>من الأسرة</b><small>تهنئة عامة</small></button><button type="button" data-to="one" class="${one ? 'on' : ''}"><b>لقريب</b><small>${gw('باسمه وبصلتك به', 'باسمه وبصلتكِ به')}</small></button><button type="button" data-to="me" class="${CC.eidTo === 'me' ? 'on' : ''}"><b>باسمي</b><small>${gw('للجميع واسمك عليها', 'للجميع واسمكِ عليها')}</small></button></div></section>`;
+    if (o === 'eid' && CC.eidTo === 'me') h += `<section class="cc2-sec"><div class="cc2-h"><i>3</i>${gw('اسمك على البطاقة', 'اسمكِ على البطاقة')}</div><div class="cc2-seg two" id="cc-tr"><button type="button" data-t="0" class="${CC.trio ? '' : 'on'}"><b>${esc(ccName(S.me, false))}</b><small>${gw('اسمك واسم أبيك', 'اسمكِ واسم أبيكِ')}</small></button><button type="button" data-t="1" class="${CC.trio ? 'on' : ''}"><b>${esc(ccName(S.me, true))}</b><small>مع اسم جدك</small></button></div>
       <p class="cc-note">تنزل البطاقة بدون أي رابط، تحفظها أو تشاركها في الواتس وغيره.</p></section>`;
     if (one) h += ccWhoHtml(o).replace('<i>1</i>', `<i>${o === 'eid' ? '3' : '1'}</i>`) + ccRelHtml(sel).replace('<i>2</i>', `<i>${o === 'eid' ? '4' : '2'}</i>`);
     let n = o === 'eid' ? (one ? (sel && sel !== S.me ? 5 : 4) : 3) : (sel && sel !== S.me ? 3 : 2);
@@ -3764,8 +3770,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       <div class="cc2-gs" id="cc-bg"><button type="button" data-g="m" class="${CC.babyG === 'm' ? 'on' : ''}"><b>مولود</b><small>ذكر</small></button><button type="button" data-g="f" class="${CC.babyG === 'f' ? 'on' : ''}"><b>مولودة</b><small>أنثى</small></button></div></section>`;
     if (o === 'grad') h += `<section class="cc2-sec"><div class="cc2-h"><i>${nu()}</i>الدرجة والتخصص</div><label class="cc2-l"><i>أ</i>الدرجة العلمية</label><div class="cc2-seg four" id="cc-lvl">${['دبلوم', 'بكالوريوس', 'ماجستير', 'دكتوراه'].map(v => `<button type="button" data-lv="${v}" class="${v === CC.lvl ? 'on' : ''}"><b>${v}</b></button>`).join('')}</div>
       <label class="cc2-l"><i>ب</i>التخصص</label><input class="cc-in" id="cc-major" maxlength="40" placeholder="مثال: الهندسة المدنية" autocomplete="off" value="${esc(CC.major)}"></section>`;
-    if (o === 'quran') h += `<section class="cc2-sec"><div class="cc2-h"><i>${nu()}</i>اختر حديثاً أو حديثين</div><div class="cc2-dd${CC.hdOpen ? ' open' : ''}" id="cc-dd"><button type="button" class="cc2-ddb" id="cc-ddb" aria-expanded="${CC.hdOpen}" aria-controls="cc-hd"><span><small id="cc-ddc"></small><b id="cc-dds"></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cc-hd" id="cc-hd"${CC.hdOpen ? '' : ' hidden'}>${window.JCC ? ccHdRows() : '<p class="cc-note">جاري التحميل…</p>'}</div></div></section>`;
-    h += `<div class="cc2-pv" id="cc-pv" hidden><small>هكذا تبدأ بطاقتك</small><div id="cc-pvt"></div></div><button class="rp-b cc-go" id="cc-go" type="button">معاينة البطاقة</button>`;
+    if (o === 'quran') h += `<section class="cc2-sec"><div class="cc2-h"><i>${nu()}</i>${gw('اختر حديثاً أو حديثين', 'اختاري حديثاً أو حديثين')}</div><div class="cc2-dd${CC.hdOpen ? ' open' : ''}" id="cc-dd"><button type="button" class="cc2-ddb" id="cc-ddb" aria-expanded="${CC.hdOpen}" aria-controls="cc-hd"><span><small id="cc-ddc"></small><b id="cc-dds"></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cc-hd" id="cc-hd"${CC.hdOpen ? '' : ' hidden'}>${window.JCC ? ccHdRows() : '<p class="cc-note">جاري التحميل…</p>'}</div></div></section>`;
+    h += `<div class="cc2-pv" id="cc-pv" hidden><small>${gw('هكذا تبدأ بطاقتك', 'هكذا تبدأ بطاقتكِ')}</small><div id="cc-pvt"></div></div><button class="rp-b cc-go" id="cc-go" type="button">معاينة البطاقة</button>`;
     $('#cc-b').innerHTML = h;
     const B = $('#cc-b');
     $('[data-ccb]', B).onclick = ccStepOcc;
@@ -3776,7 +3782,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const qi = $('#cc-q', B); if (qi && !CC.who) setTimeout(() => { try { qi.focus(); } catch (e) { } }, 80);
     if (qi) qi.oninput = () => {
       const v = qi.value.trim(), R = ccFind(v);
-      $('#cc-res', B).innerHTML = R.map(n => { const rl = ccRel(n); return `<button type="button" data-p="${n.id}"><b>${esc(ccName(n, true))}</b>${rl ? `<small>${esc(rl)}</small>` : ''}</button>`; }).join('') || (v ? '<p class="cc-note">ما لقينا أحد بهذا الاسم، جرّب كتابة جزء منه.</p>' : '');
+      $('#cc-res', B).innerHTML = R.map(n => { const rl = ccRel(n); return `<button type="button" data-p="${n.id}"><b>${esc(ccName(n, true))}</b>${rl ? `<small>${esc(rl)}</small>` : ''}</button>`; }).join('') || (v ? gw('<p class="cc-note">ما لقينا أحد بهذا الاسم، جرّب كتابة جزء منه.</p>', '<p class="cc-note">ما لقينا أحد بهذا الاسم، جرّبي كتابة جزء منه.</p>') : '');
       $$('#cc-res [data-p]', B).forEach(b => b.onclick = () => { CC.who = b.dataset.p; CC.relMode = 'auto'; CC.relPick = ''; ccStepForm(); });
     };
     const xi = $('#cc-xn', B); if (xi) { xi.oninput = () => { CC.xn = xi.value; ccLive(); const pt = $('.cc2-pt b', B); if (pt) pt.textContent = ccSub().name; }; if (!CC.xn) setTimeout(() => { try { xi.focus(); } catch (e) { } }, 60); }
@@ -3790,7 +3796,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const bb = $('#cc-baby', B); if (bb) bb.oninput = () => { CC.baby = bb.value; ccLive(); };
     $$('#cc-lvl [data-lv]', B).forEach(b => b.onclick = () => { CC.lvl = b.dataset.lv; $$('#cc-lvl button', B).forEach(x => x.classList.toggle('on', x === b)); });
     const mj = $('#cc-major', B); if (mj) mj.oninput = () => { CC.major = mj.value; };
-    if (o === 'quran' && !window.JCC) ccLoad().then(() => { if ($('#cc-hd')) { $('#cc-hd').innerHTML = ccHdRows(); ccHdBind(); } ccLive(); }).catch(() => { $('#cc-hd').innerHTML = '<p class="cc-note">ما انحمّلت الأحاديث، تأكد من الاتصال وجرّب مرة ثانية.</p>'; });
+    if (o === 'quran' && !window.JCC) ccLoad().then(() => { if ($('#cc-hd')) { $('#cc-hd').innerHTML = ccHdRows(); ccHdBind(); } ccLive(); }).catch(() => { $('#cc-hd').innerHTML = gw('<p class="cc-note">ما انحمّلت الأحاديث، تأكد من الاتصال وجرّب مرة ثانية.</p>', '<p class="cc-note">ما انحمّلت الأحاديث، تأكدي من الاتصال وجرّبي مرة ثانية.</p>'); });
     else if (o === 'quran') ccHdBind();
     else if (!window.JCC) ccLoad().then(ccLive).catch(() => { });
     $('#cc-go', B).onclick = ccGo;
@@ -3807,8 +3813,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   const ccHdRows = () => window.JCC.QH.map(h => `<label class="${CC.hadiths.includes(h.id) ? 'on' : ''}"><input type="checkbox" value="${h.id}"${CC.hadiths.includes(h.id) ? ' checked' : ''}><span>${esc(h.label)}<small>${esc(h.src)}</small></span></label>`).join('') + '<div class="cc-hdf"><span id="cc-hdn"></span><button type="button" id="cc-hdd">تم</button></div>';
   const ccHdSum = () => {
-    const Q = window.JCC ? window.JCC.QH : [], L = CC.hadiths.map(id => Q.find(h => h.id === id)).filter(Boolean), t = L.length === 1 ? 'اخترت حديثاً واحداً' : L.length ? 'اخترت حديثين' : 'اختر حديثاً';
-    const s1 = $('#cc-dds'), c = $('#cc-ddc'), n = $('#cc-hdn'); if (s1) s1.textContent = L.map(h => h.label).join('، ') || 'اضغط للاختيار'; if (c) c.textContent = t; if (n) n.textContent = L.length === 1 ? t + '، وتقدر تضيف حديث ثاني' : t;
+    const Q = window.JCC ? window.JCC.QH : [], L = CC.hadiths.map(id => Q.find(h => h.id === id)).filter(Boolean), t = L.length === 1 ? gw('اخترت', 'اخترتِ') + ' حديثاً واحداً' : L.length ? gw('اخترت حديثين', 'اخترتِ حديثين') : gw('اختر حديثاً', 'اختاري حديثاً');
+    const s1 = $('#cc-dds'), c = $('#cc-ddc'), n = $('#cc-hdn'); if (s1) s1.textContent = L.map(h => h.label).join('، ') || gw('اضغط للاختيار', 'اضغطي للاختيار'); if (c) c.textContent = t; if (n) n.textContent = L.length === 1 ? t + '، وتقدر تضيف حديث ثاني' : t;
   };
   function ccHdOpen(v) {
     CC.hdOpen = v; const d = $('#cc-dd'), l = $('#cc-hd'), b = $('#cc-ddb'); if (!d) return;
@@ -3831,21 +3837,21 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const J = window.JCC, o = CC.occ, n = ccSub(), bad = m => { if (!q) toast(m); return null; };
     if (o === 'eid' && CC.eidTo === 'me') return { occ: 'eid', g: ccG(S.me), pers: true, name: J.cleanText(ccName(S.me, CC.trio), 60), eid: CC.eid, date: ccEidDate2(CC.eid) };
     if (o === 'eid' && CC.eidTo !== 'one') return { occ: 'eid', g: 'm', eid: CC.eid, date: ccEidDate2(CC.eid) };
-    if (n && n.ext && n.name.length < 2) return bad('اكتب اسم القريب أو القريبة');
-    if (NOSELF.includes(o) && n === S.me) return bad(o === 'shifa' ? 'بطاقة «سلامات» تكون للمريض، اختر قريبك' : 'اختر القريب اللي تبي تهنّيه');
-    if (!ccOK(n)) return bad('اختر الشخص من القائمة أو ابحث عنه بالاسم');
-    if (n !== S.me && CC.relMode === 'manual' && !CC.relPick) return bad(`اختر صلتك ${n.gender === 'female' ? 'بها' : 'به'} من القائمة، أو اضغط «بدون صلة»`);
+    if (n && n.ext && n.name.length < 2) return bad(gw('اكتب اسم القريب أو القريبة', 'اكتبي اسم القريب أو القريبة'));
+    if (NOSELF.includes(o) && n === S.me) return bad(o === 'shifa' ? gw('بطاقة «سلامات» تكون للمريض، اختر قريبك', 'بطاقة «سلامات» تكون للمريض، اختاري قريبكِ') : 'اختر القريب اللي تبي تهنّيه');
+    if (!ccOK(n)) return bad(gw('اختر الشخص من القائمة أو ابحث عنه بالاسم', 'اختاري الشخص من القائمة أو ابحثي عنه بالاسم'));
+    if (n !== S.me && CC.relMode === 'manual' && !CC.relPick) return bad(`${gw('اختر صلتك', 'اختاري صلتكِ')} ${n.gender === 'female' ? 'بها' : 'به'} من القائمة، أو اضغط «بدون صلة»`);
     const g = ccG(n), rv = ccRelNow(n), rx = rv && CC.dir ? { rel: J.cleanArName(rv, 24) } : n === S.me ? { self: true } : {};
     const base = Object.assign({ occ: o, g, name: J.cleanText(ccName(n, CC.trio && !n.ext), 60), date: ccDate() }, rx);
     if (o === 'eid') { base.eid = CC.eid; base.date = ccEidDate2(CC.eid); }
-    if (o === 'birth') { let b = J.cleanArName(CC.baby, 20); if (b.length < 2) { if (!q) return bad('اكتب اسم المولود بالعربي'); b = 'اسم المولود'; } return Object.assign({ occ: o, g: CC.babyG, mom: g === 'f', father: J.cleanText(ccName(n, false), 60), name: b, date: ccDate() }, rx); }
-    if (o === 'grad') { const mj = J.cleanText(CC.major, 40); if (mj.length < 3) { if (!q) return bad('اكتب التخصص'); } base.degree = CC.lvl + (CC.lvl === 'بكالوريوس' ? ' ' : ' في ') + (mj.length < 3 ? 'التخصص' : mj); }
+    if (o === 'birth') { let b = J.cleanArName(CC.baby, 20); if (b.length < 2) { if (!q) return bad(gw('اكتب اسم المولود بالعربي', 'اكتبي اسم المولود بالعربي')); b = 'اسم المولود'; } return Object.assign({ occ: o, g: CC.babyG, mom: g === 'f', father: J.cleanText(ccName(n, false), 60), name: b, date: ccDate() }, rx); }
+    if (o === 'grad') { const mj = J.cleanText(CC.major, 40); if (mj.length < 3) { if (!q) return bad(gw('اكتب التخصص', 'اكتبي التخصص')); } base.degree = CC.lvl + (CC.lvl === 'بكالوريوس' ? ' ' : ' في ') + (mj.length < 3 ? 'التخصص' : mj); }
     if (o === 'quran') base.hadiths = CC.hadiths.slice(0, 2);
     return base;
   }
   async function ccGo() {
     const btn = $('#cc-go'); if (btn.dataset.busy) return;
-    let J; try { J = await ccLoad(); } catch (e) { toast('ما انحمّلت البطاقات، تأكد من النت وجرّب مرة ثانية'); return; }
+    let J; try { J = await ccLoad(); } catch (e) { toast(gw('ما انحمّلت البطاقات، تأكد من النت وجرّب مرة ثانية', 'ما انحمّلت البطاقات، تأكدي من النت وجرّبي مرة ثانية')); return; }
     const opts = ccOpts(); if (!opts) return; CC.opts = opts; ccPreview(opts, true);
   }
   async function ccPreview(opts, mine) {
@@ -3857,13 +3863,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (tok !== CC.tok || !$('#ccm').classList.contains('open')) return;
       if (CC.url) URL.revokeObjectURL(CC.url); CC.blob = blob; CC.url = URL.createObjectURL(blob);
       const im = $('#cc-img'); im.src = CC.url; im.style.opacity = 1; $('#cc-ld').hidden = true;
-    } catch (e) { console.error(e); const l = $('#cc-ld'); if (l) l.textContent = 'ما تجهّزت البطاقة، جرّب مرة ثانية'; return; }
+    } catch (e) { console.error(e); const l = $('#cc-ld'); if (l) l.textContent = gw('ما تجهّزت البطاقة، جرّب مرة ثانية', 'ما تجهّزت البطاقة، جرّبي مرة ثانية'); return; }
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })] }));
-    const sh = `<button class="rp-b rp-share" id="cc-share"${canShare ? '' : ' hidden'}><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>شارك البطاقة</button>`;
-    $('#cc-ac').innerHTML = `${sh}<button class="rp-b rp-save" id="cc-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>احفظ الصورة</button>
+    const sh = `<button class="rp-b rp-share" id="cc-share"${canShare ? '' : ' hidden'}><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${gw('شارك البطاقة', 'شاركي البطاقة')}</button>`;
+    $('#cc-ac').innerHTML = `${sh}<button class="rp-b rp-save" id="cc-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${gw('احفظ الصورة', 'احفظي الصورة')}</button>
       ${mine ? `<div class="cc-sec"><button class="rp-b cc-edit" id="cc-edit" type="button">عدّل</button><button class="rp-b cc-pub" id="cc-pub" type="button">انشرها في الأخبار</button></div><p class="cc-note">النشر في أخبار الأسرة يحتاج موافقة الإدارة، وأما مشاركتها بنفسك فما تحتاج.${opts.rel ? ' وعند النشر تنزل بالصياغة العامة بدل «يا ' + esc(opts.rel) + '»، لأن الأخبار يقرأها الجميع.' : ''}</p>` : ''}`;
     const fname = () => `بطاقة-${meta.t}${opts.name ? '-' + opts.name : ''}.png`.replace(/[\\/:*?"<>|]/g, ' ');
-    const shb = $('#cc-share'); if (shb) shb.onclick = async () => { if (!CC.blob) return; try { await navigator.share({ files: [new File([CC.blob], fname(), { type: 'image/png' })], }); } catch (e) { if (!e || e.name !== 'AbortError') toast('ما تمت المشاركة، جرّب «احفظ الصورة»'); } };
+    const shb = $('#cc-share'); if (shb) shb.onclick = async () => { if (!CC.blob) return; try { await navigator.share({ files: [new File([CC.blob], fname(), { type: 'image/png' })], }); } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، جرّب «احفظ الصورة»', 'ما تمت المشاركة، جرّبي «احفظي الصورة»')); } };
     $('#cc-save').onclick = () => { if (!CC.url) return; try { const a = document.createElement('a'); a.href = CC.url; a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); toast('انحفظت البطاقة في التنزيلات'); } catch (e) { toast('اضغط مطوّلاً على الصورة واختر حفظ'); } };
     if (mine) { $('#cc-edit').onclick = () => { CC.tok++; ccStepForm(); }; $('#cc-pub').onclick = () => ccPublish(opts); }
   }
@@ -3873,12 +3879,12 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     opts = Object.assign({}, opts); delete opts.rel;   // النشر العام دايم بالصياغة العامة (بدون نداء قريب بعينه)
     const pend = (S.reqs || []).filter(r => r.type === 'card' && r.status === 'pending' && r.byId === S.me.id);
     if (pend.length >= 5) { toast(S.me.gender === 'female' ? 'عندك طلبات كثيرة بانتظار الإدارة، انتظري لين تراجعها' : 'عندك طلبات كثيرة بانتظار الإدارة، انتظر لين تراجعها'); return; }
-    if (pend.some(r => JSON.stringify(r.spec) === JSON.stringify(opts))) { toast('طلبك لهذي البطاقة بانتظار الإدارة'); return; }
+    if (pend.some(r => JSON.stringify(r.spec) === JSON.stringify(opts))) { toast(gw('طلبك لهذي البطاقة بانتظار الإدارة', 'طلبكِ لهذي البطاقة بانتظار الإدارة')); return; }
     btn.dataset.busy = 1; btn.disabled = true;
     const r = { id: 'c' + Date.now() + Math.floor(Math.random() * 99), status: 'pending', kind: 'بطاقة', type: 'card', title: ccTitle(opts), spec: opts, by: lineage(S.me, 3), byId: S.me.id, dev: DEV(), at: new Date().toISOString(), ...(await waAuto()) };
-    try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (e) { btn.dataset.busy = ''; btn.disabled = false; toast('ما انرسل الطلب، جرّب مرة ثانية'); return; }
-    S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req');   // v61.1: تنبيه المشرف لطلب نشر البطاقة
-    btn.innerHTML = sv('check') + 'وصل طلبك للإدارة'; toast('وصل طلبك للإدارة، وأول ما توافق الإدارة تنزل في الأخبار');
+    try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (e) { btn.dataset.busy = ''; btn.disabled = false; toast(gw('ما انرسل الطلب، جرّب مرة ثانية', 'ما انرسل الطلب، جرّبي مرة ثانية')); return; }
+    S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req', 'card');   // v61.1: تنبيه المشرف لطلب نشر البطاقة
+    btn.innerHTML = sv('check') + gw('وصل طلبك للإدارة', 'وصل طلبكِ للإدارة'); toast(gw('وصل طلبك للإدارة، وأول ما توافق الإدارة تنزل في الأخبار', 'وصل طلبكِ للإدارة، وأول ما توافق الإدارة تنزل في الأخبار'));
   }
   // طلب بطاقة في قائمة الإدارة
   function rqCard(r) {
@@ -3919,7 +3925,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
           ${me ? `<button class="hx-av" data-href="#me"><span>${esc(me.name[0])}</span></button>` : ''}
         </div>
         <div class="hx-stats"><div><b>${ar(all.length)}</b><small>اسماً</small></div><div><b>${ar(gens)}</b><small>أجيال</small></div><div><b>${ar(bigs)}</b><small>فروع كبيرة</small></div><div><b>${ar(upcoming().length)}</b><small>مناسبات</small></div><div><b>${ar((S.news || []).length)}</b><small>أخبار</small></div></div>
-        ${!me ? `<button class="hx-cta" id="h-me">حدّد مكانك في الشجرة<i>${ARW}</i></button>` : ''}
+        ${!me ? `<button class="hx-cta" id="h-me">${gw('حدّد مكانك في الشجرة', 'حدّدي مكانكِ في الشجرة')}<i>${ARW}</i></button>` : ''}
       </section>
 
       ${grBanner()}
@@ -3927,7 +3933,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
       <div class="hs-h"><h2>استكشف الأسرة</h2><span></span></div>
       <section class="bento">
-        <a href="#tree" class="bt bt-tree"><span class="bt-ic">${ic('tree')}</span><div><b>شجرة الأسرة</b><small>${nCount(all.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} في ${nCount(gens, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])} — ابحث وتنقّل وشوف قرابتك</small></div><span class="bt-go">افتح الشجرة ${ARW}</span>
+        <a href="#tree" class="bt bt-tree"><span class="bt-ic">${ic('tree')}</span><div><b>شجرة الأسرة</b><small>${nCount(all.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} في ${nCount(gens, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])} — ${gw('ابحث وتنقّل وشوف قرابتك', 'ابحثي وتنقّلي وشوفي قرابتكِ')}</small></div><span class="bt-go">افتح الشجرة ${ARW}</span>
           <svg class="bt-art" viewBox="0 0 120 120"><circle cx="60" cy="18" r="8"/><circle cx="25" cy="62" r="7"/><circle cx="95" cy="62" r="7"/><circle cx="12" cy="104" r="5"/><circle cx="40" cy="104" r="5"/><circle cx="80" cy="104" r="5"/><circle cx="108" cy="104" r="5"/><path d="M60 26v14M25 55V40h70v15M25 69v14M95 69v14M12 99V83h28v16M80 99V83h28v16"/></svg></a>
         <a href="#weddings" class="bt bx bx-ev"><div class="bx-h"><span class="bt-ic">${ic('ev')}</span><span class="bx-n">${ar(upcoming().length)}<small>قادمة</small></span></div>
           <b>المناسبات</b><div class="bx-days">${upcoming().slice(0, 3).map(e => `<i>${ar(hp(utc(e.date)).d)}<small>${HMS[hp(utc(e.date)).m - 1]}</small></i>`).join('')}</div></a>
@@ -3942,7 +3948,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       <section class="sc">
         <a href="#poster"><span class="sc-ic">${ic('pos')}</span><b>البرواز</b><small>الأصلي 1439هـ</small></a>
         <a href="#generations"><span class="sc-ic">${ic('gen')}</span><b>الأجيال</b><small>${nCount(gens, ['جيل واحد', 'جيلان', 'أجيال', 'جيلاً'])}</small></a>
-        <a href="#sug" data-cmd="suggest"><span class="sc-ic">${ic('sug')}</span><b>الاقتراحات</b><small>صحّح أو أضف</small></a>
+        <a href="#sug" data-cmd="suggest"><span class="sc-ic">${ic('sug')}</span><b>الاقتراحات</b><small>${gw('صحّح أو أضف', 'صحّحي أو أضيفي')}</small></a>
       </section>
 
       ${gdBanner()}
@@ -4264,8 +4270,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#more-list').innerHTML = `
       <a href="#me" data-close class="st-me">
         <span class="st-av">${me ? esc(me.name[0]) : sv('user')}</span>
-        <span class="st-t"><b>${me ? esc(me.name) : 'حدّد مكانك في الأسرة'}</b><small>${me ? esc(lineageUp(me, 4)) : 'اختر اسمك، ويصير لك ملف ونسب وقرابة'}</small></span>
-        <span class="st-pill">${me ? 'ملفي' : 'ابدأ'} ${ARW}</span></a>
+        <span class="st-t"><b>${me ? esc(me.name) : gw('حدّد مكانك في الأسرة', 'حدّدي مكانكِ في الأسرة')}</b><small>${me ? esc(lineageUp(me, 4)) : gw('اختر', 'اختاري') + ' اسمك، ويصير لك ملف ونسب وقرابة'}</small></span>
+        <span class="st-pill">${me ? 'ملفي' : gw('ابدأ', 'ابدئي')} ${ARW}</span></a>
       <div class="stq">
         <button data-cmd="notifs" class="q-red"><span>${sv('bell')}</span><b>الإشعارات</b>${nN ? `<em>${ar(nN)}</em>` : ''}</button>
         <button data-cmd="suggest" class="q-gold"><span>${sv('pen')}</span><b>اقتراح</b></button>
@@ -4274,8 +4280,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       </div>
       ${MOM.L.length ? `<button class="gd-entry" data-cmd="moments"><span class="gd-e-ic mom">${sv('mom')}</span><span class="st-t"><b>لحظات الأسرة</b><small>${momNew().length ? nCount(momNew().length, ['لحظة جديدة', 'لحظتان جديدتان', 'لحظات جديدة', 'لحظة جديدة']) : 'صور وأخبار الأسرة لهالأيام'}</small></span><i>شوفها ${ARW}</i></button>` : ''}
       <button class="gd-entry" data-cmd="guide-lib"${MOM.L.length ? ' style="margin-top:8px"' : ''}><span class="gd-e-ic"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h4"/></svg></span><span class="st-t"><b>الدليل الإرشادي</b><small>${gdSt() === 'new' ? 'تجدّد: جولة أقصر وتلميحات في مكانها' : momGF() ? 'اختاري اللي تبين تعرفينه' : 'اختر اللي تبي تعرفه'}</small></span><i>${gdSt() === 'new' ? 'جديد' : 'افتح'} ${ARW}</i></button>
-      ${(() => { try { return (matchMedia('(display-mode: standalone)').matches || navigator.standalone || localStorage.getItem('jnd-installed') === '1') ? '' : `<button class="gd-entry" data-cmd="install" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#3F7C69,#2D6369)"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span><span class="st-t"><b>ثبّت المنصة كتطبيق</b><small>على الشاشة الرئيسية لجوالك</small></span><i>ثبّت ${ARW}</i></button>`; } catch (e) { return `<button class="gd-entry" data-cmd="install" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#3F7C69,#2D6369)"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span><span class="st-t"><b>ثبّت المنصة كتطبيق</b><small>على الشاشة الرئيسية لجوالك</small></span><i>ثبّت ${ARW}</i></button>`; } })()}
-      <button class="gd-entry" data-cmd="push" id="st-push" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#C9A45C,#A8842F)">${sv('bell')}</span><span class="st-t"><b>التنبيهات على الجوال</b><small>توصلك الأخبار والمناسبات أول بأول</small></span><i>فعّل ${ARW}</i></button>
+      ${(() => { try { return (matchMedia('(display-mode: standalone)').matches || navigator.standalone || localStorage.getItem('jnd-installed') === '1') ? '' : `<button class="gd-entry" data-cmd="install" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#3F7C69,#2D6369)"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span><span class="st-t"><b>ثبّت المنصة كتطبيق</b><small>${gw('على الشاشة الرئيسية لجوالك', 'على الشاشة الرئيسية لجوالكِ')}</small></span><i>ثبّت ${ARW}</i></button>`; } catch (e) { return `<button class="gd-entry" data-cmd="install" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#3F7C69,#2D6369)"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span><span class="st-t"><b>ثبّت المنصة كتطبيق</b><small>${gw('على الشاشة الرئيسية لجوالك', 'على الشاشة الرئيسية لجوالكِ')}</small></span><i>ثبّت ${ARW}</i></button>`; } })()}
+      <button class="gd-entry" data-cmd="push" id="st-push" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#C9A45C,#A8842F)">${sv('bell')}</span><span class="st-t"><b>التنبيهات على الجوال</b><small>${gw('توصلك الأخبار والمناسبات أول بأول', 'توصلكِ الأخبار والمناسبات أول بأول')}</small></span><i>فعّل ${ARW}</i></button>
       ${S.site.contact ? `<a class="gd-entry st-wa" target="_blank" rel="noopener" href="https://wa.me/${esc(String(S.site.contact).replace(/\D/g, '').replace(/^0/, '966'))}" style="margin-top:8px"><span class="gd-e-ic" style="background:linear-gradient(135deg,#25D366,#128C7E)"><svg viewBox="0 0 24 24"><path d="M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.2z"/></svg></span><span class="st-t"><b>تواصل مع الإدارة</b><small>واتساب مباشر مع مشرف المنصة</small></span><i>راسل ${ARW}</i></a>` : ''}
       <h5>العرض</h5>
       <div class="st-grp st-pad">
@@ -4308,10 +4314,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   // v61: لو ما كفّت الترويسة (أزرار المشرف مثلاً) نخلي الأقسام غير النشطة أيقونة فقط
   function tabsFit() { const t = $('.tabs'), h = $('.hdr'); if (!t || !h) return; t.classList.remove('fit'); h.classList.remove('fit2'); if (t.offsetParent === null || h.scrollWidth <= h.clientWidth + 1) return; if ($('.tabs .adm-tab:not([hidden])')) { h.classList.add('fit2'); if (h.scrollWidth <= h.clientWidth + 1) return; } t.classList.add('fit'); if (h.scrollWidth > h.clientWidth + 1) h.classList.add('fit2'); }
   // v60: حالة التنبيهات في «المزيد»
-  const PUSH_T = { on: ['التنبيهات مفعّلة', 'اضغط للإيقاف', 'إيقاف'], off: ['التنبيهات على الجوال', 'توصلك الأخبار والمناسبات أول بأول', 'فعّل'], ios: ['التنبيهات على الجوال', 'تحتاج تثبيت المنصة على الشاشة الرئيسية أول', 'كيف'], denied: ['التنبيهات موقوفة', 'من إعدادات المتصفح', 'كيف'], no: ['التنبيهات على الجوال', 'جهازك أو متصفحك ما يدعمها', ''] };
+  const PUSH_TT = () => ({ on: ['التنبيهات مفعّلة', gw('اضغط للإيقاف', 'اضغطي للإيقاف'), 'إيقاف'], off: ['التنبيهات على الجوال', gw('توصلك الأخبار والمناسبات أول بأول', 'توصلكِ الأخبار والمناسبات أول بأول'), 'فعّل'], ios: ['التنبيهات على الجوال', 'تحتاج تثبيت المنصة على الشاشة الرئيسية أول', 'كيف'], denied: ['التنبيهات موقوفة', 'من إعدادات المتصفح', 'كيف'], no: ['التنبيهات على الجوال', gw('جهازك أو متصفحك ما يدعمها', 'جهازكِ أو متصفحكِ ما يدعمها'), ''] });
   function pushRow() {
     if (!window.JNDPush) return; JNDPush.status().then(st => {
-      const b = $('#st-push'); if (!b) return; const f = !!(S.me && S.me.gender === 'female'), t = PUSH_T[st] || PUSH_T.no;
+      const b = $('#st-push'); if (!b) return; const f = !!(S.me && S.me.gender === 'female'), PT = PUSH_TT(), t = PT[st] || PT.no;
       $('b', b).textContent = t[0]; $('small', b).textContent = f ? t[1].replace('اضغط', 'اضغطي').replace('تحتاج', 'تحتاجين').replace('جهازك أو متصفحك', 'جهازكِ أو متصفحكِ').replace('توصلك', 'توصلكِ') : t[1];
       const i = $('i', b); i.hidden = !t[2]; if (t[2]) i.innerHTML = (f && t[2] === 'فعّل' ? 'فعّلي' : t[2]) + ' ' + ARW; b.dataset.st = st;
     }).catch(() => { });
@@ -4323,7 +4329,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (st === 'no') { toast('جهازك ما يدعم التنبيهات'); return; }
     if (st === 'on') { await JNDPush.disable().catch(() => { }); toast('وقّفنا التنبيهات'); return; }
     try { await JNDPush.enable(S.me ? S.me.id : null); toast(f ? 'أبشري، فعّلنا التنبيهات' : 'أبشر، فعّلنا التنبيهات'); }
-    catch (e) { const m = String(e && e.message); if (m !== 'dismissed') toast(m === 'denied' ? 'ما تم السماح بالتنبيهات' : 'ما تفعّلت التنبيهات، جرّب مرة ثانية'); try { window.JNDERR && JNDERR.add('push', m, 'enable'); } catch (x) { } }
+    catch (e) { const m = String(e && e.message); if (m !== 'dismissed') toast(m === 'denied' ? 'ما تم السماح بالتنبيهات' : gw('ما تفعّلت التنبيهات، جرّب مرة ثانية', 'ما تفعّلت التنبيهات، جرّبي مرة ثانية')); try { window.JNDERR && JNDERR.add('push', m, 'enable'); } catch (x) { } }
   }
   // يرسل تنبيه لصاحب الطلب بعد القرار (موافقة أو رفض). صامت لو فشل
   function rqPush(r) {
@@ -4412,7 +4418,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const isNew = x => { const st = decOf(x); return !st || st === 'review' || mqDays(x) <= 7; };
     const N = L.filter(isNew), P = L.filter(x => !isNew(x)), P1 = P.filter(x => mqDays(x) <= 30), P2 = P.filter(x => mqDays(x) > 30), po = !N.length;
     const f = S.me && S.me.gender === 'female', anyDec = L.some(x => ['ok', 'no'].includes(decOf(x)));
-    $('#notif-body').innerHTML = `<div class="nt-h"><div><h3>طلباتي واقتراحاتي</h3>${L.length ? `<small>أرسلت للإدارة ${mqCount(L, true)}</small>` : ''}</div><button id="nt-back" type="button">الإشعارات</button></div>
+    $('#notif-body').innerHTML = `<div class="nt-h"><div><h3>طلباتي واقتراحاتي</h3>${L.length ? `<small>${gw('أرسلت', 'أرسلتِ')} للإدارة ${mqCount(L, true)}</small>` : ''}</div><button id="nt-back" type="button">الإشعارات</button></div>
       ${L.length ? `${(nS => nS && nS < L.length ? `<div class="mq-fl" role="tablist"><button type="button" role="tab" class="on" data-mf="" aria-selected="true">الكل<em>${ar(L.length)}</em></button><button type="button" role="tab" data-mf="r" aria-selected="false">طلبات<em>${ar(L.length - nS)}</em></button><button type="button" role="tab" data-mf="s" aria-selected="false">اقتراحات<em>${ar(nS)}</em></button></div>` : '')(L.filter(mqIsSug).length)}<div class="mq-l"><h4 class="mq-sh">الجديدة<em>${ar(N.length)}</em></h4>${N.length ? N.map(mqIt).join('') : '<p class="mq-none">ما فيه شي بانتظار الرد</p>'}
         ${P.length ? `<button type="button" class="mq-more" aria-expanded="${po}" aria-controls="mq-old"><span>السابقة</span><em>${ar(P.length)}</em>${MQ_CH}</button>
         <div class="mq-old" id="mq-old"${po ? '' : ' hidden'}>${P1.map(mqIt).join('')}${P2.length ? `<button type="button" class="mq-arch">عرض الأقدم من شهر (${ar(P2.length)})</button>` : ''}</div>`
@@ -4430,7 +4436,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
   /* ───────── v42: النسخ الاحتياطي / سجل الأخطاء / كشف التكرار ───────── */
   // v58: النسخة الاحتياطية فيها كل مفاتيح السحابة (jnd-sk ما تدخلها أبداً: مفتاح فك الأرقام يبقى في الجهاز)
-  const JND_V = '61'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
+  const JND_V = '62'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
   const bkDays = () => { const t = +localStorage.getItem('jnd-bk-at'); return t ? Math.floor((Date.now() - t) / 864e5) : Infinity; };
   const bkDue = () => isAdmin() && bkDays() >= 14 && (+localStorage.getItem('jnd-bk-snz') || 0) < Date.now();
    // أخضر لين أسبوع، أصفر لين أسبوعين، وبعدها أحمر
@@ -4495,14 +4501,14 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
 
 
-  /* ── أدوات المشرف في ملف منفصل (assets/admin-61.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
-  const ADM_URL = 'assets/admin-61.js';
+  /* ── أدوات المشرف في ملف منفصل (assets/admin-62.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
+  const ADM_URL = 'assets/admin-62.js';
   let ADM = null, admP = null;
   function admLoad() {
     return admP || (admP = new Promise((res, rej) => {
       if (window.JNDAdmin) return res();
       const sc = document.createElement('script'); sc.src = ADM_URL; sc.onload = () => res(); sc.onerror = () => { sc.remove(); rej(new Error('adm-load')); }; document.head.appendChild(sc);
-    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ rqPush, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
+    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ rqPush, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
   }
   const admFail = () => toast('ما انحمّلت أدوات الإدارة، تأكد من النت وجرّب مرة ثانية');
   const admCall = (k, a) => { if (ADM) return ADM[k](...a); admLoad().then(M => M[k](...a)).catch(admFail); };
@@ -4568,17 +4574,17 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const cous = unc.flatMap(u => u.kids);
       const grp = (t, list) => list.length ? `<div class="p-sec"><h4>${t} (${ar(list.length)})</h4><div class="chips">${list.map(chip).join('')}</div></div>` : '';
       box.innerHTML = `<div class="mine"><small>مكانك في الشجرة</small><b>${esc(me.name)}</b><span>${esc(lineageUp(me, 6))}</span>
-          <div class="mine-a"><button class="btn" data-go="${me.id}">افتح اسمي</button><button class="btn line" id="me-chg">تغيير</button></div></div>
+          <div class="mine-a"><button class="btn" data-go="${me.id}">${gw('افتح اسمي', 'افتحي اسمي')}</button><button class="btn line" id="me-chg">تغيير</button></div></div>
         ${grp('إخوانك', sib)}${grp(me.parent ? 'أعمامك' : '', unc)}${grp('أبناء عمك', cous)}${grp('أبناؤك', me.kids)}`;
       $('#me-chg').onclick = () => { S.me = null; try { localStorage.removeItem('jnd-me'); } catch (e) { } panelWelcome(); if (T.svg) treeRender(); };
       document.body.classList.remove('nowel'); return;
     }
-    box.innerHTML = `<div class="wl-empty"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M12 7.5v4M6 16.5v-5h12v5"/></svg></span><p>اضغط أي اسم في الشجرة، وتطلع لك تفاصيله ونسبه وأبناؤه هنا.</p></div>`;
+    box.innerHTML = `<div class="wl-empty"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M12 7.5v4M6 16.5v-5h12v5"/></svg></span><p>${gw('اضغط أي اسم في الشجرة، وتطلع لك تفاصيله ونسبه وأبناؤه هنا.', 'اضغطي أي اسم في الشجرة، وتطلع لكِ تفاصيله ونسبه وأبناؤه هنا.')}</p></div>`;
     document.body.classList.add('nowel');
   }
 
   function relBlock(n) {
-    if (!S.me) return `<div class="rel ghost">تبي تعرف وش يقرب لك؟ افتح اسمك واضغط «هذا أنا».</div>`;
+    if (!S.me) return `<div class="rel ghost">${gw('تبي تعرف وش يقرب لك؟ افتح اسمك واضغط «هذا أنا».', 'تبين تعرفين وش يقرب لكِ؟ افتحي اسمكِ واضغطي «هذي أنا».')}</div>`;
     if (S.me === n) return `<div class="rel me"><span>${sv('user')}</span><div><b>${S.me.gender === 'female' ? 'هذي أنتِ' : 'هذا أنت'}</b><small>كل اسم تفتحه يطلع لك وش يقرب لك</small></div></div>`;
     const r = relation(S.me, n); if (!r) return '';
     const lcaTxt = `<button data-go="${r.lca.id}">${esc(dispName(r.lca))}${r.lca.parent ? ' بن ' + esc(r.lca.parent.name) : ''}</button>`;
@@ -4615,7 +4621,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <button data-act="share"><i><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></i>شارك</button>
       </div>
       <div class="p-acts">
-        ${!S.me ? `<button class="btn line wide p-me" data-act="me">${n.gender === 'female' ? 'هذي أنا' : 'هذا أنا'} — حدّد مكانك في الشجرة</button>` : ''}
+        ${!S.me ? `<button class="btn line wide p-me" data-act="me">${n.gender === 'female' ? 'هذي أنا' : 'هذا أنا'} — ${n.gender === 'female' ? 'حدّدي مكانكِ في الشجرة' : 'حدّد مكانك في الشجرة'}</button>` : ''}
         ${isAdmin() ? `<div class="adm-acts wide"><small>الإدارة</small><button class="btn gold" data-act="add">${sv('plus')}أضف ابن أو بنت</button><button class="btn line" data-act="edit">${sv('pen')}عدّل أو احذف</button></div>` : ''}
       </div>`;
     const wb = $('#panel-body [data-wed]'); if (wb) wb.onclick = () => { W.sel = wb.dataset.wed; W.month = null; go('weddings'); };
@@ -4628,7 +4634,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (a === 'add') openAdd(n);
       if (a === 'me') setMe(n);
       if (a === 'share') { const u = (S.cfg.shareBase || location.href.split('#')[0]) + '#p-' + n.id;
-        (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('انتسخ رابط ' + n.name + '، أرسله لمن تبي'), () => toast(u)); }
+        (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('انتسخ رابط ' + n.name + gw('، أرسله لمن تبي', '، أرسليه لمن تبين')), () => toast(u)); }
     });
     $('#panel').scrollTop = 0;
   }
@@ -4767,7 +4773,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (cfg.persistLocal) try { const saved = JSON.parse(localStorage.getItem('jnd-rows') || 'null'); if (saved && saved.length) rows = saved;
       S.log = JSON.parse(localStorage.getItem('jnd-log') || '[]'); } catch (e) { }
     S.admin = !!cfg.isAdmin; if (cfg.demoAdmin) try { S.admin = localStorage.getItem('jnd-admin') === '1'; } catch (e) { }
-    build(rows); loadMe(); loadSite();
+    build(rows); loadMe(); loadSite(); sd(gApply);
+    setTimeout(() => sd(() => { if (window.JNDPush && JNDPush.hello && !document.body.classList.contains('gated')) JNDPush.hello(S.me ? S.me.id : null); }), 6000);   // v62: نبضة /hello
     S.events = cfg.events || [];
     if (cfg.eventsUrl) try { S.events = await (await fetch(cfg.eventsUrl, { headers: { Accept: 'application/json' } })).json(); } catch (e) { S.events = []; }
     if (cfg.persistLocal) try { const ev = JSON.parse(localStorage.getItem('jnd-events-all') || 'null'); if (ev) S.events = ev; } catch (e) { }
@@ -4793,7 +4800,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', (e) => { const u = e.data && e.data.jndNav; if (!u) return; const h = (String(u).split('#')[1] || 'home'); if (location.hash === '#' + h) show(h); else location.hash = h; }); } catch (e) { }
     bindGate(); if (!gateOk()) gateOpen();
     show(location.hash.slice(1) || 'home');
-    setTimeout(() => { const g = grActive(); if (g && !seenN().includes('gr:' + g.id) && !$$('.modal.open').length) toast('وصلتك تهنئة من أسرة الجنيدلي، بطاقتك على الرئيسية'); }, 3000);
+    setTimeout(() => { const g = grActive(); if (g && !seenN().includes('gr:' + g.id) && !$$('.modal.open').length) toast(gw('وصلتك', 'وصلتكِ') + ' تهنئة من أسرة الجنيدلي، بطاقتك على الرئيسية'); }, 3000);
     setTimeout(() => dnPush(mineNotifs()), 1800);
     { const lg = $('#br-logo'); if (lg) lg.onclick = () => { momTipClose(); if ((MOM.L = momList()).length) momOpen(); else go('home'); }; }   // v59: الشعار مدخل دائم ما دام فيه لحظات
     setTimeout(momLoad, 1200);   // v58: فهرس اللحظات بقراءة وحدة بعد ما تفتح الصفحة (الصور ما تنحمّل إلا مع العارض)
@@ -4844,7 +4851,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if ($('#bell')) bellBadge();
       if (ks.has('jnd-greet') && S.view === 'home') homeRender();
       if ((ks.has('jnd-reqs') || ks.has('jnd-sugs')) && isAdmin()) afterUnlock(false);
-      const ga = grActive(); if (ga && (!gb || gb.id !== ga.id) && !seenN().includes('gr:' + ga.id)) toast('وصلتك تهنئة من أسرة الجنيدلي');
+      const ga = grActive(); if (ga && (!gb || gb.id !== ga.id) && !seenN().includes('gr:' + ga.id)) toast(gw('وصلتك تهنئة من أسرة الجنيدلي', 'وصلتكِ تهنئة من أسرة الجنيدلي'));
       const fresh = mineNotifs().filter(x => !before.has(x.id) && !seenN().includes(x.id)); dnPush(fresh.length ? fresh : mineNotifs());
       if (ks.has('jnd-pk')) ['sg', 'rq'].forEach(waNote);
       if (ks.has('jnd-rows') || ks.has('jnd-events-all') || ks.has('jnd-news') || ks.has('jnd-news-del') || ks.has('jnd-site')) sd(momLogo);
@@ -4972,20 +4979,17 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const c = $('.br-ring circle', b); b.classList.add('has-mom'); b.setAttribute('aria-haspopup', 'dialog');
     if (n) {
       if (!b.classList.contains('mm-new')) { let drawn = false; try { drawn = sessionStorage.getItem('jnd-mom-drawn') === '1'; sessionStorage.setItem('jnd-mom-drawn', '1'); } catch (e) { } b.classList.toggle('draw', !drawn); }
-      b.classList.add('mm-new'); b.classList.remove('mm-all'); c.style.strokeDasharray = '80.56 19.44'; c.style.strokeDashoffset = '-59.72';
+      b.classList.add('mm-new'); b.classList.remove('mm-all'); 
       if (!$('.br-new', b)) b.insertAdjacentHTML('beforeend', '<span class="br-new" aria-hidden="true">جديد</span>');
       b.setAttribute('aria-label', 'لحظات الأسرة، فيه جديد');
     } else {
       b.classList.remove('mm-new', 'draw'); b.classList.add('mm-all'); $$('.br-new', b).forEach(e => e.remove());
-      // v60: قوس مفتوح من الأسفل (70°) مقسوم بعدد اللحظات بفواصل 8°
-      const open = 19.44, g = 2.22, k = Math.min(N, 12), seg = (100 - open - (k - 1) * g) / k, D = [];
-      for (let i = 0; i < k; i++) D.push(seg.toFixed(2), (i < k - 1 ? g : open).toFixed(2));
-      c.style.strokeDasharray = D.join(' '); c.style.strokeDashoffset = '-59.72';
       b.setAttribute('aria-label', `لحظات الأسرة، ${nCount(N, ['لحظة واحدة', 'لحظتان', 'لحظات', 'لحظة'])}، تمت مشاهدتها كلها`);
     }
     // v60: قوس مقسوم بعدد اللحظات، كل جزء بلونه: أخضر للجديدة وذهبي للي شافها (مثل الحالات)
-    { const Sn = momSeen(), k = Math.min(N, 12), open = 19.44, g = k > 1 ? 2.22 : 0, seg = (100 - open - (k - 1) * g) / k;
-      $('.br-ring', b).innerHTML = MOM.L.slice(0, k).map((m, i) => `<circle cx="27" cy="27" r="25.5" pathLength="100" class="${Sn.includes(m.id) ? 'sg' : 'nw'}" style="stroke-dasharray:${seg.toFixed(2)} ${(100 - seg).toFixed(2)};stroke-dashoffset:${(-(59.72 + i * (seg + g))).toFixed(2)}"/>`).join(''); }
+    // v62: دائرة كاملة مقسومة بالتساوي (مثل حالة الواتس): لحظة واحدة = حلقة متصلة، وأكثر = أجزاء متساوية بفواصل متساوية، أول فاصل أعلى الشعار
+    { const Sn = momSeen(), k = Math.min(N, 12), g = k > 1 ? 3 : 0, seg = (100 - k * g) / k;
+      $('.br-ring', b).innerHTML = MOM.L.slice(0, k).map((m, i) => `<circle cx="27" cy="27" r="25.5" pathLength="100" class="${Sn.includes(m.id) ? 'sg' : 'nw'}" style="stroke-dasharray:${k > 1 ? seg.toFixed(2) + ' ' + (100 - seg).toFixed(2) : '100 0'};stroke-dashoffset:${k > 1 ? (-(g / 2 + i * (seg + g))).toFixed(2) : '0'}"/>`).join(''); }
   }
   // التلميح أول مرة (مرة وحدة طول العمر): بعد البوابة والدليل وفقاعة الجرس
   function momTipLater(k = 0) {
@@ -5054,7 +5058,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     else if (m.k === 'e') { const e = m.e; ic = 'cal'; k = 'مناسبة اليوم'; t = `اليوم ${evTitle(e)}، ${f ? 'لا يفوتكِ' : 'لا يفوتك'}`;
       p = [e.time ? sd(() => t12(e.time)) : '', e.venue || ''].filter(Boolean).join(' · '); cta = 'تفاصيل المناسبة'; }
     else { const n = m.n; ic = 'news'; k = 'خبر جديد'; t = n.title || ''; const l1 = String(n.body || '').split('\n').map(s => s.trim()).find(Boolean) || '';
-      p = l1.length > 90 ? l1.slice(0, 88) + '…' : l1; cta = 'اقرأ الخبر'; }
+      p = l1.length > 90 ? l1.slice(0, 88) + '…' : l1; cta = gw('اقرأ الخبر', 'اقرئي الخبر'); }
     return `<article class="mv-auto"><span class="mv-ai">${sv(ic)}</span><span class="mv-ak">${k}</span><h3>${esc(t)}</h3>${p ? `<p>${esc(p)}</p>` : ''}<button type="button" class="mv-cta">${esc(cta)}${ARW}</button></article>`;
   }
   function momOpen(at) {
@@ -5357,7 +5361,7 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
       ui();
     });
   }
-  function mark(k) { if (KEYS.indexOf(k) < 0) return; addDirty(k); q[k] = 1; clearTimeout(tm); tm = setTimeout(push, 700); }
+  function mark(k) { if (KEYS.indexOf(k) < 0) return; addDirty(k); q[k] = 1; clearTimeout(tm); tm = setTimeout(push, 700); try { window.dispatchEvent(new CustomEvent('jnd:data', { detail: { k: k } })); } catch (e) { } }   // v62: لوحة المشرف تعيد حساب أرقامها فور الحفظ
   function syncNow() {
     if (state.busy) return; if (!tok()) { var m = document.getElementById('loginm'); if (m) m.classList.add('open'); return; }
     var ks = dirty().filter(function (k) { return !isPub(k); }); if (!ks.length) ks = KEYS.filter(function (k) { return !isPub(k) && get0(k) != null; });
@@ -5408,9 +5412,9 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
         return docs;
       }).catch(function (e) { if (noFall || !tok()) throw e; return listAll().then(function (d) { return { _full: 1, d: d }; }); }).then(function (x) { return x && x._full ? x.d : x; });
   }
-  function poll() {
+  function poll(force) {   // v62: force = فحص لوحة المشرف المفتوحة (كل ٣٠ ثانية، وفوراً عند التنبيه) حتى لو المشرف ساكت
     if (polling || document.hidden || !navigator.onLine) return;
-    if (Date.now() - lastAct > IDLE) { asleep = true; return; }
+    if (force !== true && Date.now() - lastAct > IDLE) { asleep = true; return; }
     polling = true; var adm = !!tok(), keys = adm ? KEYS : PKEYS.concat((window.JunaidliApp && window.JunaidliApp.wantKeys && window.JunaidliApp.wantKeys()) || []).filter(function (k) { return !isLocked(k); });
     (adm ? listAll() : listPublic(keys)).then(function (docs) {
       if (docs && docs._asked) { var ak = docs._asked; delete docs._asked; keys = keys.filter(function (k) { return ak.indexOf(k) >= 0; }); }
@@ -5597,8 +5601,25 @@ if (!window.JNDCloud) window.JNDCloud = { start: function (c) { window.JunaidliA
   function notify(o) {
     try { return adminTok().then(function (t) { if (!t) return null; return post('/notify', o, t); }).catch(function (e) { log(e && e.message); return null; }); } catch (e) { log(e && e.message); return Promise.resolve(null); }
   }
-  function visitor(kind) { try { return post('/visitor-event', { kind: kind === 'sug' ? 'sug' : 'req' }).catch(function (e) { log(e && e.message); }); } catch (e) { return Promise.resolve(); } }
-  window.JNDPush = { status: status, enable: enable, disable: disable, refresh: refresh, notify: notify, visitor: visitor, ios: ios, standalone: standalone, API: API };
+  function visitor(kind, t) { try { return post('/visitor-event', /^(birth|event|card|photo|add)$/.test(t || '') ? { kind: 'req', t: t } : { kind: kind === 'sug' ? 'sug' : 'req' }).catch(function (e) { log(e && e.message); }); } catch (e) { return Promise.resolve(); } }
+  // v62: نبضة يومية صامتة لكل جهاز (للمشرف: الانتشار والتثبيت والتنبيهات). مرة في اليوم، أو إذا تغيّر الفرد. ما ترمي خطأ أبداً
+  // الحقول: {pid, dev, sa, push}، والجسم نص JSON (text/plain) عشان ما يحتاج preflight
+  function hello(pid) {
+    try {
+      var d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), id = pid != null ? String(pid) : '', key = day + '|' + id, dev = '';
+      try { if (localStorage.getItem('jnd-hello') === key) return Promise.resolve(false); dev = localStorage.getItem('jnd-dev') || ''; } catch (e) { return Promise.resolve(false); }
+      var st0 = 'no';
+      return status().catch(function () { return 'no'; }).then(function (st) { st0 = st; return st === 'on' ? cur().catch(function () { return null; }) : null; }).then(function (sb) {
+        var o = { pid: id || null, dev: dev || null, sa: !!standalone, push: st0 }; if (sb && sb.endpoint) o.ep = sb.endpoint;   // ep اختياري: يربط الجهاز باشتراكه (لشطب الاشتراكات الميتة)
+        var body = JSON.stringify(o), ok = false;
+        try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(API + '/hello', body)); } catch (e) { ok = false; }
+        if (!ok) try { fetch(API + '/hello', { method: 'POST', body: body, mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(function () { }); } catch (e) { }
+        try { localStorage.setItem('jnd-hello', key); } catch (e) { }
+        return true;
+      }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+  window.JNDPush = { status: status, enable: enable, disable: disable, refresh: refresh, notify: notify, visitor: visitor, ios: ios, standalone: standalone, API: API, hello: hello };
 })();
 </script>
 <script>
@@ -5672,11 +5693,13 @@ JNDCloud.start({
   /* المكتبة */
   var q='';
   var nrm=function(t){return String(t).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()};
-  var sec=function(k){return typeof k==='string'?EX[k]:SL[k]};
+  var FM={"دخلت باسمك الرباعي، فالمنصة صارت لك. شجرة الأسرة ومناسباتها وأخبارها في مكان واحد، وهذي جولة سريعة تعرّفك على كل شي، وترجع لها متى ما بغيت من «المزيد».": "دخلتِ باسمكِ الرباعي، فالمنصة صارت لكِ. شجرة الأسرة ومناسباتها وأخبارها في مكان واحد، وهذي جولة سريعة تعرّفكِ على كل شي، وترجعين لها متى ما بغيتِ من «المزيد».", "حيّاك الله في منصة أسرة الجنيدلي": "حيّاكِ الله في منصة أسرة الجنيدلي", "تنقّل فيها بإصبعك، وكبّر وصغّر بالأزرار. اضغط أي اسم وتطلع لك بطاقته: نسبه كامل، وأبوه وإخوانه وأبناؤه. وزر «اسمي» يوديك لمكانك مباشرة.": "تنقّلي فيها بإصبعكِ، وكبّري وصغّري بالأزرار. اضغطي أي اسم وتطلع لكِ بطاقته: نسبه كامل، وأبوه وإخوانه وأبناؤه. وزر «اسمي» يوديكِ لمكانكِ مباشرة.", "اسحب للتنقل": "اسحبي للتنقل", "اكتب الاسم ثم اسم الأب ثم الجد، مثل «فهد عثمان»، وتطلع النتائج بالنسب كامل. اضغط النتيجة وتروح لها في الشجرة.": "اكتبي الاسم ثم اسم الأب ثم الجد، مثل «فهد عثمان»، وتطلع النتائج بالنسب كامل. اضغطي النتيجة وتروحين لها في الشجرة.", "يبحث وأنت تكتب": "يبحث وأنتِ تكتبين", "صفحة «ملفي» هي بطاقتك في الأسرة: نسبك كامل وعدد أقاربك ومناسباتهم. وزر «شارك ملفي» يطلّع لك بطاقة «هوية الأسرة» الفاخرة، عمودية للستوري أو أفقية للمنشورات، تحفظها أو ترسلها. وللبنات تطلع بالوردي.": "صفحة «ملفي» هي بطاقتكِ في الأسرة: نسبكِ كامل وعدد أقاربكِ ومناسباتهم. وزر «شاركي ملفي» يطلّع لكِ بطاقة «هوية الأسرة» الفاخرة، عمودية للستوري أو أفقية للمنشورات، تحفظينها أو ترسلينها. وللبنات تطلع بالوردي.", "من «ملفي» اضغط «بطاقات الأسرة» واختر المناسبة: مولود، تخرج، ختم القرآن، حج، سلامات، زواج، أو تهنئة المواسم. والبطاقة تنكتب بلسانك أنت، أو موجّهة لقريبك: تحسب لك المنصة صلتك به (ابن عمي، أخي، عمي…) وتصيغها «أبارك لك يا ابن عمي». وإذا قريبك مو في الشجرة اختر «قريب خارج الشجرة» واكتب اسمه. ولونها يتبع الجنس: وردي للبنت وأخضر للولد. وفي «تهنئة المواسم» اختر «باسمي» وتطلع لك تهنئة رمضان أو العيد باسمك للجميع. احفظها صورة أو شاركها، وتنزل بدون أي رابط، أو اطلب نشرها في أخبار الأسرة.": "من «ملفي» اضغطي «بطاقات الأسرة» واختاري المناسبة: مولود، تخرج، ختم القرآن، حج، سلامات، زواج، أو تهنئة المواسم. والبطاقة تنكتب بلسانكِ أنتِ، أو موجّهة لقريبكِ: تحسب لكِ المنصة صلتكِ به (ابن عمي، أخي، عمي…) وتصيغها «أبارك لك يا ابن عمي». وإذا قريبكِ مو في الشجرة اختاري «قريب خارج الشجرة» واكتبي اسمه. ولونها يتبع الجنس: وردي للبنت وأخضر للولد. وفي «تهنئة المواسم» اختاري «باسمي» وتطلع لكِ تهنئة رمضان أو العيد باسمكِ للجميع. احفظيها صورة أو شاركيها، وتنزل بدون أي رابط، أو اطلبي نشرها في أخبار الأسرة.", "بلسانك أو لقريبك": "بلسانكِ أو لقريبكِ", "أختك وأمك وزوجتك": "أختكِ وأمكِ وزوجكِ", "اطلب نشرها": "اطلبي نشرها", "الأفراح والاجتماعات القادمة مع عدّاد الأيام، والتاريخ الهجري، والدعوات والمواقع. شارك المناسبة في واتساب، أو أضفها لتقويمك، وتقدر تطلب إضافة مناسبتك وتعتمدها الإدارة.": "الأفراح والاجتماعات القادمة مع عدّاد الأيام، والتاريخ الهجري، والدعوات والمواقع. شاركي المناسبة في واتساب، أو أضيفيها لتقويمكِ، وتقدرين تطلبين إضافة مناسبتكِ وتعتمدها الإدارة.", "شارك واتساب": "شاركي واتساب", "أضف للتقويم": "أضيفي للتقويم", "اطلب مناسبة": "اطلبي مناسبة", "تهاني ومواليد وإعلانات الأسرة بالصور، والجرس فوق ينبهك بكل خبر ومناسبة قريبة. وفي رمضان والأعياد تطلع لك على الرئيسية بطاقة تهنئة باسمك من الأسرة، تحفظها أو تشاركها.": "تهاني ومواليد وإعلانات الأسرة بالصور، والجرس فوق ينبهكِ بكل خبر ومناسبة قريبة. وفي رمضان والأعياد تطلع لكِ على الرئيسية بطاقة تهنئة باسمكِ من الأسرة، تحفظينها أو تشاركينها.", "تهنئة باسمك": "تهنئة باسمكِ", "كل طلب أو اقتراح ترسله تتابع حالته: أول ما ترد الإدارة تطلع لك فقاعة صغيرة من الجرس فيها الرد مرة وحدة، ويبقى في الجرس بنقطة ذهبية لين تفتحه: قيد المراجعة، أو تمت الموافقة، أو لم تتم الموافقة مع السبب، وتلقاها كلها في «طلباتي واقتراحاتي». وإذا بغيت يبلّغك المشرف على الواتس، اترك رقمك وقت الإرسال، ويوصل للمشرف مشفّر وما يشوفه غيره.": "كل طلب أو اقتراح ترسلينه تتابعين حالته: أول ما ترد الإدارة تطلع لكِ فقاعة صغيرة من الجرس فيها الرد مرة وحدة، ويبقى في الجرس بنقطة ذهبية لين تفتحينه: قيد المراجعة، أو تمت الموافقة، أو لم تتم الموافقة مع السبب، وتلقينها كلها في «طلباتي واقتراحاتي». وإذا بغيتِ يبلّغكِ المشرف على الواتس، اتركي رقمكِ وقت الإرسال، ويوصل للمشرف مشفّر وما يشوفه غيره.", "لاحظت اسماً ناقصاً أو مولوداً جديداً؟ أرسل اقتراحك من «المزيد»، وتراجعه الإدارة وتضيفه. واسمك ما ظهر عند الدخول؟ اضغط «اقترح إضافة اسمي» وبنضيفك.": "لاحظتِ اسماً ناقصاً أو مولوداً جديداً؟ أرسلي اقتراحكِ من «المزيد»، وتراجعه الإدارة وتضيفه. واسمكِ ما ظهر عند الدخول؟ اضغطي «اقترح إضافة اسمي» وبنضيفكِ.", "كبّر الخط من «المزيد ← حجم الخط». وأضف المنصة لشاشة جوالك الرئيسية من قائمة المتصفح «إضافة إلى الشاشة الرئيسية» وتصير مثل التطبيق. وإذا بغيت تدخل باسم ثاني اضغط «تغيير» في ملفي.": "كبّري الخط من «المزيد ← حجم الخط». وأضيفي المنصة لشاشة جوالكِ الرئيسية من قائمة المتصفح «إضافة إلى الشاشة الرئيسية» وتصير مثل التطبيق. وإذا بغيتِ تدخلين باسم ثاني اضغطي «تغيير» في ملفي.", "شارك الرابط": "شاركي الرابط", "صور وأخبار قصيرة من أيام الأسرة، تطلع لك على شعار المنصة فوق. الحلقة الخضراء حول الشعار تعني فيه لحظة جديدة ما شفتها، والذهبية تعني شفتها كلها. اضغط الشعار وتنفتح لك وحدة ورا الثانية، وتلقاها بعد في «المزيد» ما دامها موجودة.": "صور وأخبار قصيرة من أيام الأسرة، تطلع لكِ على شعار المنصة فوق. الحلقة الخضراء حول الشعار تعني فيه لحظة جديدة ما شفتيها، والذهبية تعني شفتيها كلها. اضغطي الشعار وتنفتح لكِ وحدة ورا الثانية، وتلقينها بعد في «المزيد» ما دامها موجودة.", "اضغط الشعار": "اضغطي الشعار", "فعّلها من «المزيد ← التنبيهات على الجوال»، وتوصلك الأخبار والمناسبات وردّ الإدارة على طلبك أول بأول حتى والمنصة مسكّرة. في الآيفون ثبّت المنصة على الشاشة الرئيسية أول، وبعدها فعّلها. وتقدر توقفها متى ما بغيت من نفس المكان.": "فعّليها من «المزيد ← التنبيهات على الجوال»، وتوصلكِ الأخبار والمناسبات وردّ الإدارة على طلبكِ أول بأول حتى والمنصة مسكّرة. في الآيفون ثبّتي المنصة على الشاشة الرئيسية أول، وبعدها فعّليها. وتقدرين توقفينها متى ما بغيتِ من نفس المكان.", "الآيفون: ثبّت أول": "الآيفون: ثبّتي أول", "توقفها متى ما بغيت": "توقفينها متى ما بغيتِ"};
+  /* v62: المكتبة بصيغة المؤنث للبنت (FM: المذكر ← المؤنث) */
+  var sec=function(k){var x=typeof k==='string'?EX[k]:SL[k];if(!gf())return x;var m=function(v){return typeof v==='string'&&FM[v]||v};return x.map(function(v){return Array.isArray(v)?v.map(m):m(v)})};
   var hay=TOP.map(function(t){return nrm(t[0]+' '+t[1]+' '+t[2].map(function(k){var x=sec(k);return x[1]+' '+x[2]+' '+x[3].join(' ')}).join(' '))});
   function grid(){var w=nrm(q.trim()).split(/\s+/).filter(Boolean),out='';
     TOP.forEach(function(t,k){if(w.length&&!w.every(function(x){return hay[k].indexOf(x)>=0}))return;
-      out+='<button type="button" class="gdl-t" data-t="'+k+'"><span class="gdl-ic">'+svg(sec(t[2][0])[0])+'</span><b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small></button>'});
+      out+='<button type="button" class="gdl-t" data-t="'+k+'"><span class="gdl-ic">'+svg(sec(t[2][0])[0])+'</span><b>'+esc(t[0])+'</b><small>'+esc(gf()&&t[1]==='نسبك وهوية الأسرة'?'نسبكِ وهوية الأسرة':t[1])+'</small></button>'});
     var g=D.getElementById('gdl-g');g.innerHTML=out||'<p class="gdl-no">'+(f?'ما لقينا موضوع بهالكلمة، جرّبي كلمة ثانية':'ما لقينا موضوع بهالكلمة، جرّب كلمة ثانية')+'</p>';
     [].forEach.call(g.querySelectorAll('[data-t]'),function(b){b.onclick=function(){topic(+b.dataset.t)}})}
   function home(){f=gf();D.getElementById('gdl-sub').textContent=f?'اختاري اللي تبين تعرفينه':'اختر اللي تبي تعرفه';
@@ -5716,7 +5739,8 @@ JNDCloud.start({
   var tm;function hide(){el.classList.remove('on');clearTimeout(tm)}
   el.querySelector('.ins-x').onclick=function(){hide();mark()};
   el.querySelector('.ins-go').onclick=function(){hide();mark();if(dp){dp.prompt();dp=null}else how.classList.add('on')};
-  window.showInstallHow=function(){how.classList.add('on')};window.showInstall=function(){el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){hide();mark()},14000)};
+  var gx=function(e){try{if(!(window.JNDgf&&window.JNDgf())||e.dataset.gx)return;e.dataset.gx='1';var P=[['اضغط ','اضغطي '],['اختر ','اختاري '],['ثبّت المنصة','ثبّتي المنصة'],['جوالك','جوالكِ'],['تطبيقاتك','تطبيقاتكِ'],['وتفتحها','وتفتحينها'],['أضفها لشاشتك','أضيفيها لشاشتكِ'],['وافتحها','وافتحيها']];var w=document.createTreeWalker(e,4),n;while((n=w.nextNode()))P.forEach(function(q){n.nodeValue=n.nodeValue.split(q[0]).join(q[1])})}catch(x){}};
+  window.showInstallHow=function(){gx(how);how.classList.add('on')};window.showInstall=function(){gx(el);el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){hide();mark()},14000)};
   if(mob&&!standalone&&!seen()){setTimeout(function wait(){var g=document.getElementById('guidem');if(document.body.classList.contains('gated')||window.__afterGate||(g&&g.classList.contains('open'))){setTimeout(wait,1000);return}setTimeout(function(){var g2=document.getElementById('guidem');if(document.body.classList.contains('gated')||window.__afterGate||(g2&&g2.classList.contains('open')))wait();else window.showInstall()},2500)},6000)}
 })();
 </script>
@@ -7193,6 +7217,35 @@ body[data-view="admin"] .jnd-msg{top:auto;bottom:calc(var(--bnav,68px) + 112px +
 .br-logo .br-ring circle.nw{stroke:#5FCB8F;stroke-opacity:1;stroke-width:2.2;stroke-linecap:round}
 .br-logo .br-ring circle.sg{stroke:#B8C4C2;stroke-opacity:.55;stroke-width:1.6;stroke-linecap:round}
 .br-logo.has-mom .br-ring{inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px)}
+/* v62 · الحلقة دائرة كاملة: شارة «جديد» على الحافة السفلية فوق الحلقة */
+.br-logo.has-mom .br-new{bottom:-12px}
+
+/* v62 · أشرطة الاختيار: بلاطات مدمجة منتظمة (المعتمد: .claude/plans/v62-chips-approved.css)، والمختار كما كان */
+/* المقترح الثاني، نسخة مدمجة */
+#ccm .cc2-seg{gap:7px;padding-top:6px}
+#ccm .cc2-seg button{position:relative;min-height:44px;padding:7px 8px;border-radius:12px;background:#FBF8F1;border:1px solid #EADFC4;gap:1px}
+#ccm .cc2-seg button b{font-size:13px;color:#2D6369}
+#ccm .cc2-seg button small{font-size:11px}
+/* صلة القرابة: بلاطات صغيرة منتظمة */
+#ccm .cc2-rels{gap:4px}
+#ccm .cc2-rg small{font-size:11px;margin:8px 2px 5px;color:#8E7038;font-weight:600}
+#ccm .cc2-rels .cc2-rg{display:block}#ccm .cc2-rels .cc2-rg > div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#ccm .cc2-rels button{position:relative;padding:0 4px;height:36px;border-radius:10px;border:1px solid #EADFC4;background:#FBF8F1;font-size:12.5px;font-weight:600;color:#2D6369;white-space:nowrap}
+
+/* الاختيار كما هو في السابق: تعبئة مصمتة */
+#ccm .cc2-rels button.on{background:#C9A866;border-color:#C9A866;color:#fff}
+#ccm .cc2-seg button.on{background:#1C4448;border-color:#1C4448}#ccm .cc2-seg button.on b{color:#fff}#ccm .cc2-seg button.on small{color:#EBD39A}
+#ccm.girl .cc2-seg button.on{background:#84304F;border-color:#84304F}
+/* بقية أشرطة العضو بنفس الروح: الأخبار، المناسبات، الإحصائيات، البطاقة، حجم الخط. المختار لم يتغير */
+.n-chips{gap:6px}
+.n-chips button{min-height:36px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.n-chips button:not(.on){background:#FBF8F1;border-color:#EADFC4;color:#2D6369}
+.n-chips button b{font-size:11px}
+.gseg,.seg{background:#FBF8F1;box-shadow:inset 0 0 0 1px #EADFC4;border-radius:12px}
+.gseg button,.seg button{border-radius:10px}
+.gseg button:not(.on),.seg button:not(.on){color:#2D6369}
+.w-tabs button{border-radius:10px}
+.w-tabs button:not(.on){color:#2D6369}
 </style>
 <script>
 (function(){var nav=document.querySelector('.bnav');if(!nav)return;

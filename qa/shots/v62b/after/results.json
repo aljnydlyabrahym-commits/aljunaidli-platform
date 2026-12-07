@@ -1,0 +1,316 @@
+{
+ "ring1-360": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring2-360": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring3-360": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring4-360": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring6-360": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "boy-360": {
+  "boy-360 cc styles": {
+   "on": {
+    "bg": "rgb(201, 168, 102)",
+    "bc": "rgb(201, 168, 102)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(255, 255, 255)"
+   },
+   "off": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(45, 99, 105)"
+   },
+   "seg": {
+    "bg": "rgb(28, 68, 72)",
+    "bc": "rgb(28, 68, 72)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "segOff": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "gh": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "bc": "rgb(142, 112, 56)",
+    "h": 17,
+    "r": "0px",
+    "fs": "11px",
+    "col": "rgb(142, 112, 56)"
+   },
+   "cols": 4,
+   "clip": []
+  },
+  "boy-360 rels selected gold solid": "ok",
+  "boy-360 rels tile 36px, 4 cols": "ok",
+  "boy-360 group title gold 11px": "ok",
+  "boy-360 seg selected solid": "ok",
+  "boy-360 no clipped chip text": "ok",
+  ".n-chips": true,
+  ".w-tabs": true,
+  ".gseg": true,
+  "no raw gw( or ${ in DOM": "ok",
+  "texts": {
+   "q": "ابحث عن أي اسم، أو عن اسمك",
+   "th": "مرّر للتنقل · Ctrl + عجلة للتكبير · اضغط أي اسم يطلع نسبه",
+   "sg": "اكتب اقتراحك"
+  },
+  "static texts follow gender": "ok",
+  "lib2": "\n  ×\n  \n  \n  \n  \n",
+  "/hello once with {pid,dev,sa,push}": "ok",
+  "/hello not repeated same day": "ok",
+  "errors": "ok",
+  "h-overflow": "ok"
+ },
+ "girl-360": {
+  "girl-360 cc styles": {
+   "on": {
+    "bg": "rgb(201, 168, 102)",
+    "bc": "rgb(201, 168, 102)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(255, 255, 255)"
+   },
+   "off": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(45, 99, 105)"
+   },
+   "seg": {
+    "bg": "rgb(28, 68, 72)",
+    "bc": "rgb(28, 68, 72)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "segOff": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "gh": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "bc": "rgb(142, 112, 56)",
+    "h": 17,
+    "r": "0px",
+    "fs": "11px",
+    "col": "rgb(142, 112, 56)"
+   },
+   "cols": 4,
+   "clip": []
+  },
+  "girl-360 rels selected gold solid": "ok",
+  "girl-360 rels tile 36px, 4 cols": "ok",
+  "girl-360 group title gold 11px": "ok",
+  "girl-360 seg selected solid": "ok",
+  "girl-360 no clipped chip text": "ok",
+  ".n-chips": true,
+  ".w-tabs": true,
+  ".gseg": true,
+  "no raw gw( or ${ in DOM": "ok",
+  "texts": {
+   "q": "ابحثي عن أي اسم، أو عن اسمكِ",
+   "th": "مرّري للتنقل · Ctrl + عجلة للتكبير · اضغطي أي اسم يطلع نسبه",
+   "sg": "اكتبي اقتراحكِ"
+  },
+  "static texts follow gender": "ok",
+  "lib2": "\n  ×\n  \n  \n  \n  \n",
+  "/hello once with {pid,dev,sa,push}": "ok",
+  "/hello not repeated same day": "ok",
+  "errors": "ok",
+  "h-overflow": "ok"
+ },
+ "ring1-390": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring2-390": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring3-390": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring4-390": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "ring6-390": {
+  "equal full-circle arcs": "ok",
+  "new badge on bottom edge": "ok",
+  "errors": "ok"
+ },
+ "boy-390": {
+  "boy-390 cc styles": {
+   "on": {
+    "bg": "rgb(201, 168, 102)",
+    "bc": "rgb(201, 168, 102)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(255, 255, 255)"
+   },
+   "off": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(45, 99, 105)"
+   },
+   "seg": {
+    "bg": "rgb(28, 68, 72)",
+    "bc": "rgb(28, 68, 72)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "segOff": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "gh": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "bc": "rgb(142, 112, 56)",
+    "h": 17,
+    "r": "0px",
+    "fs": "11px",
+    "col": "rgb(142, 112, 56)"
+   },
+   "cols": 4,
+   "clip": []
+  },
+  "boy-390 rels selected gold solid": "ok",
+  "boy-390 rels tile 36px, 4 cols": "ok",
+  "boy-390 group title gold 11px": "ok",
+  "boy-390 seg selected solid": "ok",
+  "boy-390 no clipped chip text": "ok",
+  ".n-chips": true,
+  ".w-tabs": true,
+  ".gseg": true,
+  "no raw gw( or ${ in DOM": "ok",
+  "texts": {
+   "q": "ابحث عن أي اسم، أو عن اسمك",
+   "th": "مرّر للتنقل · Ctrl + عجلة للتكبير · اضغط أي اسم يطلع نسبه",
+   "sg": "اكتب اقتراحك"
+  },
+  "static texts follow gender": "ok",
+  "lib2": "\n  ×\n  \n  \n  \n  \n",
+  "/hello once with {pid,dev,sa,push}": "ok",
+  "/hello not repeated same day": "ok",
+  "errors": "ok",
+  "h-overflow": "ok"
+ },
+ "girl-390": {
+  "girl-390 cc styles": {
+   "on": {
+    "bg": "rgb(201, 168, 102)",
+    "bc": "rgb(201, 168, 102)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(255, 255, 255)"
+   },
+   "off": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 36,
+    "r": "10px",
+    "fs": "12.5px",
+    "col": "rgb(45, 99, 105)"
+   },
+   "seg": {
+    "bg": "rgb(28, 68, 72)",
+    "bc": "rgb(28, 68, 72)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "segOff": {
+    "bg": "rgb(251, 248, 241)",
+    "bc": "rgb(234, 223, 196)",
+    "h": 83.59375,
+    "r": "12px",
+    "fs": "16px",
+    "col": "rgb(29, 42, 41)"
+   },
+   "gh": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "bc": "rgb(142, 112, 56)",
+    "h": 17,
+    "r": "0px",
+    "fs": "11px",
+    "col": "rgb(142, 112, 56)"
+   },
+   "cols": 4,
+   "clip": []
+  },
+  "girl-390 rels selected gold solid": "ok",
+  "girl-390 rels tile 36px, 4 cols": "ok",
+  "girl-390 group title gold 11px": "ok",
+  "girl-390 seg selected solid": "ok",
+  "girl-390 no clipped chip text": "ok",
+  ".n-chips": true,
+  ".w-tabs": true,
+  ".gseg": true,
+  "no raw gw( or ${ in DOM": "ok",
+  "texts": {
+   "q": "ابحثي عن أي اسم، أو عن اسمكِ",
+   "th": "مرّري للتنقل · Ctrl + عجلة للتكبير · اضغطي أي اسم يطلع نسبه",
+   "sg": "اكتبي اقتراحكِ"
+  },
+  "static texts follow gender": "ok",
+  "lib2": "\n  ×\n  \n  \n  \n  \n",
+  "/hello once with {pid,dev,sa,push}": "ok",
+  "/hello not repeated same day": "ok",
+  "errors": "ok",
+  "h-overflow": "ok"
+ }
+}

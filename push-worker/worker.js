@@ -133,12 +133,14 @@ async function errPost(req, env, b, ip) {
   const fam = /^[A-Za-z]{2,10}·[A-Za-z]{2,12}$/.test(b.fam || '') ? b.fam : 'Other·Other';
   // بصمة الجهاز لليوم: هاش (ملح سري + اليوم + IP + المتصفح)، ما ينحفظ منه إلا 8 حروف وما يرجع للـ IP
   const dv = b64u(await crypto.subtle.digest('SHA-256', enc.encode((env.FANOUT_KEY || 'salt') + '|' + day + '|' + ip + '|' + (req.headers.get('User-Agent') || '')))).slice(0, 8);
-  let w = 0;
+  let w = 0, fresh = false;
   for (const it of items) {
     if (!it || !/^[a-z0-9]{6,16}$/.test(it.fp || '')) continue;
     if (used + w >= ERR_DAY_MAX) break;
     const k = 'e:' + it.fp, now = Date.now(), n = Math.max(1, Math.min(50, it.n | 0));
-    const o = (await env.SUBS.get(k, 'json')) || { fp: it.fp, t: '', msg: '', where: '', first: now, last: now, n: 0, vers: {}, fam: {}, days: {} };
+    // «جديد» = بصمة ما شفناها أبداً خلال سنة (fs:<fp> يبقى 365 يوماً)، فالخلل القديم اللي رجع بعد ما انتهى سجله ما يرسل تنبيه
+    const o0 = await env.SUBS.get(k, 'json'); if (!o0 && !(await env.SUBS.get('fs:' + it.fp))) { fresh = true; await env.SUBS.put('fs:' + it.fp, '1', { expirationTtl: 365 * 86400 }); }
+    const o = o0 || { fp: it.fp, t: '', msg: '', where: '', first: now, last: now, n: 0, vers: {}, fam: {}, days: {} };
     o.t = /^[a-z]{2,10}$/.test(it.t || '') ? it.t : 'js'; o.msg = scrub(it.msg, 160); o.where = scrub(it.where, 80);
     if (/^[a-z]{1,12}$/.test(it.pg || '')) o.pg = it.pg;
     o.last = now; o.n += n;
@@ -151,7 +153,7 @@ async function errPost(req, env, b, ip) {
     await env.SUBS.put(k, JSON.stringify(o), { expirationTtl: ERR_TTL, metadata: { last: now } }); w++;
   }
   if (w) await env.SUBS.put(ck, String(used + w), { expirationTtl: 2 * 86400 });
-  return { ok: true, n: w };
+  return { ok: true, n: w, fresh };
 }
 async function errList(env) {
   const keys = []; let cursor;
@@ -165,11 +167,12 @@ async function errList(env) {
 /* ---------- v61: إعدادات الإشعارات وسجلها (من تبويب «الإشعارات» في لوحة المشرف) ----------
    cfg:push = {on:{news,moment,event,decision,inbox}, hour, when}. الافتراضي: الكل شغّال، 05:00 UTC، قبلها بيوم ويومها.
    lg:<ترتيب عكسي> = سجل كل إرسال للأسرة في metadata (عشان القائمة تجيبه بدون قراءات إضافية)، ينتهي بعد 30 يوم */
-const PK = ['news', 'moment', 'event', 'decision', 'inbox'], HOURS = [5, 9, 13], WHEN = ['t', 'd', 'b'], LOG_TTL = 30 * 86400;
+// v62: مفاتيح تنبيهات المشرف: req (طلب عام)، birth، evreq (طلب مناسبة)، card، photo، sug، health، digest (الملخص اليومي، مطفأ افتراضياً)
+const PK = ['news', 'moment', 'event', 'decision', 'inbox', 'req', 'birth', 'evreq', 'card', 'photo', 'sug', 'health', 'digest'], PK_OFF = ['digest'], HOURS = [5, 9, 13], WHEN = ['t', 'd', 'b'], LOG_TTL = 30 * 86400;
 async function pcfg(env) {
   let c = null; try { c = await env.SUBS.get('cfg:push', 'json'); } catch (e) { }
   c = c && typeof c === 'object' ? c : {}; const on = {};
-  PK.forEach(k => { on[k] = !(c.on && c.on[k] === false); });
+  PK.forEach(k => { on[k] = c.on && typeof c.on[k] === 'boolean' ? c.on[k] : !PK_OFF.includes(k); });
   return { on, hour: HOURS.includes(c.hour) ? c.hour : 5, when: WHEN.includes(c.when) ? c.when : 'b' };
 }
 async function pcfgSet(env, b) {
@@ -192,7 +195,12 @@ async function pushStats(env) {
   vs.forEach(v => { if (v && v.at > wk) fresh++; });
   const lg = await env.SUBS.list({ prefix: 'lg:', limit: 200 });
   const log = lg.keys.map(k => k.metadata).filter(m => m && m.at > Date.now() - LOG_TTL * 1000);
-  return { ok: true, now: Date.now(), devices: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
+  // v62: الأجهزة «النشطة» = ظهر جهازها خلال 30 يوم (نبضة /hello) أو اشتركت خلال 30 يوم؛ الباقي ما يُحسب
+  const DL = (await devList(env)).filter(m => m.pu === 'g' && Date.now() - m.l < ACT * DAY), am = Date.now() - ACT * DAY;
+  const live = new Set(DL.filter(m => m.s).map(m => 's:' + m.s)), lp = new Set(DL.filter(m => m.p).map(m => m.p)), hello = DL.length > 0;
+  // قبل ما توصل أول نبضة من الأجهزة نعرض العدد الكامل كما كان، عشان الرقم ما ينهار يوم النشر
+  const active = !hello ? keys.length : keys.filter(k => { const mm = k.metadata || {}; return live.has(k.name) || (mm.pid && lp.has(mm.pid)) || mm.admin === true || (typeof mm.at === 'number' && mm.at > am); }).length;
+  return { ok: true, now: Date.now(), devices: active, all: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
 }
 
 /* ---------- v60: تذكير المناسبات (Cron 05/09/13 UTC، ويرسل بس في الساعة اللي اختارها المشرف) ---------- */
@@ -241,6 +249,93 @@ async function remind(env, at) {
   return { ok: true, n: sent };
 }
 
+// v62: أنواع طلبات الزوار (نص ثابت، ما فيه شي من الزائر): [مفتاح الإعداد، العنوان، النص]
+const VT = { req: ['req', 'وصل طلب جديد', 'فيه طلب جديد بانتظار قرارك في لوحة المشرف'], birth: ['birth', 'طلب تاريخ ميلاد', 'فيه تاريخ ميلاد جديد بانتظار اعتمادك'],
+  event: ['evreq', 'طلب مناسبة جديد', 'فيه مناسبة جديدة بانتظار قرارك قبل النشر'], card: ['card', 'طلب نشر بطاقة', 'فيه بطاقة تهنئة بانتظار موافقتك على النشر'],
+  photo: ['photo', 'طلب صورة شخصية', 'فيه صورة شخصية جديدة بانتظار مراجعتك'], add: ['req', 'طلب إضافة اسم', 'فيه طلب إضافة اسم للشجرة بانتظار قرارك'] };
+
+/* ---------- v62: نبضة /hello والإحصائيات (KV بدون عدّادات مشتركة) ----------
+   كل جهاز له مفتاح واحد dv:<dev> قيمته «1» وكل بياناته في metadata: {p: رقم الفرد، f: أول ظهور، l: آخر ظهور، sa: مثبّت، pu: حالة الإذن، s: اشتراكه، h: خريطة أيام}.
+   h = خريطة بت لآخر 400 يوم (البت 0 = يوم آخر ظهور)، فالزيارات اليومية والأسبوعية والشهرية والسنوية تنحسب من القائمة بدون أي عدّاد مشترك،
+   وكل جهاز يكتب مفتاحه هو بس (مرة في اليوم كحد أعلى)، فما فيه سباق كتابة يضيّع رقم. ما فيه أسماء ولا IP.
+   المفتاح ينتهي تلقائياً بعد 60 يوماً من آخر ظهور (حذف)، ومن غاب 30 يوماً ما يُحسب «نشطاً». */
+const HB = 400, HBY = 50, DAY = 864e5, RYD = 3 * 3600e3, DV_TTL = 60 * 86400, ACT = 30, PU = { granted: 'g', on: 'g', denied: 'd', default: 'f', off: 'f', na: 'n', no: 'n', ios: 'n' };   // يقبل قيم Notification.permission وقيم JNDPush.status()
+const dayN = t => Math.floor((t + RYD) / DAY);
+function bmShift(b64, k) {
+  const o = new Uint8Array(HBY); if (!b64 || k >= HB) return o; let a; try { a = ub64(b64); } catch (e) { return o; }
+  for (let i = 0; i + k < HB; i++) if (i >> 3 < a.length && a[i >> 3] >> (i & 7) & 1) { const j = i + k; o[j >> 3] |= 1 << (j & 7); }
+  return o;
+}
+const bmHas = (a, i) => i >= 0 && i < HB && (a[i >> 3] >> (i & 7) & 1) === 1;
+async function hello(env, b) {
+  const dev = typeof b.dev === 'string' && /^[a-z0-9]{6,40}$/i.test(b.dev) ? b.dev : null; if (!dev) return { error: 'dev' };
+  const now = Date.now(), td = dayN(now), k = 'dv:' + dev, pid = pidOk(b.pid), sa = b.sa ? 1 : 0, pu = PU[b.push] || 'n';
+  const s = typeof b.ep === 'string' && b.ep.length < 1024 && /^https:\/\//.test(b.ep) ? (await idOf(b.ep)).slice(2) : '';
+  const cur = await env.SUBS.getWithMetadata(k), m = cur && cur.metadata || null;
+  const ld = m && typeof m.l === 'number' ? dayN(m.l) : null;
+  if (m && ld === td && m.p === pid && m.sa === sa && m.pu === pu && (m.s || '') === s) return { ok: true, same: true };
+  const h = bmShift(m && m.h, ld == null ? HB : Math.max(0, td - ld)); h[0] |= 1;
+  const md = { p: pid, f: m && typeof m.f === 'number' ? m.f : now, l: now, sa, pu, s, h: b64u(h) };
+  await env.SUBS.put(k, '1', { expirationTtl: DV_TTL, metadata: md });
+  if (!await env.SUBS.get('cfg:hello0')) await env.SUBS.put('cfg:hello0', String(now));
+  return { ok: true };
+}
+async function devList(env) {
+  const out = []; let cursor, n = 0;
+  do { const l = await env.SUBS.list({ prefix: 'dv:', cursor }); for (const x of l.keys) if (x.metadata && typeof x.metadata.l === 'number') out.push(x.metadata); cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
+  return out;
+}
+// للمشرف: الأشخاص (بالرقم فقط) والزيارات بالأيام والفترات والأجهزة. الأسماء تنربط في جهاز المشرف
+let ST = null;
+async function stats(env) {
+  if (ST && Date.now() - ST.at < 20e3) return ST.v;
+  const now = Date.now(), td = dayN(now), D = await devList(env), daily = new Array(HB).fill(0), P = {}, seenS = new Set(), seenP = new Set();
+  const win = [[0, 1], [1, 2], [0, 7], [7, 14], [0, 30], [30, 60], [0, 365]], uq = win.map(() => 0);
+  let act = 0, sa = 0, pu = 0, dsub = 0;
+  for (const m of D) {
+    const off = td - dayN(m.l), h = bmShift(m.h, 0), live = off < ACT;
+    for (let i = 0; i < HB - off; i++) if (bmHas(h, i)) daily[i + off]++;
+    win.forEach(([a, z], j) => { for (let d = Math.max(a, off); d < z && d - off < HB; d++) if (bmHas(h, d - off)) { uq[j]++; break; } });
+    if (!live) continue;
+    act++; if (m.sa) sa++; if (m.pu === 'g') { pu++; if (m.s) seenS.add('s:' + m.s); if (m.p) seenP.add(m.p); }
+    if (m.p) { const o = P[m.p] || (P[m.p] = { p: m.p, f: m.f, l: m.l, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.d++;
+      [30, 90, 365].forEach((w, j) => { for (let d = off; d < w && d - off < HB; d++) if (bmHas(h, d - off)) o.v[j]++; }); o.f = Math.min(o.f, m.f); o.l = Math.max(o.l, m.l); if (m.sa) o.sa = 1; if (m.pu === 'g') o.pu = 1; }
+  }
+  // اشتراكات الإشعارات: النشط = جهازه ظهر خلال 30 يوم، أو اشترك خلال 30 يوم
+  let subs = 0, subsLive = 0, cursor, n = 0;
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || (mm.pid && seenP.has(mm.pid)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) subsLive++; } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
+  const v = { ok: true, now, today: td, act, sa, pu, dev: D.length, subs, subsLive, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
+  ST = { at: Date.now(), v }; return v;
+}
+// Cron: حذف اشتراكات الإشعارات الميتة (ما ظهر جهازها 60 يوم). مهلة 60 يوم من تشغيل /hello عشان الاشتراكات القديمة ما تنحذف قبل ما ترسل أجهزتها نبضة
+async function prune(env) {
+  const h0 = +(await env.SUBS.get('cfg:hello0')) || 0, now = Date.now(); if (!h0 || now - h0 < 60 * DAY) return { ok: true, n: 0, why: 'grace' };
+  const DL = await devList(env), live = new Set(DL.filter(m => m.s).map(m => 's:' + m.s)), lp = new Set(DL.filter(m => m.p && m.pu === 'g').map(m => m.p)); let n = 0, cursor, pg = 0;
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor });
+    for (const x of l.keys) { const mm = x.metadata || {}; if (live.has(x.name) || (mm.pid && lp.has(mm.pid)) || (typeof mm.at === 'number' && now - mm.at < 60 * DAY) || mm.admin === true) continue; if (n < 200) { await env.SUBS.delete(x.name); n++; } }
+    cursor = l.list_complete ? null : l.cursor; } while (cursor && ++pg < 20);
+  return { ok: true, n };
+}
+// تنبيه للمشرفين بنص ثابت. once = مفتاح «مرة في اليوم»
+async function toAdmins(env, title, body, tag, once) {
+  if (once) { if (await env.SUBS.get(once)) return { ok: true, dup: true }; await env.SUBS.put(once, '1', { expirationTtl: 2 * 86400 }); }
+  const ids = await listIds(env, m => m.admin === true); return deliver(env, ids, msgOf({ title, body, url: './#admin' }, tag));
+}
+// الملخص اليومي (اختياري، مطفأ افتراضياً): «انضم اليوم N، وفعّل التنبيهات M»
+async function digest(env, at) {
+  const c = await pcfg(env); if (!c.on.digest) return { ok: true, why: 'off' };
+  const t = at || Date.now(), td = dayN(t), D = await devList(env), joined = new Set(), first = {};
+  D.forEach(m => { if (m.p) first[m.p] = Math.min(first[m.p] || Infinity, m.f); });
+  Object.keys(first).forEach(p => { if (dayN(first[p]) === td) joined.add(p); });
+  let subs = 0, cursor, n = 0;
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { const mm = x.metadata || {}; if (typeof mm.at === 'number' && dayN(mm.at) === td && !mm.admin) subs++; } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
+  const vis = D.filter(m => dayN(m.l) === td).length;
+  const j = joined.size, body = (j ? 'انضم اليوم ' + (j === 1 ? 'فرد واحد' : j === 2 ? 'فردان' : AR(j) + (j <= 10 ? ' أفراد' : ' فرداً')) : 'ما انضم أحد اليوم')
+    + (subs ? '، وفعّل التنبيهات ' + (subs === 1 ? 'جهاز واحد' : subs === 2 ? 'جهازان' : AR(subs) + (subs <= 10 ? ' أجهزة' : ' جهازاً')) : '') + ' · زيارات اليوم ' + AR(vis);
+  return toAdmins(env, 'ملخص اليوم في المنصة', body, 'jnd-admin-digest', 'dg:' + td);
+}
+
+const HL = { day: '' };   // حارس في ذاكرة النسخة فوق مفتاح hl:<اليوم>: تنبيه «صحة المنصة» مرة في اليوم كحد أعلى
 async function handle(req, env, ctx) {
   const u = new URL(req.url), ip = req.headers.get('CF-Connecting-IP') || 'x';
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -253,6 +348,11 @@ async function handle(req, env, ctx) {
     if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
     return json(req, await pushStats(env));
+  }
+  if (u.pathname === '/admin/stats' && req.method === 'GET') {
+    if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    return json(req, await stats(env));
   }
   if (req.method !== 'POST') return json(req, { ok: true, name: 'junaidli-push' });
   if (u.pathname === '/fanout') {
@@ -299,13 +399,21 @@ async function handle(req, env, ctx) {
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
     return json(req, { ok: true, cfg: await pcfgSet(env, b) });
   }
-  if (u.pathname === '/err') return json(req, await errPost(req, env, b, ip));
+  if (u.pathname === '/err') { const r = await errPost(req, env, b, ip);
+    // v62: «صحة المنصة»: خلل جديد ما شفناه قبل يوصل المشرف، مرة في اليوم كحد أعلى
+    if (r && r.fresh && HL.day !== dayOf()) { HL.day = dayOf(); ctx.waitUntil((async () => { if ((await pcfg(env)).on.health) await toAdmins(env, 'صحة المنصة: ظهر خلل جديد', 'التفاصيل في لوحة المشرف: «الأدوات ← صحة المنصة»', 'jnd-admin-health', 'hl:' + dayOf()); })().catch(() => null)); }
+    return json(req, { ok: true, n: r.n }); }
+  if (u.pathname === '/hello') {
+    if (limited('h' + ip, 30, 3600e3) || limited('hall', 1200, 60e3)) return json(req, { ok: true, rate: true });
+    const r = await hello(env, b); return json(req, r, r.error ? 400 : 200);
+  }
   if (u.pathname === '/visitor-event') {
     // نص ثابت للمشرفين فقط، وبدون أي نص من الزائر. حد صارم لكل IP، وحد عام يمنع الإغراق
     if (!(await pcfg(env)).on.inbox) return json(req, { ok: true, sent: 0, off: true });
     if (limited('v' + ip, 3, 3600e3) || limited('vall', 20, 3600e3) || await kvLimited(env, 'rl:v:' + ip, 3) || await kvLimited(env, 'rl:vall', 20)) return json(req, { ok: true, sent: 0, rate: true });
-    const sug = b.kind === 'sug';
-    const msg = msgOf({ title: sug ? 'وصل اقتراح جديد' : 'وصل طلب جديد', body: sug ? 'فيه اقتراح جديد بانتظار قرارك في لوحة المشرف' : 'فيه طلب جديد بانتظار قرارك في لوحة المشرف', url: './#admin' }, 'jnd-admin-inbox');
+    const sug = b.kind === 'sug', ty = sug ? 'sug' : (VT[b.t] ? b.t : 'req'), ck = sug ? 'sug' : VT[ty][0], cf = await pcfg(env);
+    if (cf.on[ck] === false) return json(req, { ok: true, sent: 0, off: true });
+    const msg = msgOf(sug ? { title: 'وصل اقتراح جديد', body: 'فيه اقتراح جديد بانتظار قرارك في لوحة المشرف', url: './#admin' } : { title: VT[ty][1], body: VT[ty][2], url: './#admin' }, 'jnd-admin-inbox');
     const ids = await listIds(env, m => m.admin === true);
     ctx.waitUntil(deliver(env, ids, msg)); return json(req, { ok: true });
   }
@@ -313,5 +421,8 @@ async function handle(req, env, ctx) {
 }
 export default {
   fetch: (req, env, ctx) => handle(req, env, ctx).catch(e => json(req, { error: 'server' }, 500)),
-  scheduled: (ev, env, ctx) => ctx.waitUntil(remind(env, ev.scheduledTime).catch(() => null))
+  scheduled: (ev, env, ctx) => { const h = new Date(ev.scheduledTime).getUTCHours();
+    ctx.waitUntil(remind(env, ev.scheduledTime).catch(() => null));
+    if (h === 5) ctx.waitUntil(prune(env).catch(() => null));
+    if (h === 13) ctx.waitUntil(digest(env, ev.scheduledTime).catch(() => null)); }
 };

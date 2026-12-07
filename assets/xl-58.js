@@ -313,6 +313,17 @@
     return { name: 'ملخص', rows: R, ht: ht, cols: [28, 30], merges: mg, tab: C.gold, titles: 2 };
   }
 
+  // v62: قائمة أسماء من لوحة المشرف (الانتشار والمواليد) بفلتر الفرع. head: عناوين الأعمدة، rows: نصوص فقط (تمر على safe)
+  function exportList(o) {
+    var now = o.now || new Date(), H = o.head, NC = H.length, R = [], ht = {}, mg = [];
+    head(R, ht, mg, NC, safe(o.title), safe(o.sub || ('منصة أسرة الجنيدلي، ' + dateLine(now))));
+    R.push(H.map(function (h) { return cell(safe(h), 'head'); })); ht[3] = 28;
+    (o.rows || []).forEach(function (r, i) { var a = i % 2 ? 'A' : ''; R.push(r.map(function (v, j) { return cell(safe(v == null ? '' : v), (j === 1 ? 'txtW' : 'num') + a); })); });
+    var cols = fitCols(R, 2, NC, H.map(function () { return 10; }), H.map(function (h, j) { return j === 1 ? 70 : 22; }));
+    var data = { name: String(o.sheet || 'القائمة').slice(0, 30), rows: R, ht: ht, cols: cols, merges: mg, freeze: 3, filter: 'A3:' + colL(NC - 1) + Math.max(4, R.length), land: 1, titles: 3, tab: C.teal };
+    return blobOf(book([data], { now: now, title: safe(o.title), subject: safe(o.title) }));
+  }
+
   /* ───────── النموذج ───────── */
   var TH = ['الاسم', 'رقم الأب أو نسبه', 'الجنس', 'تاريخ الميلاد (هجري، اختياري)'];
   var SAMPLES = [['نورة', '245', 'أنثى', '1445/03/12'], ['عبدالله', 'فهد بن عثمان بن إبراهيم', 'ذكر', '']];
@@ -785,6 +796,6 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
   }
 
-  G.JNDXL = { v: '58', LIMITS: LIMITS, exportTree: exportTree, template: template, parse: parse, validate: validate, build: build, undo: undo, names: names, save: save,
+  G.JNDXL = { v: '58', LIMITS: LIMITS, exportTree: exportTree, exportList: exportList, template: template, parse: parse, validate: validate, build: build, undo: undo, names: names, save: save,
     canInflate: canInflate, norm: norm, nCount: nCount, NP: NP, _t: { zip: zip, unzipDir: unzipDir, crc32: crc32, pDate: pDate, toks: toks, role: role, safe: safe, hijri: hijri } };
 })(typeof window !== 'undefined' ? window : globalThis);
