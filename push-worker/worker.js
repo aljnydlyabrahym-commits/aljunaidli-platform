@@ -169,7 +169,7 @@ async function errList(env) {
    cfg:push = {on:{news,moment,event,decision,inbox}, hour, when}. الافتراضي: الكل شغّال، 05:00 UTC، قبلها بيوم ويومها.
    lg:<ترتيب عكسي> = سجل كل إرسال للأسرة في metadata (عشان القائمة تجيبه بدون قراءات إضافية)، ينتهي بعد 30 يوم */
 // v62: مفاتيح تنبيهات المشرف: req (طلب عام)، birth، evreq (طلب مناسبة)، card، photo، sug، health، digest (الملخص اليومي، مطفأ افتراضياً)
-const PK = ['news', 'moment', 'event', 'decision', 'inbox', 'req', 'birth', 'evreq', 'card', 'photo', 'sug', 'health', 'digest'], PK_OFF = ['digest'], HOURS = [5, 9, 13], WHEN = ['t', 'd', 'b'], LOG_TTL = 30 * 86400;
+const PK = ['news', 'moment', 'event', 'decision', 'inbox', 'req', 'birth', 'evreq', 'card', 'photo', 'sug', 'health', 'digest', 'act'], PK_OFF = ['digest'], HOURS = [5, 9, 13], WHEN = ['t', 'd', 'b'], LOG_TTL = 30 * 86400;
 async function pcfg(env) {
   let c = null; try { c = await env.SUBS.get('cfg:push', 'json'); } catch (e) { }
   c = c && typeof c === 'object' ? c : {}; const on = {};
@@ -322,6 +322,22 @@ async function toAdmins(env, title, body, tag, once) {
   if (once) { if (await env.SUBS.get(once)) return { ok: true, dup: true }; await env.SUBS.put(once, '1', { expirationTtl: 2 * 86400 }); }
   const ids = await listIds(env, m => m.admin === true); return deliver(env, ids, msgOf({ title, body, url: './#admin' }, tag));
 }
+// v62e: تنبيه «تفعيل جديد». الاسم: حروف عربية ومسافات فقط، ٦٠ حرفاً. مرة لكل جهاز، وحد عام، وأكثر من ٥ في الساعة تنجمع في تنبيه واحد
+const actName = s => clip(String(s == null ? '' : s).replace(/[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3\s]/g, '').replace(/\s+/g, ' '), 60);
+const arD = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+async function actNotify(env, id, a, ip) {
+  if (!(await pcfg(env)).on.act) return { ok: true, off: true };
+  if (await env.SUBS.get('ac:' + id)) return { ok: true, dup: true }; await env.SUBS.put('ac:' + id, '1', { expirationTtl: 90 * 86400 });
+  if (limited('a' + ip, 3, 3600e3) || limited('aall', 60, 3600e3) || await kvLimited(env, 'rl:act', 60)) return { ok: true, rate: true };
+  const nm = actName(a.nm), f = a.f === true, sa = a.sa === true; if (nm.split(' ').length < 2) return { ok: true, bad: true };
+  const t = Date.now(), hk = 'ac:h:' + Math.floor(t / 3600e3), dk = 'ac:d:' + dayOf();
+  const h = (+(await env.SUBS.get(hk)) || 0) + 1, d = (+(await env.SUBS.get(dk)) || 0) + 1;
+  await env.SUBS.put(hk, String(h), { expirationTtl: 7200 }); await env.SUBS.put(dk, String(d), { expirationTtl: 2 * 86400 });
+  const body = h > 5 ? arD(d) + (d <= 10 ? ' أفراد' : ' فرداً') + ' فعّلوا التنبيهات اليوم'
+    : nm + (sa ? (f ? ' ثبّتت التطبيق وفعّلت التنبيهات' : ' ثبّت التطبيق وفعّل التنبيهات') : (f ? ' فعّلت التنبيهات' : ' فعّل التنبيهات'));
+  const ids = await listIds(env, m => m.admin === true);
+  return deliver(env, ids, msgOf({ title: 'تفعيل جديد', body, url: './#admin-act' }, h > 5 ? 'jnd-admin-act' : 'jnd-admin-act-' + t));
+}
 // الملخص اليومي (اختياري، مطفأ افتراضياً): «انضم اليوم N، وفعّل التنبيهات M»
 async function digest(env, at) {
   const c = await pcfg(env); if (!c.on.digest) return { ok: true, why: 'off' };
@@ -464,6 +480,8 @@ async function handle(req, env, ctx) {
     // v61: نحفظ وقت أول اشتراك (التحديث ما يغيّره) عشان رقم «جديد هذا الأسبوع» يكون صادق
     const prev = await env.SUBS.get(id, 'json').catch(() => null), at = prev && typeof prev.at === 'number' ? prev.at : Date.now();
     await env.SUBS.put(id, JSON.stringify({ sub, pid, admin, at }), { metadata: { pid, admin, at } });
+    // v62e: «تفعيل جديد» للمشرفين فقط، عند أول اشتراك للجهاز. الاسم يمر في الرسالة ولا يُخزّن
+    if (!prev && !admin && b.act && typeof b.act === 'object') ctx.waitUntil(actNotify(env, id, b.act, ip).catch(() => null));
     return json(req, { ok: true, admin });
   }
   if (u.pathname === '/unsubscribe') {

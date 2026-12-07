@@ -4485,7 +4485,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (st === 'denied') { toast(f ? 'التنبيهات مرفوضة في المتصفح، فعّليها من إعدادات الموقع' : 'التنبيهات مرفوضة في المتصفح، فعّلها من إعدادات الموقع'); return; }
     if (st === 'no') { toast('جهازك ما يدعم التنبيهات'); return; }
     if (st === 'on') { await JNDPush.disable().catch(() => { }); toast('وقّفنا التنبيهات'); return; }
-    try { await JNDPush.enable(S.me ? S.me.id : null); toast(f ? 'أبشري، فعّلنا التنبيهات' : 'أبشر، فعّلنا التنبيهات'); }
+    try { await JNDPush.enable(S.me ? S.me.id : null, S.me ? { nm: String(S.me.name || '').trim() + (S.me.parent ? (f ? ' بنت ' : ' بن ') + String(S.me.parent.name || '').trim() : ''), f } : null); toast(f ? 'أبشري، فعّلنا التنبيهات' : 'أبشر، فعّلنا التنبيهات'); }
     catch (e) { const m = String(e && e.message); if (m !== 'dismissed') toast(m === 'denied' ? 'ما تم السماح بالتنبيهات' : gw('ما تفعّلت التنبيهات، جرّب مرة ثانية', 'ما تفعّلت التنبيهات، جرّبي مرة ثانية')); try { window.JNDERR && JNDERR.add('push', m, 'enable'); } catch (x) { } }
   }
   // يرسل تنبيه لصاحب الطلب بعد القرار (موافقة أو رفض). صامت لو فشل
@@ -4828,6 +4828,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (view === 'greet') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => greetOpen(), 500); }
     // v58: قائمة المشرفين ما تنقرأ قبل الدخول، فالمشرف المضاف على جهاز جديد يدخل من الرابط #admin-login (كلمة المرور مطلوبة دايماً)
     if (view === 'admin-login') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; if (!isAdmin()) setTimeout(() => { $('#lg-pw').value = ''; $('#lg-err').textContent = ''; $('#loginm').classList.add('open'); setTimeout(() => $('#lg-pw').focus(), 60); }, 400); }
+    // v62e: تنبيه «تفعيل جديد» يفتح لوحة المشرف على «الانتشار» (الأدوات ← الإحصائيات)
+    if (view === 'admin-act') { try { history.replaceState(null, '', '#admin'); const st = JSON.parse(sessionStorage.getItem('jnd-st') || '{}'), fg = JSON.parse(sessionStorage.getItem('jnd-fg') || '{}'); st.v = 'sp'; fg.st = true;
+      sessionStorage.setItem('jnd-st', JSON.stringify(st)); sessionStorage.setItem('jnd-fg', JSON.stringify(fg)); } catch (e) { } AD.tab = 'tools'; AD.sec = ''; adSave(); view = 'admin'; }
     const pm = /^p-(\d+)$/.exec(view || '');
     if (pm) { const n = S.byId[pm[1]]; view = 'tree'; if (n) setTimeout(() => select(n), 60); }
     if (view === 'girls') view = 'report';
@@ -5824,14 +5827,16 @@ if (!window.JNDCloud) window.JNDCloud = { start: function (c) { window.JunaidliA
     if (Notification.permission === 'denied') return Promise.resolve('denied');
     return cur().then(function (s) { return s && Notification.permission === 'granted' ? 'on' : 'off'; });
   }
-  function send(s, pid) { return adminTok().then(function (t) { return post('/subscribe', { sub: s.toJSON(), pid: pid != null ? String(pid) : null, admin: !!t }, t); }); }
-  function enable(pid) {
-    if (!sup()) return Promise.reject(new Error('unsupported'));
+  function send(s, pid, act) { return adminTok().then(function (t) { var o = { sub: s.toJSON(), pid: pid != null ? String(pid) : null, admin: !!t };
+    // v62e: أول اشتراك فقط (مو التحديث): الاسم الثنائي وهل الجهاز مثبّت، عشان تنبيه «تفعيل جديد» للمشرفين. الـWorker ما يخزّن الاسم
+    if (act && !t && act.nm) { o.act = { nm: String(act.nm).slice(0, 60), f: !!act.f, sa: !!standalone }; } return post('/subscribe', o, t); }); }
+  function enable(pid, who) {
+    if (!sup()) return Promise.reject(new Error('unsupported')); var fresh = false;
     return Notification.requestPermission().then(function (p) {
       if (p !== 'granted') throw new Error(p === 'denied' ? 'denied' : 'dismissed');
       return reg();
-    }).then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || Promise.race([r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VK) }), new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 20000); })]); }); })
-      .then(function (s) { return send(s, pid).then(function () { mark(1); return 'on'; }); });
+    }).then(function (r) { return r.pushManager.getSubscription().then(function (s) { if (!s) fresh = true; return s || Promise.race([r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VK) }), new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 20000); })]); }); })
+      .then(function (s) { return send(s, pid, fresh ? who : null).then(function () { mark(1); return 'on'; }); });
   }
   function disable() {
     mark(0);
