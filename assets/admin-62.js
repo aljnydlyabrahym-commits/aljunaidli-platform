@@ -659,7 +659,7 @@ window.JNDAdmin = function (J) {
   }
   /* ── أجسام الصفوف ── */
   function setBody() {
-    const a = S.all.filter(n => !n.pending), k = a.filter(n => n.birth).length, f = a.filter(n => n.bfull).length, pb = (S.reqs || []).filter(r => r.type === 'birth' && r.status === 'pending').length;
+    const a = S.all.filter(n => !n.pending && !n.dead), k = a.filter(n => n.birth).length, f = a.filter(n => n.bfull).length, pb = (S.reqs || []).filter(r => r.type === 'birth' && r.status === 'pending').length;
     return `<div class="as-grp" style="margin-top:0"><h4>نصوص الموقع</h4>
         <label class="as-f"><span>اسم المنصة</span><input id="as-name" maxlength="40" value="${esc(S.site.name)}"></label>
         <label class="as-f"><span>عبارة الترحيب <small>تطلع فوق الاسم في الرئيسية</small></span><input id="as-welcome" maxlength="40" value="${esc(S.site.welcome)}"></label>
@@ -1659,7 +1659,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 
   /* ── البيانات ── */
   const AI = n => String(ar(n)).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g, '٬');
-  const MEM = () => S.all.filter(n => !n.pending && n.depth > 0);
+  const MEM = () => S.all.filter(n => !n.pending && !n.dead && n.depth > 0); // v62e: المتوفّون (رحمهم الله) خارج كل الإحصائيات والقوائم والتقارير والنسب
   const brOf = n => { for (let x = n; x; x = x.parent) if (isBig(x)) return x; return null; };
   function brList() {
     const B = new Map(); MEM().forEach(n => { const b = brOf(n); if (!b) return; const o = B.get(b.id) || B.set(b.id, { b, n: 0 }).get(b.id); o.n++; });
@@ -2056,7 +2056,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const NPCW = { 2: 'الفرعان', 3: 'الفروع الثلاثة', 4: 'الفروع الأربعة', 5: 'الفروع الخمسة', 6: 'الفروع الستة', 7: 'الفروع السبعة', 8: 'الفروع الثمانية', 9: 'الفروع التسعة', 10: 'الفروع العشرة' };
   // الأرقام: لكل فرع أفراده الأحياء في الشجرة، ومن فعّل/ثبّت/فعّل التنبيهات من /admin/stats. الترتيب بنسبة التفعيل داخل الفرع
   function npData() {
-    const P = spPeople(), all = MEM().filter(n => !n.dead), wk = Date.now() - 7 * 864e5;
+    const P = spPeople(), all = MEM(), wk = Date.now() - 7 * 864e5;
     const B = brList().map(o => { const M = all.filter(n => brOf(n) === o.b); let a = 0, s = 0, u = 0, f = 0; const off = [];
       M.forEach(n => { const p = P.get(String(n.id)); if (p) { a++; if (p.sa) s++; if (p.pu) u++; if (p.f >= wk) f++; } else off.push(n); });
       return { id: String(o.b.id), t: o.t, nm: o.t.replace(/^فرع /, ''), n: M.length, a, s, u, f, off }; }).filter(o => o.n > 0);
@@ -2064,7 +2064,6 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const T = B.reduce((t, o) => ({ n: t.n + o.n, a: t.a + o.a, s: t.s + o.s, u: t.u + o.u }), { n: 0, a: 0, s: 0, u: 0 });
     return { B, T };
   }
-  const npName = n => String(n.name || '').trim() + (n.parent ? (n.gender === 'female' ? ' بنت ' : ' بن ') + String(n.parent.name || '').trim() : '');
   const NPV = { doc: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>', lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
     bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', down: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>', send: '<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>' };
@@ -2181,14 +2180,55 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     t2(x, 'كل اسمٍ ينضم، يقرّب البعيد ويصل الرحم.', FNT(700, 29), NC.deep, ' شاركوا الرابط مع أهلكم.', FNT(400, 29), NC.mut2, W / 2, 1640, CW);
     nend(x, img, W, H - 200); return c;
   }
-  const NPG = 26; // أسماء في كل صفحة (عمودان × ١٣)
-  function npNames(c0, img, L, pg, last) {
-    const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128;
+  /* v62e: صفحة «ننتظرهم معنا» بتصميم جدول البيوت (design/v83 n3): كل بيت (الأب) صف، رقمه واسمه ونسبه القصير يميناً،
+     والأسماء الثنائية يساراً بنقطة ذهبية قبل كل اسم (وردية للبنت، بلا تلوين الحروف). البيوت بترتيب الشجرة، والبيت ما ينقسم إلا إذا كان أطول من صفحة */
+  const NT = { X: 64, CW: 952, c1: 300, top: 590, th: 52, bot: 1590, lh: 50, pad: 46, minH: 100, gap: 30 };
+  const NTB = ['بيت واحد', 'بيتان', 'بيوت', 'بيتاً'];
+  function npOrd() { const O = new Map(); let k = 0; const st = S.all.filter(n => !n.parent).reverse();
+    while (st.length) { const n = st.pop(); O.set(n, k++); for (let i = (n.kids || []).length - 1; i >= 0; i--) st.push(n.kids[i]); } return O; }
+  function npHouses(x, off) {
+    const O = npOrd(), M = new Map(); off.forEach(n => { const f = n.parent; if (!f) return; (M.get(f) || M.set(f, []).get(f)).push(n); });
+    const kidI = (f, n) => { const i = (f.kids || []).indexOf(n); return i < 0 ? 1e6 : i; }, cw = NT.CW - NT.c1 - 2 * 24;
+    const HS = [...M.entries()].sort((a, b) => (O.get(a[0]) ?? 1e9) - (O.get(b[0]) ?? 1e9)).map(([f, L]) => {
+      L.sort((a, b) => kidI(f, a) - kidI(f, b) || String(a.name).localeCompare(String(b.name), 'ar'));
+      const fn = String(f.name || '').trim(), it = L.map(n => { const a = String(n.name || '').trim(), b = (n.gender === 'female' ? 'بنت ' : 'بن ') + fn;
+        x.font = FNT(700, 31, 'd'); const wa = x.measureText(a).width; x.font = FNT(500, 19); const wb = x.measureText(b).width; return { a, b, wa, wb, w: 20 + wa + 8 + wb, g: n.gender === 'female' }; });
+      const lines = []; let cur = [], u = 0; it.forEach(t => { const need = (cur.length ? NT.gap : 0) + Math.min(t.w, cw); if (cur.length && u + need > cw) { lines.push(cur); cur = []; u = 0; } cur.push(t); u += (cur.length > 1 ? NT.gap : 0) + Math.min(t.w, cw); }); if (cur.length) lines.push(cur);
+      const g1 = f.parent, g2 = g1 && g1.parent, lin = g1 ? 'بن ' + String(g1.name).trim() + (g2 && g2.parent ? ' بن ' + String(g2.name).trim() : '') : '';
+      return { f, fn, lin, lines, n: L.length }; });
+    return HS;
+  }
+  const npRowH = k => Math.max(NT.minH, k * NT.lh + NT.pad);
+  // توزيع البيوت على الصفحات: البيت كاملاً في صفحة، وإن كان أطول من صفحة كاملة يتجزأ على أسطره
+  function npPaginate(HS) {
+    const CAP = NT.bot - NT.top - NT.th, P = []; let pg = [], used = 0; const flush = () => { if (pg.length) P.push(pg); pg = []; used = 0; };
+    HS.forEach((h, hi) => { const hh = npRowH(h.lines.length);
+      if (used + hh <= CAP) { pg.push({ h, hi, L: h.lines, cont: false }); used += hh; return; }
+      if (hh <= CAP) { flush(); pg.push({ h, hi, L: h.lines, cont: false }); used = hh; return; }
+      let rest = h.lines, cont = false; if (CAP - used < npRowH(2)) flush();
+      while (rest.length) { const k = Math.max(1, Math.floor((CAP - used - NT.pad) / NT.lh)); pg.push({ h, hi, L: rest.slice(0, k), cont }); used += npRowH(Math.min(k, rest.length)); rest = rest.slice(k); cont = true; if (rest.length) flush(); } });
+    flush(); return P;
+  }
+  function npNames(c0, img, rows, pg, last, nH) {
+    const W = 1080, H = 1920, [c, x] = npCan(W, H), { X, CW, c1, top, th } = NT;
     ncover(x, img, W, 500, 'تقرير ' + c0.t + ' · الصفحة ' + IN(pg), 'ننتظرهم ', 'معنا', 'نتطلع لانضمامهم قريباً');
-    nsec(x, 'أهلنا في ' + c0.t, pg > 2 ? 'تتمة' : npCnt(c0.off.length, NPF), X, 552, CW, 40);
-    const cw = (CW - 12) / 2; L.forEach((n, i) => { const col = i % 2, row = Math.floor(i / 2), r = X + CW - col * (cw + 12), y = 590 + row * 74;
-      ncard(x, r - cw, y, cw, 62, 18, '#fff', 1); nic(x, 'user', r - 32, y + 31, 28, NC.brn); const s = npName(n); tx(x, s, r - 58, y + 41, fitF(x, s, cw - 80, 600, 26), NC.ink); });
-    if (last) t2(x, 'مكانهم بيننا محفوظ.', FNT(700, 29), NC.deep, ' دعوة طيّبة منكم تكفي ليكونوا معنا.', FNT(400, 29), NC.mut2, W / 2, 590 + Math.ceil(L.length / 2) * 74 + 50, CW);
+    nsec(x, 'أهلنا في ' + c0.t, pg > 2 ? 'تتمة' : npCnt(c0.off.length, NPF) + ' · ' + npCnt(nH, NTB), X, 552, CW, 40);
+    const TH = th + rows.reduce((t, r) => t + npRowH(r.L.length), 0), R = 26, xr = X + CW, xd = xr - c1;
+    ncard(x, X, top, CW, TH, R, '#fff', 1); x.save(); rr(x, null, X, top, CW, TH, R); x.clip();
+    x.fillStyle = NC.deep; x.fillRect(X, top, CW, th); x.fillStyle = NC.gold; x.fillRect(X, top + th - 3, CW, 3);
+    tx(x, 'البيت', xr - 26, top + 34, FNT(700, 22), NC.gold2); tx(x, 'أهلنا الذين ننتظرهم', xd - 26, top + 34, FNT(700, 22), NC.gold2);
+    let y = top + th; rows.forEach((r, i) => { const h = npRowH(r.L.length);
+      x.fillStyle = r.hi % 2 ? '#fff' : '#FBF7EE'; x.fillRect(X, y, CW, h); if (i) { x.fillStyle = '#EFE3C6'; x.fillRect(X, y, CW, 1); }
+      x.fillStyle = '#E7D7B0'; x.fillRect(xd - 1, y, 2, h);
+      const cy = y + h / 2, nx = xr - 22 - 20; x.beginPath(); x.arc(nx, cy, 20, 0, 7); x.fillStyle = '#F1E4C6'; x.fill(); tx(x, IN(r.hi + 1), nx, cy + 7, FNT(700, 21), NC.brn, 'center');
+      const tr = nx - 20 - 14, tw = tr - xd - 14, sub = r.cont ? 'تتمة البيت' : r.h.lin;
+      tx(x, r.h.fn, tr, sub ? cy - 2 : cy + 12, fitF(x, r.h.fn, tw, 700, 36, 'd'), NC.deep); if (sub) tx(x, sub, tr, cy + 36, fitF(x, sub, tw, 500, 19), '#6B6A5E');
+      const ly0 = cy - (r.L.length - 1) * NT.lh / 2; r.L.forEach((ln, li) => { let rx = xd - 24; const ly = ly0 + li * NT.lh;
+        ln.forEach((t, ti) => { if (ti) rx -= NT.gap; x.beginPath(); x.arc(rx - 5, ly - 2, t.g ? 5.5 : 4, 0, 7); x.fillStyle = t.g ? '#A4566C' : NC.gold; x.fill();
+          const r2 = rx - 20; tx(x, t.a, r2, ly + 10, FNT(700, 31, 'd'), NC.ink); tx(x, t.b, r2 - t.wa - 8, ly + 9, FNT(500, 19), '#6B6A5E'); rx -= t.w; }); });
+      y += h; });
+    x.restore(); x.strokeStyle = '#E7D7B0'; x.lineWidth = 1.5; rr(x, null, X + .75, top + .75, CW - 1.5, TH - 1.5, R); x.stroke();
+    if (last) t2(x, 'مكانهم بيننا محفوظ.', FNT(700, 29), NC.deep, ' كل بيتٍ يدعو أهله، فتكتمل الصلة.', FNT(400, 29), NC.mut2, W / 2, Math.min(top + TH + 80, H - 200 - 50), CW);
     nend(x, img, W, H - 200); return c;
   }
   // الأكثر تقدماً: أكثر فرع زاد فيه المفعّلون خلال أسبوع، وإن ما فيه جديد فالأعلى نسبة
@@ -2247,8 +2287,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const D = npData(), img = await loadImg(S.cfg.logo || ($('.brand img') || {}).src), hj = npHij(), day = ymd(new Date()), out = [];
     if (NPR.t === 'br') { const c0 = D.B.find(o => o.id === NPR.br); if (!c0) throw new Error('nobr'); const base = 'تقرير-' + c0.nm.replace(/\s+/g, '-') + '-' + day;
       out.push([npPage1(c0, D, img, hj), base + '.png']);
-      if (NPR.names && c0.off.length) { const L = c0.off.slice().sort((a, b) => a.depth - b.depth || String(a.name).localeCompare(String(b.name), 'ar')), pages = Math.ceil(L.length / NPG);
-        for (let i = 0; i < pages; i++) out.push([npNames(c0, img, L.slice(i * NPG, (i + 1) * NPG), i + 2, i === pages - 1), base + '-' + (i + 2) + '.png']); } }
+      if (NPR.names && c0.off.length) { const HS = npHouses(document.createElement('canvas').getContext('2d'), c0.off), PG = npPaginate(HS);
+        PG.forEach((rows, i) => out.push([npNames(c0, img, rows, i + 2, i === PG.length - 1, HS.length), base + '-' + (i + 2) + '.png'])); } }
     else { out.push([npFam(D, img, hj, 0), 'تقرير-الأسرة-قصة-' + day + '.png']); out.push([npFam(D, img, hj, 1), 'تقرير-الأسرة-مربع-' + day + '.png']); }
     const F = []; for (const [c, name] of out) { const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) throw new Error('blob'); F.push({ blob, name, w: c.width, h: c.height }); }
     return F;

@@ -2536,9 +2536,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
           <div class="gp m"><span class="gp-l"><i></i>رجال</span><b>${ar(M)}</b><em>${ar(pm)}٪</em></div>
           <div class="gp f"><span class="gp-l"><i></i>بنات</span><b>${ar(F)}</b><em>${ar(pf)}٪</em></div>
           <div class="gs-bar" aria-hidden="true"><i class="gm" style="flex:${M}"></i><i class="gf" style="flex:${F}"></i></div></div>`; })() : ''}
-        <div class="rl${hasF ? ' rl5' : ''}">${roles.map(([r, c], i) => { const P = RP[i], L = 2 * Math.PI * 26; return `<div class="rl-i rk-${r}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="26" class="p" style="stroke-dasharray:${(L * P / 100).toFixed(1)} ${L.toFixed(1)}"/></svg>
-          <b class="${c >= 100 ? 'n3' : ''}">${ar(c)}</b><span>${ROLE[r].t}</span><small>${ar(P)}٪</small><i class="rl-d">${RD[r]}</i></div>`; }).join('')}</div>
-        <p class="rl-sum">المجموع <b>${ar(N)}</b> ${nW(N, ['اسم', 'اسمان', 'أسماء', 'اسماً'])}، وكل اسم محسوب في خانة واحدة</p>
+        <div class="rl rl5${hasF ? ' rl6' : ''}">${roles.map(([r, c], i) => { const P = RP[i], L = 2 * Math.PI * 26; return `<div class="rl-i rk-${r}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="26" class="p" style="stroke-dasharray:${(L * P / 100).toFixed(1)} ${L.toFixed(1)}"/></svg>
+          <b class="${c >= 100 ? 'n3' : ''}">${ar(c)}</b><span>${ROLE[r].t}</span><small>${ar(P)}٪</small><i class="rl-d">${RD[r]}</i></div>`; }).join('')}${(() => { const D = all.filter(n => n.dead).length, P = pct(D, N), L = 2 * Math.PI * 26; return `<div class="rl-i rk-dead"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="26" class="p" style="stroke-dasharray:${(L * P / 100).toFixed(1)} ${L.toFixed(1)}"/></svg>
+          <b class="${D >= 100 ? 'n3' : ''}">${ar(D)}</b><span>المتوفّون</span><small>${ar(P)}٪</small><i class="rl-d">رحمهم الله</i></div>`; })()}</div>
+        <p class="rl-sum">المجموع <b>${ar(N)}</b> ${nW(N, ['اسم', 'اسمان', 'أسماء', 'اسماً'])}، وكل اسم محسوب في خانة واحدة، والمتوفّون من ضمنهم</p>
         <div class="rl-ok"><i>${sv('check')}</i>${st[0][1] === N ? 'جميع الأسماء مؤكدة من الإدارة' : `المؤكد من الإدارة ${ar(st[0][1])} من ${ar(N)}`}</div>
       </section>
     </div>
@@ -6247,7 +6248,7 @@ body.hide-news:not(.is-admin) .hx-stats{grid-template-columns:repeat(4,1fr)}
 .ng-f .rb b{color:#8B4560}
 .rb-empty{padding:18px 4px;text-align:center;color:var(--muted);font-size:13px}
 .br-n small .bg{color:#A4566C;font-weight:600}
-.rl.rl5{grid-template-columns:repeat(5,1fr)}
+.rl.rl5{grid-template-columns:repeat(5,1fr)}.rl.rl6{grid-template-columns:repeat(6,1fr)}
 .gsplit{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 16px;padding:18px 6px 16px;border-radius:22px;background:linear-gradient(180deg,#FFFEFA,#F8F5EC);border:1px solid #E7DEC6;box-shadow:inset 0 0 0 3px #fff}
 .gsplit::before{content:'';position:absolute;top:20px;bottom:50px;left:50%;width:1px;background:linear-gradient(transparent,#D9CBA3,transparent)}
 .gp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:0 6px}
@@ -6298,6 +6299,7 @@ body.hide-news:not(.is-admin) .hx-stats{grid-template-columns:repeat(4,1fr)}
   .rl.rl5 .rl-i{grid-column:span 2}
   .rl.rl5 .rl-i:nth-child(4){grid-column:2 / span 2}
   .rl.rl5 .rl-i:nth-child(5){grid-column:4 / span 2}
+  .rl.rl6{grid-template-columns:repeat(3,1fr)}.rl.rl6 .rl-i,.rl.rl6 .rl-i:nth-child(4),.rl.rl6 .rl-i:nth-child(5){grid-column:auto}
 }
 /* بطاقة المناسبة في الرئيسية: العدّاد والتاريخ */
 .tk2-cal em{white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-size:12px;letter-spacing:-.2px;max-width:100%}
@@ -6834,6 +6836,7 @@ body.hide-reqs .cc-pub,body.hide-news .cc-pub{display:none!important}
 .rl-i.rk-grand circle.p{stroke:#1E4B50}.rl-i.rk-father circle.p{stroke:#A7864B}.rl-i.rk-son circle.p{stroke:#5E9A85}
 .rl-i.rk-girl circle.p{stroke:#B4637B}.rl-i.rk-cut circle.p{stroke:#A08A5E}
 .rl-i b{color:#1C4448}.rl-i.rk-girl b{color:#8B4560}
+.rl-i.rk-dead{background:#F6F7F6;border:1px solid #DFE3E1}.rl-i.rk-dead circle.p{stroke:#9AA3A0}.rl-i.rk-dead b,.rl-i.rk-dead span{color:#5B6662} /* v62e: خانة المتوفّين، رمادي هادئ */
 .rl-i span{color:#1C4448}
 .rl-i small{color:#5C6A65;font-weight:600}
 .rl-i .rl-d{display:block;margin-top:2px;font-style:normal;font-size:11.5px;line-height:1.5;color:#626E69;text-align:center;padding:0 4px}
