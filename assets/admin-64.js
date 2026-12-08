@@ -1,9 +1,9 @@
-/* منصة أسرة الجنيدلي — أدوات المشرف (الإصدار 62)
+/* منصة أسرة الجنيدلي — أدوات المشرف (الإصدار 64)
    يتحمّل من index.html بعد دخول المشرف فقط (admLoad)، والزائر ما يحمّله أبد.
    الكود منقول كما هو من index.html، والدوال المشتركة توصل له من J (نفس الكائنات، مو نسخ). */
 window.JNDAdmin = function (J) {
   'use strict';
-  const { bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd } = J;
+  const { wnCardHtml, wnDoc, wnFor, wnClean, WN_IC, WN_GO, wnSv, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd } = J;
   function decideBirth(r, ok, why) {
     const p = S.byId[r.pid];
     if (ok) {
@@ -459,7 +459,7 @@ window.JNDAdmin = function (J) {
     d.onclick = e => { if (e.target === d) close(); };
     setTimeout(() => { const b = $('[data-hs][aria-pressed="true"]', d); try { b && b.focus({ preventScroll: true }); } catch (e) { } }, 30);
   }
-  function adBindAll() { phBind(); grBind(); bindSup(); adBind(); momAdBind(); pnBind(); }
+  function adBindAll() { phBind(); grBind(); wnBind(); wnBanBind(); bindSup(); adBind(); momAdBind(); pnBind(); }
   function adToggle(k, force) {
     const hd = $(`#admin [data-fold="${k}"]`), bd = $('#ad-b-' + k); if (!hd || !bd) return;
     const y0 = hd.getBoundingClientRect().top, open = force === true || AD.sec !== k;
@@ -977,7 +977,7 @@ window.JNDAdmin = function (J) {
   }
   const logBody = () => `<div class="as-bk ad-acts">${S.cfg.persistLocal ? '<button type="button" class="btn line" data-cmd="export">أرسل تعديلات الجهاز للمطوّر</button>' : ''}<button type="button" class="btn line" data-cmd="exportlog">نزّل سجل التعديلات (إكسل)</button></div>
       <div class="a-log" id="ad-log"></div>`;
-  const AD_BODY = { ev: () => '<div class="ad-list" id="ad-lz-ev"></div>', nw: () => '<div class="ad-list" id="ad-lz-nw"></div>', gr: () => grAdminHtml(), dup: () => '<div id="ad-lz-dup"></div>',
+  const AD_BODY = { ev: () => '<div class="ad-list" id="ad-lz-ev"></div>', nw: () => '<div class="ad-list" id="ad-lz-nw"></div>', gr: () => grAdminHtml(), wn: () => wnAdminHtml(), dup: () => '<div id="ad-lz-dup"></div>',
     set: () => setBody(), sup: () => supHTML(), log: () => logBody() };
   // صف ينفتح: الرأس .adr والجسم يتعبّى أول ما ينفتح
   const adf = (k, ic, t, sum) => { const o = AD.sec === k;
@@ -1023,7 +1023,8 @@ window.JNDAdmin = function (J) {
       <div class="adrow2"><button type="button" class="abtn pri" data-adq="event">${sv('cal')}أضف مناسبة</button><button type="button" class="abtn line" data-adq="news">${sv('news')}أضف خبراً</button></div>
       ${adf('ev', 'cal', 'المناسبات', up.length ? nCount(up.length, ['مناسبة قادمة', 'مناسبتان قادمتان', 'مناسبات قادمة', 'مناسبة قادمة']) : 'ما فيه قادمة')}
       ${adf('nw', 'news', 'الأخبار', nL ? nCount(nL, ['خبر واحد', 'خبرين', 'أخبار', 'خبراً']) : 'ما فيه أخبار')}
-      ${adf('gr', 'mail', 'تهنئة الأسرة', g ? 'شغّالة: ' + GR[g.k].b : 'مو شغّالة')}`;
+      ${adf('gr', 'mail', 'تهنئة الأسرة', g ? 'شغّالة: ' + GR[g.k].b : 'مو شغّالة')}
+      ${adf('wn', 'bell', 'الجديد في المنصة', wnSum())}`;
   }
   function adToolsTab() {
     const ids = adminIds(), bt = +localStorage.getItem('jnd-bk-at') || 0, lv = bkLv(), bd = bt ? new Date(bt) : null;
@@ -1069,7 +1070,7 @@ window.JNDAdmin = function (J) {
           <div class="ad-st2-b">${[['ok', 'مؤكد'], ['pr', 'غير مؤكد'], ['un', 'غير واضح']].map(([k, t]) => `<button type="button" class="ast-${k}" data-adh="${k}" aria-pressed="${tab === 'tree' && AD.st === k}"><b data-lv="h-${k}">${ar(cnt[k])}</b><small><i></i>${t}</small></button>`).join('')}</div></div>
       </div>${P.n ? `<button type="button" class="ad-wait" data-adw><span class="w-ic">${sv('inbox')}</span><span>عندك ${nCount(P.n, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])} بانتظار قرارك<small>${wsub}</small></span>${CHV.replace('class="arw"', 'class="w-go"')}</button>`
         : `<div class="ad-wait calm"><span class="w-ic">${sv('check')}</span><span>ما فيه شي بانتظارك اليوم<small>خلصت كل الطلبات والاقتراحات</small></span></div>`}
-      </header>
+      </header>${wnBanner()}
       <nav class="adt" role="tablist" aria-label="أقسام لوحة المشرف">${AD_TABS.map(([k, ic, t]) => { const on = tab === k, n = k === 'inbox' ? P.n : 0;
         return `<button type="button" role="tab" id="adt-${k}" aria-controls="adp-${k}" data-adt="${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}"${n ? ` aria-label="${t}، ${nCount(n, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])}"` : ''}>${sv(ic)}<span>${t}</span>${n ? `<i class="adt-n" aria-hidden="true">${n > 99 ? '99+' : ar(n)}</i>` : ''}</button>`; }).join('')}</nav>
       <section class="adp" id="adp-${tab}" role="tabpanel" aria-labelledby="adt-${tab}">${tab === 'tree' ? adTreeTab(all, dups) : tab === 'mom' ? adMomTab() : tab === 'tools' ? adToolsTab() : tab === 'push' ? adPushTab() : ''}</section>`;
@@ -2414,5 +2415,132 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       c.disabled = false;
     });
   }
+  /* v64: «الجديد في المنصة»: بنود الإصدار (مسودة تنحفظ في jnd-wn.dr)، معاينة كرجل/كامرأة، ثم «أرسل للأسرة»:
+     بطاقة داخل المنصة مرة وحدة لكل إرسال + إشعار جوال عام حسب الجمهور (الـWorker يحدد الجنس من الشجرة) */
+  /* سجل «الجديد» لكل إصدار: نكتبه مع كل تحديث، والمشرف يراجعه ويرسله (الجمهور هنا مقترح ويقدر يغيّره) */
+  const JND_NEWS = {
+    '64': [
+      { id: 'v64a', ic: 'heart', t: 'قلبك يوصل', tf: '', d: 'صار تقدر تتفاعل بالقلب على لحظات الأسرة', df: 'صار تقدرين تتفاعلين بالقلب على لحظات الأسرة', a: 'all', go: 'moments' },
+      { id: 'v64b', ic: 'cal', t: 'لا تفوّت المناسبة', tf: 'لا تفوّتين المناسبة', d: 'أكّد حضورك، ونذكّرك قبلها بيوم', df: 'أكّدي حضورك، ونذكّرك قبلها بيوم', a: 'all', go: 'weddings' },
+      { id: 'v64c', ic: 'hand', t: 'دعوة طيبة تفرق', tf: '', d: 'ادعُ وهنّ أهلك على أخبارهم بلمسة', df: 'ادعي وهنّي أهلك على أخبارهم بلمسة', a: 'all', go: 'news' },
+      { id: 'v64d', ic: 'cam', t: 'صورتك في شجرتك', tf: '', d: 'أضف صورتك تظهر بجانب اسمك', df: '', a: 'm', go: 'me' }]
+  };
+  const wnRel = () => JND_NEWS[JND_V] ? wnClean(JND_NEWS[JND_V]) : null;
+  // التنبيه أعلى اللوحة: فيه بنود لهالإصدار، وما انرسلت، وما تجاهلها مشرف
+  const wnPending = () => { const D = wnDoc(); return !!wnRel() && D.rv !== JND_V && D.sk !== JND_V; };
+  const wnPut = o => { const D = wnDoc(); localStorage.setItem('jnd-wn', JSON.stringify(Object.assign({ v: D.v, at: D.at, items: D.items, dr: D.dr, drV: D.drV, rv: D.rv, sk: D.sk }, o))); };
+  const wnBanner = () => wnPending() ? `<div class="wn-ban"><button type="button" class="wn-ban-go" data-wnban>${sv('bell')}<span><b>تحديث جديد جاهز للإعلان (الإصدار ${ar(JND_V)})</b><small>راجع البنود وأرسلها للأسرة</small></span></button><button type="button" class="wn-ban-x" data-wnskip aria-label="تجاهل">تجاهل</button></div>` : '';
+  function wnBanBind() {
+    const g = $('#admin [data-wnban]'); if (g) g.onclick = () => { WA.L = null; AD.tab = 'mom'; AD.sec = 'wn'; adSave(); adminRender(); setTimeout(() => { const s = $('#ad-s-wn'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); };
+    const x = $('#admin [data-wnskip]'); if (x) x.onclick = () => arm2(x, 'تتجاهله؟', () => { try { wnPut({ sk: JND_V }); } catch (e) { } logIt('الجديد في المنصة', 'تجاهل إعلان الإصدار ' + JND_V); adminRender(); });
+  }
+  const WA = { pv: 'm', push: true, msg: '', bad: false, busy: false, t: 0 };
+  const WN_PUSH = { m: ['عندنا لك جديد في منصتك', 'جهّزنا لك أشياء تقرّبك من أهلك، افتحها وشوف'], f: ['عندنا لكِ جديد في منصتكِ', 'جهّزنا لكِ أشياء تقرّبكِ من أهلكِ، افتحيها وشوفي'], a: ['عندنا لكم جديد في المنصة', 'جهّزنا لكم أشياء تقرّبكم من أهلكم، افتحوا المنصة وشوفوا'] };
+  const wnDraft = () => { const D = wnDoc(), R = wnRel(); if (D.dr && D.drV === JND_V) return D.dr; if (R && D.rv !== JND_V) return R; return D.dr || []; };
+  function wnSaveDraft(L, now) { clearTimeout(WA.t); const run = () => { try { wnPut({ dr: wnClean(L), drV: JND_V }); } catch (e) { toast('ما انحفظت المسودة'); } };
+    WA.L = L; if (now) run(); else WA.t = setTimeout(run, 700); }
+  const wnCnt = L => ({ m: wnFor(L, 'm').length, f: wnFor(L, 'f').length, a: wnFor(L, '').length });
+  const wnBn = n => n === 1 ? 'بند واحد' : n === 2 ? 'بندين' : ar(n) + (n <= 10 ? ' بنود' : ' بنداً');
+  const wnSum = () => { const D = wnDoc(); return D.v ? 'آخر إرسال: ' + esc(nDate(D.at.slice(0, 10))) : 'مسودة جاهزة، ما انرسلت'; };
+  const wnPv = L => { const f = WA.pv === 'f', I = wnFor(wnClean(L), WA.pv);
+    return `<div class="wn-phone"><i class="wn-notch"></i><div class="wn-mini${f ? ' f' : ''}"><div class="b"><small>تحديث جديد</small><b>الجديد في منصتك</b><i class="wn-rule"></i></div><ul>${I.map(x => `<li><span class="mi">${wnSv(x.ic)}</span><span class="mt"><b>${esc(f && x.tf ? x.tf : x.t)}</b>${(f && x.df) || x.d ? `<em>${esc(f && x.df ? x.df : x.d)}</em>` : ''}</span></li>`).join('') || '<li><span class="mt"><em>ما فيه بنود لهالجمهور</em></span></li>'}</ul><div class="ok">تمام</div></div></div>`; };
+  const WN_AUD = [['all', 'الكل'], ['m', 'رجال'], ['f', 'نساء']];
+  function wnAdminHtml() {
+    const L = WA.L || (WA.L = wnDraft()), D = wnDoc(), c = wnCnt(wnClean(L)), sent = D.v && JSON.stringify(D.items) === JSON.stringify(wnClean(L));
+    return `<div class="wn-ad"><p class="as-note" style="margin:0 0 12px">بنود قصيرة تطلع لكل فرد مرة وحدة في بطاقة «الجديد في منصتك»، كل واحد يشوف اللي يخصه.</p>
+      <div class="wn-row"><b>بنود هذا الإصدار</b><span class="wn-st${sent ? ' ok' : ''}">${wnBn(L.length)} · ${sent ? 'مرسلة' : 'مسودة'}</span></div>
+      ${L.map((x, i) => `<div class="wn-it" data-wni="${i}">
+        <div class="l1"><button type="button" class="wn-icb" data-wnic="${i}" aria-label="غيّر الأيقونة">${wnSv(x.ic)}</button>
+          <div class="wn-tx"><input class="wn-in wn-t" data-wnf="t" value="${esc(x.t)}" maxlength="60" placeholder="العنوان" aria-label="العنوان"><input class="wn-in wn-d" data-wnf="d" value="${esc(x.d)}" maxlength="120" placeholder="سطر يشرحها" aria-label="الوصف"></div></div>
+        ${x.a !== 'm' ? `<details class="wn-fem"><summary>صيغة النساء (اختياري)</summary><input class="wn-in" data-wnf="tf" value="${esc(x.tf)}" maxlength="60" placeholder="العنوان للنساء" aria-label="العنوان للنساء"><input class="wn-in wn-d" data-wnf="df" value="${esc(x.df)}" maxlength="120" placeholder="الوصف للنساء" aria-label="الوصف للنساء"></details>` : ''}
+        <div class="wn-chips" role="group" aria-label="الجمهور">${WN_AUD.map(([k, t]) => `<button type="button" data-wna="${k}" class="${x.a === k ? (k === 'f' ? 'onf' : 'on') : ''}" aria-pressed="${x.a === k}">${t}</button>`).join('')}</div>
+        <div class="l3"><label class="wn-go"><span>الوجهة</span><select class="wn-sel" data-wnf="go" aria-label="وجهة زر جرّبها">${WN_GO.map(g => `<option value="${g[0]}"${g[0] === x.go ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></label>
+          <span class="wn-tools"><button type="button" data-wnup="${i}" aria-label="ارفعه"${i ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-wndn="${i}" aria-label="نزّله"${i < L.length - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="wn-del" data-wndel="${i}" aria-label="احذف البند">${sv('trash')}</button></span></div></div>`).join('')}
+      ${L.length < 12 ? `<button type="button" class="wn-add" id="wn-add">${sv('plus')}أضف بند</button>` : ''}
+      <div class="wn-row" style="margin-top:18px"><b>معاينة حيّة</b><span class="wn-tabs" role="group" aria-label="معاينة"><button type="button" data-wnpv="m" class="${WA.pv === 'm' ? 'on' : ''}">كرجل</button><button type="button" data-wnpv="f" class="${WA.pv === 'f' ? 'on' : ''}">كامرأة</button></span></div>
+      <div id="wn-pvb">${wnPv(L)}</div><button type="button" class="wn-full" id="wn-full">شوف البطاقة كاملة</button>
+      <p class="wn-msg${WA.bad ? ' bad' : ''}" aria-live="polite">${esc(WA.msg || (D.v ? 'آخر إرسال ' + nDate(D.at.slice(0, 10)) + '. الإرسال الجديد يطلع للكل مرة ثانية.' : ''))}</p>
+      <div class="wn-bar"><label class="wn-sw"><input type="checkbox" id="wn-push"${WA.push ? ' checked' : ''}><i class="wn-tg"></i><span>إشعار على الجوال</span></label>
+        <span class="wn-cnt" id="wn-cnt">يصل الرجال ${wnBn(c.m)}، النساء ${wnBn(c.f)}</span>
+        <button type="button" class="wn-send" id="wn-send"${WA.busy || !L.some(x => x.t) ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M20 4 3 11l7 2 2 7z"/><path d="m10 13 4-4"/></svg>${WA.busy ? 'يرسل…' : 'أرسل للأسرة'}</button></div></div>`;
+  }
+  function wnPaint(full) { const b = $('#ad-b-wn'); if (!b || b.hidden) return; if (full) { const y = sd(() => adScroller().scrollTop); b.innerHTML = wnAdminHtml(); wnBind(); if (y != null) sd(() => { adScroller().scrollTop = y; }); } else { const p = $('#wn-pvb'); if (p) p.innerHTML = wnPv(WA.L); const c = wnCnt(wnClean(WA.L)), n = $('#wn-cnt'); if (n) n.textContent = `يصل الرجال ${wnBn(c.m)}، النساء ${wnBn(c.f)}`; } }
+  function wnBind() {
+    const box = $('#ad-b-wn .wn-ad'); if (!box || box.dataset.b) return; box.dataset.b = '1';
+    const L = () => WA.L, ch = full => { wnSaveDraft(WA.L); wnPaint(full); };
+    box.addEventListener('input', e => { const f = e.target.dataset.wnf, it = e.target.closest('[data-wni]'); if (!f || !it || f === 'go') return; L()[+it.dataset.wni][f] = e.target.value; ch(false); });
+    box.addEventListener('change', e => { const it = e.target.closest('[data-wni]'); if (e.target.dataset.wnf === 'go' && it) { L()[+it.dataset.wni].go = e.target.value; ch(false); } if (e.target.id === 'wn-push') WA.push = e.target.checked; });
+    box.addEventListener('click', e => { const q = s => e.target.closest(s), it = q('[data-wni]'), i = it ? +it.dataset.wni : -1; let x;
+      if ((x = q('[data-wnup]')) && i > 0) { const a = L(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; ch(true); }
+      else if ((x = q('[data-wndn]')) && i < L().length - 1) { const a = L(); [a[i + 1], a[i]] = [a[i], a[i + 1]]; ch(true); }
+      else if ((x = q('[data-wnic]'))) { const ks = Object.keys(WN_IC), o = L()[i]; o.ic = ks[(ks.indexOf(o.ic) + 1) % ks.length]; ch(true); }
+      else if ((x = q('[data-wna]'))) { L()[i].a = x.dataset.wna; ch(true); }
+      else if ((x = q('[data-wndel]'))) arm2(x, 'احذفه؟', () => { L().splice(i, 1); ch(true); });
+      else if (q('#wn-add')) { L().push({ id: 'i' + Date.now().toString(36), ic: 'spark', t: '', tf: '', d: '', df: '', a: 'all', go: 'home' }); ch(true); setTimeout(() => { const ins = $$('#ad-b-wn [data-wnf=t]'); const last = ins[ins.length - 1]; if (last) last.focus(); }, 30); }
+      else if ((x = q('[data-wnpv]'))) { WA.pv = x.dataset.wnpv; $$('#ad-b-wn [data-wnpv]').forEach(y => y.classList.toggle('on', y === x)); wnPaint(false); }
+      else if (q('#wn-full')) { const m = document.createElement('div'); m.className = 'modal wnm open'; m.innerHTML = wnCardHtml(wnFor(wnClean(L()), WA.pv), WA.pv, (S.me && S.me.name) || (WA.pv === 'f' ? 'نورة' : 'محمد')); document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.wn-ok,[data-wngo]')) m.remove(); }); }
+      else if ((x = q('#wn-send'))) arm2(x, 'ترسلها للأسرة؟', wnSend);
+    });
+  }
+  async function wnSend() {
+    if (WA.busy) return; clearTimeout(WA.t); const items = wnClean(WA.L).filter(x => x.t); if (!items.length) return;
+    const v = 'w' + Date.now().toString(36), at = new Date().toISOString(), c = wnCnt(items);
+    try { wnPut({ v, at, items, dr: items, drV: JND_V, rv: JND_V }); } catch (e) { WA.bad = true; WA.msg = 'ما انحفظ، جرّب مرة ثانية'; wnPaint(true); return; }
+    WA.L = items.map(x => Object.assign({}, x)); logIt('الجديد في المنصة', 'إرسال ' + wnBn(items.length) + ' للأسرة'); WA.bad = false; WA.msg = 'نزلت البطاقة في المنصة للأسرة.';
+    if (WA.push) { WA.busy = true; wnPaint(true);
+      const mk = k => c[k] ? { title: WN_PUSH[k][0], body: WN_PUSH[k][1] } : null;
+      try { const r = await pnReq('/notify', { kind: 'wn', to: 'all', url: './#wn', v, m: mk('m'), f: mk('f'), a: mk('a') });
+        WA.msg = 'نزلت البطاقة في المنصة، ' + (r.total ? `ووصل الإشعار لـ${ar(r.ok | 0)} من ${ar(r.total)} ${r.total > 10 ? 'جهازاً' : r.total > 2 ? 'أجهزة' : r.total === 2 ? 'جهازين' : 'جهاز'}.` : 'وما فيه أجهزة مفعّلة للإشعار للحين.');
+      } catch (e) { WA.bad = true; WA.msg = 'نزلت البطاقة في المنصة، بس إشعار الجوال ما انرسل. تأكد من النت.'; }
+      WA.busy = false; }
+    toast('أرسلناها للأسرة'); const bn = $('#admin .wn-ban'); if (bn) bn.remove(); wnPaint(true); const s = $('#admin [data-fold="wn"] small'); if (s) s.textContent = wnSum();
+  }
+  try { if (!document.getElementById('wn-adm-css')) { const st = document.createElement('style'); st.id = 'wn-adm-css'; st.textContent = `.wn-ad{--wt:#2D6369;--wd:#1C4448;--wg:#C9A45C;--wr:#A4566C;--wrl:#F8E7EC;--wm:#5E6B69;--wl:#E6DCC6}
+.wn-ad svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wn-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.wn-row>b{font-size:15px}
+.wn-st{font-size:12px;color:#8A6A2C;background:#F6EEDB;border-radius:99px;padding:3px 10px}.wn-st.ok{color:var(--wt);background:#E3EEEC}
+.wn-it{background:#fff;border:1px solid var(--wl);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(29,42,41,.04)}
+.wn-it .l1{display:flex;gap:10px;align-items:flex-start}
+.wn-icb{flex:none;width:44px;height:44px;border-radius:12px;background:#E3EEEC;color:var(--wt);display:grid;place-items:center;border:0;cursor:pointer}
+.wn-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.wn-in{width:100%;min-width:0;border:1px solid #E2D9C5;border-radius:10px;padding:8px 10px;font-size:14px;background:#FCFAF4;min-height:44px;box-sizing:border-box}
+.wn-in:focus{outline:none;border-color:var(--wt);background:#fff}
+.wn-t{font-weight:600}.wn-d{font-size:13px;color:#3B4746}
+.wn-fem{margin:8px 0 0;padding-inline-start:54px}.wn-fem summary{font-size:12px;color:var(--wr);cursor:pointer;min-height:32px;display:flex;align-items:center}.wn-fem .wn-in{margin-top:6px}
+.wn-chips{display:flex;gap:6px;margin-top:10px;padding-inline-start:54px}
+.wn-chips button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #DCD2BC;background:#fff;font-size:13px;font-weight:600;color:var(--wm);cursor:pointer}
+.wn-chips .on{background:var(--wt);border-color:var(--wt);color:#fff}.wn-chips .onf{background:var(--wr);border-color:var(--wr);color:#fff}
+.wn-it .l3{display:flex;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #F0E9DA}
+.wn-go{flex:1;min-width:0;display:flex;align-items:center;gap:8px}.wn-go span{font-size:12px;color:var(--wm);flex:none}
+.wn-sel{flex:1;min-width:0;border:1px solid #E2D9C5;border-radius:10px;padding:0 8px;min-height:40px;background:#FCFAF4;font-size:13px}
+.wn-tools{display:flex;flex:none}.wn-tools button{width:36px;height:40px;border:0;background:none;color:var(--wm);display:grid;place-items:center;padding:0;cursor:pointer;border-radius:10px}
+.wn-tools button:disabled{opacity:.25}.wn-tools .wn-del{color:var(--wr)}.wn-del.armed{width:auto;padding:0 8px;font-size:11px;line-height:1.2;background:var(--wrl)}
+.wn-add{width:100%;border:1.5px dashed var(--wg);border-radius:14px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;color:#8A6A2C;font-weight:600;font-size:14px;background:none;cursor:pointer}
+.wn-tabs{display:flex;gap:4px;background:#F1EBDC;border-radius:99px;padding:3px}.wn-tabs button{font-size:12px;min-height:32px;padding:0 12px;border-radius:99px;border:0;background:none;color:var(--wm);font-weight:600;cursor:pointer}.wn-tabs .on{background:var(--wd);color:#fff}
+.wn-phone{width:232px;margin:0 auto;border:6px solid #1F2A29;border-radius:30px;background:#E9E2D1;padding:22px 8px 12px;position:relative;box-shadow:0 8px 24px rgba(29,42,41,.15)}
+.wn-notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:56px;height:8px;border-radius:99px;background:#1F2A29}
+.wn-mini{border-radius:16px;overflow:hidden;background:#F7F1E3}.wn-mini .b{background:linear-gradient(160deg,var(--wd),var(--wt));color:#fff;padding:10px 12px 12px}.wn-mini.f .b{background:linear-gradient(160deg,#6E3446,var(--wr))}
+.wn-mini .b small{font-size:9px;color:#E2C483;display:block}.wn-mini .b b{font-family:var(--display);font-size:17px;display:block;line-height:1.4}.wn-mini .wn-rule{display:block;height:2px;width:32px;background:var(--wg);border-radius:2px;margin-top:5px}
+.wn-mini ul{margin:0;padding:2px 8px}.wn-mini li{list-style:none;display:flex;gap:7px;align-items:center;padding:6px 0;border-top:1px solid #EAE0CB}.wn-mini li:first-child{border-top:0}
+.wn-mini .mi{flex:none;width:24px;height:24px;border-radius:7px;background:#E3EEEC;color:var(--wt);display:grid;place-items:center}.wn-mini.f .mi{background:var(--wrl);color:var(--wr)}.wn-mini .mi svg{width:14px;height:14px}
+.wn-mini .mt{min-width:0}.wn-mini .mt b{display:block;font-size:11px;line-height:1.4}.wn-mini .mt em{display:block;font-style:normal;font-size:9.5px;color:var(--wm);line-height:1.5}
+.wn-mini .ok{margin:4px 8px 10px;height:26px;border-radius:8px;background:var(--wt);color:#fff;font-size:11px;line-height:1;display:grid;place-items:center}.wn-mini.f .ok{background:var(--wr)}
+.wn-full{display:block;margin:10px auto 0;border:0;background:none;color:var(--wt);font-size:13px;font-weight:600;min-height:40px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.wn-msg{font-size:13px;color:var(--wt);margin:8px 0 0;line-height:1.7;text-align:center}.wn-msg:empty{display:none}.wn-msg.bad{color:#B65A4F}
+.wn-bar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;margin:14px -4px 4px;background:#fff;border:1px solid var(--wl);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px rgba(29,42,41,.14);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between}
+.wn-sw{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;min-height:36px;position:relative}
+.wn-sw input{position:absolute;opacity:0;width:1px;height:1px}.wn-tg{flex:none;width:40px;height:24px;border-radius:99px;background:#CFC6B2;position:relative;transition:background .2s}.wn-tg::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.wn-sw input:checked+.wn-tg{background:var(--wt)}.wn-sw input:checked+.wn-tg::after{inset-inline-start:19px}.wn-sw input:focus-visible+.wn-tg{outline:2px solid var(--wg);outline-offset:2px}
+.wn-cnt{font-size:12px;color:var(--wm)}
+.wn-send{flex:1 0 100%;height:48px;border:0;border-radius:14px;background:var(--wg);color:var(--wd);font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center;justify-content:center;padding:0 16px;cursor:pointer}.wn-send:disabled{opacity:.5}
+.wn-send.armed{flex-direction:column;gap:0;font-size:13px}.wn-send.armed small{font-size:10px;font-weight:500}
+@media(max-width:340px){.wn-fem,.wn-chips{padding-inline-start:0}.wn-send{padding:0 10px;font-size:14px}}
+.wn-ban{display:flex;gap:8px;align-items:stretch;margin:12px 16px 0;background:linear-gradient(160deg,#1C4448,#2D6369);border-radius:16px;padding:6px;box-shadow:0 6px 18px rgba(28,68,72,.2)}
+.wn-ban svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;color:#E2C483}
+.wn-ban-go{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:start;border:0;background:none;color:#fff;padding:8px;cursor:pointer;min-height:48px}
+.wn-ban-go b{display:block;font-size:14px;line-height:1.5}.wn-ban-go small{display:block;font-size:12px;opacity:.85}
+.wn-ban-x{flex:none;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:12px;padding:0 12px;font-size:12px;cursor:pointer;min-height:44px;align-self:center}
+.wn-ban-x.armed{display:flex;flex-direction:column;justify-content:center;line-height:1.3}.wn-ban-x small{font-size:10px}
+`; document.head.appendChild(st); } } catch (e) { }
   return { decideReq, ccAdminPreview, exportLog, exportChanges, openEdit, openAdd, adminRender, momSweep, newsAsk };
 };

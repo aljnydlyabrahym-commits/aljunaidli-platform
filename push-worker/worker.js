@@ -270,6 +270,23 @@ async function remind(env, at) {
   return { ok: true, n: sent };
 }
 
+/* v64: «الجديد في منصتك»: ثلاث نسخ (m رجال، f نساء، a للأجهزة بلا اسم معروف). الجنس من الشجرة (jnd-rows) بقراءة وحدة لكل إرسال.
+   النسخة الفاضية (null) ما ترسل. to: 'me' = أجهزة المشرف بس */
+async function wnNotify(env, b) {
+  const tag = 'jnd-wn-' + String(b.v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16), M = {};
+  for (const k of ['m', 'f', 'a']) { const o = b[k]; M[k] = o && typeof o === 'object' && o.title ? msgOf({ title: o.title, body: o.body, url: './#wn' }, tag) : null; }
+  if (!M.m && !M.f && !M.a) return { error: 'empty' };
+  const test = b.to === 'me'; if (!test && b.to !== 'all') return { error: 'to' };
+  if (!test && (await pcfg(env)).on.wn === false) return { ok: true, sent: 0, off: true };
+  let rows = []; try { rows = await fsRead(env, 'jnd-rows'); } catch (x) { rows = []; } if (!Array.isArray(rows)) rows = [];
+  const G = new Map(); for (const r of rows) if (r && r.id != null) G.set(String(r.id), r.gender === 'female' ? 'f' : 'm');
+  const L = { m: [], f: [], a: [] }; let cursor;
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { const mm = x.metadata || {}; if (test && mm.admin !== true) continue; const p = pidOk(mm.pid), g = p && G.get(p); L[g || 'a'].push(x.name); } cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  const out = { total: 0 }; let okN = 0, gone = 0, err = 0;
+  for (const k of ['m', 'f', 'a']) { if (!M[k] || !L[k].length) continue; out.total += L[k].length; const r = await deliver(env, L[k], M[k]); okN += r.ok; gone += r.gone; err += r.err;
+    if (!test) await logPush(env, 'me', 'الجديد في المنصة (' + { m: 'رجال', f: 'نساء', a: 'الكل' }[k] + ')', r, L[k].length); }
+  return { ok: okN, total: out.total, gone, err, test, n: { m: L.m.length, f: L.f.length, a: L.a.length } };
+}
 // v62: أنواع طلبات الزوار (نص ثابت، ما فيه شي من الزائر): [مفتاح الإعداد، العنوان، النص]
 const VT = { req: ['req', 'وصل طلب جديد', 'فيه طلب جديد بانتظار قرارك في لوحة المشرف'], birth: ['birth', 'طلب تاريخ ميلاد', 'فيه تاريخ ميلاد جديد بانتظار اعتمادك'],
   event: ['evreq', 'طلب مناسبة جديد', 'فيه مناسبة جديدة بانتظار قرارك قبل النشر'], card: ['card', 'طلب نشر بطاقة', 'فيه بطاقة تهنئة بانتظار موافقتك على النشر'],
@@ -512,6 +529,7 @@ async function handle(req, env, ctx) {
   if (u.pathname === '/notify') {
     if (limited('n' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    if (b.kind === 'wn') return json(req, await wnNotify(env, b));
     const kind = /^(news|moment|decision|event|custom|other)$/.test(b.kind) ? b.kind : 'other', msg = msgOf(b, 'jnd-' + kind + (kind === 'decision' || kind === 'custom' ? '-' + Date.now() : ''));
     // v61: «جرّبه عليّ» يروح لأجهزة المشرف بس، والنوع الموقوف من اللوحة ما يرسل للأسرة
     const test = b.to === 'me', c = await pcfg(env);

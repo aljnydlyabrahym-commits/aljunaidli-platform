@@ -1457,6 +1457,28 @@ html,body{overflow-x:hidden}
 
 
 
+/* v64: بطاقة «الجديد في منصتك» */
+.wnm{--wt:#2D6369;--wd:#1C4448;--wg:#C9A45C;--wgl:#E2C483;--wp:#F7F1E3;--wr:#A4566C;--wrl:#F8E7EC;--wm:#5E6B69;background:rgba(28,68,72,.55);align-items:center!important;justify-content:center;padding:16px!important;z-index:400}
+.wn-c{width:88%;max-width:420px;max-height:calc(100dvh - 48px);overflow:auto;background:var(--wp);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:wnIn .32s cubic-bezier(.2,.8,.2,1);color:#24302F}
+@keyframes wnIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.wn-c{animation:none}}
+.wn-hd{background:linear-gradient(160deg,var(--wd),var(--wt));color:#fff;padding:22px 20px 18px}
+.wn-c.f .wn-hd{background:linear-gradient(160deg,#6E3446,var(--wr))}
+.wn-k{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--wgl);border:1px solid rgba(226,196,131,.5);border-radius:99px;padding:3px 10px}
+.wn-c svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wn-k svg{width:14px;height:14px}
+.wn-hd h2{font-family:var(--display);font-weight:700;font-size:28px;margin:10px 0 4px;line-height:1.3}.wn-hd p{font-size:14px;opacity:.92;line-height:1.7;margin:0}
+.wn-rule{display:block;height:2px;width:56px;background:var(--wg);border-radius:2px;margin-top:12px}
+.wn-ul{list-style:none;margin:0;padding:10px 14px 4px}
+.wn-ul li{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #E6DCC6}.wn-ul li:last-child{border:0}
+.wn-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#E3EEEC;color:var(--wt)}
+.wn-c.f .wn-ic{background:var(--wrl);color:var(--wr)}
+.wn-tx{flex:1;min-width:0}.wn-tx b{display:block;font-size:15px;line-height:1.5}.wn-tx span{display:block;font-size:13px;color:var(--wm);line-height:1.6}
+.wn-try{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:4px;padding:0 10px;border-radius:12px;color:var(--wt);font-weight:600;font-size:13px;border:1px solid #CFE0DD;background:#fff;cursor:pointer}
+.wn-try svg{width:16px;height:16px}.wn-c.f .wn-try{color:var(--wr);border-color:#EBCBD5}
+.wn-ft{padding:8px 16px 18px}.wn-ok{width:100%;height:50px;border:0;border-radius:14px;background:var(--wt);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+.wn-c.f .wn-ok{background:var(--wr)}.wn-note{text-align:center;font-size:12px;color:var(--wm);margin:8px 0 0}
+@media(max-width:340px){.wn-c{width:94%}.wn-ul{padding:8px 10px 4px}.wn-ul li{gap:9px}.wn-ic{width:38px;height:38px}.wn-try{padding:0 8px}.wn-hd h2{font-size:24px}}
 </style><style data-adm="0"></style><style>
 
 /* ===== report v2 ===== */
@@ -3199,6 +3221,43 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const g = grActive(); if (!g) return ''; const me = S.me, f = me && me.gender === 'female';
     return `<button class="gr-bn" data-greet type="button"><span class="gr-ic">${sv('mail')}</span><div><small>${GR[g.k].t} من أسرة الجنيدلي</small><b>${me ? `كل عام وأنت${f ? 'ِ' : ''} بخير يا ${esc(me.name)}` : 'كل عام وأنتم بخير'}</b><em>بطاقتك بمناسبة ${GR[g.k].occ} جاهزة، ${f ? 'اضغطي وشاركيها' : 'اضغط وشاركها'}</em></div><i>${ARW}</i></button>`;
   }
+  /* v64: «الجديد في منصتك». المشرف يرسل بنوداً في jnd-wn = {v: رقم الإرسال، at، items: [{ic, t, tf, d, df, a: all|m|f, go}], dr: المسودة}.
+     كل فرد يشوف البطاقة مرة وحدة لكل إرسال، وبالبنود اللي تخص جنسه بس (الزائر بلا اسم يشوف بنود «الكل»). كل نص يمر بـ esc */
+  const WN_IC = { heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+    hand: '<path d="M12 21c-4 0-7-3-7-7V8a1.5 1.5 0 0 1 3 0v4M8 8V5a1.5 1.5 0 0 1 3 0v6M11 5V4a1.5 1.5 0 0 1 3 0v7M14 6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-5 7"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+    tree: '<path d="M12 21v-6M12 15l-5-4M12 15l5-4M12 11V3M7 11H4M20 11h-3"/><circle cx="12" cy="3" r="1"/>', news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>' };
+  const WN_GO = [['moments', 'لحظات الأسرة'], ['weddings', 'المناسبات'], ['news', 'الأخبار'], ['me', 'ملفي - صورتي'], ['home', 'الرئيسية'], ['tree', 'الشجرة'], ['mine', 'طلباتي'], ['generations', 'الأجيال'], ['branches', 'الفروع'], ['report', 'التقرير'], ['about', 'عن المنصة']];
+  const wnSv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${WN_IC[k] || WN_IC.spark}</svg>`;
+  const wnStr = (s, n) => typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, n) : '';
+  // تنظيف البند: أي شي من السحابة غير موثوق، فنقبل القيم المعروفة بس
+  const wnClean = L => (Array.isArray(L) ? L : []).filter(x => x && typeof x === 'object').slice(0, 12).map(x => ({ id: wnStr(String(x.id || ''), 24) || 'i' + Math.random().toString(36).slice(2, 8),
+    ic: WN_IC[x.ic] ? x.ic : 'spark', t: wnStr(x.t, 60), tf: wnStr(x.tf, 60), d: wnStr(x.d, 120), df: wnStr(x.df, 120), a: ['m', 'f'].includes(x.a) ? x.a : 'all', go: WN_GO.some(g => g[0] === x.go) ? x.go : 'home' }));
+  function wnDoc() { try { const j = JSON.parse(localStorage.getItem('jnd-wn') || 'null'); if (j && typeof j === 'object' && !Array.isArray(j)) return { v: wnStr(String(j.v || ''), 30), at: wnStr(String(j.at || ''), 30), items: wnClean(j.items), dr: Array.isArray(j.dr) ? wnClean(j.dr) : null, drV: wnStr(String(j.drV || ''), 8), rv: wnStr(String(j.rv || ''), 8), sk: wnStr(String(j.sk || ''), 8) }; } catch (e) { } return { v: '', at: '', items: [], dr: null, drV: '', rv: '', sk: '' }; }
+  // g: 'm' | 'f' | '' (بلا اسم). البنود اللي تخص هالفرد بس
+  const wnFor = (items, g) => items.filter(x => x.t && (x.a === 'all' || (g && x.a === g)));
+  const wnWho = () => { const n = S.me || gateNode(); return n ? { n, g: gw('m', 'f') } : { n: null, g: '' }; };
+  // نفس بطاقة الزائر، وتنرسم في المعاينة عند المشرف كذلك
+  function wnCardHtml(items, g, name) {
+    const f = g === 'f', hi = name ? `هلا والله يا ${esc(name)}، جهّزنا ${f ? 'لكِ' : 'لك'} أشياء تقرّب${f ? 'كِ' : 'ك'} من أهل${f ? 'كِ' : 'ك'}` : 'هلا والله، جهّزنا لكم أشياء تقرّبكم من أهلكم';
+    return `<div class="wn-c${f ? ' f' : ''}"><div class="wn-hd"><span class="wn-k">${wnSv('spark')}تحديث جديد</span><h2 id="wn-ttl">الجديد في منصتك</h2><p>${hi}</p><i class="wn-rule"></i></div>
+      <ul class="wn-ul">${items.map(x => `<li><span class="wn-ic">${wnSv(x.ic)}</span><div class="wn-tx"><b>${esc(f && x.tf ? x.tf : x.t)}</b>${(f && x.df) || x.d ? `<span>${esc(f && x.df ? x.df : x.d)}</span>` : ''}</div><button type="button" class="wn-try" data-wngo="${esc(x.go)}">${f ? 'جرّبيها' : name ? 'جرّبها' : 'جرّبوها'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></li>`).join('')}</ul>
+      <div class="wn-ft"><button type="button" class="wn-ok">تمام</button><p class="wn-note">تظهر ${name ? (f ? 'لكِ' : 'لك') : 'لكم'} هذي الرسالة مرة وحدة</p></div></div>`;
+  }
+  const wnSeen = () => { try { return localStorage.getItem('jnd-wn-seen') || ''; } catch (e) { return ''; } };
+  function wnOpen(force) {
+    const D = wnDoc(), w = wnWho(), L = wnFor(D.items, w.g); if (!D.v || !L.length) { if (force) toast('ما فيه جديد الحين'); return false; }
+    if (!force && wnSeen() === D.v) return false;
+    let m = $('#wnm'); if (!m) { m = document.createElement('div'); m.className = 'modal wnm'; m.id = 'wnm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'wn-ttl'); document.body.appendChild(m);
+      m.addEventListener('click', e => { const t = e.target.closest('[data-wngo]'), ok = e.target.closest('.wn-ok'); if (!t && !ok && e.target !== m) return; wnDone(); if (t) { const h = t.dataset.wngo; if (location.hash === '#' + h) show(h); else location.hash = h; } }); }
+    m.innerHTML = wnCardHtml(L, w.g, w.n ? w.n.name : ''); m.classList.add('open'); try { localStorage.setItem('jnd-wn-seen', D.v); } catch (e) { } setTimeout(() => { const b = m.querySelector('.wn-ok'); if (b) b.focus(); }, 60); return true;
+  }
+  function wnDone() { const D = wnDoc(); try { if (D.v) localStorage.setItem('jnd-wn-seen', D.v); } catch (e) { } const m = $('#wnm'); if (m) m.classList.remove('open'); }
+  // الفتح التلقائي: بعد البوابة، وإذا ما فيه نافذة ثانية مفتوحة (يعيد المحاولة كم مرة)
+  function wnAuto(n) { n = n || 0; const D = wnDoc(); if (!D.v || wnSeen() === D.v) return;
+    let busy = 0; try { busy = !!(DN.cur || DN.q.length); } catch (e) { }   // فقاعة الجرس شغّالة: ننتظرها تخلص
+    if (busy || document.body.classList.contains('gated') || $$('.modal.open').length || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { if (n < 20) setTimeout(() => wnAuto(n + 1), 4000); return; }
+    wnOpen(false); }
   let grWait = 0;
   async function greetOpen(person) {
     const g = grActive(); if (!g) { toast('ما فيه تهنئة شغّالة الحين'); return; }
@@ -4565,7 +4624,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
   /* ───────── v42: النسخ الاحتياطي / سجل الأخطاء / كشف التكرار ───────── */
   // v58: النسخة الاحتياطية فيها كل مفاتيح السحابة (jnd-sk ما تدخلها أبداً: مفتاح فك الأرقام يبقى في الجهاز)
-  const JND_V = '63'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
+  const JND_V = '64'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
   const bkDays = () => { const t = +localStorage.getItem('jnd-bk-at'); return t ? Math.floor((Date.now() - t) / 864e5) : Infinity; };
   const bkDue = () => isAdmin() && bkDays() >= 14 && (+localStorage.getItem('jnd-bk-snz') || 0) < Date.now();
    // أخضر لين أسبوع، أصفر لين أسبوعين، وبعدها أحمر
@@ -4587,8 +4646,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const AD = { st: 'all', q: '', limit: 25, open: null, sec: '', tab: 'inbox', ib: '', evAll: false, evPast: false, nwAll: false, just: new Set(), more: new Set(), to: null };
   const AD_TABS = [['inbox', 'inbox', 'بانتظارك'], ['tree', 'tree', 'الشجرة'], ['mom', 'mom', 'اللحظات'], ['tools', 'tools', 'الأدوات'], ['push', 'bell', 'الإشعارات']];
   // مفاتيح 57 القديمة (adOpen من الجرس والروابط) إلى القسم الجديد
-  const AD_TAB = { inbox: 'inbox', req: 'inbox', sug: 'inbox', hist: 'inbox', ppl: 'tree', dup: 'tree', ev: 'mom', nw: 'mom', gr: 'mom', bk: 'tools', set: 'tools', sup: 'tools', log: 'tools', err: 'tools' };
-  const AD_SECS = ['dup', 'ev', 'nw', 'gr', 'set', 'sup', 'log', 'err'];
+  const AD_TAB = { inbox: 'inbox', req: 'inbox', sug: 'inbox', hist: 'inbox', ppl: 'tree', dup: 'tree', ev: 'mom', nw: 'mom', gr: 'mom', wn: 'mom', bk: 'tools', set: 'tools', sup: 'tools', log: 'tools', err: 'tools' };
+  const AD_SECS = ['dup', 'ev', 'nw', 'gr', 'wn', 'set', 'sup', 'log', 'err'];
   try { const t0 = sessionStorage.getItem('jnd-adtab'); if (AD_TABS.some(x => x[0] === t0)) AD.tab = t0;
     const s0 = sessionStorage.getItem('jnd-adsec'); if (AD_SECS.includes(s0) && AD_TAB[s0] === AD.tab) AD.sec = s0; } catch (e) { }
   // العدد مع المعدود: واحد، اثنين، من ٣ إلى ١٠ جمع، ومن ١١ مفرد منصوب
@@ -4630,14 +4689,14 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
 
 
-  /* ── أدوات المشرف في ملف منفصل (assets/admin-63.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
-  const ADM_URL = 'assets/admin-63.js';
+  /* ── أدوات المشرف في ملف منفصل (assets/admin-64.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
+  const ADM_URL = 'assets/admin-64.js';
   let ADM = null, admP = null;
   function admLoad() {
     return admP || (admP = new Promise((res, rej) => {
       if (window.JNDAdmin) return res();
       const sc = document.createElement('script'); sc.src = ADM_URL; sc.onload = () => res(); sc.onerror = () => { sc.remove(); rej(new Error('adm-load')); }; document.head.appendChild(sc);
-    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ rqPush, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
+    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ wnCardHtml, wnDoc, wnFor, wnClean, WN_IC, WN_GO, wnSv, rqPush, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
   }
   const admFail = () => toast('ما انحمّلت أدوات الإدارة، تأكد من النت وجرّب مرة ثانية');
   const admCall = (k, a) => { if (ADM) return ADM[k](...a); admLoad().then(M => M[k](...a)).catch(admFail); };
@@ -4797,6 +4856,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   function go(view, n) { if (location.hash !== '#' + view) location.hash = view; else show(view); if (n) setTimeout(() => select(n), 30); }
   function show(view) {
+    // v64: تنبيه «الجديد في منصتك» يفتح البطاقة
+    if (view === 'wn') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { $$('.modal.open').forEach(m => m.classList.remove('open')); wnOpen(true); }, 500); }
     if (view === 'greet') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => greetOpen(), 500); }
     // v58: قائمة المشرفين ما تنقرأ قبل الدخول، فالمشرف المضاف على جهاز جديد يدخل من الرابط #admin-login (كلمة المرور مطلوبة دايماً)
     if (view === 'admin-login') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; if (!isAdmin()) setTimeout(() => { $('#lg-pw').value = ''; $('#lg-err').textContent = ''; $('#loginm').classList.add('open'); setTimeout(() => $('#lg-pw').focus(), 60); }, 400); }
@@ -4933,6 +4994,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     bindGate(); if (!gateOk()) gateOpen();
     show(location.hash.slice(1) || 'home');
     setTimeout(() => { const g = grActive(); if (g && !seenN().includes('gr:' + g.id) && !$$('.modal.open').length) toast(gw('وصلتك', 'وصلتكِ') + ' تهنئة من أسرة الجنيدلي، بطاقتك على الرئيسية'); }, 3000);
+    setTimeout(() => wnAuto(), 3500);   // v64: «الجديد في منصتك» مرة وحدة لكل إرسال
     setTimeout(() => dnPush(mineNotifs()), 1800);
     { const lg = $('#br-logo'); if (lg) lg.onclick = () => { momTipClose(); if ((MOM.L = momList()).length) momOpen(); else go('home'); }; }   // v59: الشعار مدخل دائم ما دام فيه لحظات
     setTimeout(momLoad, 1200);   // v58: فهرس اللحظات بقراءة وحدة بعد ما تفتح الصفحة (الصور ما تنحمّل إلا مع العارض)
@@ -4983,6 +5045,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       else if (!['tree', 'poster'].includes(S.view)) rerenderView();
       if ($('#bell')) bellBadge();
       if (ks.has('jnd-greet') && S.view === 'home') homeRender();
+      if (ks.has('jnd-wn')) setTimeout(() => wnAuto(), 800);
       if ((ks.has('jnd-reqs') || ks.has('jnd-sugs')) && isAdmin()) afterUnlock(false);
       const ga = grActive(); if (ga && (!gb || gb.id !== ga.id) && !seenN().includes('gr:' + ga.id)) toast(gw('وصلتك تهنئة من أسرة الجنيدلي', 'وصلتكِ تهنئة من أسرة الجنيدلي'));
       const fresh = mineNotifs().filter(x => !before.has(x.id) && !seenN().includes(x.id)); dnPush(fresh.length ? fresh : mineNotifs());
@@ -5604,7 +5667,7 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
    - الصفحة تفحص السحابة كل فترة وتحدّث نفسها بدون إعادة تحميل. */
 (function () {
   var C = window.JND_CLOUD || {}, ON = !!(C.projectId && C.apiKey && C.adminEmail);
-  var KEYS = ['jnd-rows', 'jnd-log', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-site', 'jnd-admins', 'jnd-pk', 'jnd-greet'], PUB = ['jnd-reqs', 'jnd-sugs'];
+  var KEYS = ['jnd-rows', 'jnd-log', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-site', 'jnd-admins', 'jnd-pk', 'jnd-greet', 'jnd-wn'], PUB = ['jnd-reqs', 'jnd-sugs'];
   // v58: سجل الإدارة وقائمة المشرفين قراءتها للمشرف فقط (قواعد Firestore). الزائر ما يطلبها أبداً، والمشرف يقرأها بتوكنه
   var LOCKED = ['jnd-log', 'jnd-admins'];
   var isLocked = function (k) { return LOCKED.indexOf(String(k).split('~')[0]) >= 0; };
@@ -5780,7 +5843,7 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
   /* ---------- التحديث المباشر بدون إعادة تحميل ---------- */
   var polling = false, lastAct = Date.now(), asleep = false;
   // مفاتيح الزائر العادي (بدون السجل والطلبات والاقتراحات) — الفحص يقرأ هذي بس
-  var PKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-site', 'jnd-greet', 'jnd-pk'];   // v57: jnd-pk عشان يوصل مفتاح الحماية للزائر بدون تحديث. v58: بدون jnd-admins (للمشرف فقط)
+  var PKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-site', 'jnd-greet', 'jnd-pk', 'jnd-wn'];   // v57: jnd-pk عشان يوصل مفتاح الحماية للزائر بدون تحديث. v58: بدون jnd-admins (للمشرف فقط)
   ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (ev) {
     window.addEventListener(ev, function () { lastAct = Date.now(); if (asleep) { asleep = false; poll(); } }, { passive: true, capture: true });
   });
