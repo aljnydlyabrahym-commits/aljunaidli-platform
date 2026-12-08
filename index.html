@@ -5258,7 +5258,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const me = rxMe(), id = rxId(e.id);
     if (!me || !id) { toast(gw('ادخل باسمك من البداية عشان نسجّل حضورك', 'ادخلي باسمك من البداية عشان نسجّل حضورك')); return; }
     const cur = rxVal('r__' + id + '__' + me);
-    if (kk != null) { RSV.pick.add(id); rsvSet(e, 'y' + (Math.max(0, Math.min(5, +kk || 0)) + 1)); return; }
+    if (kk != null) { RSV.pick.add(id); RSV.edit.delete(id); clearTimeout(RSV.t); Promise.resolve(rsvSet(e, 'y' + (Math.max(0, Math.min(5, +kk || 0)) + 1))).then(() => { RSV.t = setTimeout(() => { RSV.pick.delete(id); rsvPaint(); }, 800); }); return; }
     if (a === 'e') { RSV.edit.add(id); if (cur && cur !== 'n') RSV.pick.add(id); rsvPaint(); return; }
     RSV.edit.delete(id);
     if (a === 'y') { RSV.pick.add(id); if (cur && cur !== 'n') rsvPaint(); else rsvSet(e, 'y1'); return; }
