@@ -2038,7 +2038,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const NPF = ['فرد واحد', 'فردان', 'أفراد', 'فرداً'];
   const HMF = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
   function npHij() { try { const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Riyadh' }).formatToParts(new Date()), g = t => parseInt((p.find(x => x.type === t) || {}).value, 10);
-    const m = g('month'), y = g('year'); return m >= 1 && m <= 12 && y > 1400 ? { m: HMF[m - 1], y: IN(y) + 'هـ' } : null; } catch (e) { return null; } }
+    const d = g('day'), m = g('month'), y = g('year'); return m >= 1 && m <= 12 && y > 1400 ? { m: (d ? IN(d) + ' ' : '') + HMF[m - 1], y: IN(y) + 'هـ' } : null; } catch (e) { return null; } }
   const NPORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
   const NPCW = { 2: 'الفرعان', 3: 'الفروع الثلاثة', 4: 'الفروع الأربعة', 5: 'الفروع الخمسة', 6: 'الفروع الستة', 7: 'الفروع السبعة', 8: 'الفروع الثمانية', 9: 'الفروع التسعة', 10: 'الفروع العشرة' };
   // الأرقام: لكل فرع أفراده الأحياء في الشجرة، ومن فعّل/ثبّت/فعّل التنبيهات من /admin/stats. الترتيب بنسبة التفعيل داخل الفرع
