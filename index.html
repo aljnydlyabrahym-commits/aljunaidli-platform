@@ -5158,6 +5158,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       $('button', el).onclick = ev => { ev.stopPropagation(); rsvOpen(e); };
     });
   }
+  // v63b: يبلّغ خدمة الإشعارات عشان يوصل المؤكد تذكير مخصص (بدون أي نص حر، والفشل صامت)
+  function rsvW(e, me, v) { try { fetch('https://junaidli-push.aljunaidli.workers.dev/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, mode: 'cors', keepalive: true, body: JSON.stringify({ ev: String(e.id), d: String(e.date || ''), pid: me.slice(1), st: v === 'n' ? 'n' : 'y', g: gw('m', 'f') }) }).catch(() => { }); } catch (x) { } }
   function rsvOpen(e) {
     const me = rxMe(), n = S.me || gateNode(), id = rxId(e.id);
     if (!me || !n) { toast(gw('ادخل باسمك من البداية عشان نسجّل حضورك', 'ادخلي باسمك من البداية عشان نسجّل حضورك')); return; }
@@ -5180,7 +5182,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         const was = { y: /^y/.test(cur || '') ? 1 : 0, p: rsvN(cur), n: cur === 'n' ? 1 : 0 }, now = { y: v !== 'n' ? 1 : 0, p: rsvN(v), n: v === 'n' ? 1 : 0 };
         const ch = { ['ry__' + id]: now.y - was.y, ['rp__' + id]: now.p - was.p, ['rn__' + id]: now.n - was.n };
         $('.rs-ok', d).disabled = true; close();
-        if (await rxSet(k, v, ch, () => rsvPaint())) toast(v === 'n' ? 'وصل اعتذارك، الله يجمعنا على خير' : gw('تم، حضورك مؤكَّد. حيّاك الله', 'تم، حضورك مؤكَّد. حيّاكِ الله'));
+        if (await rxSet(k, v, ch, () => rsvPaint())) { rsvW(e, me, v); toast(v === 'n' ? 'وصل اعتذارك، الله يجمعنا على خير' : gw('تم، حضورك مؤكَّد. حيّاك الله', 'تم، حضورك مؤكَّد. حيّاكِ الله')); }
       };
     };
     const close = () => { d.remove(); if (!$('.sh')) document.body.classList.remove('sh-open'); document.removeEventListener('keydown', kd, true); try { ret && document.body.contains(ret) && ret.focus({ preventScroll: true }); } catch (x) { } };

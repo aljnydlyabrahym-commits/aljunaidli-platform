@@ -219,6 +219,21 @@ function timeAr(t) {
   let h = +m[1]; const mm = m[2], p = h < 5 ? 'فجراً' : h < 12 ? 'صباحاً' : h < 15 ? 'ظهراً' : h < 18 ? 'عصراً' : 'مساءً';
   h = h % 12 || 12; return AR(h + (mm !== '00' ? ':' + mm : '')) + ' ' + p;
 }
+/* v63b: المؤكدون حضورهم يوصلهم تذكير مخصص، والتذكير العام للبقية (بدون تكرار).
+   مفتاح واحد لكل مناسبة rsv:<ev> = {pid: 'm'|'f'}، كتابة فقط إذا تغيّر شي، ويُحذف تلقائياً بعد المناسبة بثلاثة أيام */
+const EV_ID = /^[\w:.\-]{1,60}$/, RSV_MAX = 400;
+async function rsvPost(env, b) {
+  const ev = typeof b.ev === 'string' && EV_ID.test(b.ev) ? b.ev : null, pid = pidOk(b.pid), st = b.st === 'y' ? 'y' : b.st === 'n' ? 'n' : null, g = b.g === 'f' ? 'f' : 'm';
+  const d = typeof b.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.d) ? Date.parse(b.d + 'T00:00:00Z') : NaN;
+  if (!ev || !pid || !st || !(d > 0)) return { error: 'bad' };
+  const exp = Math.floor(d / 1000) + 3 * 86400, nowS = Math.floor(Date.now() / 1000);
+  if (exp < nowS + 60 || exp > nowS + 400 * 86400) return { error: 'date' };
+  const k = 'rsv:' + ev, m = await env.SUBS.get(k, 'json').catch(() => null) || {}, cur = m[pid] || null;
+  if (st === 'n') { if (!cur) return { ok: true, n: 0 }; delete m[pid]; }
+  else { if (cur === g) return { ok: true, n: 0 }; if (!cur && Object.keys(m).length >= RSV_MAX) return { ok: true, full: true }; m[pid] = g; }
+  if (!Object.keys(m).length) await env.SUBS.delete(k); else await env.SUBS.put(k, JSON.stringify(m), { expiration: exp });
+  return { ok: true, n: 1 };
+}
 async function remind(env, at) {
   const c = await pcfg(env), t0 = at || Date.now();
   if (!c.on.event) return { ok: true, n: 0, why: 'off' };
@@ -244,8 +259,13 @@ async function remind(env, at) {
     await env.SUBS.put(mk, '1', { expirationTtl: 4 * 86400 });
     const t = await title(e), tm = timeAr(e.time);
     const msg = msgOf({ title: (w === 'd' ? 'اليوم: ' : 'غداً: ') + t, body: [w === 'd' && tm ? 'الساعة ' + tm : (tm ? 'غداً الساعة ' + tm : ''), e.venue ? clip(e.venue, 50) : ''].filter(Boolean).join(' · ') || 'لا تفوّتها', url: './#events' }, 'jnd-ev-' + clip(e.id, 20).replace(/[^A-Za-z0-9_-]/g, '') + '-' + w);
-    if (!ids) ids = await listIds(env, null);
-    const r = await deliver(env, ids, msg); await logPush(env, 'rem', msg.title, r, ids.length); sent++;
+    if (!ids) { ids = []; let cursor; do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) ids.push([x.name, pidOk((x.metadata || {}).pid)]); cursor = l.list_complete ? null : l.cursor; } while (cursor); }
+    const R = (EV_ID.test(String(e.id)) && await env.SUBS.get('rsv:' + e.id, 'json').catch(() => null)) || {};
+    const gen = [], cm = [], cf = []; for (const [id, p] of ids) (p && R[p] ? (R[p] === 'f' ? cf : cm) : gen).push(id);
+    const r = await deliver(env, gen, msg); await logPush(env, 'rem', msg.title, r, gen.length); sent++;
+    for (const [L, f] of [[cm, 0], [cf, 1]]) { if (!L.length) continue;
+      const ms = msgOf({ title: msg.title, body: (f ? 'أكّدتِ حضورك، ننتظركِ' : 'أكّدت حضورك، ننتظرك') + (tm ? ' الساعة ' + tm : '') + (e.venue ? ' · ' + clip(e.venue, 50) : ''), url: './#events' }, msg.tag);
+      const r2 = await deliver(env, L, ms); await logPush(env, 'rem', 'للمؤكدين: ' + msg.title, r2, L.length); }
   }
   return { ok: true, n: sent };
 }
@@ -523,6 +543,10 @@ async function handle(req, env, ctx) {
   if (u.pathname === '/hello') {
     if (limited('h' + ip, 30, 3600e3) || limited('hall', 1200, 60e3)) return json(req, { ok: true, rate: true });
     const r = await hello(env, b); return json(req, r, r.error ? 400 : 200);
+  }
+  if (u.pathname === '/rsvp') {
+    if (limited('r' + ip, 20, 3600e3) || limited('rall', 600, 60e3)) return json(req, { ok: true, rate: true });
+    const r = await rsvPost(env, b); return json(req, r, r.error ? 400 : 200);
   }
   if (u.pathname === '/visitor-event') {
     // نص ثابت للمشرفين فقط، وبدون أي نص من الزائر. حد صارم لكل IP، وحد عام يمنع الإغراق
