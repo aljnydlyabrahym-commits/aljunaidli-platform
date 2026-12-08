@@ -3250,12 +3250,12 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!force && wnSeen() === D.v) return false;
     let m = $('#wnm'); if (!m) { m = document.createElement('div'); m.className = 'modal wnm'; m.id = 'wnm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'wn-ttl'); document.body.appendChild(m);
       m.addEventListener('click', e => { const t = e.target.closest('[data-wngo]'), ok = e.target.closest('.wn-ok'); if (!t && !ok && e.target !== m) return; wnDone(); if (t) { const h = t.dataset.wngo; if (location.hash === '#' + h) show(h); else location.hash = h; } }); }
-    m.innerHTML = wnCardHtml(L, w.g, w.n ? w.n.name : ''); m.classList.add('open'); try { localStorage.setItem('jnd-wn-seen', D.v); } catch (e) { } setTimeout(() => { const b = m.querySelector('.wn-ok'); if (b) b.focus(); }, 60); return true;
+    try { dnClose(true, true); } catch (e) { } m.innerHTML = wnCardHtml(L, w.g, w.n ? w.n.name : ''); m.classList.add('open'); try { localStorage.setItem('jnd-wn-seen', D.v); } catch (e) { } setTimeout(() => { const b = m.querySelector('.wn-ok'); if (b) b.focus(); }, 60); return true;
   }
   function wnDone() { const D = wnDoc(); try { if (D.v) localStorage.setItem('jnd-wn-seen', D.v); } catch (e) { } const m = $('#wnm'); if (m) m.classList.remove('open'); }
   // الفتح التلقائي: بعد البوابة، وإذا ما فيه نافذة ثانية مفتوحة (يعيد المحاولة كم مرة)
   function wnAuto(n) { n = n || 0; const D = wnDoc(); if (!D.v || wnSeen() === D.v) return;
-    let busy = 0; try { busy = !!(DN.cur || DN.q.length); } catch (e) { }   // فقاعة الجرس شغّالة: ننتظرها تخلص
+    let busy = 0; try { busy = n < 2 && !!(DN.cur || DN.q.length); } catch (e) { }   // فقاعة الجرس شغّالة: ننتظرها شوي، وبعدها البطاقة تقفلها (تبقى في الجرس)
     if (busy || document.body.classList.contains('gated') || $$('.modal.open').length || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { if (n < 20) setTimeout(() => wnAuto(n + 1), 4000); return; }
     wnOpen(false); }
   let grWait = 0;
