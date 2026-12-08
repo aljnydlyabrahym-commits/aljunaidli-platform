@@ -1158,7 +1158,7 @@ window.JNDAdmin = function (J) {
       <p class="ma-use" id="mm-use">${MOM.use ? `مساحة الصور والمقاطع: ${mbAr(MOM.use.used)} من ${mbAr(MOM.use.max)} م.ب` : ''}</p>
       <div class="mm-sw mm-vt"><label>${sv('eye')}<span><b>اعرض عدد المشاهدات للأسرة</b><small>يشوف الأعضاء العدد فقط بدون أسماء</small></span><input type="checkbox" data-mmvc${S.site && S.site.momVc ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
       ${fg('mp', vi('list'), `المنشورة الحين (${ar(L.length)})`, 'تختفي تلقائياً بعد مدتها', `${L.length ? `<div class="mm-l">${L.map(m => `<div class="mm-r"><button type="button" class="mm-th${m.k === 'p' ? '' : ' auto'}" data-mmopen="${esc(m.id)}"${m.k === 'p' && (m.t === 'img' || m.t === 'pic') ? ` data-mmth="${esc(m.id)}"` : ''} aria-label="اعرض اللحظة">${sv(m.k === 'p' ? MOM_TN[m.t][0] : m.k === 'b' ? 'baby' : m.k === 'e' ? 'cal' : 'news')}</button>
-        <div class="mm-t"><b>${esc(momTitle(m))}</b><small><span class="mm-k${m.k === 'p' ? '' : ' auto'}">${m.k === 'p' ? MOM_TN[m.t][1] : 'تلقائي'}</span>${momLeft(m)}</small></div>
+        <div class="mm-t"><b>${esc(momTitle(m))}</b><small><span class="mm-k${m.k === 'p' ? '' : ' auto'}">${m.k === 'p' ? MOM_TN[m.t][1] : 'تلقائي'}</span>${momLeft(m)}</small>${m.k === 'p' && /^(img|pic|vid)$/.test(m.t) ? `<label class="mm-fw"><input type="checkbox" data-mmfw="${esc(m.id)}"${(I.ns || []).includes(m.id) ? '' : ' checked'}><i aria-hidden="true"></i><span>السماح بالتحويل</span></label>` : ''}</div>
         <button type="button" class="mm-vc" data-mmvcn="${esc(m.id)}" aria-label="من شاف اللحظة" disabled><b>…</b><span>شافها</span></button>
         <button type="button" class="mm-del" data-mmdel="${esc(m.id)}" aria-label="احذف اللحظة">${sv('trash')}</button></div>`).join('')}</div>
         <p class="mm-lock">${sv('lock')}الأسماء تطلع لك فقط لما تضغط على العدد</p>`
@@ -1177,6 +1177,12 @@ window.JNDAdmin = function (J) {
     });
     // v59: الضغط على صورة اللحظة يفتحها في العارض، والعدد يفتح الأسماء، والمفتاح يشغّل العدد للأسرة
     $$('[data-mmopen]', box).forEach(b => b.onclick = () => momOpen(b.dataset.mmopen));
+    // v65: «السماح بالتحويل» لكل لحظة (الافتراضي مسموح، والممنوعة في ns)
+    $$('[data-mmfw]', box).forEach(c => c.onchange = async () => {
+      const id = c.dataset.mmfw, on = c.checked; c.disabled = true;
+      try { await momIdxWrite(I => { I.ns = (I.ns || []).filter(x => x !== id); if (!on) I.ns.push(id); }); logIt('لحظات الأسرة', (on ? 'السماح بتحويل لحظة: ' : 'قفل تحويل لحظة: ') + momTitle(momList().find(x => x.id === id) || { k: 'p', t: 'pic' })); toast('انحفظ'); }
+      catch (e) { c.checked = !on; toast('ما انحفظ، جرّب مرة ثانية'); }
+      c.disabled = false; });
     $$('[data-mmvcn]', box).forEach(b => b.onclick = () => momWho(b.dataset.mmvcn));
     const fill = () => $$('[data-mmvcn]', box).forEach(b => { const o = MOM.vc[b.dataset.mmvcn], n = o ? Object.keys(o).length : 0; $('b', b).textContent = ar(n); b.disabled = false; b.setAttribute('aria-label', `شافها ${ar(n)}، اعرض الأسماء`); });
     if ($('[data-mmvcn]', box)) momVcLoad(!MOM.vcAt || Date.now() - MOM.vcAt > 60000).then(fill).catch(() => $$('[data-mmvcn] b', box).forEach(b => { b.textContent = '؟'; }));
@@ -1193,7 +1199,7 @@ window.JNDAdmin = function (J) {
   async function momIdxWrite(fn) {
     if (!momCloud()) throw new Error('cloud');
     const d = await JNDCloud.momGet('idx'); let o = {}; if (d && typeof d.v === 'string') try { o = JSON.parse(d.v); } catch (e) { }
-    const I = momClean(o), now = Date.now(); fn(I); Object.keys(I.hid).forEach(k => { if (I.hid[k] < now) delete I.hid[k]; });
+    const I = momClean(o), now = Date.now(); fn(I); Object.keys(I.hid).forEach(k => { if (I.hid[k] < now) delete I.hid[k]; }); I.ns = (I.ns || []).filter(x => I.l.some(y => y.id === x));
     const v = JSON.stringify(I); if (v.length > MOM_IDX_MAX) throw new Error('full');
     await JNDCloud.momPut('idx', { v }); MOM.idx = I; MOM.at = now; IDB.set('idx', I); momLogo(); return I;
   }
@@ -1460,6 +1466,14 @@ button.mm-th:focus-visible,.mm-vc:focus-visible{outline:3px solid var(--gold);ou
 .mm-vc b{font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
 .mm-vc span{font-size:12px;color:var(--muted)}
 .mm-vc:disabled{cursor:progress;opacity:.7}
+.mm-fw{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-top:2px;font-size:12px;white-space:nowrap;font-weight:600;color:var(--ink);cursor:pointer}
+.mm-fw input{position:absolute;opacity:0;width:1px;height:1px}
+.mm-fw i{position:relative;width:38px;height:22px;flex:none;border-radius:99px;background:#D9D2C2;transition:background .2s}
+.mm-fw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:inset-inline-start .2s}
+.mm-fw input:checked+i{background:#2D6369}.mm-fw input:checked+i::after{inset-inline-start:19px}
+.mm-fw input:focus-visible+i{outline:3px solid #C9A45C;outline-offset:2px}
+.mm-fw input:disabled+i{opacity:.6}
+@media (prefers-reduced-motion:reduce){.mm-fw i,.mm-fw i::after{transition:none}}
 .mm-lock{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:12.5px;color:var(--muted)}
 .mm-lock svg{width:16px;height:16px;flex:none}
 /* v60 · صحة المنصة */
@@ -2355,7 +2369,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function rxAdHtml(R) {
     const X = window.JNDRx, P = R.p || {}, H = {}, E = {}, who = {};
     Object.entries(P).forEach(([k, v]) => { const a = k.split('__'); if (a.length !== 3) return;
-      if (a[0] === 'h') { H[a[1]] = (H[a[1]] || 0) + 1; if (/^p/.test(a[2])) who[a[2]] = (who[a[2]] || 0) + 1; }
+      if (a[0] === 'h') { if (!/^N/.test(a[1])) H[a[1]] = (H[a[1]] || 0) + 1; if (/^p/.test(a[2])) who[a[2]] = (who[a[2]] || 0) + 1; }
       else if (a[0] === 'r') { (E[a[1]] = E[a[1]] || []).push([a[2], v]); who[a[2]] = (who[a[2]] || 0) + 1; } });
     const NW = {}; Object.entries(R.n || {}).forEach(([id, m]) => { const L = Object.keys(m || {}).filter(w => /^p[0-9]{1,12}$/.test(w)); if (L.length) NW[id] = L; L.forEach(w => { who[w] = (who[w] || 0) + 1; }); });
     const hT = Object.values(H).reduce((a, b) => a + b, 0), yT = Object.values(E).reduce((a, L) => a + L.filter(x => x[1] !== 'n').length, 0), nT = Object.values(NW).reduce((a, L) => a + L.length, 0);
@@ -2423,7 +2437,12 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       { id: 'v64a', ic: 'heart', t: 'قلبك يوصل', tf: '', d: 'صار تقدر تتفاعل بالقلب على لحظات الأسرة', df: 'صار تقدرين تتفاعلين بالقلب على لحظات الأسرة', a: 'all', go: 'moments' },
       { id: 'v64b', ic: 'cal', t: 'لا تفوّت المناسبة', tf: 'لا تفوّتين المناسبة', d: 'أكّد حضورك، ونذكّرك قبلها بيوم', df: 'أكّدي حضورك، ونذكّرك قبلها بيوم', a: 'all', go: 'weddings' },
       { id: 'v64c', ic: 'hand', t: 'دعوة طيبة تفرق', tf: '', d: 'ادعُ وهنّ أهلك على أخبارهم بلمسة', df: 'ادعي وهنّي أهلك على أخبارهم بلمسة', a: 'all', go: 'news' },
-      { id: 'v64d', ic: 'cam', t: 'صورتك في شجرتك', tf: '', d: 'أضف صورتك تظهر بجانب اسمك', df: '', a: 'm', go: 'me' }]
+      { id: 'v64d', ic: 'cam', t: 'صورتك في شجرتك', tf: '', d: 'أضف صورتك تظهر بجانب اسمك', df: '', a: 'm', go: 'me' }],
+    // v65: مسودة مقترحة فقط، ما تنرسل إلا إذا راجعها المشرف وضغط «أرسل للأسرة»
+    '65': [
+      { id: 'v65a', ic: 'cal', t: 'حضورك بلمسة', tf: '', d: 'اضغط «بحضر» واختر كم معك', df: 'اضغطي «بحضر» واختاري كم معكِ', a: 'all', go: 'weddings' },
+      { id: 'v65b', ic: 'hand', t: 'شارك أهلك أخبارهم', tf: 'شاركي أهلك أخبارهم', d: 'بارك وادعُ وشارك الخبر بلمسة', df: 'باركي وادعي وشاركي الخبر بلمسة', a: 'all', go: 'news' },
+      { id: 'v65c', ic: 'spark', t: 'حوّل اللحظة لأهلك', tf: 'حوّلي اللحظة لأهلك', d: 'أرسل صورة اللحظة أو احفظها في جوالك', df: 'أرسلي صورة اللحظة أو احفظيها في جوالك', a: 'all', go: 'moments' }]
   };
   const wnRel = () => JND_NEWS[JND_V] ? wnClean(JND_NEWS[JND_V]) : null;
   // التنبيه أعلى اللوحة: فيه بنود لهالإصدار، وما انرسلت، وما تجاهلها مشرف

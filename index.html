@@ -1459,26 +1459,26 @@ html,body{overflow-x:hidden}
 
 /* v64: بطاقة «الجديد في منصتك» */
 .wnm{--wt:#2D6369;--wd:#1C4448;--wg:#C9A45C;--wgl:#E2C483;--wp:#F7F1E3;--wr:#A4566C;--wrl:#F8E7EC;--wm:#5E6B69;background:rgba(28,68,72,.55);align-items:center!important;justify-content:center;padding:16px!important;z-index:400}
-.wn-c{width:88%;max-width:420px;max-height:calc(100dvh - 48px);overflow:auto;background:var(--wp);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:wnIn .32s cubic-bezier(.2,.8,.2,1);color:#24302F}
+.wnx-c{width:88%;max-width:420px;max-height:calc(100dvh - 48px);overflow:auto;background:var(--wp);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:wnIn .32s cubic-bezier(.2,.8,.2,1);color:#24302F}
 @keyframes wnIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.wn-c{animation:none}}
+@media(prefers-reduced-motion:reduce){.wnx-c{animation:none}}
 .wn-hd{background:linear-gradient(160deg,var(--wd),var(--wt));color:#fff;padding:22px 20px 18px}
-.wn-c.f .wn-hd{background:linear-gradient(160deg,#6E3446,var(--wr))}
+.wnx-c.f .wn-hd{background:linear-gradient(160deg,#6E3446,var(--wr))}
 .wn-k{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--wgl);border:1px solid rgba(226,196,131,.5);border-radius:99px;padding:3px 10px}
-.wn-c svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wnx-c svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wn-k svg{width:14px;height:14px}
 .wn-hd h2{font-family:var(--display);font-weight:700;font-size:28px;margin:10px 0 4px;line-height:1.3}.wn-hd p{font-size:14px;opacity:.92;line-height:1.7;margin:0}
 .wn-rule{display:block;height:2px;width:56px;background:var(--wg);border-radius:2px;margin-top:12px}
 .wn-ul{list-style:none;margin:0;padding:10px 14px 4px}
 .wn-ul li{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #E6DCC6}.wn-ul li:last-child{border:0}
 .wn-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#E3EEEC;color:var(--wt)}
-.wn-c.f .wn-ic{background:var(--wrl);color:var(--wr)}
+.wnx-c.f .wn-ic{background:var(--wrl);color:var(--wr)}
 .wn-tx{flex:1;min-width:0}.wn-tx b{display:block;font-size:15px;line-height:1.5}.wn-tx span{display:block;font-size:13px;color:var(--wm);line-height:1.6}
 .wn-try{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:4px;padding:0 10px;border-radius:12px;color:var(--wt);font-weight:600;font-size:13px;border:1px solid #CFE0DD;background:#fff;cursor:pointer}
-.wn-try svg{width:16px;height:16px}.wn-c.f .wn-try{color:var(--wr);border-color:#EBCBD5}
+.wn-try svg{width:16px;height:16px}.wnx-c.f .wn-try{color:var(--wr);border-color:#EBCBD5}
 .wn-ft{padding:8px 16px 18px}.wn-ok{width:100%;height:50px;border:0;border-radius:14px;background:var(--wt);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
-.wn-c.f .wn-ok{background:var(--wr)}.wn-note{text-align:center;font-size:12px;color:var(--wm);margin:8px 0 0}
-@media(max-width:340px){.wn-c{width:94%}.wn-ul{padding:8px 10px 4px}.wn-ul li{gap:9px}.wn-ic{width:38px;height:38px}.wn-try{padding:0 8px}.wn-hd h2{font-size:24px}}
+.wnx-c.f .wn-ok{background:var(--wr)}.wn-note{text-align:center;font-size:12px;color:var(--wm);margin:8px 0 0}
+@media(max-width:340px){.wnx-c{width:94%}.wn-ul{padding:8px 10px 4px}.wn-ul li{gap:9px}.wn-ic{width:38px;height:38px}.wn-try{padding:0 8px}.wn-hd h2{font-size:24px}}
 </style><style data-adm="0"></style><style>
 
 /* ===== report v2 ===== */
@@ -3042,7 +3042,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <div class="wn-l"><span class="tag">أقرب مناسبة</span><h2>${evTitleHTML(next)}</h2>${evSubHTML(next).map(x => `<div class="wn-s">${x}</div>`).join('')}
           <div class="wn-d"><b>${wday(next.date)}</b> · ${hStr(next.date)} · <span>${gStr(next.date)}</span>${next.time ? ` · الساعة ${t12(next.time)}` : ''}</div>
           ${next.note ? `<p class="wn-note">${esc(next.note)}</p>` : ''}
-          ${rsvHtml(next)}${evActions(next, true)}</div>
+          ${rsvHtml(next, 'ea')}${evActions(next, true)}</div>
         <div class="wn-c" id="cd" data-date="${esc(next.date)}" data-time="${esc(next.time || '')}" data-wed="${evPid(next) || next.kind === 'زواج' ? '1' : ''}"></div>
         <div class="spark" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
       </section>` : ''}
@@ -3240,7 +3240,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   // نفس بطاقة الزائر، وتنرسم في المعاينة عند المشرف كذلك
   function wnCardHtml(items, g, name) {
     const f = g === 'f', hi = name ? `هلا والله يا ${esc(name)}، جهّزنا ${f ? 'لكِ' : 'لك'} أشياء تقرّب${f ? 'كِ' : 'ك'} من أهل${f ? 'كِ' : 'ك'}` : 'هلا والله، جهّزنا لكم أشياء تقرّبكم من أهلكم';
-    return `<div class="wn-c${f ? ' f' : ''}"><div class="wn-hd"><span class="wn-k">${wnSv('spark')}تحديث جديد</span><h2 id="wn-ttl">الجديد في منصتك</h2><p>${hi}</p><i class="wn-rule"></i></div>
+    return `<div class="wnx-c${f ? ' f' : ''}"><div class="wn-hd"><span class="wn-k">${wnSv('spark')}تحديث جديد</span><h2 id="wn-ttl">الجديد في منصتك</h2><p>${hi}</p><i class="wn-rule"></i></div>
       <ul class="wn-ul">${items.map(x => `<li><span class="wn-ic">${wnSv(x.ic)}</span><div class="wn-tx"><b>${esc(f && x.tf ? x.tf : x.t)}</b>${(f && x.df) || x.d ? `<span>${esc(f && x.df ? x.df : x.d)}</span>` : ''}</div><button type="button" class="wn-try" data-wngo="${esc(x.go)}">${f ? 'جرّبيها' : name ? 'جرّبها' : 'جرّبوها'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></li>`).join('')}</ul>
       <div class="wn-ft"><button type="button" class="wn-ok">تمام</button><p class="wn-note">تظهر ${name ? (f ? 'لكِ' : 'لك') : 'لكم'} هذي الرسالة مرة وحدة</p></div></div>`;
   }
@@ -4161,25 +4161,26 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const nxIco = { pin: '<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>', go: '<path d="M15 6l-6 6 6 6"/>',
     sh: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M12 13v4M10 15h4"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-    ring: '<circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/>', cl: '<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>' };
+    ring: '<circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/>', cl: '<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', inv: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7.5 8.5 6 8.5-6"/>' };
   const nxSv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${nxIco[k]}</svg>`;
   function nx2HTML(e, d, id) {
     const wed = nxIsWed(e), kind = wed ? 'زواج' : (e.kind || 'مناسبة'), u = [['d', 'يوم'], ['h', 'ساعة'], ['m', 'دقيقة'], ['s', 'ثانية']];
-    const line = [`<b>${wday(e.date)}</b> ${esc(hStr(e.date).replace(/ \d+هـ$/, ''))}`, e.time ? t12(e.time) : '', e.venue ? esc(e.venue) : ''].filter(Boolean).join(' · ');
+    const line = [`<b>${wday(e.date)}</b> ${esc(hStr(e.date))}`, e.time ? t12(e.time) : ''].filter(Boolean).join(' · ');
     return `<div class="nx2" id="${id || 'h-ev'}" role="button" tabindex="0" aria-expanded="false" data-st="far">
       <span class="nx2-sh" aria-hidden="true"></span><span class="nx2-cf" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<i style="left:${8 + i * 10}%;animation-duration:${6 + (i % 4)}s;animation-delay:-${i * .9}s"></i>`).join('')}</span>
       <div class="nx2-c">
         <div class="nx2-t"><span class="nx2-p">${nxPill(d)}</span><span class="nx2-k">${nxSv(wed ? 'ring' : 'cl')}${esc(kind)}</span><span class="nx2-go">${nxSv('go')}</span></div>
         <h3>${esc(evTitle(e))}</h3>
         <div class="nx2-s">${line}</div>
+        ${e.venue ? `<div class="q8ven">${nxSv('pin')}<span>${esc(e.venue)}</span></div>` : ''}
         <div class="nx2-cd" role="timer" aria-label="${cdAria(d)}"><span>${wed ? 'باقي على الفرح' : 'باقي على المناسبة'}</span>${u.map(([k, l]) => `<div class="nx2-u${k === 's' ? ' s' : ''}"><b data-k="${k}">--</b><small>${l}</small></div>`).join('')}</div>
         <div class="nx2-bar" aria-hidden="true"><i></i></div>
         <div class="nx2-now"><i></i>${wed ? 'الفرح قائم الحين، حيّاكم الله' : 'المناسبة قائمة الحين، حيّاكم الله'}</div>
-        <div class="nx2-more"><div><div class="nx2-acts">
+        <div class="nx2-more"><div>${e.note ? `<p class="nx2-note">${esc(e.note)}</p>` : ''}${rsvHtml(e, 'nx2-a')}<div class="nx2-acts">
           <a href="${wa(e)}" target="_blank" rel="noopener" class="nx2-a wa">${nxSv('sh')}شارك</a>
           <a href="${gcal(e)}" target="_blank" rel="noopener" class="nx2-a">${nxSv('cal')}التقويم</a>
           ${e.map ? `<a href="${esc(e.map)}" target="_blank" rel="noopener" class="nx2-a">${nxSv('pin')}الموقع</a>` : ''}
-          <button type="button" class="nx2-a" data-nx-more>${nxSv('info')}التفاصيل</button>
+          ${e.invite ? `<button type="button" class="nx2-a" data-invite="${esc(e.id)}">${nxSv('inv')}الدعوة</button>` : ''}
         </div></div></div>
       </div></div>`;
   }
@@ -4200,7 +4201,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!hasT && daysTo(e.date) <= 0) { el.dataset.st = 'live'; el.classList.add('live'); }
     else { draw(); T[id] = setInterval(draw, 1000); }
     const tog = () => { const o = el.classList.toggle('open'); el.setAttribute('aria-expanded', o); };
-    el.onclick = ev => { if (ev.target.closest('a')) return; if (ev.target.closest('[data-nx-more]')) { W.sel = e.id; W.tab = 'up'; go('weddings'); return; } tog(); };
+    el.onclick = ev => { if (ev.target.closest('a,button,.q8box')) return; tog(); };
+    bindInvites(el); rsvPaint(el); rxRefresh();
     el.onkeydown = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === el) { ev.preventDefault(); tog(); } };
     void wed;
   }
@@ -4231,9 +4233,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
           ${e.venue ? `<li><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>${e.map ? `<a href="${esc(e.map)}" target="_blank" rel="noopener">${esc(e.venue)}</a>` : esc(e.venue)}</li>` : ''}
           <li><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>${h.y}هـ · ${g.getUTCFullYear()}م</li>
         </ul>
-        ${past ? '' : rsvHtml(e)}
+        ${past ? '' : rsvLine(e)}
       </div>
-      ${past ? '' : `<div class="ev-bar">
+      ${past ? '' : `<div class="ev-bar">${rsvBar(e)}
         <a href="${wa(e)}" target="_blank" rel="noopener" class="eb wa"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z"/></svg>شارك</a>
         ${e.invite ? `<button class="eb" data-invite="${e.id}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>الدعوة</button>` : ''}
         <a href="${gcal(e)}" target="_blank" rel="noopener" class="eb"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M12 13v4M10 15h4"/></svg>التقويم</a>
@@ -4290,6 +4292,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   }
   function bindInvites(root) {
+    { const im = $('#invm'); if (im && !im.bound) { im.bound = 1; im.addEventListener('click', e => { if (e.target === im || e.target.hasAttribute('data-close')) im.classList.remove('open'); }); } }
     $$('[data-invite]', root).forEach(b => b.onclick = () => { const e = S.events.find(x => String(x.id) === b.dataset.invite);
       $('#inv-img').src = e.invite; $('#inv-t').textContent = evTitle(e); $('#invm').classList.add('open'); });
   }
@@ -4624,7 +4627,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
   /* ───────── v42: النسخ الاحتياطي / سجل الأخطاء / كشف التكرار ───────── */
   // v58: النسخة الاحتياطية فيها كل مفاتيح السحابة (jnd-sk ما تدخلها أبداً: مفتاح فك الأرقام يبقى في الجهاز)
-  const JND_V = '64'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
+  const JND_V = '65'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
   const bkDays = () => { const t = +localStorage.getItem('jnd-bk-at'); return t ? Math.floor((Date.now() - t) / 864e5) : Infinity; };
   const bkDue = () => isAdmin() && bkDays() >= 14 && (+localStorage.getItem('jnd-bk-snz') || 0) < Date.now();
    // أخضر لين أسبوع، أصفر لين أسبوعين، وبعدها أحمر
@@ -4689,8 +4692,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
 
 
-  /* ── أدوات المشرف في ملف منفصل (assets/admin-64.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
-  const ADM_URL = 'assets/admin-64.js';
+  /* ── أدوات المشرف في ملف منفصل (assets/admin-65.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
+  const ADM_URL = 'assets/admin-65.js';
   let ADM = null, admP = null;
   function admLoad() {
     return admP || (admP = new Promise((res, rej) => {
@@ -5062,6 +5065,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
      - كل نص يمر على esc()، وبيانات الفهرس تنظّف قبل الاستخدام (momClean) */
   const MOM = { idx: null, L: [], v: null, at: 0, busy: 0, swept: 0, vc: {}, vcAt: 0, vcP: null };
   // v59: أيقونات اللحظات والفلتر (خطية)
+  Object.assign(IC, { fwd: '<path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/>', dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>' });
   Object.assign(IC, { eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
     replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
     link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
@@ -5099,9 +5103,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const V = MOM.v; if (!V) return; const el = $('.mv-seen', V.el), m = MOM.L[V.i]; if (!el) return;
     const o = m && MOM.vc[m.id], n = o ? Object.keys(o).length : 0;
     if (V.end || !m || !MOM.vcAt || !MOM_VID.test(m.id)) { el.hidden = true; return; }
-    if (isAdmin()) { el.hidden = false; el.innerHTML = n ? `<button type="button" class="mv-sb" data-mvwho="${esc(m.id)}">${sv('eye')}شافها ${esc(ar(n))}</button>` : `<span class="mv-sq">${sv('eye')}ما أحد شافها للحين</span>`;
+    if (isAdmin()) { el.hidden = false; el.innerHTML = n ? `<button type="button" class="mv-sb" data-mvwho="${esc(m.id)}" aria-label="شافها ${esc(ar(n))}، اعرض الأسماء">${sv('eye')}<small>${esc(ar(n))}</small></button>` : `<span class="mv-sq" role="img" aria-label="ما أحد شافها للحين">${sv('eye')}<small>${esc(ar(0))}</small></span>`;
       const b = $('[data-mvwho]', el); if (b) b.onclick = e => { e.stopPropagation(); momWho(m.id); }; }
-    else if (momVcOn() && n) { el.hidden = false; el.innerHTML = `<span class="mv-sq">${sv('eye')}${esc(nCount(n, ['مشاهدة واحدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة']))}</span>`; }
+    else if (momVcOn() && n) { el.hidden = false; el.innerHTML = `<span class="mv-sq" role="img" aria-label="${esc(nCount(n, ['مشاهدة واحدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة']))}">${sv('eye')}<small>${esc(ar(n))}</small></span>`; }
     else el.hidden = true;
   }
   // ورقة الأسماء والوقت (للمشرف فقط): من العارض أو من اللوحة
@@ -5204,81 +5208,91 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const c = $('button.mv-hn', el); if (c) c.onclick = e => { e.stopPropagation(); momWho(m.id, 'h'); };
   }
 
-  /* 2) تأكيد الحضور: العدد للأسرة، والأسماء للمشرف فقط */
+  /* 2) تأكيد الحضور (v65): «بحضر» يأكد فوراً، و«كم معك؟» تحته. العدد للأسرة، والأسماء للمشرف فقط */
   const rxEvOk = e => !!(e && rxId(e.id) && e.date && daysTo(e.date) >= 0 && !e.cancelled);
-  const rsvHtml = e => rxEvOk(e) ? `<div class="rsv" data-rsv="${esc(e.id)}" hidden></div>` : '';
+  // bc: صنف الزر حسب المكان (nx2-a للرئيسية، ea لبطاقة أقرب مناسبة، eb لبطاقات القائمة)
+  const rsvHtml = (e, bc) => rxEvOk(e) ? `<div class="q8box q8dk" data-rsv="${esc(e.id)}" data-bc="${bc || 'ea'}" hidden></div>` : '';
+  const rsvLine = e => rxEvOk(e) ? `<div class="q8lm" data-rsvn="${esc(e.id)}" hidden></div>` : '';
+  const rsvBar = e => rxEvOk(e) ? `<span class="q8lb" data-rsvb="${esc(e.id)}"></span>` : '';
   const rsvN = v => /^y[1-6]$/.test(v || '') ? +v.slice(1) : 0;
+  const RSV = { pick: new Set(), edit: new Set() };
+  const RSV_CK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', RSV_PEN = '<svg class="q8pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>';
+  const rsvCnt = n => n === 1 ? 'واحد بيحضر' : n === 2 ? 'اثنان بيحضرون' : `<b>${esc(ar(n))}</b> بيحضرون إن شاء الله`;
+  const rsvMeTx = v => { if (v === 'n') return 'ما راح أحضر'; const c = rsvN(v) - 1; return c > 0 ? gw('بتحضر ومعك ', 'بتحضرين ومعكِ ') + ar(c) : gw('بتحضر بروحك', 'بتحضرين بروحكِ'); };
+  function rsvParts(e, bc) {
+    const id = rxId(e.id), me = rxMe(), mv = me ? rxVal('r__' + id + '__' + me) : null, n = rxN('rp__' + id), ed = RSV.edit.has(id) || !mv;
+    let btns;
+    if (ed) btns = `<button type="button" class="${bc} q8pri" data-rv="y">بحضر إن شاء الله</button><button type="button" class="${bc} q8sec" data-rv="n">ما أقدر أحضر</button>`;
+    else { const t = rsvMeTx(mv), no = mv === 'n';
+      btns = `<button type="button" class="${bc} q8okb${no ? ' q8nob' : ''}" data-rv="e" aria-label="${esc(t)}، ${gw('اضغط', 'اضغطي')} للتغيير">${no ? '' : `<span class="q8c2">${RSV_CK}</span>`}<span class="q8t2">${esc(t)}</span><i class="q8sep" aria-hidden="true"></i>${RSV_PEN}</button>`; }
+    const c = Math.max(0, rsvN(mv) - 1), q = gw('كم معك؟', 'كم معكِ؟');
+    const pick = mv && mv !== 'n' && RSV.pick.has(id) ? `<div class="q8pick"><div class="q8ph">${q}</div><div class="q8seg" role="radiogroup" aria-label="${q}">${[0, 1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" data-rk="${i}" aria-checked="${i === c}" class="${i === c ? 'on' : ''}">${i}</button>`).join('')}</div></div>` : '';
+    return { n, btns, pick };
+  }
+  function rsvBind(el, e) {
+    $$('[data-rv],[data-rk]', el).forEach(b => b.onclick = ev => { ev.stopPropagation(); ev.preventDefault(); rsvTap(e, b.dataset.rv, b.dataset.rk); });
+  }
   function rsvPaint(root) {
-    $$('[data-rsv]', root || document).forEach(el => {
-      const e = (S.events || []).find(x => String(x.id) === el.dataset.rsv), id = e && rxId(e.id);
-      if (!RX.ok || !rxEvOk(e)) { el.hidden = true; return; }
-      const y = rxN('ry__' + id), p = rxN('rp__' + id), no = rxN('rn__' + id), me = rxMe(), mv = me ? rxVal('r__' + id + '__' + me) : null, ex = Math.max(0, p - y);
-      el.hidden = false;
-      el.innerHTML = `<div class="rsv-s"><b>${y ? esc(ar(y)) + ' مؤكَّد' : 'ما أحد أكّد للحين'}</b>${ex ? `<small>+${esc(ar(ex))} مرافق</small>` : ''}</div>
-        ${y + no ? `<div class="rsv-bar" aria-hidden="true"><i style="width:${Math.round(y * 100 / (y + no))}%"></i></div>` : ''}
-        ${mv ? `<button type="button" class="rsv-me${mv === 'n' ? ' no' : ''}">${mv === 'n' ? `${sv('xmark')}<span>${gw('معتذر', 'معتذرة')}</span>` : `${sv('check')}<span>${gw('حاضر', 'حاضرة')}${rsvN(mv) > 1 ? ' +' + esc(ar(rsvN(mv) - 1)) : ''}</span>`}<em>غيّر</em></button>`
-          : `<button type="button" class="rsv-go">${sv('check')}${gw('أكّد حضورك', 'أكّدي حضورك')}</button>`}`;
-      $('button', el).onclick = ev => { ev.stopPropagation(); rsvOpen(e); };
-    });
+    const R = root || document, F = document.activeElement, fk = F && F.closest && F.closest('[data-rsv],[data-rsvb]') ? (F.dataset.rv ? '[data-rv="' + F.dataset.rv + '"]' : F.dataset.rk ? '[data-rk="' + F.dataset.rk + '"]' : '') : '', fe = fk && F.closest('[data-rsv],[data-rsvb]');
+    const ev = x => (S.events || []).find(y => String(y.id) === x);
+    $$('[data-rsv]', R).forEach(el => { const e = ev(el.dataset.rsv);
+      if (!RX.ok || !rxEvOk(e)) { el.hidden = true; el.innerHTML = ''; return; }
+      const P = rsvParts(e, el.dataset.bc || 'ea'); el.hidden = false;
+      el.innerHTML = `${P.n ? `<div class="q8meta">${rsvCnt(P.n)}</div>` : ''}<div class="q8two">${P.btns}</div>${P.pick}`; rsvBind(el, e); });
+    $$('[data-rsvn]', R).forEach(el => { const e = ev(el.dataset.rsvn), n = RX.ok && rxEvOk(e) ? rxN('rp__' + rxId(e.id)) : 0;
+      el.hidden = !n; el.innerHTML = n ? rsvCnt(n) : ''; });
+    $$('[data-rsvb]', R).forEach(el => { const e = ev(el.dataset.rsvb);
+      if (!RX.ok || !rxEvOk(e)) { el.innerHTML = ''; return; }
+      const P = rsvParts(e, 'eb'); el.innerHTML = P.btns + P.pick; rsvBind(el, e); });
+    if (fe && document.body.contains(fe)) { const t = $(fk, fe) || $('[data-rv]', fe); if (t) try { t.focus({ preventScroll: true }); } catch (x) { } }
   }
   // v63b: يبلّغ خدمة الإشعارات عشان يوصل المؤكد تذكير مخصص (بدون أي نص حر، والفشل صامت)
   function rsvW(e, me, v) { try { fetch('https://junaidli-push.aljunaidli.workers.dev/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, mode: 'cors', keepalive: true, body: JSON.stringify({ ev: String(e.id), d: String(e.date || ''), pid: me.slice(1), st: v === 'n' ? 'n' : 'y', g: gw('m', 'f') }) }).catch(() => { }); } catch (x) { } }
-  function rsvOpen(e) {
-    const me = rxMe(), n = S.me || gateNode(), id = rxId(e.id);
-    if (!me || !n) { toast(gw('ادخل باسمك من البداية عشان نسجّل حضورك', 'ادخلي باسمك من البداية عشان نسجّل حضورك')); return; }
-    const k = 'r__' + id + '__' + me, cur = rxVal(k); let a = cur === 'n' ? 'n' : 'y', c = Math.max(0, rsvN(cur) - 1);
-    const old = $('#rs-sh'); if (old) old.remove(); const ret = document.activeElement;
-    const d = document.createElement('div'); d.className = 'sh rs-sh'; d.id = 'rs-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'rs-h');
-    const draw = () => {
-      d.innerHTML = `<div class="sh-c"><div class="sh-grip"></div>
-        <div class="sh-h"><h3 id="rs-h">${gw('أكّد', 'أكّدي')} حضورك يا ${esc(n.name || '')}</h3><button class="sh-x" type="button" aria-label="إغلاق">${sv('xmark')}</button></div>
-        <p class="rs-sub">${esc(evTitle(e))} · ${esc(sd(() => wday(e.date)) || '')}</p>
-        <div class="rs-yn" role="radiogroup" aria-label="ردّك"><button type="button" role="radio" data-a="y" aria-checked="${a === 'y'}" class="${a === 'y' ? 'on' : ''}">${sv('check')}أحضر</button><button type="button" role="radio" data-a="n" aria-checked="${a === 'n'}" class="${a === 'n' ? 'on' : ''}">${sv('xmark')}أعتذر</button></div>
-        ${a === 'y' ? `<p class="rs-q" id="rs-q">كم شخص معك؟</p><div class="rs-k" role="radiogroup" aria-labelledby="rs-q">${[0, 1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" data-k="${i}" aria-checked="${i === c}" class="${i === c ? 'on' : ''}">+${esc(ar(i))}</button>`).join('')}</div>` : ''}
-        <p class="rs-lock">${sv('lock')}اسمك يظهر للمشرف فقط، والأسرة تشوف العدد</p>
-        <button type="button" class="rs-ok">${a === 'y' ? 'تأكيد · ' + esc(nCount(c + 1, ['شخص واحد', 'شخصان', 'أشخاص', 'شخصاً'])) : gw('أرسل اعتذارك', 'أرسلي اعتذارك')}</button></div>`;
-      $('.sh-x', d).onclick = close;
-      $$('[data-a]', d).forEach(b => b.onclick = () => { a = b.dataset.a; draw(); const f = $(`[data-a="${a}"]`, d); if (f) f.focus({ preventScroll: true }); });
-      $$('[data-k]', d).forEach(b => b.onclick = () => { c = +b.dataset.k; draw(); const f = $(`[data-k="${c}"]`, d); if (f) f.focus({ preventScroll: true }); });
-      $('.rs-ok', d).onclick = async () => {
-        const v = a === 'n' ? 'n' : 'y' + (c + 1); if (v === cur) { close(); return; }
-        const was = { y: /^y/.test(cur || '') ? 1 : 0, p: rsvN(cur), n: cur === 'n' ? 1 : 0 }, now = { y: v !== 'n' ? 1 : 0, p: rsvN(v), n: v === 'n' ? 1 : 0 };
-        const ch = { ['ry__' + id]: now.y - was.y, ['rp__' + id]: now.p - was.p, ['rn__' + id]: now.n - was.n };
-        $('.rs-ok', d).disabled = true; close();
-        if (await rxSet(k, v, ch, () => rsvPaint())) { rsvW(e, me, v); toast(v === 'n' ? 'وصل اعتذارك، الله يجمعنا على خير' : gw('تم، حضورك مؤكَّد. حيّاك الله', 'تم، حضورك مؤكَّد. حيّاكِ الله')); }
-      };
-    };
-    const close = () => { d.remove(); if (!$('.sh')) document.body.classList.remove('sh-open'); document.removeEventListener('keydown', kd, true); try { ret && document.body.contains(ret) && ret.focus({ preventScroll: true }); } catch (x) { } };
-    const kd = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); close(); } };
-    document.addEventListener('keydown', kd, true); d.onclick = ev => { if (ev.target === d) close(); };
-    draw(); document.body.appendChild(d); document.body.classList.add('sh-open');
-    setTimeout(() => { try { $('.rs-yn .on', d).focus({ preventScroll: true }); } catch (x) { } }, 30);
+  async function rsvSet(e, v) {
+    const me = rxMe(), id = rxId(e.id), k = 'r__' + id + '__' + me, cur = rxVal(k); if (v === cur) return true;
+    const was = { y: /^y/.test(cur || '') ? 1 : 0, p: rsvN(cur), n: cur === 'n' ? 1 : 0 }, now = { y: v !== 'n' ? 1 : 0, p: rsvN(v), n: v === 'n' ? 1 : 0 };
+    const ch = { ['ry__' + id]: now.y - was.y, ['rp__' + id]: now.p - was.p, ['rn__' + id]: now.n - was.n };
+    const ok = await rxSet(k, v, ch, () => rsvPaint()); if (ok) rsvW(e, me, v); return ok;
+  }
+  function rsvTap(e, a, kk) {
+    const me = rxMe(), id = rxId(e.id);
+    if (!me || !id) { toast(gw('ادخل باسمك من البداية عشان نسجّل حضورك', 'ادخلي باسمك من البداية عشان نسجّل حضورك')); return; }
+    const cur = rxVal('r__' + id + '__' + me);
+    if (kk != null) { RSV.pick.add(id); rsvSet(e, 'y' + (Math.max(0, Math.min(5, +kk || 0)) + 1)); return; }
+    if (a === 'e') { RSV.edit.add(id); if (cur && cur !== 'n') RSV.pick.add(id); rsvPaint(); return; }
+    RSV.edit.delete(id);
+    if (a === 'y') { RSV.pick.add(id); if (cur && cur !== 'n') rsvPaint(); else rsvSet(e, 'y1'); return; }
+    if (a === 'n') { RSV.pick.delete(id); if (cur === 'n') rsvPaint(); else rsvSet(e, 'n'); }
   }
 
-  /* 3) تفاعل الأخبار: زر واحد حسب نوع الخبر، وسطر بأسماء المتفاعلين (للأعضاء بأسمائهم) */
-  const nrxType = n => n.rx === 'none' ? null : n.rx === 'heal' ? 'heal' : (n.kind === 'تهنئة' || n.kind === 'مولود') ? 'bless' : n.kind === 'تعزية' ? 'mercy' : 'heart';
+  /* 3) تفاعل الأخبار (v65): شريط أيقونات وعدد فقط. السعيد: تبريك + قلب، والوفاة والمرض: دعاء. ثم مشاركة ونسخ الرابط */
+  const nrxType = n => n.rx === 'none' ? null : n.rx === 'heal' ? 'heal' : (n.kind === 'تعزية' || n.kind === 'وفاة') ? 'mercy' : 'bless';
   const nrxF = n => n.sg === 'f';
-  const nrxLabel = (t, n) => t === 'bless' ? 'بارك' : t === 'mercy' ? (nrxF(n) ? 'اللهم اغفر لها' : 'اللهم اغفر له') : t === 'heal' ? (nrxF(n) ? 'شفاها الله' : 'شفاه الله') : '';
-  const nrxObj = (t, n) => t === 'bless' ? (n.sg === 'f' ? ' لها' : n.sg === 'm' ? ' له' : ' لهم') : t === 'heart' ? '' : nrxF(n) ? ' لها' : ' له';
-  function nrxLine(t, n, L) {
-    if (!L.length) return '';
-    const P = L.map(([k]) => S.byId[k.slice(1)]).filter(Boolean), nm = P.slice(0, 2).map(p => p.name), rest = L.length - nm.length;
-    if (!nm.length) return esc(nCount(L.length, ['شخص واحد', 'شخصان', 'أشخاص', 'شخصاً'])) + (t === 'bless' ? ' باركوا' : t === 'heart' ? ' تفاعلوا' : ' دعوا') + nrxObj(t, n);
-    const one = L.length === 1, f = one && P[0].gender === 'female';
-    const vb = t === 'bless' ? (one ? (f ? 'باركت' : 'بارك') : 'باركوا') : t === 'heart' ? (one ? (f ? 'تفاعلت' : 'تفاعل') : 'تفاعلوا') : (one ? (f ? 'دعت' : 'دعا') : 'دعوا');
-    return `${esc(nm.join(' و'))}${rest > 0 ? ' و' + esc(ar(rest)) + ' غيرهم' : ''} ${vb}${nrxObj(t, n)}${t === 'heal' ? ' بالشفاء' : ''}`;
-  }
-  const nrxHtml = n => n && rxId(n.id) && nrxType(n) ? `<div class="nrx" data-nrx="${esc(n.id)}" hidden></div>` : '';
+  const nrxLabel = (t, n) => t === 'bless' ? 'مبروك' : t === 'mercy' ? (nrxF(n) ? 'الله يرحمها' : 'الله يرحمه') : t === 'heal' ? (nrxF(n) ? 'الله يشفيها' : 'الله يشفيه') : '';
+  const NRX_IC = { gift: '<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7.5h18v2.5H3zM12 7.5V20"/><path d="M12 7.5C10.5 4.5 7 4 7 6.2S9.6 7.5 12 7.5zM12 7.5c1.5-3 5-3.5 5-1.3S14.4 7.5 12 7.5z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+    dua: '<path d="M11.5 21H8.2c-2 0-3.4-1.3-3.7-3.3L3.4 11a1.2 1.2 0 0 1 2.3-.5l1 3.2V6a1.2 1.2 0 0 1 2.4 0v5"/><path d="M9.1 5.2a1.2 1.2 0 0 1 2.4 0V21"/><path d="M12.5 21h3.3c2 0 3.4-1.3 3.7-3.3l1.1-6.7a1.2 1.2 0 0 0-2.3-.5l-1 3.2V6a1.2 1.2 0 0 0-2.4 0v5"/><path d="M14.9 5.2a1.2 1.2 0 0 0-2.4 0V21"/>',
+    share: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>' };
+  const nrxSv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${NRX_IC[k]}</svg>`;
+  const nrxHtml = n => n && rxId(n.id) ? `<div class="nrx" data-nrx="${esc(n.id)}"></div>` : '';
+  const nrxLink = () => location.origin + location.pathname + '#news';
+  // القلب: مفتاح خاص h__N<خبر>__<فرد أو جهاز> وعدّاد عام nl__<خبر> (نفس نموذج قلب اللحظة)
+  const nlKey = (id, who) => 'h__N' + id + '__' + who;
   function nrxPaint(root) {
     $$('[data-nrx]', root || document).forEach(el => {
-      const n = (S.news || []).find(x => String(x.id) === el.dataset.nrx), t = n && nrxType(n), id = n && rxId(n.id);
-      if (!RX.ok || !t || !id) { el.hidden = true; return; }
-      const M = RX.n[id] && typeof RX.n[id] === 'object' ? RX.n[id] : {}, L = Object.entries(M).filter(([k]) => /^p[0-9]{1,12}$/.test(k)).sort((a, b) => (+b[1] || 0) - (+a[1] || 0));
-      const me = rxMe(), on = !!(me && M[me]), show = rxShow('rxN'), lbl = nrxLabel(t, n), ic = t === 'bless' ? 'sprout' : t === 'heart' ? 'heart' : 'dua';
-      el.hidden = false;
-      el.innerHTML = `<button type="button" class="nrx-b t-${t}${on ? ' on' : ''}" aria-pressed="${on}"${lbl ? '' : ' aria-label="قلب للخبر"'}>${sv(ic)}${lbl ? `<span>${esc(lbl)}</span>` : ''}${show && L.length ? `<b>${lbl ? '· ' : ''}${esc(ar(L.length))}</b>` : ''}</button>
-        ${show && L.length ? `<div class="nrx-l">${L.slice(0, 3).map(([k]) => { const p = S.byId[k.slice(1)]; return p ? `<i class="${p.gender === 'female' ? 'f' : ''}">${esc((p.name || '')[0] || '')}</i>` : ''; }).join('')}<span>${nrxLine(t, n, L)}</span></div>` : ''}`;
-      $('.nrx-b', el).onclick = ev => { ev.stopPropagation(); nrxTap(n); };
+      const n = (S.news || []).find(x => String(x.id) === el.dataset.nrx), id = n && rxId(n.id); if (!id) { el.hidden = true; return; }
+      const t = RX.ok ? nrxType(n) : null, show = rxShow('rxN'), me = rxMe(), who = rxWho();
+      const M = RX.n[id] && typeof RX.n[id] === 'object' ? RX.n[id] : {}, L = Object.keys(M).filter(k => /^p[0-9]{1,12}$/.test(k)), on = !!(me && M[me]);
+      const cnt = (c, k) => show && c > 0 ? `<span class="n">${esc(ar(c))}</span>` : '';
+      let h = '';
+      if (t) h += `<button type="button" class="nrb-a ${t === 'bless' ? 'bk' : 'du'}${on ? ' on' : ''}" data-nr="r" aria-pressed="${on}" aria-label="${esc(nrxLabel(t, n))}">${nrxSv(t === 'bless' ? 'gift' : 'dua')}${cnt(L.length)}</button>`;
+      if (t === 'bless') { const hon = !!(who && rxVal(nlKey(id, who)) != null); h += `<button type="button" class="nrb-a ht${hon ? ' on' : ''}" data-nr="h" aria-pressed="${hon}" aria-label="أعجبني">${nrxSv('heart')}${cnt(rxN('nl__' + id))}</button>`; }
+      h += `<button type="button" class="nrb-a x" data-nr="s" aria-label="شارك">${nrxSv('share')}</button><button type="button" class="nrb-a x" data-nr="c" aria-label="انسخ الرابط">${nrxSv('link')}</button>`;
+      el.hidden = false; el.innerHTML = h;
+      $$('[data-nr]', el).forEach(b => b.onclick = ev => { ev.stopPropagation(); const a = b.dataset.nr;
+        if ((a === 'r' || a === 'h') && !b.classList.contains('on')) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+        if (a === 'r') nrxTap(n); else if (a === 'h') nlTap(n); else if (a === 's') nrxShare(n); else nrxCopy(); });
     });
   }
   const nrxBusy = new Set();
@@ -5292,11 +5306,27 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     catch (e) { if (old) M[me] = old; else delete M[me]; nrxPaint(); toast(gw('ما انحفظ، تأكد من النت وجرّب مرة ثانية', 'ما انحفظ، تأكدي من النت وجرّبي مرة ثانية')); }
     finally { nrxBusy.delete(id); }
   }
+  function nlTap(n) {
+    const id = rxId(n.id), who = rxWho(); if (!id || !RX.ok || !who) return;
+    const k = nlKey(id, who), now = rxVal(k) == null;
+    rxSet(k, now ? 1 : null, { ['nl__' + id]: now ? 1 : -1 }, () => nrxPaint());
+  }
+  async function nrxShare(n) {
+    const link = nrxLink(), tx = [n.title, String(n.body || '').trim()].filter(Boolean).join('\n');
+    if (navigator.share) { try { await navigator.share({ title: n.title || 'أخبار الأسرة', text: tx, url: link }); } catch (e) { } return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(tx + '\n' + link), '_blank', 'noopener');
+  }
+  async function nrxCopy() {
+    const link = nrxLink(); let ok = false;
+    try { await navigator.clipboard.writeText(link); ok = true; } catch (e) {
+      try { const t = document.createElement('textarea'); t.value = link; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (x) { } }
+    toast(ok ? 'انسخ الرابط' : link);
+  }
   // للوحة المشرف: تصحيح العدّادات العامة من المستند الخاص (لو جهاز نسي حالته وكتب مرتين)
   function rxFix() {
     if (!isAdmin() || !RX.ok || !RX.p) return Promise.resolve(false);
     const c = {}; Object.entries(RX.p).forEach(([k, v]) => { const a = k.split('__'); if (a.length !== 3) return;
-      if (a[0] === 'h') c['h__' + a[1]] = (c['h__' + a[1]] || 0) + 1;
+      if (a[0] === 'h') { const ck = /^N/.test(a[1]) ? 'nl__' + a[1].slice(1) : 'h__' + a[1]; c[ck] = (c[ck] || 0) + 1; }
       else if (a[0] === 'r') { if (v === 'n') c['rn__' + a[1]] = (c['rn__' + a[1]] || 0) + 1; else if (rsvN(v)) { c['ry__' + a[1]] = (c['ry__' + a[1]] || 0) + 1; c['rp__' + a[1]] = (c['rp__' + a[1]] || 0) + rsvN(v); } } });
     const ks = new Set(Object.keys(c).concat(Object.keys(RX.c))); let diff = false; ks.forEach(k => { if ((+RX.c[k] || 0) !== (c[k] || 0)) diff = true; });
     if (!diff) return Promise.resolve(false);
@@ -5343,7 +5373,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       .map(momItem).filter(Boolean).slice(0, 60);
     const a = o.auto && typeof o.auto === 'object' ? o.auto : {}, hid = {};
     if (o.hid && typeof o.hid === 'object' && !Array.isArray(o.hid)) Object.keys(o.hid).slice(0, 300).forEach(k => { if (/^[bne]:[\w:.\-]{1,120}$/.test(k) && Number.isFinite(+o.hid[k])) hid[k] = +o.hid[k]; });
-    return { l, auto: { b: a.b !== false, e: a.e !== false, n: a.n !== false }, hid };
+    const ns = (Array.isArray(o.ns) ? o.ns : []).filter(x => typeof x === 'string' && MOM_ID.test(x) && l.some(y => y.id === x)).slice(0, 60);
+    return { l, auto: { b: a.b !== false, e: a.e !== false, n: a.n !== false }, hid, ns };
   }
   const momDay0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
   // مولود جديد: تاريخ ميلاده الهجري كامل وخلال آخر أسبوع، أو انضاف للشجرة خلال أسبوع وسنة ميلاده هالسنة أو اللي قبلها
@@ -5469,7 +5500,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       <button class="mv-prev" type="button" aria-label="اللحظة السابقة"></button><button class="mv-next" type="button" aria-label="اللحظة التالية"></button>
       <div class="mv-top"><ol class="mv-bars" aria-hidden="true">${MOM.L.map(() => '<li><i></i></li>').join('')}</ol>
         <div class="mv-meta"><span class="mv-logo"><img src="${esc(momLogoSrc())}" alt=""></span><span class="mv-who"><b>لحظات الأسرة</b><small class="mv-src"></small></span><span class="mv-n"></span><button class="mv-x" type="button" aria-label="إغلاق">${sv('xmark')}</button></div></div>
-      <div class="mv-bot"><p class="mv-cap" hidden></p><div class="mv-row"><div class="mv-hrt" hidden></div><div class="mv-seen" hidden></div></div>${MOM.L.length > 1 ? `<div class="mv-dots" role="group" aria-label="انتقل إلى لحظة">${MOM.L.map((x, k) => `<button type="button" data-mvd="${k}" aria-label="اللحظة ${ar(k + 1)} من ${ar(MOM.L.length)}"><i></i></button>`).join('')}</div>` : ''}</div>
+      <div class="mv-bot"><p class="mv-cap" hidden></p><div class="mv-row"><div class="mv-hrt" hidden></div><div class="mv-side"><button type="button" class="mv-sa mv-fw" hidden>${sv('fwd')}<small>حوّل</small></button><button type="button" class="mv-sa mv-sv" hidden>${sv('dl')}<small>حفظ</small></button><div class="mv-seen" hidden></div></div></div>${MOM.L.length > 1 ? `<div class="mv-dots" role="group" aria-label="انتقل إلى لحظة">${MOM.L.map((x, k) => `<button type="button" data-mvd="${k}" aria-label="اللحظة ${ar(k + 1)} من ${ar(MOM.L.length)}"><i></i></button>`).join('')}</div>` : ''}</div>
       <p class="sr mv-live" aria-live="polite"></p></div>`;
     document.body.appendChild(v); document.body.classList.add('mv-open');
     const V = MOM.v = { el: v, i, ret: document.activeElement, raf: 0, acc: 0, t0: 0, dur: 0, run: false, hold: false, drag: false, eat: false, n: 0 };
@@ -5539,7 +5570,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const c = $('.mv-cta', st); c.onclick = e => { e.stopPropagation(); momClose(); setTimeout(() => {
         if (m.k === 'b') go('tree', S.byId[m.n.id]); else if (m.k === 'e') { W.sel = m.e.id; W.tab = 'up'; go('weddings'); } else { go('news'); setTimeout(() => openNews(m.n.id), 200); } }, 0); };
     }
-    momSee(m.id); momView(m); momSeenUi(); rxMomUi();
+    momSee(m.id); momView(m); momSeenUi(); rxMomUi(); momSideUi();
     const nx = L[i + 1]; if (nx && nx.k === 'p' && nx.t === 'img') momImg(nx.id).then(s => { new Image().src = s; }).catch(() => { }); else if (nx && nx.t === 'pic') new Image().src = momSrc(nx.id);
   }
   const momFail = (st, i) => { const f = momGF(); st.innerHTML = `<div class="mv-fail"><p class="mv-msg">ما انحمّلت اللحظة، ${f ? 'تأكدي' : 'تأكد'} من النت و${f ? 'جرّبي' : 'جرّب'} مرة ثانية</p><button type="button" class="mv-retry">${f ? 'جرّبي' : 'جرّب'} مرة ثانية</button></div>`;
@@ -5592,11 +5623,42 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (on && V.run) { V.acc = Math.min(1, V.acc + (now - V.t0) / V.dur); V.run = false; } else if (!on && !V.run && !V.hold && !V.drag && !document.hidden) { V.t0 = now; V.run = true; } }
   function momNext() { const V = MOM.v; if (!V || V.end) return; if (V.i < MOM.L.length - 1) momShow(V.i + 1); else momEnd(); }
   function momPrev() { const V = MOM.v; if (!V) return; momShow(V.end ? MOM.L.length - 1 : Math.max(0, V.i - 1)); }
+  /* v65: عمود «حوّل» و«حفظ» للصورة والمقطع: الملف الأصلي نفسه بلا رابط المنصة. المشرف يقدر يقفل التحويل لكل لحظة (ns في الفهرس) */
+  const momFile = m => !!(m && m.k === 'p' && /^(img|pic|vid)$/.test(m.t) && MOM_ID.test(m.id));
+  const momNoFw = id => !!(MOM.idx && Array.isArray(MOM.idx.ns) && MOM.idx.ns.includes(id));
+  const momCanFiles = () => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } };
+  const MOM_FB = {};
+  function momBlob(m) {
+    if (MOM_FB[m.id]) return MOM_FB[m.id];
+    const p = (m.t === 'img' ? momImg(m.id).then(u => fetch(u)) : fetch(momSrc(m.id))).then(r => { if (!r.ok) throw new Error('http'); return r.blob(); })
+      .then(b => { const ty = b.type || (m.t === 'vid' ? 'video/mp4' : 'image/jpeg'), ext = /png/.test(ty) ? 'png' : /webp/.test(ty) ? 'webp' : /quicktime/.test(ty) ? 'mov' : /webm/.test(ty) ? 'webm' : /video/.test(ty) ? 'mp4' : 'jpg';
+        return new File([b], 'moment-' + m.id.slice(1) + '.' + ext, { type: ty }); });   // اسم لاتيني: بعض المتصفحات ترفض الاسم العربي في التنزيل
+    MOM_FB[m.id] = p; p.catch(() => { delete MOM_FB[m.id]; }); return p;
+  }
+  function momSideUi() {
+    const V = MOM.v; if (!V) return; const m = MOM.L[V.i], fw = $('.mv-fw', V.el), dl = $('.mv-sv', V.el); if (!fw || !dl) return;
+    const ok = !V.end && momFile(m), files = momCanFiles(), lk = ok && momNoFw(m.id);
+    dl.hidden = !ok; fw.hidden = !ok || !(files || navigator.share);
+    fw.classList.toggle('lk', !!lk); fw.setAttribute('aria-label', lk ? 'التحويل مقفل لهذي اللحظة' : 'حوّل اللحظة'); dl.setAttribute('aria-label', 'احفظ اللحظة');
+    if (lk) fw.setAttribute('aria-disabled', 'true'); else fw.removeAttribute('aria-disabled');
+    if (ok && m.t !== 'vid') momBlob(m).catch(() => { });   // نجهّز الملف عشان تطلع قائمة الجوال فوراً
+    fw.onclick = async e => { e.stopPropagation(); if (momNoFw(m.id)) { toast('التحويل مقفل لهذي اللحظة'); return; }
+      momPause(true);
+      try {
+        if (momCanFiles()) { const f = await momBlob(m); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } }
+        if (navigator.share) await navigator.share({ url: m.t === 'img' ? location.origin + location.pathname : momSrc(m.id) });
+      } catch (x) { if (x && x.name !== 'AbortError') toast(momGF() ? 'ما قدرنا نحوّلها، جرّبي مرة ثانية' : 'ما قدرنا نحوّلها، جرّب مرة ثانية'); }
+      finally { if (MOM.v === V) momPause(false); } };
+    dl.onclick = async e => { e.stopPropagation(); momPause(true);
+      try { const f = await momBlob(m), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast('انحفظت'); }
+      catch (x) { toast(momGF() ? 'ما انحفظت، تأكدي من النت' : 'ما انحفظت، تأكد من النت'); }
+      finally { if (MOM.v === V) momPause(false); } };
+  }
   // v59: نهاية العارض: «شفت كل لحظات الأسرة» + «أعد من البداية» و«إغلاق»
   function momEnd() {
     const V = MOM.v; if (!V) return; const v = V.el, f = momGF(); V.end = true; V.n++; cancelAnimationFrame(V.raf); V.run = false; V.dur = 0; momStop(V); v.classList.remove('mv-media');
     v.classList.add('end'); $$('.mv-bars li', v).forEach(li => { li.className = 'done'; li.firstChild.style.setProperty('--p', 1); });
-    $('.mv-n', v).textContent = ''; $('.mv-src', v).textContent = ''; $('.mv-cap', v).hidden = true; $('.mv-seen', v).hidden = true; $('.mv-hrt', v).hidden = true;
+    $('.mv-n', v).textContent = ''; $('.mv-src', v).textContent = ''; $('.mv-cap', v).hidden = true; $('.mv-seen', v).hidden = true; $('.mv-hrt', v).hidden = true; momSideUi();
     $$('[data-mvd]', v).forEach(b => b.removeAttribute('aria-current'));
     const st = $('.mv-st', v);
     st.innerHTML = `<article class="mv-auto mv-end"><span class="mv-ai">${sv('check')}</span><h3>${f ? 'شفتي' : 'شفت'} كل لحظات الأسرة</h3><p>اللحظات الجديدة تطلع في الشعار أول ما تنزل</p>
@@ -7782,7 +7844,18 @@ body[data-view="admin"] .jnd-msg{top:auto;bottom:calc(var(--bnav,68px) + 112px +
 .w-tabs button:not(.on){color:#2D6369}
 /* v63: التفاعل */
 .mv-row{display:flex;align-items:center;gap:8px;padding:0 14px 4px}
-.mv-row .mv-seen{padding:0;margin-inline-start:auto}
+.mv-row{align-items:flex-end}
+.mv-side{margin-inline-start:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mv-side .mv-seen{padding:0}
+.mv-sa,.mv-side .mv-sb,.mv-side .mv-sq{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;min-height:0;padding:0;border:0;border-radius:0;background:none;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mv-side .mv-sq{cursor:default}
+.mv-sa[hidden]{display:none}
+.mv-sa svg,.mv-side .mv-sb svg,.mv-side .mv-sq svg{width:40px;height:40px;padding:10px;box-sizing:border-box;border-radius:50%;background:rgba(8,20,22,.5);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mv-sa small,.mv-side .mv-sb small,.mv-side .mv-sq small{font-size:11px;font-weight:600;line-height:1.3;color:rgba(255,255,255,.92);font-variant-numeric:tabular-nums}
+.mv-sa.lk{opacity:.42}
+.mv-sa:focus-visible,.mv-side .mv-sb:focus-visible{outline:3px solid #E3C98E;outline-offset:2px;border-radius:12px}
+.mv.end .mv-side{display:none}
+.mv-snd{bottom:auto!important;top:calc(86px + env(safe-area-inset-top))}
 .mv-hrt{display:flex;align-items:center;gap:8px}
 .mv-hrt[hidden]{display:none}
 .mv-hb{pointer-events:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.6);background:rgba(8,20,22,.35);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s}
@@ -7807,23 +7880,53 @@ button.mv-hn{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.6
 .mw-av svg{width:18px;height:18px}
 .mw-l b small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
 /* تأكيد الحضور */
-.rsv{margin:12px 0 4px;padding:12px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
-.rsv[hidden]{display:none}
-.rsv-s{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.rsv-s b{font-size:16px;font-weight:700}
-.rsv-s small{font-size:12.5px;opacity:.85}
-.rsv-bar{height:5px;margin:8px 0 2px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
-.rsv-bar i{display:block;height:100%;border-radius:99px;background:#C9A45C}
-.rsv button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border-radius:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.rsv button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.rsv-go{border:0;background:#E3C98E;color:#1C4448}
-.rsv-me{border:1.5px solid #CFE3DC;background:#EEF5F1;color:#2D6369}
-.rsv-me.no{border-color:#EADFC4;background:#FBF8F1;color:#6B5228}
-.rsv-me em{margin-inline-start:auto;font-style:normal;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px;opacity:.85}
-.rsv-me span{flex:none}
-.rsv button:focus-visible{outline:3px solid #C9A45C;outline-offset:2px}
-.ev-main .rsv{background:#FBF8F1;border-color:#EADFC4;color:#1C4448}
-.ev-main .rsv-go{background:#2D6369;color:#fff}
+/* v65 · الحضور: زرّان بنفس قالب أزرار البطاقة، وزر حالة أخضر، و«كم معك؟» مدمجة */
+.q8box{margin-top:12px}
+.q8box[hidden],.q8lm[hidden]{display:none}
+.q8box button,.q8lb button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.q8meta{font-size:13px;line-height:1.5;margin-bottom:8px;color:rgba(255,255,255,.78)}
+.q8meta b,.q8lm b{font-weight:700;font-variant-numeric:tabular-nums}
+.q8meta b{color:#fff}
+.q8two{display:flex;gap:7px}
+.q8two>button{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}
+.q8box .ea{padding:9px 11px}
+.nx2-a.q8pri,.ea.q8pri,.eb.q8pri{background:#2E8B57!important;border-color:#2E8B57!important;color:#fff!important;font-weight:700}
+.nx2-a.q8sec,.ea.q8sec{background:transparent!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
+.eb.q8sec{background:transparent}
+.q8okb{justify-content:flex-start!important;gap:8px!important;background:#2E8B57!important;border-color:#2E8B57!important;color:#fff!important;font-weight:700!important}
+.q8two>.q8okb{padding:0 14px}
+.q8okb.q8nob{background:transparent!important;border-color:rgba(255,255,255,.3)!important}
+.eb.q8okb.q8nob{border-color:var(--line)!important;color:var(--ink)!important}
+.q8c2{width:20px;height:20px;border-radius:50%;background:#fff;color:#2E8B57;display:grid;place-items:center;flex:none}
+.q8c2 svg{width:12px!important;height:12px!important;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.q8t2{flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis}
+.q8sep{width:1px;align-self:stretch;margin:9px 0;background:rgba(255,255,255,.35);flex:none}
+.q8nob .q8sep{background:currentColor;opacity:.25}
+.q8pen{width:16px!important;height:16px!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.q8pick{margin-top:10px;border-radius:14px;padding:12px;background:rgba(8,28,30,.28);border:1px solid rgba(255,255,255,.16)}
+.q8ph{font-size:14px;font-weight:700;margin-bottom:10px;color:#fff}
+.q8seg{display:flex;gap:2px;border-radius:11px;padding:3px;background:rgba(255,255,255,.08)}
+.q8seg button{flex:1;min-width:0;height:42px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.88);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.q8seg button.on{background:#2E8B57;color:#fff}
+.q8box button:focus-visible,.q8lb button:focus-visible{outline:3px solid #E3C98E;outline-offset:2px}
+/* بطاقات القائمة (فاتحة) */
+.q8lb{display:contents}
+.q8lm{font-size:12.5px;color:#5E6B69;margin-top:8px}.q8lm b{color:#1C4448}
+.ev-bar .q8okb{flex:0 1 auto;padding:0 12px;max-width:100%}
+.eb.q8okb svg,.ea.q8okb svg{stroke:currentColor}.q8okb .q8c2 svg{stroke:#2E8B57}
+.ev-bar .q8pick{order:9;flex:1 1 100%;margin-top:2px;background:#F6F1E6;border-color:#EADFC4}
+.ev-bar .q8ph{color:#1C4448}
+.ev-bar .q8seg{background:#ECE4D2}
+.ev-bar .q8seg button{color:#3E4B49}
+.ev-bar .q8seg button.on{color:#fff}
+.ev-bar .q8lb button:focus-visible{outline-color:#2D6369}
+/* بطاقة الرئيسية */
+.q8ven{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;color:rgba(255,255,255,.86);min-width:0}
+.q8ven span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q8ven svg{width:15px;height:15px;flex:none;fill:none;stroke:#E2C483;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nx2-note{margin:10px 0 0;font-size:13px;line-height:1.7;color:#E6EFEC}
+.nx2 .q8box{margin-top:12px}
+@media (max-width:360px){.q8two>.q8okb{padding:0 10px}.q8seg button{height:40px}}
 .rs-sh{z-index:96}
 .rs-sh .sh-c{width:min(560px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow:auto;background:#F7F1E3;border-radius:24px 24px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 .rs-sh .sh-grip{width:40px;height:4px;border-radius:4px;background:#D9D4C7;margin:4px auto 10px}
@@ -7848,23 +7951,20 @@ button.mv-hn{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.6
 .rs-ok:disabled{opacity:.6}
 .rs-yn button:focus-visible,.rs-k button:focus-visible,.rs-ok:focus-visible,.mw-tabs button:focus-visible{outline:3px solid #C9A45C;outline-offset:2px}
 /* تفاعل الأخبار */
-.nrx{margin:10px 0 2px}
+/* v65 · شريط أفعال الخبر: أيقونات وعدد فقط، التفاعل يمين والنسخ يسار */
+.nrx{display:flex;align-items:center;justify-content:space-between;margin:10px 0 0;padding-top:2px;border-top:1px solid #F1EBDD}
 .nrx[hidden]{display:none}
-.nrx-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:14px;border:1.5px solid #E5DBC6;background:#fff;color:#1C4448;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.nrx-b svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nrx-b b{font-weight:700;font-variant-numeric:tabular-nums}
-.nrx-b.t-bless{border-color:#E3C98E;background:#FBF4E2;color:#7A5A22}
-.nrx-b.t-bless.on{background:#F3E3B9;border-color:#C9A45C}
-.nrx-b.t-mercy,.nrx-b.t-heal{border-color:#D6E2DF;background:#F4F7F6;color:#2D6369}
-.nrx-b.t-mercy.on,.nrx-b.t-heal.on{background:#DDEAE6;border-color:#2D6369}
-.nrx-b.t-heart{border-color:#E9C6D0;background:#FBF1F4;color:#A4566C}
-.nrx-b.t-heart.on svg{fill:currentColor}
-.nrx-b.on{box-shadow:inset 0 0 0 1px currentColor}
-.nrx-b:focus-visible{outline:3px solid #C9A45C;outline-offset:2px}
-.nrx .nrx-l{display:flex;-webkit-line-clamp:unset;align-items:center;gap:6px;margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
-.nrx .nrx-l i{display:grid;flex:none;width:22px;height:22px;margin-inline-end:-10px;border-radius:50%;display:grid;place-items:center;background:#E6EFEC;color:#2D6369;font-style:normal;font-size:11px;font-weight:700;box-shadow:0 0 0 2px #fff}
-.nrx-l i.f{background:#F6E6EB;color:#A4566C}
-.nrx-l span{margin-inline-start:12px;min-width:0}
+.nrb-a{display:inline-flex;align-items:center;gap:5px;height:44px;min-width:44px;padding:0;border:0;background:none;color:#6B7775;font:inherit;font-size:13.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nrb-a.x{justify-content:center}
+.nrb-a svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nrb-a .n{font-variant-numeric:tabular-nums;font-weight:600;line-height:1}
+.nrb-a.bk.on{color:#C9A45C}.nrb-a.bk.on svg{fill:#C9A45C;stroke:#A5802F}
+.nrb-a.ht.on{color:#A4566C}.nrb-a.ht.on svg{fill:#A4566C;stroke:#A4566C}
+.nrb-a.du.on{color:#3F6E72}.nrb-a.du.on svg{fill:rgba(95,142,145,.35);stroke:#3F6E72}
+.nrb-a.pop svg{animation:nrbPop .32s ease}
+@keyframes nrbPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+.nrb-a:focus-visible{outline:3px solid #C9A45C;outline-offset:1px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){.nrb-a.pop svg{animation:none}}
 .nm-rx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .nm-rx select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;font:inherit;font-size:14px;background:#fff}
 @media (max-width:360px){.nm-rx{grid-template-columns:1fr}.rs-k{gap:4px}.rs-k button{font-size:14px}}
