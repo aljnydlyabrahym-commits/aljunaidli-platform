@@ -1041,6 +1041,7 @@ window.JNDAdmin = function (J) {
         <div class="atl-steps"><span>الملف</span><span>المراجعة</span><span>الإضافة</span></div>
         <button type="button" class="abtn pri full" data-xl="imp">استورد من إكسل${ARW}</button></div>`, false)}
       ${fg('st', vi('chart'), 'الإحصائيات', STS.d ? '…' : 'الانتشار والزيارات وتواريخ الميلاد', '<div id="st-box"></div>', false, true)}
+      ${fg('rx', sv('heart'), 'التفاعل', 'قلوب اللحظات · الحضور · الأخبار', '<div id="rx-box"></div>', false)}
       ${fg('np', sv('share'), 'تقارير النشر', 'تقرير لكل فرع، وتقرير عام للأسرة', '<div id="np-box"></div>', false, true)}
       ${fg('rp', vi('doc'), 'التقرير الشهري', 'حصاد الشهر · قصة ومربع للواتس', '<div id="rp-box"></div>', false, true)}
       <h3 class="adp-sub">الإعدادات</h3>
@@ -1074,7 +1075,7 @@ window.JNDAdmin = function (J) {
       <section class="adp" id="adp-${tab}" role="tabpanel" aria-labelledby="adt-${tab}">${tab === 'tree' ? adTreeTab(all, dups) : tab === 'mom' ? adMomTab() : tab === 'tools' ? adToolsTab() : tab === 'push' ? adPushTab() : ''}</section>`;
     if (tab === 'inbox') adInbox(dups);
     adBindAll();
-    if (tab === 'tools') { stBind(); rpBind(); npBind(); if (fgOpen('st', false)) stPaint(true); if (fgOpen('rp', false)) rpPaint(); if (fgOpen('np', false)) npPaint(); stSum(); }
+    if (tab === 'tools') { stBind(); rpBind(); npBind(); if (fgOpen('st', false)) stPaint(true); if (fgOpen('rp', false)) rpPaint(); if (fgOpen('np', false)) npPaint(); if (fgOpen('rx', false)) rxAdPaint(); stSum(); }
     if (tab === 'tree') adDraw();
     if (AD.sec) adFill(AD.sec);
     back();
@@ -1640,7 +1641,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function fgSet(k, o) {
     const b = $(`#admin [data-fg="${k}"]`), x = $('#fgb-' + k); if (!b || !x) return;
     b.setAttribute('aria-expanded', String(o)); x.hidden = !o; FG[k] = o; try { sessionStorage.setItem('jnd-fg', JSON.stringify(FG)); } catch (e) { }
-    if (o && k === 'st') stPaint(true); if (o && k === 'rp') rpPaint(); if (o && k === 'np') npPaint();
+    if (o && k === 'st') stPaint(true); if (o && k === 'rp') rpPaint(); if (o && k === 'np') npPaint(); if (o && k === 'rx') rxAdPaint();
   }
   const fgToggle = b => fgSet(b.dataset.fg, b.getAttribute('aria-expanded') !== 'true');
 
@@ -2346,5 +2347,72 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   if (!document.getElementById('adm-css')) { const st = document.createElement('style'); st.id = 'adm-css'; st.textContent = ADM_CSS; document.head.appendChild(st); }
   if (!document.getElementById('adm-css-62')) { const st = document.createElement('style'); st.id = 'adm-css-62'; st.textContent = CSS62; document.head.appendChild(st); }
   bindEdit(); bindAdd();
+  /* ── v63: قسم «التفاعل»: قلوب اللحظات، الحضور مع الأسماء، تفاعل الأخبار، ومفاتيح الإظهار ── */
+  const rxBar = (cls, label, n, max, btn) => `<${btn ? `button type="button" ${btn}` : 'div'} class="rxa-r ${cls}"><span>${esc(label)}</span><i><em style="width:${max ? Math.max(4, Math.round(n * 100 / max)) : 0}%"></em></i><b>${esc(ar(n))}</b></${btn ? 'button' : 'div'}>`;
+  const rxName = w => { const n = /^p[0-9]{1,12}$/.test(w) ? S.byId[w.slice(1)] : null; return n ? lineage(n, 3) : /^p/.test(w) ? 'اسم انحذف من الشجرة' : 'زائر غير مسجّل'; };
+  const rxLock = `<span class="lk">${sv('lock')}للمشرف فقط</span>`;
+  function rxAdHtml(R) {
+    const X = window.JNDRx, P = R.p || {}, H = {}, E = {}, who = {};
+    Object.entries(P).forEach(([k, v]) => { const a = k.split('__'); if (a.length !== 3) return;
+      if (a[0] === 'h') { H[a[1]] = (H[a[1]] || 0) + 1; if (/^p/.test(a[2])) who[a[2]] = (who[a[2]] || 0) + 1; }
+      else if (a[0] === 'r') { (E[a[1]] = E[a[1]] || []).push([a[2], v]); who[a[2]] = (who[a[2]] || 0) + 1; } });
+    const NW = {}; Object.entries(R.n || {}).forEach(([id, m]) => { const L = Object.keys(m || {}).filter(w => /^p[0-9]{1,12}$/.test(w)); if (L.length) NW[id] = L; L.forEach(w => { who[w] = (who[w] || 0) + 1; }); });
+    const hT = Object.values(H).reduce((a, b) => a + b, 0), yT = Object.values(E).reduce((a, L) => a + L.filter(x => x[1] !== 'n').length, 0), nT = Object.values(NW).reduce((a, L) => a + L.length, 0);
+    // اللحظات المنشورة الحين، الأكثر قلوب أول
+    const M = momList().map(m => [m, H[X.id(m.id)] || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 6), mMax = M.length ? M[0][1] : 0;
+    // المناسبات: القادمة أو اللي صار لها أقل من أسبوع وفيها ردود
+    const EV = (S.events || []).filter(e => e && X.id(e.id) && E[X.id(e.id)] && daysTo(e.date) >= -7).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const NL = newsSorted().filter(n => X.id(n.id) && NW[X.id(n.id)]).map(n => [n, NW[X.id(n.id)].length]).sort((a, b) => b[1] - a[1]).slice(0, 6), nMax = NL.length ? NL[0][1] : 0;
+    const top = Object.entries(who).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const sw = (k, ic, t, s, on) => `<label>${sv(ic)}<span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-rxsw="${k}"${on ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
+    return `<div class="rxa">
+      <div class="rxa-t"><div><b>${esc(ar(hT))}</b><small>قلوب اللحظات</small></div><div><b>${esc(ar(yT))}</b><small>تأكيد حضور</small></div><div><b>${esc(ar(nT))}</b><small>تبريك ودعاء</small></div></div>
+      <h4 class="rxa-h">${sv('eye')}ما يراه أفراد الأسرة</h4>
+      <div class="mm-sw">${sw('rxH', 'heart', 'اعرض عدد التفاعل للأسرة', 'إذا أطفأته يبقى القلب ويختفي الرقم', S.site.rxH !== false)}${sw('momVc', 'eye', 'اعرض عدد المشاهدات', 'يظهر أسفل كل لحظة', !!S.site.momVc)}${sw('rxN', 'news', 'اعرض عدد تفاعل الأخبار وأسماءهم', 'إذا أطفأته يبقى الزر ويختفي الرقم والأسماء', S.site.rxN !== false)}</div>
+      <p class="rxa-n">${sv('lock')} أسماء المتفاعلين والحاضرين تطلع لك وحدك دائماً، مهما كان الإعداد.</p>
+      <h4 class="rxa-h">${sv('heart')}لحظات الأسرة</h4>
+      ${M.length ? M.map(([m, n]) => rxBar('', momTitle(m), n, mMax, `data-rxmom="${esc(m.id)}" aria-label="${esc(momTitle(m))}: ${esc(ar(n))} قلب، اعرض الأسماء"`)).join('') : '<p class="rxa-n">ما فيه قلوب على اللحظات المنشورة الحين.</p>'}
+      <h4 class="rxa-h">${sv('cal')}المناسبات</h4>
+      ${EV.length ? EV.map(e => { const L = E[X.id(e.id)], y = L.filter(x => x[1] !== 'n'), no = L.filter(x => x[1] === 'n'), all = y.reduce((a, x) => a + X.rsvN(x[1]), 0), mx = Math.max(y.length, no.length);
+        return `<div class="rxa-ev"><p class="rxa-h" style="margin-top:10px;font-size:13.5px">${esc(evTitle(e))}</p>${rxBar('ev', 'حاضر', y.length, mx)}${rxBar('no', 'معتذر', no.length, mx)}
+          <p class="rxa-n">الإجمالي بالمرافقين ${esc(ar(all))}</p>
+          <details><summary>${sv('users')}الأسماء (${esc(ar(L.length))})${rxLock}</summary><ul>${y.sort((a, b) => X.rsvN(b[1]) - X.rsvN(a[1])).map(([w, v]) => `<li><span>${esc(rxName(w))}</span><em>${X.rsvN(v) > 1 ? '+' + esc(ar(X.rsvN(v) - 1)) : esc(ar(0)) + '+'}</em></li>`).join('')}${no.map(([w]) => `<li><span>${esc(rxName(w))}</span><em class="no">معتذر</em></li>`).join('')}</ul></details></div>`; }).join('')
+        : '<p class="rxa-n">ما فيه ردود حضور على المناسبات القادمة.</p>'}
+      <h4 class="rxa-h">${sv('news')}الأخبار</h4>
+      ${NL.length ? NL.map(([n, c]) => { const t = X.nrxType(n);
+        return `${rxBar('nw' + (t === 'mercy' || t === 'heal' ? ' m' : ''), n.title, c, nMax)}<details><summary>${sv('users')}الأسماء${rxLock}</summary><ul>${NW[X.id(n.id)].map(w => `<li><span>${esc(rxName(w))}</span></li>`).join('')}</ul></details>`; }).join('')
+        : '<p class="rxa-n">ما فيه تفاعل على الأخبار للحين.</p>'}
+      ${top.length ? `<h4 class="rxa-h">${sv('users')}الأكثر تفاعلاً</h4><div class="rxa-c">${top.map(([w, c]) => `<span>${esc(S.byId[w.slice(1)] ? S.byId[w.slice(1)].name + ' بن ' + ((S.byId[w.slice(1)].parent || {}).name || '') : rxName(w))} · ${esc(ar(c))}</span>`).join('')}</div>` : ''}
+    </div>`;
+  }
+  const rxMaster = () => `<div class="mm-sw"><label>${sv('heart')}<span><b>شغّل التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك</small></span><input type="checkbox" data-rxon${S.site.rx ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;
+  function rxAdPaint() {
+    const b = $('#rx-box'), X = window.JNDRx; if (!b || !X) return;
+    if (!S.site.rx) { b.innerHTML = rxMaster() + '<p class="rxa-n">مطفأ الحين: ما يظهر للأسرة أي زر تفاعل. شغّله بعد ما تنضاف قواعد التفاعل لقاعدة البيانات.</p>'; rxAdBind(b); return; }
+    if (!b.firstChild) b.innerHTML = '<p class="ad-empty">جاري التحميل…</p>';
+    X.load(true).then(R => {
+      if (!document.body.contains(b)) return;
+      if (!R.ok) { b.innerHTML = '<p class="rxa-e">ما قدرنا نقرأ التفاعل. إذا ما انضافت قواعد التفاعل لقاعدة البيانات للحين، أضفها أول (راجع المطوّر)، أو تأكد من النت.</p>'; return; }
+      b.innerHTML = rxMaster() + rxAdHtml(R); rxAdBind(b);
+      X.fix().then(ch => { if (ch) X.paint(); });
+    });
+  }
+  function rxAdBind(b) {
+    $$('[data-rxmom]', b).forEach(x => x.onclick = () => momWho(x.dataset.rxmom, 'h'));
+    const mo = $('[data-rxon]', b); if (mo) mo.onchange = async () => {
+      const on = mo.checked; mo.disabled = true;
+      if (on) { const R = await window.JNDRx.load(true, true); if (!R.ok) { mo.checked = false; mo.disabled = false; toast('ما قدرنا نوصل للتفاعل. تأكد إن قواعد التفاعل انضافت، وجرّب مرة ثانية'); return; } }
+      S.site.rx = on; try { localStorage.setItem('jnd-site', JSON.stringify(S.site)); } catch (e) { } logIt('التفاعل', on ? 'تشغيل التفاعل للأسرة' : 'إيقاف التفاعل'); toast('انحفظ');
+      window.JNDRx.paint(); rxAdPaint(); };
+    $$('[data-rxsw]', b).forEach(c => c.onchange = async () => {
+      const k = c.dataset.rxsw, on = c.checked; c.disabled = true;
+      try {
+        if (k === 'momVc') await JNDCloud.momPut('vcfg', { on: on ? '1' : '0' });
+        S.site[k] = on; localStorage.setItem('jnd-site', JSON.stringify(S.site));
+        logIt('التفاعل', (on ? 'إظهار ' : 'إخفاء ') + (k === 'rxH' ? 'عدد قلوب اللحظات' : k === 'momVc' ? 'عدد المشاهدات' : 'عدد تفاعل الأخبار') + ' للأسرة'); toast('انحفظ');
+      } catch (e) { c.checked = !on; toast('ما انحفظ، جرّب مرة ثانية'); }
+      c.disabled = false;
+    });
+  }
   return { decideReq, ccAdminPreview, exportLog, exportChanges, openEdit, openAdd, adminRender, momSweep, newsAsk };
 };
