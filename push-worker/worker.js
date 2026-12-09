@@ -11,7 +11,7 @@ const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]
 
 function cors(req) {
   const o = req.headers.get('Origin') || '';
-  return ORIGINS.some(r => r.test(o)) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Exp', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
+  return ORIGINS.some(r => r.test(o)) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Exp, X-Size', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
 }
 const json = (req, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req) } });
 
@@ -391,36 +391,100 @@ async function digest(env, at) {
 
 const HL = { day: '' };   // حارس في ذاكرة النسخة فوق مفتاح hl:<اليوم>: تنبيه «صحة المنصة» مرة في اليوم كحد أعلى
 
-/* ---------- v62c: وسائط اللحظات + الصور الشخصية (KV، لأن R2 غير مفعّل في الحساب) ----------
-   md:<id>  ملف لحظة (صورة/فيديو) بجودته الأصلية، metadata {ct, sz, exp}. ينحذف تلقائياً مع انتهاء اللحظة (expiration) أو بحذف المشرف.
-   الحد: الملف 15MB (حد KV للقيمة 25MB)، والمجموع 100MB. الرفع والحذف للمشرف بتوكن Firebase، والقراءة عامة بالمعرّف (مع Range للفيديو في آيفون).
+/* ---------- v66: وسائط اللحظات في R2 (MEDIA)، وKV (SUBS، مفاتيح md:) احتياط للقراءة فقط للملفات القديمة ----------
+   R2 md/<id>: الملف بجودته الأصلية، httpMetadata.contentType، customMetadata {exp}. الرفع تدفقي (بدون تحميل الملف كاملاً في الذاكرة).
+   الحد: الملف 500MB، والمجموع 9GB. الرفع بطلب واحد حتى 95MB (حد جسم الطلب 100MB)، والأكبر مجزّأ (R2 multipart) بأجزاء ≤ 25MB:
+     POST /m/<id>?mp=create  ← X-Size و X-Exp و Content-Type، يرجّع {u}؛  PUT /m/<id>?mp=part&u=..&n=1..40 ← {etag}؛
+     POST /m/<id>?mp=done&u=..  ← {parts:[{n,etag}]}؛  DELETE /m/<id>?mp=abort&u=..
+   (سابقاً: الملف 95MB (ضمن المجاني 10GB). الرفع والحذف للمشرف بتوكن Firebase، والقراءة عامة بالمعرّف مع Range.
+   R2 ما فيه صلاحية تلقائية: الملفات المنتهية (exp + يوم) تنحذف مع حساب الاستخدام وفي الجدولة اليومية.
    pq:<pid> صورة شخصية بانتظار المراجعة (JPEG ≤ 80KB)، pp:<pid> المعتمدة، pp:idx فهرس {pid: نسخة}. */
-const MD_ID = /^m[0-9a-z]{6,40}(-[0-9])?$/, MD_MAX = 15 * 1048576, MD_ALL = 100 * 1048576, MD_CT = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/;
-async function mdUsage(env) {
-  const items = []; let cursor, used = 0;
+const MD_ID = /^m[0-9a-z]{6,40}(-[0-9])?$/, MD_MAX = 500 * 1048576, MD_ONE = 95 * 1048576, MD_PART = 25 * 1048576, MD_PARTS = 40, MD_ALL = 9 * 1073741824, MD_CT = /^(image\/(jpeg|png|webp|gif|heic|heif)|video\/(mp4|webm|quicktime))$/;
+const MD_H = { 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; media-src 'self'; img-src 'self'; sandbox" };
+async function mdUsage(env, sweep = true) {
+  const items = [], dead = [], now = Date.now(); let cursor, used = 0;
+  if (env.MEDIA) do { const l = await env.MEDIA.list({ prefix: 'md/', cursor, include: ['customMetadata', 'httpMetadata'] });
+    for (const o of l.objects) { const exp = +(o.customMetadata || {}).exp || 0; if (sweep && exp && exp + 86400e3 < now) { dead.push(o.key); continue; }
+      used += o.size; items.push({ id: o.key.slice(3), sz: o.size, ct: (o.httpMetadata || {}).contentType || '', exp, r2: 1 }); }
+    cursor = l.truncated ? l.cursor : null; } while (cursor);
+  for (let i = 0; i < dead.length; i += 1000) await env.MEDIA.delete(dead.slice(i, i + 1000));
+  cursor = undefined;
   do { const l = await env.SUBS.list({ prefix: 'md:', cursor }); for (const k of l.keys) { const m = k.metadata || {}; used += +m.sz || 0; items.push({ id: k.name.slice(3), sz: +m.sz || 0, ct: m.ct || '', exp: +m.exp || 0 }); } cursor = l.list_complete ? null : l.cursor; } while (cursor);
   return { ok: true, used, max: MD_ALL, fileMax: MD_MAX, items };
 }
+function mdRange(req, n) {
+  const rg = /^bytes=(\d*)-(\d*)$/.exec((req.headers.get('Range') || '').trim()); if (!rg || !(rg[1] || rg[2])) return null;
+  let a = rg[1] ? +rg[1] : n - +rg[2], b = rg[1] && rg[2] ? Math.min(+rg[2], n - 1) : n - 1; if (a < 0) a = 0;
+  return a > b || a >= n ? 'bad' : { a, b };
+}
 async function mdGet(req, env, id) {
+  const head = req.method === 'HEAD';
+  if (env.MEDIA) {
+    const h = await env.MEDIA.head('md/' + id);
+    if (h) { const n = h.size, H = { ...MD_H, 'Content-Type': (h.httpMetadata || {}).contentType || 'application/octet-stream', ETag: h.httpEtag }, r = mdRange(req, n);
+      if (r === 'bad') return new Response(null, { status: 416, headers: { ...H, 'Content-Range': 'bytes */' + n } });
+      if (r) { const o = head ? null : await env.MEDIA.get('md/' + id, { range: { offset: r.a, length: r.b - r.a + 1 } }); if (!head && !o) return new Response('not found', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
+        return new Response(head ? null : o.body, { status: 206, headers: { ...H, 'Content-Range': `bytes ${r.a}-${r.b}/${n}`, 'Content-Length': String(r.b - r.a + 1) } }); }
+      const o = head ? null : await env.MEDIA.get('md/' + id); if (!head && !o) return new Response('not found', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
+      return new Response(head ? null : o.body, { headers: { ...H, 'Content-Length': String(n) } }); }
+  }
   const r = await env.SUBS.getWithMetadata('md:' + id, 'arrayBuffer'); if (!r || !r.value) return new Response('not found', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
-  const buf = r.value, m = r.metadata || {}, n = buf.byteLength, H = { 'Content-Type': m.ct || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800, immutable', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' };
-  const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || '');
-  if (rg && (rg[1] || rg[2])) { let a = rg[1] ? +rg[1] : n - +rg[2], b = rg[1] && rg[2] ? Math.min(+rg[2], n - 1) : n - 1; if (a < 0) a = 0;
-    if (a > b || a >= n) return new Response(null, { status: 416, headers: { ...H, 'Content-Range': 'bytes */' + n } });
-    return new Response(buf.slice(a, b + 1), { status: 206, headers: { ...H, 'Content-Range': `bytes ${a}-${b}/${n}`, 'Content-Length': String(b - a + 1) } }); }
-  return new Response(buf, { headers: { ...H, 'Content-Length': String(n) } });
+  const buf = r.value, m = r.metadata || {}, n = buf.byteLength, H = { ...MD_H, 'Content-Type': m.ct || 'application/octet-stream' }, rg = mdRange(req, n);
+  if (rg === 'bad') return new Response(null, { status: 416, headers: { ...H, 'Content-Range': 'bytes */' + n } });
+  if (rg) return new Response(head ? null : buf.slice(rg.a, rg.b + 1), { status: 206, headers: { ...H, 'Content-Range': `bytes ${rg.a}-${rg.b}/${n}`, 'Content-Length': String(rg.b - rg.a + 1) } });
+  return new Response(head ? null : buf, { headers: { ...H, 'Content-Length': String(n) } });
 }
 async function mdPut(req, env, id) {
+  if (!env.MEDIA) return json(req, { error: 'store' }, 503);
   const ct = String(req.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase(), len = +req.headers.get('Content-Length') || 0;
   if (!MD_CT.test(ct)) return json(req, { error: 'type' }, 415);
-  if (len > MD_MAX) return json(req, { error: 'big' }, 413);
+  if (!len) return json(req, { error: 'empty' }, 411);
+  if (len > MD_ONE) return json(req, { error: 'big' }, 413);
   const exp = Math.floor(+req.headers.get('X-Exp') / 1000) || 0, now = Date.now() / 1000;
   if (!(exp > now + 60 && exp < now + 8 * 86400 + 600)) return json(req, { error: 'exp' }, 400);
-  const buf = await req.arrayBuffer(), sz = buf.byteLength; if (!sz || sz > MD_MAX) return json(req, { error: sz ? 'big' : 'empty' }, sz ? 413 : 400);
-  const u = await mdUsage(env); if (u.used + sz > MD_ALL) return json(req, { error: 'full', used: u.used, max: MD_ALL }, 507);
-  // صلاحية KV: يحذف الملف بعد انتهاء اللحظة بيوم (احتياط لو المشرف ما فتح اللوحة)
-  await env.SUBS.put('md:' + id, buf, { expiration: Math.floor(exp + 86400), metadata: { ct, sz, exp: exp * 1000 } });
-  return json(req, { ok: true, id, sz, used: u.used + sz, max: MD_ALL });
+  const u = await mdUsage(env); if (u.used + len > MD_ALL) return json(req, { error: 'full', used: u.used, max: MD_ALL }, 507);
+  // تدفق مباشر من جسم الطلب إلى R2 (الطول معروف من Content-Length)
+  const o = await env.MEDIA.put('md/' + id, req.body, { httpMetadata: { contentType: ct, cacheControl: 'public, max-age=31536000, immutable' }, customMetadata: { exp: String(exp * 1000) } });
+  if (!o || o.size !== len) { await env.MEDIA.delete('md/' + id); return json(req, { error: 'short' }, 400); }
+  await env.SUBS.delete('md:' + id).catch(() => null);
+  return json(req, { ok: true, id, sz: o.size, used: u.used + o.size, max: MD_ALL });
+}
+async function mdMp(req, env, id, u) {
+  if (!env.MEDIA) return json(req, { error: 'store' }, 503);
+  const op = u.searchParams.get('mp'), up = String(u.searchParams.get('u') || ''), key = 'md/' + id;
+  if (op === 'create' && req.method === 'POST') {
+    const ct = String(req.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase(), sz = +req.headers.get('X-Size') || 0;
+    if (!MD_CT.test(ct)) return json(req, { error: 'type' }, 415);
+    if (!(sz > 0)) return json(req, { error: 'empty' }, 400);
+    if (sz > MD_MAX) return json(req, { error: 'big' }, 413);
+    const exp = Math.floor(+req.headers.get('X-Exp') / 1000) || 0, now = Date.now() / 1000;
+    if (!(exp > now + 60 && exp < now + 8 * 86400 + 600)) return json(req, { error: 'exp' }, 400);
+    const us = await mdUsage(env); if (us.used + sz > MD_ALL) return json(req, { error: 'full', used: us.used, max: MD_ALL }, 507);
+    const m = await env.MEDIA.createMultipartUpload(key, { httpMetadata: { contentType: ct, cacheControl: 'public, max-age=31536000, immutable' }, customMetadata: { exp: String(exp * 1000), sz: String(sz) } });
+    return json(req, { ok: true, u: m.uploadId, part: 20 * 1048576 });
+  }
+  if (!up || up.length > 1024) return json(req, { error: 'u' }, 400);
+  const m = env.MEDIA.resumeMultipartUpload(key, up);
+  try {
+    if (op === 'part' && req.method === 'PUT') {
+      const n = +u.searchParams.get('n'), len = +req.headers.get('Content-Length') || 0;
+      if (!(Number.isInteger(n) && n >= 1 && n <= MD_PARTS)) return json(req, { error: 'n' }, 400);
+      if (!len) return json(req, { error: 'empty' }, 411);
+      if (len > MD_PART) return json(req, { error: 'big' }, 413);
+      const p = await m.uploadPart(n, req.body); return json(req, { ok: true, n, etag: p.etag });
+    }
+    if (op === 'done' && req.method === 'POST') {
+      let b; try { const t = await req.text(); if (t.length > 20000) throw 0; b = JSON.parse(t); } catch (e) { return json(req, { error: 'json' }, 400); }
+      const parts = Array.isArray(b.parts) ? b.parts.slice(0, MD_PARTS).map(x => ({ partNumber: +x.n, etag: String(x.etag || '').slice(0, 200) })) : [];
+      if (!parts.length) return json(req, { error: 'parts' }, 400);
+      const o = await m.complete(parts), h = await env.MEDIA.head(key), want = +((h && h.customMetadata) || {}).sz || 0;
+      if (!h || h.size > MD_MAX || (want && h.size !== want)) { await env.MEDIA.delete(key); return json(req, { error: 'short' }, 400); }
+      await env.SUBS.delete('md:' + id).catch(() => null);
+      const us = await mdUsage(env, false); return json(req, { ok: true, id, sz: o.size, used: us.used, max: MD_ALL });
+    }
+    if (op === 'abort' && req.method === 'DELETE') { await m.abort().catch(() => null); return json(req, { ok: true }); }
+  } catch (e) { return json(req, { error: 'mp' }, 400); }
+  return json(req, { error: 'op' }, 400);
 }
 const PP_MAX = 80 * 1024, isJpeg = u8 => u8.length > 4 && u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff;
 async function ppIdx(env) { const v = await env.SUBS.get('pp:idx', 'json').catch(() => null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
@@ -473,12 +537,14 @@ async function handle(req, env, ctx) {
   // v62c: الوسائط والصور الشخصية (قبل حد 4KB لنص JSON)
   const mm = /^\/m\/([^/]+)$/.exec(u.pathname);
   if (mm && (req.method === 'GET' || req.method === 'HEAD')) { if (!MD_ID.test(mm[1])) return new Response('bad', { status: 400 }); return mdGet(req, env, mm[1]); }
-  if (mm && (req.method === 'PUT' || req.method === 'DELETE')) {
+  if (mm && (req.method === 'PUT' || req.method === 'DELETE' || req.method === 'POST')) {
     if (!cors(req)['Access-Control-Allow-Origin']) return json(req, { error: 'origin' }, 403);
-    if (limited('m' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (limited('m' + ip, 90, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!MD_ID.test(mm[1])) return json(req, { error: 'id' }, 400);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
-    if (req.method === 'DELETE') { await env.SUBS.delete('md:' + mm[1]); return json(req, { ok: true }); }
+    if (u.searchParams.has('mp')) return mdMp(req, env, mm[1], u);
+    if (req.method === 'POST') return json(req, { error: 'op' }, 405);
+    if (req.method === 'DELETE') { if (env.MEDIA) await env.MEDIA.delete('md/' + mm[1]); await env.SUBS.delete('md:' + mm[1]); return json(req, { ok: true }); }
     return mdPut(req, env, mm[1]);
   }
   if (u.pathname === '/admin/media' && req.method === 'GET') {
@@ -582,6 +648,7 @@ export default {
   fetch: (req, env, ctx) => handle(req, env, ctx).catch(e => json(req, { error: 'server' }, 500)),
   scheduled: (ev, env, ctx) => { const h = new Date(ev.scheduledTime).getUTCHours();
     ctx.waitUntil(remind(env, ev.scheduledTime).catch(() => null));
+    if (h === 3) ctx.waitUntil(mdUsage(env).catch(() => null));
     if (h === 5) ctx.waitUntil(prune(env).catch(() => null));
     if (h === 13) ctx.waitUntil(digest(env, ev.scheduledTime).catch(() => null)); }
 };

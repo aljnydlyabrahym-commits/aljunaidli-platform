@@ -4627,7 +4627,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
   /* ───────── v42: النسخ الاحتياطي / سجل الأخطاء / كشف التكرار ───────── */
   // v58: النسخة الاحتياطية فيها كل مفاتيح السحابة (jnd-sk ما تدخلها أبداً: مفتاح فك الأرقام يبقى في الجهاز)
-  const JND_V = '65'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
+  const JND_V = '66'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
   const bkDays = () => { const t = +localStorage.getItem('jnd-bk-at'); return t ? Math.floor((Date.now() - t) / 864e5) : Infinity; };
   const bkDue = () => isAdmin() && bkDays() >= 14 && (+localStorage.getItem('jnd-bk-snz') || 0) < Date.now();
    // أخضر لين أسبوع، أصفر لين أسبوعين، وبعدها أحمر
@@ -4692,8 +4692,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
 
 
-  /* ── أدوات المشرف في ملف منفصل (assets/admin-65.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
-  const ADM_URL = 'assets/admin-65.js';
+  /* ── أدوات المشرف في ملف منفصل (assets/admin-66.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
+  const ADM_URL = 'assets/admin-66.js';
   let ADM = null, admP = null;
   function admLoad() {
     return admP || (admP = new Promise((res, rej) => {

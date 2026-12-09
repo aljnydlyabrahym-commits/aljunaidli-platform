@@ -1155,7 +1155,7 @@ window.JNDAdmin = function (J) {
     const L = momList().slice().reverse(), I = MOM.idx || momClean({});
     return `<div class="adp-h"><h2>لحظات الأسرة</h2><small>تطلع للأسرة في الشعار فوق</small></div>
       <button type="button" class="abtn gold full" data-mom-add>${sv('plus')}أضف لحظة</button>
-      <p class="ma-use" id="mm-use">${MOM.use ? `مساحة الصور والمقاطع: ${mbAr(MOM.use.used)} من ${mbAr(MOM.use.max)} م.ب` : ''}</p>
+      <p class="ma-use" id="mm-use">${MOM.use ? `مساحة الصور والمقاطع: المستخدم ${szAr(MOM.use.used)} من ${szAr(MOM.use.max)}` : ''}</p>
       <div class="mm-sw mm-vt"><label>${sv('eye')}<span><b>اعرض عدد المشاهدات للأسرة</b><small>يشوف الأعضاء العدد فقط بدون أسماء</small></span><input type="checkbox" data-mmvc${S.site && S.site.momVc ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
       ${fg('mp', vi('list'), `المنشورة الحين (${ar(L.length)})`, 'تختفي تلقائياً بعد مدتها', `${L.length ? `<div class="mm-l">${L.map(m => `<div class="mm-r"><button type="button" class="mm-th${m.k === 'p' ? '' : ' auto'}" data-mmopen="${esc(m.id)}"${m.k === 'p' && (m.t === 'img' || m.t === 'pic') ? ` data-mmth="${esc(m.id)}"` : ''} aria-label="اعرض اللحظة">${sv(m.k === 'p' ? MOM_TN[m.t][0] : m.k === 'b' ? 'baby' : m.k === 'e' ? 'cal' : 'news')}</button>
         <div class="mm-t"><b>${esc(momTitle(m))}</b><small><span class="mm-k${m.k === 'p' ? '' : ' auto'}">${m.k === 'p' ? MOM_TN[m.t][1] : 'تلقائي'}</span>${momLeft(m)}</small>${m.k === 'p' && /^(img|pic|vid)$/.test(m.t) ? `<label class="mm-fw"><input type="checkbox" data-mmfw="${esc(m.id)}"${(I.ns || []).includes(m.id) ? '' : ' checked'}><i aria-hidden="true"></i><span>السماح بالتحويل</span></label>` : ''}</div>
@@ -1192,7 +1192,7 @@ window.JNDAdmin = function (J) {
       catch (e) { vt.checked = !on; toast('ما انحفظ، جرّب مرة ثانية'); }
       vt.disabled = false;
     };
-    if (!MOM.use || Date.now() - MOM.use.at > 60000) momUsage().then(u => { const e = $('#mm-use'); if (e) e.textContent = `مساحة الصور والمقاطع: ${mbAr(u.used)} من ${mbAr(u.max)} م.ب`; }).catch(() => { });
+    if (!MOM.use || Date.now() - MOM.use.at > 60000) momUsage().then(u => { const e = $('#mm-use'); if (e) e.textContent = `مساحة الصور والمقاطع: المستخدم ${szAr(u.used)} من ${szAr(u.max)}`; }).catch(() => { });
     $$('[data-mmth]', box).forEach(async el => { if ((MOM.idx && MOM.idx.l.find(x => x.id === el.dataset.mmth) || {}).t === 'pic') { el.innerHTML = `<img src="${esc(momSrc(el.dataset.mmth))}" alt="" loading="lazy">`; return; } try { const s = await momImg(el.dataset.mmth); if (document.body.contains(el)) el.innerHTML = `<img src="${s}" alt="">`; } catch (e) { } });
   }
   // نقرأ الفهرس من السحابة قبل الكتابة (مشرف ثاني يمكن عدّله)، ونطبّق التعديل، ونكتبه
@@ -1235,16 +1235,34 @@ window.JNDAdmin = function (J) {
   function momDecode(file) {
     return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); }; im.src = u; });
   }
-  /* v62c: إضافة لحظة بأربعة أنواع (صورة · نص · رابط · فيديو). الصورة والمقطع بجودتهما الأصلية في الـWorker (KV)، والحد 15MB للملف و100MB للكل */
-  const MOM_FMAX = 15 * 1048576, MOM_VSEC = 60, MOM_TT = [['pic', 'img', 'صورة'], ['txt', 'txt', 'نص'], ['url', 'link', 'رابط'], ['vid', 'vid', 'فيديو']];
+  /* v62c: إضافة لحظة بأربعة أنواع (صورة · نص · رابط · فيديو). الصورة والمقطع بجودتهما الأصلية في الـWorker (R2)، والحد 500MB للملف (رفع مجزّأ) و9GB للكل */
+  const MOM_FMAX = 500 * 1048576, MOM_TT = [['pic', 'img', 'صورة'], ['txt', 'txt', 'نص'], ['url', 'link', 'رابط'], ['vid', 'vid', 'فيديو']];
   const mbAr = n => ar((n / 1048576).toFixed(n < 10485760 ? 1 : 0));
+  // v66: المساحة بالجيجا إذا تعدّت ١ جيجا (الحد الكلي ٩ جيجا في R2)
+  const szAr = n => n >= 1073741824 ? ar((n / 1073741824).toFixed(n < 10737418240 ? 1 : 0)).replace(/[.٫]٠$/, '') + ' جيجا' : mbAr(n) + ' م.ب';
   async function momTok() { const t = JNDCloud.idTok && await JNDCloud.idTok(); if (!t) throw new Error('nologin'); return t; }
-  async function momUsage() { const r = await fetch(MOM_W + '/admin/media', { cache: 'no-store', headers: { Authorization: 'Bearer ' + await momTok() } }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); MOM.use = { used: +j.used || 0, max: +j.max || 100 * 1048576, at: Date.now() }; return MOM.use; }
-  function momUpload(id, blob, exp, onp) {
-    return momTok().then(t => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('PUT', MOM_W + '/m/' + id); x.setRequestHeader('Authorization', 'Bearer ' + t); x.setRequestHeader('Content-Type', blob.type); x.setRequestHeader('X-Exp', String(exp));
-      x.upload.onprogress = e => { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
-      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { } if (x.status === 200 && j.ok) { if (MOM.use) MOM.use.used = +j.used || MOM.use.used; res(j); } else rej(new Error(j.error || 'http ' + x.status)); };
-      x.onerror = () => rej(new Error('net')); x.send(blob); }));
+  async function momUsage() { const r = await fetch(MOM_W + '/admin/media', { cache: 'no-store', headers: { Authorization: 'Bearer ' + await momTok() } }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); MOM.use = { used: +j.used || 0, max: +j.max || 9 * 1073741824, at: Date.now() }; return MOM.use; }
+  // طلب واحد بـXHR (عشان تقدّم الرفع)؛ يرجّع JSON أو يرمي خطأ برمز الـWorker
+  function momXhr(t, method, url, body, hd, onp) {
+    return new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open(method, url); x.setRequestHeader('Authorization', 'Bearer ' + t); for (const k in hd || {}) x.setRequestHeader(k, hd[k]);
+      if (onp) x.upload.onprogress = e => { if (e.lengthComputable) onp(e.loaded); };
+      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { } if (x.status === 200 && j.ok) res(j); else { const er = new Error(j.error || 'http ' + x.status); er.st = x.status; rej(er); } };
+      x.onerror = () => rej(new Error('net')); x.send(body); });
+  }
+  /* v66: الملف حتى 50MB بطلب واحد، والأكبر (حتى 500MB) مجزّأ: أجزاء ≈20MB بالتتابع، وكل جزء يعاد حتى ٣ مرات، وإلغاء الرفع عند الفشل */
+  const MOM_ONE = 50 * 1048576;
+  async function momUpload(id, blob, exp, onp) {
+    const t = await momTok(), U = MOM_W + '/m/' + id, N = blob.size, fin = j => { if (MOM.use) MOM.use.used = +j.used || MOM.use.used; return j; };
+    if (N <= MOM_ONE) return fin(await momXhr(t, 'PUT', U, blob, { 'Content-Type': blob.type, 'X-Exp': String(exp) }, l => onp && onp(l / N)));
+    const c = await momXhr(t, 'POST', U + '?mp=create', null, { 'Content-Type': blob.type, 'X-Exp': String(exp), 'X-Size': String(N) }), q = '&u=' + encodeURIComponent(c.u), P = Math.min(+c.part || 20 * 1048576, 24 * 1048576), parts = [];
+    try {
+      for (let n = 1, o = 0; o < N; n++, o += P) {
+        const ch = blob.slice(o, Math.min(o + P, N));
+        for (let k = 0; ; k++) { try { const r = await momXhr(t, 'PUT', U + '?mp=part&n=' + n + q, ch, null, l => onp && onp((o + l) / N)); parts.push({ n, etag: r.etag }); break; }
+          catch (e) { if (k >= 2 || e.st === 401 || e.st === 413 || e.st === 415) throw e; await new Promise(r => setTimeout(r, 1500 * (k + 1))); } }
+      }
+      return fin(await momXhr(t, 'POST', U + '?mp=done' + q, JSON.stringify({ parts }), { 'Content-Type': 'application/json' }));
+    } catch (e) { fetch(U + '?mp=abort' + q, { method: 'DELETE', headers: { Authorization: 'Bearer ' + t } }).catch(() => { }); throw e; }
   }
   const momMediaDel = id => momTok().then(t => fetch(MOM_W + '/m/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + t } })).catch(() => { });
   // الصورة بدقتها الأصلية: نعيد رسمها بنفس الأبعاد (يمسح بيانات الموقع من الملف) بجودة عالية، وإذا تعدّت الحد نصغّرها شوي
@@ -1273,14 +1291,14 @@ window.JNDAdmin = function (J) {
       <p class="ma-use" id="ma-use"></p>
       <p class="ma-err" id="ma-err" role="alert" hidden></p>
       <p class="note">${sv('info')}<span>المنصة مفتوحة لكل من عنده الرابط، فاختر المحتوى بعناية.</span></p>
-      <div class="adrow2"><button type="button" class="abtn gold" id="ma-go">انشر اللحظة</button><button type="button" class="abtn line" id="ma-no">إلغاء</button></div></div>`;
+      <div class="adrow2"><button type="button" class="abtn gold" id="ma-go">انشر اللحظة</button><button type="button" class="abtn line" id="ma-no">إلغاء</button></div><div class="ma-pb" id="ma-pb" hidden role="progressbar" aria-label="تقدّم الرفع" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>`;
     document.body.appendChild(d); document.body.classList.add('sh-open');
     const body = $('#ma-body', d), cap = $('#ma-cap', d), go = $('#ma-go', d), er = $('#ma-err', d), use = $('#ma-use', d);
     const err = t => { er.textContent = t; er.hidden = !t; };
-    const useTxt = () => { const u = MOM.use; use.textContent = u ? `المساحة المستخدمة للصور والمقاطع: ${mbAr(u.used)} من ${mbAr(u.max)} م.ب` : ''; use.classList.toggle('hi', !!u && u.used > u.max * 0.85); };
+    const useTxt = () => { const u = MOM.use; use.textContent = u ? `المساحة المستخدمة للصور والمقاطع: ${szAr(u.used)} من ${szAr(u.max)}` : ''; use.classList.toggle('hi', !!u && u.used > u.max * 0.85); };
     momUsage().then(useTxt).catch(() => { }); useTxt();
     const freeUrl = () => { if (MA.f && MA.f.url) URL.revokeObjectURL(MA.f.url); };
-    const fileBox = (kind) => { const f = MA.f; if (!f) return `<button type="button" class="ph-empty" id="ma-pick">${sv(kind === 'vid' ? 'up' : 'img')}${kind === 'vid' ? 'ارفع مقطعاً قصيراً<small>حتى ${ar(MOM_VSEC)} ثانية و${ar(15)} م.ب</small>' : 'اختر صورة<small>تنحفظ بجودتها الأصلية</small>'}</button>`;
+    const fileBox = (kind) => { const f = MA.f; if (!f) return `<button type="button" class="ph-empty" id="ma-pick">${sv(kind === 'vid' ? 'up' : 'img')}${kind === 'vid' ? `ارفع مقطعاً<small>بجودته الأصلية، حتى ${ar(500)} م.ب</small>` : 'اختر صورة<small>تنحفظ بجودتها الأصلية</small>'}</button>`;
       return `<div class="ph-pick">${kind === 'vid' ? `<video src="${f.url}" muted playsinline preload="metadata"></video>` : `<img src="${f.url}" alt="معاينة الصورة">`}<span class="ph-sz">${mbAr(f.blob.size)} م.ب${f.d ? ' · ' + ar(Math.round(f.d)) + ' ث' : ''}</span><button type="button" class="ph-chg" id="ma-chg">${sv(kind === 'vid' ? 'vid' : 'img')}${kind === 'vid' ? 'غيّر المقطع' : 'غيّر الصورة'}</button></div>`; };
     const draw = () => {
       $$('[data-mat]', d).forEach(b => b.setAttribute('aria-selected', String(b.dataset.mat === MA.t)));
@@ -1303,9 +1321,8 @@ window.JNDAdmin = function (J) {
       if (!f) return; err('');
       if (MA.t === 'vid') {
         if (!/^video\/(mp4|webm|quicktime)$/.test(f.type)) { err('المقطع لازم يكون MP4 أو MOV أو WebM'); return; }
-        if (f.size > MOM_FMAX) { err(`المقطع أكبر من ${ar(15)} م.ب، قصّره أو صوّره بجودة أقل`); return; }
+        if (f.size > MOM_FMAX) { err(`المقطع أكبر من ${ar(500)} م.ب، قصّره أو صوّره بجودة أقل`); return; }
         let mt; try { mt = await momVidMeta(f); } catch (e) { err('ما انفتح المقطع في هالمتصفح، جرّب مقطع MP4'); return; }
-        if (!(mt.d > 0) || mt.d > MOM_VSEC + 0.5) { URL.revokeObjectURL(mt.url); err(`المقطع أطول من ${ar(MOM_VSEC)} ثانية، قصّره أول`); return; }
         freeUrl(); MA.f = { blob: f, url: mt.url, d: mt.d }; draw(); return;
       }
       const heic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || '');
@@ -1333,18 +1350,18 @@ window.JNDAdmin = function (J) {
       else if (!MA.f) { err('اختر صورة أول'); return; }
       if ((MOM.idx || momClean({})).l.filter(x => x.exp > Date.now()).length >= MOM_MAX) { err('مساحة اللحظات امتلأت، احذف لحظة أول'); return; }
       const up = (it.t === 'pic' || it.t === 'vid') ? MA.f.blob : null;
-      if (up && MOM.use && MOM.use.used + up.size > MOM.use.max) { err(`المساحة ما تكفي (${mbAr(MOM.use.used)} من ${mbAr(MOM.use.max)} م.ب)، احذف لحظة فيها مقطع أول`); return; }
+      if (up && MOM.use && MOM.use.used + up.size > MOM.use.max) { err(`المساحة ما تكفي (المستخدم ${szAr(MOM.use.used)} من ${szAr(MOM.use.max)})، احذف لحظة فيها مقطع أول`); return; }
       go.disabled = true; go.textContent = 'جاري النشر…'; $('#ma-no', d).disabled = true;
       try {
-        if (up) await momUpload(id, up, exp, p => { go.textContent = `جاري الرفع ${ar(Math.round(p * 100))}٪`; });
+        if (up) { const pb = $('#ma-pb', d); if (pb) pb.hidden = false; await momUpload(id, up, exp, p => { const n = Math.round(p * 100); go.textContent = `جاري الرفع ${ar(n)}٪`; if (pb) { pb.firstChild.style.width = n + '%'; pb.setAttribute('aria-valuenow', n); } }); }
         try { await momIdxWrite(I => { if (I.l.filter(x => x.exp > Date.now()).length >= MOM_MAX) throw new Error('full'); I.l.push(it); }); }
         catch (e) { if (up) momMediaDel(id); throw e; }
         const kind = { pic: 'صورة', txt: 'نص', url: 'رابط', yt: 'يوتيوب', vid: 'فيديو' }[it.t];
         logIt('لحظات الأسرة', 'نشر لحظة (' + kind + ')' + (c ? ': ' + c : it.txt ? ': ' + it.txt.slice(0, 60) : '')); close();
         if (window.JNDPush) JNDPush.notify({ kind: 'moment', title: 'لحظة جديدة من الأسرة', body: (c || it.txt || '').slice(0, 90) || 'افتحوا المنصة وشوفوا اللحظة من الشعار', url: './#moments', to: 'all' });
         toast('نُشرت اللحظة، وتطلع للأسرة في الشعار'); adminRender();
-      } catch (e) { const m = String(e && e.message); go.disabled = false; go.textContent = 'انشر اللحظة'; $('#ma-no', d).disabled = false;
-        err(m === 'full' ? 'مساحة اللحظات امتلأت، احذف لحظة أول' : m === 'big' ? `الملف أكبر من ${ar(15)} م.ب` : m === 'nologin' || m === 'auth' ? 'سجّل دخول الإدارة من جديد' : 'ما تم النشر، جرّب مرة ثانية'); momUsage().then(useTxt).catch(() => { }); }
+      } catch (e) { const m = String(e && e.message); go.disabled = false; go.textContent = 'انشر اللحظة'; { const pb = $('#ma-pb', d); if (pb) { pb.hidden = true; pb.firstChild.style.width = '0'; } } $('#ma-no', d).disabled = false;
+        err(m === 'full' ? 'مساحة اللحظات امتلأت، احذف لحظة أول' : m === 'big' ? `الملف أكبر من ${ar(500)} م.ب` : m === 'type' ? 'نوع الملف غير مدعوم، استخدم JPG أو PNG أو MP4 أو MOV' : m === 'nologin' || m === 'auth' ? 'سجّل دخول الإدارة من جديد' : 'ما تم النشر، جرّب مرة ثانية'); momUsage().then(useTxt).catch(() => { }); }
     };
     setTimeout(() => { const b = $('#ma-pick', d); try { b && b.focus({ preventScroll: true }); } catch (e) { } }, 50);
   }
@@ -1466,6 +1483,7 @@ button.mm-th:focus-visible,.mm-vc:focus-visible{outline:3px solid var(--gold);ou
 .mm-vc b{font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
 .mm-vc span{font-size:12px;color:var(--muted)}
 .mm-vc:disabled{cursor:progress;opacity:.7}
+.ma-pb{height:8px;border-radius:4px;background:#E6EEEC;overflow:hidden;margin-top:10px}.ma-pb[hidden]{display:none}.ma-pb i{display:block;height:100%;width:0;background:#2D6369;transition:width .2s}
 .mm-fw{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-top:2px;font-size:12px;white-space:nowrap;font-weight:600;color:var(--ink);cursor:pointer}
 .mm-fw input{position:absolute;opacity:0;width:1px;height:1px}
 .mm-fw i{position:relative;width:38px;height:22px;flex:none;border-radius:99px;background:#D9D2C2;transition:background .2s}
