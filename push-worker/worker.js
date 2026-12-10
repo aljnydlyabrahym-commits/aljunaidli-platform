@@ -111,7 +111,7 @@ async function verifyAdmin(env, req) {
 }
 
 const idOf = async ep => 's:' + b64u(await crypto.subtle.digest('SHA-256', enc.encode(ep))).slice(0, 32);
-const pidOk = p => p == null ? null : /^[0-9]{1,12}$/.test(String(p)) ? String(p) : null;
+const pidOk = p => p == null ? null : /^n?[0-9]{1,16}$/.test(String(p)) ? String(p) : null;
 function goodSub(s) {
   return s && typeof s.endpoint === 'string' && s.endpoint.length < 1024 && /^https:\/\//.test(s.endpoint) && s.keys && typeof s.keys.p256dh === 'string' && typeof s.keys.auth === 'string'
     && s.keys.p256dh.length < 120 && s.keys.auth.length < 40 && ub64(s.keys.p256dh).length === 65 && ub64(s.keys.auth).length === 16;
@@ -553,7 +553,7 @@ async function handle(req, env, ctx) {
     return json(req, await mdUsage(env));
   }
   if (u.pathname === '/pp/idx' && req.method === 'GET') return new Response(JSON.stringify(await ppIdx(env)), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
-  const pm = /^\/pp\/([0-9]{1,12})$/.exec(u.pathname);
+  const pm = /^\/pp\/(n?[0-9]{1,16})$/.exec(u.pathname);
   if (pm && req.method === 'GET') { const v = await env.SUBS.get('pp:' + pm[1], 'arrayBuffer'); return v ? new Response(v, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' } }) : new Response('not found', { status: 404 }); }
   if (u.pathname === '/admin/pp' && req.method === 'GET') {
     if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);

@@ -3633,13 +3633,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function ppUrl(n) {
     if (!n || !ppView() || n.gender === 'female') return '';
     if (n === S.me) { const o = ppMine(); return o && ppAllowed() ? o.b : ''; }
-    const v = PP.idx && PP.idx[n.id]; return v && /^[0-9a-z]{1,12}$/.test(String(v)) && /^[0-9]{1,12}$/.test(String(n.id)) ? `${PP_W}/pp/${n.id}?v=${v}` : '';
+    const v = PP.idx && PP.idx[n.id]; return v && /^[0-9a-z]{1,12}$/.test(String(v)) && /^n?[0-9]{1,16}$/.test(String(n.id)) ? `${PP_W}/pp/${n.id}?v=${v}` : '';
   }
   const ppAv = (n, letter) => { const u = ppUrl(n); return u ? `<img class="pp-img" src="${esc(u)}" alt="" decoding="async">` : `<span>${esc(letter)}</span>`; };
   async function ppLoad(force) {
     if (!ppView() || !navigator.onLine || (!force && PP.at && Date.now() - PP.at < 10 * 60e3)) return; PP.at = Date.now();
     try { const r = await fetch(PP_W + '/pp/idx', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(), o = {};
-      if (j && typeof j === 'object' && !Array.isArray(j)) Object.keys(j).slice(0, 5000).forEach(k => { if (/^[0-9]{1,12}$/.test(k) && /^[0-9a-z]{1,12}$/.test(String(j[k]))) o[k] = String(j[k]); });
+      if (j && typeof j === 'object' && !Array.isArray(j)) Object.keys(j).slice(0, 5000).forEach(k => { if (/^n?[0-9]{1,16}$/.test(k) && /^[0-9a-z]{1,12}$/.test(String(j[k]))) o[k] = String(j[k]); });
       const ch = JSON.stringify(o) !== JSON.stringify(PP.idx || {}); PP.idx = o; try { localStorage.setItem('jnd-ppidx', JSON.stringify(o)); } catch (e) { }
       const m = ppMine(); if (m && m.vis === 'fam' && m.st === 'pend' && o[S.me.id]) { m.st = 'ok'; ppSave(m); }
       if (ch) ppRefresh(); } catch (e) { }
@@ -3760,7 +3760,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const ppAdm = {
     async load(force) { if (!isAdmin() || !(window.JNDCloud && JNDCloud.idTok)) return PP.q || []; if (!force && PP.q && Date.now() - PP.qAt < 60000) return PP.q;
       try { const t = await JNDCloud.idTok(); if (!t) return PP.q || []; const r = await fetch(PP_W + '/admin/pp', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }); if (!r.ok) return PP.q || [];
-        const j = await r.json(); PP.q = (Array.isArray(j.q) ? j.q : []).filter(x => x && /^[0-9]{1,12}$/.test(String(x.pid)) && typeof x.b === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(x.b)).slice(0, 30); PP.qAt = Date.now(); bellBadge(); } catch (e) { }
+        const j = await r.json(); PP.q = (Array.isArray(j.q) ? j.q : []).filter(x => x && /^n?[0-9]{1,16}$/.test(String(x.pid)) && typeof x.b === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(x.b)).slice(0, 30); PP.qAt = Date.now(); bellBadge(); } catch (e) { }
       return PP.q || []; },
     list: () => PP.q || [],
     async act(pid, act) { const t = await JNDCloud.idTok(); const r = await fetch(PP_W + '/admin/pp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ pid: String(pid), act }) });
@@ -4526,7 +4526,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   // يرسل تنبيه لصاحب الطلب بعد القرار (موافقة أو رفض). صامت لو فشل
   function rqPush(r) {
-    if (!window.JNDPush || !r || !r.byId || !['ok', 'no'].includes(r.status) || !/^[0-9]{1,12}$/.test(String(r.byId))) return;
+    if (!window.JNDPush || !r || !r.byId || !['ok', 'no'].includes(r.status) || !/^n?[0-9]{1,16}$/.test(String(r.byId))) return;
     const p = S.byId[r.byId], f = !!(p && p.gender === 'female'), ok = r.status === 'ok', t = String(r.title || '').replace(/\s+/g, ' ').trim().slice(0, 70);
     JNDPush.notify({ kind: 'decision', title: ok ? (f ? 'أبشري، انقبل طلبكِ' : 'أبشر، انقبل طلبك') : (f ? 'وصلكِ رد على طلبكِ' : 'وصلك رد على طلبك'),
       body: ok ? (t ? t : (f ? 'افتحي المنصة وشوفي التفاصيل' : 'افتح المنصة وشف التفاصيل')) : (f ? 'افتحي المنصة وشوفي رد الإدارة' : 'افتح المنصة وشف رد الإدارة'), url: './#mine', to: { pids: [String(r.byId)] } });
