@@ -2382,14 +2382,14 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   bindEdit(); bindAdd();
   /* ── v63: قسم «التفاعل»: قلوب اللحظات، الحضور مع الأسماء، تفاعل الأخبار، ومفاتيح الإظهار ── */
   const rxBar = (cls, label, n, max, btn) => `<${btn ? `button type="button" ${btn}` : 'div'} class="rxa-r ${cls}"><span>${esc(label)}</span><i><em style="width:${max ? Math.max(4, Math.round(n * 100 / max)) : 0}%"></em></i><b>${esc(ar(n))}</b></${btn ? 'button' : 'div'}>`;
-  const rxName = w => { const n = /^p[0-9]{1,12}$/.test(w) ? S.byId[w.slice(1)] : null; return n ? lineage(n, 3) : /^p/.test(w) ? 'اسم انحذف من الشجرة' : 'زائر غير مسجّل'; };
+  const rxName = w => { const n = /^pn?[0-9]{1,16}$/.test(w) ? S.byId[w.slice(1)] : null; return n ? lineage(n, 3) : /^p/.test(w) ? 'اسم انحذف من الشجرة' : 'زائر غير مسجّل'; };
   const rxLock = `<span class="lk">${sv('lock')}للمشرف فقط</span>`;
   function rxAdHtml(R) {
     const X = window.JNDRx, P = R.p || {}, H = {}, E = {}, who = {};
     Object.entries(P).forEach(([k, v]) => { const a = k.split('__'); if (a.length !== 3) return;
       if (a[0] === 'h') { if (!/^N/.test(a[1])) H[a[1]] = (H[a[1]] || 0) + 1; if (/^p/.test(a[2])) who[a[2]] = (who[a[2]] || 0) + 1; }
       else if (a[0] === 'r') { (E[a[1]] = E[a[1]] || []).push([a[2], v]); who[a[2]] = (who[a[2]] || 0) + 1; } });
-    const NW = {}; Object.entries(R.n || {}).forEach(([id, m]) => { const L = Object.keys(m || {}).filter(w => /^p[0-9]{1,12}$/.test(w)); if (L.length) NW[id] = L; L.forEach(w => { who[w] = (who[w] || 0) + 1; }); });
+    const NW = {}; Object.entries(R.n || {}).forEach(([id, m]) => { const L = Object.keys(m || {}).filter(w => /^pn?[0-9]{1,16}$/.test(w)); if (L.length) NW[id] = L; L.forEach(w => { who[w] = (who[w] || 0) + 1; }); });
     const hT = Object.values(H).reduce((a, b) => a + b, 0), yT = Object.values(E).reduce((a, L) => a + L.filter(x => x[1] !== 'n').length, 0), nT = Object.values(NW).reduce((a, L) => a + L.length, 0);
     // اللحظات المنشورة الحين، الأكثر قلوب أول
     const M = momList().map(m => [m, H[X.id(m.id)] || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 6), mMax = M.length ? M[0][1] : 0;

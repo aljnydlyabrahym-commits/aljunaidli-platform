@@ -3625,17 +3625,19 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const PP = { idx: null, at: 0, q: null, qAt: 0 };
   try { const c = JSON.parse(localStorage.getItem('jnd-ppidx') || 'null'); if (c && typeof c === 'object' && !Array.isArray(c)) PP.idx = c; } catch (e) { }
   const ppAllowed = () => !!(S.me && S.me.gender !== 'female');
+  // v67: صور الأعضاء تظهر للرجل الداخل باسمه وللمشرف فقط. البنت والزائر بلا اسم: الأيقونة، وما نحمّل الفهرس ولا الصور
+  const ppView = () => !!S.admin || ppAllowed();
   function ppMine() { try { const o = JSON.parse(localStorage.getItem(PP_K) || 'null'); return o && S.me && String(o.pid) === String(S.me.id) && PP_RX.test(o.b || '') && ['me', 'fam'].includes(o.vis) ? o : null; } catch (e) { return null; } }
   function ppSave(o) { try { if (o) localStorage.setItem(PP_K, JSON.stringify(o)); else localStorage.removeItem(PP_K); return true; } catch (e) { return false; } }
   // رابط الصورة لأي شخص، أو '' (الحرف)
   function ppUrl(n) {
-    if (!n || !S.me || n.gender === 'female') return '';
+    if (!n || !ppView() || n.gender === 'female') return '';
     if (n === S.me) { const o = ppMine(); return o && ppAllowed() ? o.b : ''; }
     const v = PP.idx && PP.idx[n.id]; return v && /^[0-9a-z]{1,12}$/.test(String(v)) && /^[0-9]{1,12}$/.test(String(n.id)) ? `${PP_W}/pp/${n.id}?v=${v}` : '';
   }
   const ppAv = (n, letter) => { const u = ppUrl(n); return u ? `<img class="pp-img" src="${esc(u)}" alt="" decoding="async">` : `<span>${esc(letter)}</span>`; };
   async function ppLoad(force) {
-    if (!S.me || !navigator.onLine || (!force && PP.at && Date.now() - PP.at < 10 * 60e3)) return; PP.at = Date.now();
+    if (!ppView() || !navigator.onLine || (!force && PP.at && Date.now() - PP.at < 10 * 60e3)) return; PP.at = Date.now();
     try { const r = await fetch(PP_W + '/pp/idx', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(), o = {};
       if (j && typeof j === 'object' && !Array.isArray(j)) Object.keys(j).slice(0, 5000).forEach(k => { if (/^[0-9]{1,12}$/.test(k) && /^[0-9a-z]{1,12}$/.test(String(j[k]))) o[k] = String(j[k]); });
       const ch = JSON.stringify(o) !== JSON.stringify(PP.idx || {}); PP.idx = o; try { localStorage.setItem('jnd-ppidx', JSON.stringify(o)); } catch (e) { }
@@ -4627,7 +4629,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
   /* ───────── v42: النسخ الاحتياطي / سجل الأخطاء / كشف التكرار ───────── */
   // v58: النسخة الاحتياطية فيها كل مفاتيح السحابة (jnd-sk ما تدخلها أبداً: مفتاح فك الأرقام يبقى في الجهاز)
-  const JND_V = '66'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
+  const JND_V = '67'; window.JNDV = JND_V; const BKEYS = ['jnd-rows', 'jnd-events-all', 'jnd-news', 'jnd-news-del', 'jnd-reqs', 'jnd-sugs', 'jnd-log', 'jnd-site', 'jnd-admins', 'jnd-greet', 'jnd-pk'];
   const bkDays = () => { const t = +localStorage.getItem('jnd-bk-at'); return t ? Math.floor((Date.now() - t) / 864e5) : Infinity; };
   const bkDue = () => isAdmin() && bkDays() >= 14 && (+localStorage.getItem('jnd-bk-snz') || 0) < Date.now();
    // أخضر لين أسبوع، أصفر لين أسبوعين، وبعدها أحمر
@@ -4692,8 +4694,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
 
 
-  /* ── أدوات المشرف في ملف منفصل (assets/admin-66.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
-  const ADM_URL = 'assets/admin-66.js';
+  /* ── أدوات المشرف في ملف منفصل (assets/admin-67.js): يتحمّل بعد دخول المشرف فقط، والزائر ما يحمّله ── */
+  const ADM_URL = 'assets/admin-67.js';
   let ADM = null, admP = null;
   function admLoad() {
     return admP || (admP = new Promise((res, rej) => {
@@ -5088,7 +5090,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   // نسجّل مشاهدة الشخص الداخل باسمه (مو المشرف)، مرة لكل لحظة، ونتذكرها على الجهاز عشان ما نكتب مرتين
   function momView(m) {
     if (isAdmin() || !momCloud() || !JNDCloud.momView || !MOM_VID.test(m.id)) return;
-    const n = gateNode(); if (!n || n.pending || !/^[0-9]{1,12}$/.test(String(n.id))) return;
+    const n = gateNode(); if (!n || n.pending || !/^n?[0-9]{1,16}$/.test(String(n.id))) return;
     const pk = 'p' + n.id, key = n.id + '|' + m.id; let s = []; try { s = JSON.parse(localStorage.getItem(MOM_VC) || '[]'); if (!Array.isArray(s)) s = []; } catch (e) { }
     if (s.includes(key) || (MOM.vSend || (MOM.vSend = new Set())).has(key)) return; MOM.vSend.add(key);
     const done = () => { s.push(key); try { localStorage.setItem(MOM_VC, JSON.stringify(s.slice(-600))); } catch (e) { } };
@@ -5116,7 +5118,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!RX.p) { try { await rxLoad(true); } catch (e) { } }
     const R = Object.entries(MOM.vc[id] || {}).map(([k, t]) => [S.byId[k.slice(1)], t]).sort((a, b) => b[1] - a[1]);
     const hid = rxId(id), pre = 'h__' + hid + '__', HA = RX.ok && RX.p && hid ? Object.entries(RX.p).filter(([k]) => k.startsWith(pre)).map(([k, t]) => [k.slice(pre.length), +t || 0]) : null;
-    const H = HA ? HA.filter(([w]) => /^p[0-9]{1,12}$/.test(w)).map(([w, t]) => [S.byId[w.slice(1)], t]).sort((a, b) => b[1] - a[1]) : [], anon = HA ? HA.length - H.length : 0;
+    const H = HA ? HA.filter(([w]) => /^pn?[0-9]{1,16}$/.test(w)).map(([w, t]) => [S.byId[w.slice(1)], t]).sort((a, b) => b[1] - a[1]) : [], anon = HA ? HA.length - H.length : 0;
     let T = tab === 'h' && HA ? 'h' : 'v';
     const V = MOM.v; if (V) { momPause(true); V.hold = true; }
     const old = $('#mm-who'); if (old) old.remove(); const ret = document.activeElement;
@@ -5153,7 +5155,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const RXE = { _: 'u', ':': 'c', '.': 'd', '-': 'h' }, RXD = { u: '_', c: ':', d: '.', h: '-' };
   const rxId = s => { s = String(s == null ? '' : s); return /^[\w:.\-]{1,60}$/.test(s) ? s.replace(/[_:.\-]/g, c => '_' + RXE[c]) : null; };
   const rxUn = s => String(s).replace(/_([ucdh])/g, (m, c) => RXD[c]);
-  const rxMe = () => { const n = S.me || gateNode(); return n && !n.pending && /^[0-9]{1,12}$/.test(String(n.id)) ? 'p' + n.id : null; };
+  const rxMe = () => { const n = S.me || gateNode(); return n && !n.pending && /^n?[0-9]{1,16}$/.test(String(n.id)) ? 'p' + n.id : null; };
   const rxWho = () => { const d = DEV(); return rxMe() || (/^d[a-z0-9]{6,40}$/.test(d) ? d : null); };
   const RXL = 'jnd-rx';
   const rxMine = () => { try { const o = JSON.parse(localStorage.getItem(RXL) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
@@ -5283,7 +5285,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $$('[data-nrx]', root || document).forEach(el => {
       const n = (S.news || []).find(x => String(x.id) === el.dataset.nrx), id = n && rxId(n.id); if (!id) { el.hidden = true; return; }
       const t = RX.ok ? nrxType(n) : null, show = rxShow('rxN'), me = rxMe(), who = rxWho();
-      const M = RX.n[id] && typeof RX.n[id] === 'object' ? RX.n[id] : {}, L = Object.keys(M).filter(k => /^p[0-9]{1,12}$/.test(k)), on = !!(me && M[me]);
+      const M = RX.n[id] && typeof RX.n[id] === 'object' ? RX.n[id] : {}, L = Object.keys(M).filter(k => /^pn?[0-9]{1,16}$/.test(k)), on = !!(me && M[me]);
       const cnt = (c, k) => show && c > 0 ? `<span class="n">${esc(ar(c))}</span>` : '';
       let h = '';
       if (t) h += `<button type="button" class="nrb-a ${t === 'bless' ? 'bk' : 'du'}${on ? ' on' : ''}" data-nr="r" aria-pressed="${on}" aria-label="${esc(nrxLabel(t, n))}">${nrxSv(t === 'bless' ? 'gift' : 'dua')}${cnt(L.length)}</button>`;
@@ -6072,7 +6074,7 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (arr) { var o = {}; (Array.isArray(arr) ? arr : []).forEach(function (y) { if (!y || !y.found) return;
         var id = String(y.found.name || '').split('/mom/v-')[1], f = ((y.found.fields || {}).v || {}).mapValue, m = {}; if (!id) return;
-        Object.keys((f && f.fields) || {}).forEach(function (k) { if (/^p[0-9]{1,12}$/.test(k)) m[k] = Date.parse(f.fields[k].timestampValue || '') || 0; }); o[id] = m; }); return o; });
+        Object.keys((f && f.fields) || {}).forEach(function (k) { if (/^pn?[0-9]{1,16}$/.test(k)) m[k] = Date.parse(f.fields[k].timestampValue || '') || 0; }); o[id] = m; }); return o; });
   }
   /* v63: التفاعل. rx/c عام (أعداد + أسماء تفاعل الأخبار)، rx/p للمشرف فقط. قراءة batchGet وحدة، وكتابة commit وحدة */
   var RXN = 'projects/' + C.projectId + '/databases/(default)/documents/rx/';
