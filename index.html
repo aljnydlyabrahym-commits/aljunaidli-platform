@@ -5355,7 +5355,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     };
   })();
   /* v62c: أنواع اللحظة t: img (صورة مضغوطة في Firestore، القديمة) | pic (صورة بجودتها الأصلية في الـWorker) | txt (نص بخلفية) | url (رابط https) | yt (يوتيوب) | vid (مقطع مرفوع ≤ 60 ثانية) */
-  const MOM_W = 'https://junaidli-push.aljunaidli.workers.dev', MOM_BG = ['#2D6369', '#173A3E', '#9E4D63', '#6B7A45', '#B08A4A', '#F4EFE4'], MOM_TXT = 200;
+  const MOM_W = 'https://junaidli-push.aljunaidli.workers.dev', MOM_BG = ['#2D6369', '#173A3E', '#9E4D63', '#6B7A45', '#B08A4A', '#F4EFE4'], MOM_TXT = 400;
   const momStr = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n) : '';
   function momUrl(u) { try { u = String(u || '').trim(); if (!u || u.length > 300) return ''; const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password && /\./.test(x.hostname) ? x.href : ''; } catch (e) { return ''; } }
   function momYt(u) { const s = String(u || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s; const h = momUrl(s); if (!h) return '';
@@ -5593,7 +5593,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   async function momShowX(m, st, V, tok, i) {
     const live = () => MOM.v === V && V.n === tok, f = momGF();
     if (m.t === 'txt') { const bg = MOM_BG[m.bg] || MOM_BG[0];
-      st.innerHTML = `<article class="mv-txt${m.bg === MOM_BG.length - 1 ? ' lt' : ''}" style="background:${bg}"><p>${esc(m.txt)}</p></article>`; momRun(Math.min(12000, 5000 + m.txt.length * 45)); return; }
+      st.innerHTML = `<article class="mv-txt${m.bg === MOM_BG.length - 1 ? ' lt' : ''}${m.txt.length > 260 ? ' xl' : m.txt.length > 140 ? ' l' : ''}" style="background:${bg}"><p>${esc(m.txt)}</p></article>`; momRun(Math.min(22000, 5000 + m.txt.length * 50)); return; }
     if (m.t === 'url') { let host = ''; try { host = new URL(m.url).hostname.replace(/^www\./, ''); } catch (e) { }
       st.innerHTML = `<article class="mv-auto mv-url"><span class="mv-ai">${sv('link')}</span><span class="mv-ak">رابط</span><h3>${esc(m.cap || host)}</h3><p dir="ltr">${esc(host)}</p>
         <a class="mv-cta" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${sv('ext')}افتح الرابط</a></article>`;
@@ -7610,6 +7610,9 @@ button.br-logo::before{content:'';position:absolute;inset:-6px;border-radius:50%
 /* v62c: أنواع اللحظات: نص بخلفية، رابط، فيديو */
 .mv-txt{position:absolute;inset:0;display:grid;place-items:center;padding:110px 28px 120px;color:#FFFEFA}
 .mv-txt.lt{color:#1C4448}
+#ma-capf[hidden]{display:none!important}
+.ma-tp.l p{font-size:20px!important}.ma-tp.xl p{font-size:16px!important;line-height:1.75!important}
+.mv-txt.l p{font-size:clamp(22px,6.2vw,29px);line-height:1.75}.mv-txt.xl p{font-size:clamp(19px,5vw,24px);line-height:1.8}
 .mv-txt p{margin:0;max-width:440px;font-family:var(--display);font-weight:700;font-size:clamp(24px,7.4vw,34px);line-height:1.7;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
 .mv-url p{direction:ltr;unicode-bidi:isolate;font-size:13.5px;color:#D6E4DF}
 .mv-url .mv-cta{width:100%}
