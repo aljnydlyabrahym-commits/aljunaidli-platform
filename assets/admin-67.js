@@ -624,7 +624,7 @@ window.JNDAdmin = function (J) {
     if ((b = at('[data-adt]'))) { adTab(b.dataset.adt); return; }
     if ((b = at('[data-fg]'))) { fgToggle(b); return; }
     if ((b = at('#st-box [data-st]'))) { stClick(b); return; }
-    if ((b = at('[data-st-open]'))) { STS.v = b.dataset.stOpen; stSave(); FG.st = true; try { sessionStorage.setItem('jnd-fg', JSON.stringify(FG)); } catch (x) { } AD.to = 'fg-st'; AD.tab = 'tools'; AD.sec = ''; adSave(); adminRender(); return; }
+    if ((b = at('[data-st-open]'))) { STS.v = b.dataset.stOpen; stSave(); FG.st = true; try { sessionStorage.setItem('jnd-fg', JSON.stringify(FG)); } catch (x) { } AD.to = 'fg-st'; AD.tab = 'rep'; AD.sec = ''; adSave(); adminRender(); return; }
     if ((b = at('[data-pn]'))) { pnClick(b); return; }
     if ((b = at('[data-fold]'))) { adToggle(b.dataset.fold); return; }
     if ((b = at('[data-adq]'))) { const k = b.dataset.adq; if (k === 'person') openAdd(null); else if (k === 'event') openEvent(null); else if (k === 'news') openNewsEd(); return; }
@@ -1029,8 +1029,11 @@ window.JNDAdmin = function (J) {
   function adToolsTab() {
     const ids = adminIds(), bt = +localStorage.getItem('jnd-bk-at') || 0, lv = bkLv(), bd = bt ? new Date(bt) : null;
     const last = bd ? `آخر نسخة: ${esc(nDate(ymd(bd)))} <small>· ${esc(sd(() => wday(ymd(bd)) + ' ' + hStr(ymd(bd))))}</small>` : 'ما نزّلت نسخة للحين';
-    return `<div class="adp-h"><h2>الأدوات</h2><small>صحة المنصة والنسخ والتصدير</small></div>
+    return `<div class="adp-h"><h2>الأدوات</h2><small>المتابعة والبيانات والإعدادات</small></div>
+      <h3 class="adp-sub">المتابعة</h3>
       <section class="atl hl" id="ad-s-err" aria-live="polite"><div id="hl-box">${hlHead()}<div class="hl-b">${hlHtml()}</div></div></section>
+      ${adf('log', 'pen', 'سجل التعديلات', (S.log || [])[0] ? 'آخر تعديل: ' + esc(nDate(String(S.log[0].at || ''))) : 'ما فيه تعديلات')}
+      <h3 class="adp-sub">البيانات</h3>
       ${fg('bk', sv('save'), 'النسخ الاحتياطي', bd ? 'آخر نسخة: ' + esc(nDate(ymd(bd))) : 'لم تُنزَّل نسخة بعد', `<div class="atl" id="ad-bk"><div class="atl-h"><span class="atl-ic">${sv('save')}</span><span><b>النسخ الاحتياطي</b><small>نسخة كاملة فيها الأسماء والمناسبات والأخبار والطلبات والسجل والإعدادات. الجوالات تبقى مشفّرة فيها.</small></span></div>
         <p class="atl-last ${lv}"><i></i><span>${last}</span></p>
         <div class="adrow2"><button type="button" class="abtn pri" id="bk-dl">${sv('down')}نزّل نسخة الحين</button><button type="button" class="abtn line" id="bk-up">${sv('up')}رجّع من نسخة</button></div>
@@ -1041,14 +1044,17 @@ window.JNDAdmin = function (J) {
       <div class="atl" id="ad-imp"><div class="atl-h"><span class="atl-ic">${sv('up')}</span><span><b>أضف أسماء من إكسل</b><small>لما يكون عندك أسماء كثيرة. قبل الإضافة تنحفظ نسخة احتياطية تلقائياً، وتقدر تتراجع.</small></span></div>
         <div class="atl-steps"><span>الملف</span><span>المراجعة</span><span>الإضافة</span></div>
         <button type="button" class="abtn pri full" data-xl="imp">استورد من إكسل${ARW}</button></div>`, false)}
+      <h3 class="adp-sub">الإعدادات</h3>
+      ${adf('set', 'gear', 'نصوص الموقع وأقسامه', 'اسم المنصة، الترحيب، وش يشوف الزوار')}
+      ${adf('sup', 'shield', 'المشرفون', ids.length ? nCount(ids.length, ['مشرف واحد', 'مشرفين', 'مشرفين', 'مشرفاً']) : 'ما حددت مشرفين')}`;
+  }
+  // v68: تبويب «التقارير»: الإحصائيات والتفاعل وتقارير النشر والتقرير الشهري (كانت تحت «الأدوات»)
+  function adRepTab() {
+    return `<div class="adp-h"><h2>التقارير <i class="v79new">جديد ٦٨</i></h2><small>الإحصائيات والتفاعل والنشر</small></div>
       ${fg('st', vi('chart'), 'الإحصائيات', STS.d ? '…' : 'الانتشار والزيارات وتواريخ الميلاد', '<div id="st-box"></div>', false, true)}
       ${fg('rx', sv('heart'), 'التفاعل', 'قلوب اللحظات · الحضور · الأخبار', '<div id="rx-box"></div>', false)}
       ${fg('np', sv('share'), 'تقارير النشر', 'تقرير لكل فرع، وتقرير عام للأسرة', '<div id="np-box"></div>', false, true)}
-      ${fg('rp', vi('doc'), 'التقرير الشهري', 'حصاد الشهر · قصة ومربع للواتس', '<div id="rp-box"></div>', false, true)}
-      <h3 class="adp-sub">الإعدادات</h3>
-      ${adf('set', 'gear', 'نصوص الموقع وأقسامه', 'اسم المنصة، الترحيب، وش يشوف الزوار')}
-      ${adf('sup', 'shield', 'المشرفون', ids.length ? nCount(ids.length, ['مشرف واحد', 'مشرفين', 'مشرفين', 'مشرفاً']) : 'ما حددت مشرفين')}
-      ${adf('log', 'pen', 'سجل التعديلات', (S.log || [])[0] ? 'آخر تعديل: ' + esc(nDate(String(S.log[0].at || ''))) : 'ما فيه تعديلات')}`;
+      ${fg('rp', vi('doc'), 'التقرير الشهري', 'حصاد الشهر · قصة ومربع للواتس', '<div id="rp-box"></div>', false, true)}`;
   }
   function adminRender() {
     const box = $('#admin'); if (!box) return; if (!isAdmin()) { box.innerHTML = ''; return; }
@@ -1073,10 +1079,10 @@ window.JNDAdmin = function (J) {
       </header>${wnBanner()}
       <nav class="adt" role="tablist" aria-label="أقسام لوحة المشرف">${AD_TABS.map(([k, ic, t]) => { const on = tab === k, n = k === 'inbox' ? P.n : 0;
         return `<button type="button" role="tab" id="adt-${k}" aria-controls="adp-${k}" data-adt="${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}"${n ? ` aria-label="${t}، ${nCount(n, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])}"` : ''}>${sv(ic)}<span>${t}</span>${n ? `<i class="adt-n" aria-hidden="true">${n > 99 ? '99+' : ar(n)}</i>` : ''}</button>`; }).join('')}</nav>
-      <section class="adp" id="adp-${tab}" role="tabpanel" aria-labelledby="adt-${tab}">${tab === 'tree' ? adTreeTab(all, dups) : tab === 'mom' ? adMomTab() : tab === 'tools' ? adToolsTab() : tab === 'push' ? adPushTab() : ''}</section>`;
+      <section class="adp" id="adp-${tab}" role="tabpanel" aria-labelledby="adt-${tab}">${tab === 'tree' ? adTreeTab(all, dups) : tab === 'mom' ? adMomTab() : tab === 'rep' ? adRepTab() : tab === 'tools' ? adToolsTab() : tab === 'push' ? adPushTab() : ''}</section>`;
     if (tab === 'inbox') adInbox(dups);
     adBindAll();
-    if (tab === 'tools') { stBind(); rpBind(); npBind(); if (fgOpen('st', false)) stPaint(true); if (fgOpen('rp', false)) rpPaint(); if (fgOpen('np', false)) npPaint(); if (fgOpen('rx', false)) rxAdPaint(); stSum(); }
+    if (tab === 'rep') { stBind(); rpBind(); npBind(); if (fgOpen('st', false)) stPaint(true); if (fgOpen('rp', false)) rpPaint(); if (fgOpen('np', false)) npPaint(); if (fgOpen('rx', false)) rxAdPaint(); stSum(); }
     if (tab === 'tree') adDraw();
     if (AD.sec) adFill(AD.sec);
     back();
@@ -1540,8 +1546,8 @@ button.mm-th:focus-visible,.mm-vc:focus-visible{outline:3px solid var(--gold);ou
 .hl-hide{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 4px;border:0;background:none;font:inherit;font-size:12.5px;color:var(--muted);text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer}
 @media (max-width:340px){.hl .atl-h{flex-wrap:wrap}}
 /* v61 · الإشعارات */
-#admin .adt{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media (max-width:374px){#admin .adt button{font-size:12px;letter-spacing:-.3px}#admin .adt{gap:2px}}
+#admin .adt{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:374px){#admin .adt button{font-size:11px;letter-spacing:-.4px;padding-inline:0}#admin .adt{gap:2px}}
 .pn-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(150deg,#2D6369,#1C4448);box-shadow:0 10px 26px rgba(28,68,72,.22)}
 .pn-st div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center}
 .pn-st dd{margin:0;font-size:26px;font-weight:700;line-height:1.1;color:#E2C483;font-variant-numeric:tabular-nums}
@@ -1674,7 +1680,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const FG = (() => { try { return JSON.parse(sessionStorage.getItem('jnd-fg') || '{}') || {}; } catch (e) { return {}; } })();
   const fgOpen = (k, d) => typeof FG[k] === 'boolean' ? FG[k] : d;
   const fg = (k, ic, t, sum, body, d, isNew) => { const o = fgOpen(k, d);
-    return `<section class="adf v79f" id="fg-${k}"><button type="button" class="adr" data-fg="${k}" aria-expanded="${o}" aria-controls="fgb-${k}">${ic}<span><b>${t}${isNew ? '<i class="v79new">جديد ٦٢</i>' : ''}</b><small data-fgs="${k}">${sum}</small></span>${FCHV}</button><div class="adx" id="fgb-${k}"${o ? '' : ' hidden'}>${body}</div></section>`; };
+    return `<section class="adf v79f" id="fg-${k}"><button type="button" class="adr" data-fg="${k}" aria-expanded="${o}" aria-controls="fgb-${k}">${ic}<span><b>${t}${isNew ? `<i class="v79new">جديد ${isNew === true ? '٦٢' : isNew}</i>` : ''}</b><small data-fgs="${k}">${sum}</small></span>${FCHV}</button><div class="adx" id="fgb-${k}"${o ? '' : ' hidden'}>${body}</div></section>`; };
   function fgSet(k, o) {
     const b = $(`#admin [data-fg="${k}"]`), x = $('#fgb-' + k); if (!b || !x) return;
     b.setAttribute('aria-expanded', String(o)); x.hidden = !o; FG[k] = o; try { sessionStorage.setItem('jnd-fg', JSON.stringify(FG)); } catch (e) { }
@@ -1701,7 +1707,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     STS.busy = true; STS.err = '';
     try { const j = await pnReq('/admin/stats'); if (!j || !Array.isArray(j.daily) || !Array.isArray(j.people)) throw new Error('bad'); STS.d = j; STS.at = Date.now(); }
     catch (e) { STS.err = String(e && e.message) === 'nologin' ? 'سجّل دخول المشرف عشان تشوف الإحصائيات' : 'ما قدرت أوصل لخادم الإحصائيات'; }
-    STS.busy = false; if (S.view === 'admin' && AD.tab === 'tools') { stPaint(); stSum(); if (fgOpen('np', false)) npPaint(); }
+    STS.busy = false; if (S.view === 'admin' && AD.tab === 'rep') { stPaint(); stSum(); if (fgOpen('np', false)) npPaint(); }
   }
   // الأشخاص المفعّلون: رقم الفرد لازم يكون في الشجرة
   function spPeople() { const M = new Map(); ((STS.d && STS.d.people) || []).forEach(o => { const n = S.byId[o.p]; if (n && !n.pending) M.set(String(n.id), Object.assign({ n }, o)); }); return M; }
@@ -1847,11 +1853,11 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   window.addEventListener('online', liveText); window.addEventListener('offline', liveText);
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {};
     if (d.t !== 'jnd-push' || !isAdmin()) return; if (window.JNDCloud && JNDCloud.poll) JNDCloud.poll(true); LIVE.at = Date.now();
-    if (/admin/.test(d.tag || '') && fgOpen('st', false) && AD.tab === 'tools') stLoad(true); });
+    if (/admin/.test(d.tag || '') && fgOpen('st', false) && AD.tab === 'rep') stLoad(true); });
   setInterval(() => {
     if (S.view !== 'admin' || document.hidden || !isAdmin()) return;
     LIVE.k = (LIVE.k + 1) % 3;
-    if (!LIVE.k && navigator.onLine && window.JNDCloud && JNDCloud.poll) { JNDCloud.poll(true); LIVE.at = Date.now(); if (AD.tab === 'tools' && fgOpen('st', false)) stLoad(); }
+    if (!LIVE.k && navigator.onLine && window.JNDCloud && JNDCloud.poll) { JNDCloud.poll(true); LIVE.at = Date.now(); if (AD.tab === 'rep' && fgOpen('st', false)) stLoad(); }
     liveText();
   }, 10e3);
   /* ── التقرير (v77): إعداد ثم صورة قصة 1080×1920 أو مربع 1080×1080. أرقام مجمّعة فقط: لا أسماء أفراد ولا رابط ── */
