@@ -1322,7 +1322,7 @@ window.JNDAdmin = function (J) {
         <div class="ma-or"><span>أو</span></div><div id="ma-ph">${fileBox('vid')}</div><input type="file" id="ma-file" accept="video/mp4,video/webm,video/quicktime" hidden>`;
       const pk = $('#ma-pick, #ma-chg', body), fi = $('#ma-file', body); if (pk) pk.onclick = () => { fi.value = ''; fi.click(); };
       if (fi) fi.onchange = () => onFile(fi.files && fi.files[0]);
-      const tx = $('#ma-txt', body); if (tx) { tx.value = MA.txt || ''; const up = () => { MA.txt = tx.value; $('#ma-tpv', body).textContent = tx.value || 'اكتب نصك هنا'; const tp = $('#ma-tp', body), L = tx.value.length; tp.classList.toggle('l', L > 140 && L <= 260); tp.classList.toggle('xl', L > 260); $('#ma-tn', body).textContent = `${ar(tx.value.length)} من ${ar(MOM_TXT)}`; }; tx.oninput = up; up(); }
+      const tx = $('#ma-txt', body); if (tx) { tx.value = MA.txt || ''; const up = () => { MA.txt = tx.value; $('#ma-tpv', body).textContent = tx.value || 'اكتب نصك هنا'; const tp = $('#ma-tp', body), L = tx.value.length; tp.classList.toggle('l', L > 140 && L <= 260); tp.classList.toggle('xl', L > 260 && L <= 430); tp.classList.toggle('xxl', L > 430); $('#ma-tn', body).textContent = `${ar(tx.value.length)} من ${ar(MOM_TXT)}`; }; tx.oninput = up; up(); }
       $$('[data-mabg]', body).forEach(b => b.onclick = () => { MA.bg = +b.dataset.mabg; draw(); });
       const ui = $('#ma-url', body); if (ui) { ui.value = MA.url || ''; ui.oninput = () => { MA.url = ui.value; }; }
       const yi = $('#ma-yt', body); if (yi) { yi.value = MA.yt || ''; yi.oninput = () => { MA.yt = yi.value; }; }
