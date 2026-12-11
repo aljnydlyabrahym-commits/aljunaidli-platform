@@ -5657,6 +5657,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   /* v65: عمود «حوّل» و«حفظ» للصورة والمقطع: الملف الأصلي نفسه بلا رابط المنصة. المشرف يقدر يقفل التحويل لكل لحظة (ns في الفهرس) */
   const momFile = m => !!(m && m.k === 'p' && /^(img|pic|vid)$/.test(m.t) && MOM_ID.test(m.id));
   const momNoFw = id => !!(MOM.idx && Array.isArray(MOM.idx.ns) && MOM.idx.ns.includes(id));
+  // v68: التحويل يرفق رابط المنصة مع الصورة أو المقطع
+  const momShareUrl = () => location.origin + location.pathname + '#moments';
+  const momShareTx = m => (m && m.cap ? m.cap + '\n' : '') + 'لحظة من منصة أسرة الجنيدلي:\n' + momShareUrl();
   const momCanFiles = () => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } };
   const MOM_FB = {};
   function momBlob(m) {
@@ -5676,8 +5679,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     fw.onclick = async e => { e.stopPropagation(); if (momNoFw(m.id)) { toast('التحويل مقفل لهذي اللحظة'); return; }
       momPause(true);
       try {
-        if (momCanFiles()) { const f = await momBlob(m); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } }
-        if (navigator.share) await navigator.share({ url: m.t === 'img' ? location.origin + location.pathname : momSrc(m.id) });
+        if (momCanFiles()) { const f = await momBlob(m); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: momShareTx(m) }); return; } }
+        if (navigator.share) await navigator.share({ text: momShareTx(m), url: momShareUrl() });
       } catch (x) { if (x && x.name !== 'AbortError') toast(momGF() ? 'ما قدرنا نحوّلها، جرّبي مرة ثانية' : 'ما قدرنا نحوّلها، جرّب مرة ثانية'); }
       finally { if (MOM.v === V) momPause(false); } };
     dl.onclick = async e => { e.stopPropagation(); momPause(true);

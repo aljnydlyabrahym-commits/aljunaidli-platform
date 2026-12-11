@@ -136,6 +136,8 @@ async function errPost(req, env, b, ip) {
   let w = 0, fresh = false;
   for (const it of items) {
     if (!it || !/^[a-z0-9]{6,16}$/.test(it.fp || '')) continue;
+    // v68: ضجيج ما هو من المنصة (متصفحات التطبيقات المدمجة وجسورها، وخط Google): ما ينسجّل أصلاً
+    if (/^Script error\.?$|ethereum|SCDynimacBridge|webkit\.messageHandlers|__gCrWeb|zaloJSV2|instantSearchSDKJSBridge/.test(String(it.msg || '')) || (/^(res|img)$/.test(it.t || '') && /^css/.test(String(it.where || '')))) continue;
     if (used + w >= ERR_DAY_MAX) break;
     const k = 'e:' + it.fp, now = Date.now(), n = Math.max(1, Math.min(50, it.n | 0));
     // «جديد» = بصمة ما شفناها أبداً خلال سنة (fs:<fp> يبقى 365 يوماً)، فالخلل القديم اللي رجع بعد ما انتهى سجله ما يرسل تنبيه
