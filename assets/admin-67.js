@@ -1146,7 +1146,11 @@ window.JNDAdmin = function (J) {
     };
   }
   /* ── المشرف ── */
-  const momLeft = x => { const d = Math.round((momDay0(x.exp - 1) - momDay0(Date.now())) / MOM_DAY);
+  // أقل من 24 ساعة: عدّ تنازلي بالساعات ثم بالدقائق، ويتحدّث كل دقيقة (data-mexp)
+  const momLeftH = exp => { const ms = exp - Date.now(); if (ms <= 0) return 'تختفي الحين'; const h = Math.floor(ms / 36e5);
+    return h >= 1 ? 'باقي ' + nCount(h, ['ساعة', 'ساعتين', 'ساعات', 'ساعة']) : 'باقي ' + nCount(Math.max(1, Math.ceil(ms / 6e4)), ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة']); };
+  setInterval(() => { document.querySelectorAll('[data-mexp]').forEach(e => { e.textContent = momLeftH(+e.dataset.mexp); }); }, 60e3);
+  const momLeft = x => { if (x.exp - Date.now() < 864e5) return `<span data-mexp="${+x.exp}">${momLeftH(x.exp)}</span>`; const d = Math.round((momDay0(x.exp - 1) - momDay0(Date.now())) / MOM_DAY);
     return d <= 0 ? 'تختفي اليوم' : d === 1 ? 'تختفي غداً' : d === 2 ? 'تختفي بعد يومين' : `تختفي بعد ${ar(d)} ${d <= 10 ? 'أيام' : 'يوماً'}`; };
   const MOM_TN = { img: ['img', 'صورة'], pic: ['img', 'صورة'], txt: ['txt', 'نص'], url: ['link', 'رابط'], yt: ['vid', 'يوتيوب'], vid: ['vid', 'فيديو'] };
   const momTitle = m => m.k === 'p' ? (m.t === 'txt' ? m.txt : m.cap || (m.t === 'url' ? m.url : m.t === 'yt' || m.t === 'vid' ? 'مقطع بدون تعليق' : 'صورة بدون تعليق')) : m.k === 'b' ? `${m.n.gender === 'female' ? 'مولودة جديدة' : 'مولود جديد'}: ${m.n.name} ${m.n.gender === 'female' ? 'بنت' : 'بن'} ${m.n.parent.name}${m.n.parent.parent ? ' بن ' + m.n.parent.parent.name : ''}` : m.k === 'e' ? `اليوم ${evTitle(m.e)}` : `خبر جديد: ${m.n.title || ''}`;
