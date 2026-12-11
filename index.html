@@ -3228,7 +3228,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     hand: '<path d="M12 21c-4 0-7-3-7-7V8a1.5 1.5 0 0 1 3 0v4M8 8V5a1.5 1.5 0 0 1 3 0v6M11 5V4a1.5 1.5 0 0 1 3 0v7M14 6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-5 7"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
     tree: '<path d="M12 21v-6M12 15l-5-4M12 15l5-4M12 11V3M7 11H4M20 11h-3"/><circle cx="12" cy="3" r="1"/>', news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>' };
-  const WN_GO = [['moments', 'لحظات الأسرة'], ['weddings', 'المناسبات'], ['news', 'الأخبار'], ['me', 'ملفي - صورتي'], ['home', 'الرئيسية'], ['tree', 'الشجرة'], ['mine', 'طلباتي'], ['generations', 'الأجيال'], ['branches', 'الفروع'], ['report', 'التقرير'], ['about', 'عن المنصة']];
+  const WN_GO = [['moments', 'لحظات الأسرة'], ['weddings', 'المناسبات'], ['news', 'الأخبار'], ['me', 'ملفي'], ['home', 'الرئيسية'], ['tree', 'الشجرة'], ['mine', 'طلباتي'], ['generations', 'الأجيال'], ['branches', 'الفروع'], ['report', 'التقرير'], ['about', 'عن المنصة']];
   const wnSv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${WN_IC[k] || WN_IC.spark}</svg>`;
   const wnStr = (s, n) => typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, n) : '';
   // تنظيف البند: أي شي من السحابة غير موثوق، فنقبل القيم المعروفة بس
@@ -3625,10 +3625,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const PP_K = 'jnd-pp', PP_W = 'https://junaidli-push.aljunaidli.workers.dev', PP_RX = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
   const PP = { idx: null, at: 0, q: null, qAt: 0 };
   try { const c = JSON.parse(localStorage.getItem('jnd-ppidx') || 'null'); if (c && typeof c === 'object' && !Array.isArray(c)) PP.idx = c; } catch (e) { }
-  const ppAllowed = () => !!(S.me && S.me.gender !== 'female');
+  const PP_ON = false;   // مؤجّلة بقرار المالك: الصورة الشخصية مخفية كلها لين نرجّعها (true)
+  const ppAllowed = () => PP_ON && !!(S.me && S.me.gender !== 'female');
   // v67: صور الأعضاء تظهر للرجل الداخل باسمه وللمشرف فقط. البنت والزائر بلا اسم: الأيقونة، وما نحمّل الفهرس ولا الصور
-  const ppView = () => !!S.admin || ppAllowed();
-  function ppMine() { try { const o = JSON.parse(localStorage.getItem(PP_K) || 'null'); return o && S.me && String(o.pid) === String(S.me.id) && PP_RX.test(o.b || '') && ['me', 'fam'].includes(o.vis) ? o : null; } catch (e) { return null; } }
+  const ppView = () => PP_ON && (!!S.admin || ppAllowed());
+  function ppMine() { if (!PP_ON) return null; try { const o = JSON.parse(localStorage.getItem(PP_K) || 'null'); return o && S.me && String(o.pid) === String(S.me.id) && PP_RX.test(o.b || '') && ['me', 'fam'].includes(o.vis) ? o : null; } catch (e) { return null; } }
   function ppSave(o) { try { if (o) localStorage.setItem(PP_K, JSON.stringify(o)); else localStorage.removeItem(PP_K); return true; } catch (e) { return false; } }
   // رابط الصورة لأي شخص، أو '' (الحرف)
   function ppUrl(n) {
@@ -3739,7 +3740,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   // قسم «صورتي» في ملفي
   function ppSec(me) {
-    if (me.gender === 'female') return '';
+    if (!PP_ON || me.gender === 'female') return '';
     const o = ppMine(), stt = !o ? 'لا توجد صورة' : o.vis === 'me' ? 'على هالجهاز فقط' : o.st === 'ok' || (PP.idx && PP.idx[me.id]) ? 'معتمدة' : 'بانتظار مراجعة المشرف';
     let cardOn = false; try { cardOn = localStorage.getItem('jnd-pp-card') === '1'; } catch (e) { }
     return `<section class="mp-sec pp-sec" id="pp-sec"><h3>صورتي</h3>
