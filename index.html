@@ -2906,6 +2906,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   window.JNDgw = (m, f) => gw(m, f);
   function gApply() { const f = meF(); $$('[data-gf]').forEach(e => { const ph = 'placeholder' in e && e.tagName !== 'BUTTON'; if (e.dataset.gm == null) e.dataset.gm = ph ? e.placeholder : e.textContent; const v = f ? e.dataset.gf : e.dataset.gm; if (ph) e.placeholder = v; else e.textContent = v; }); }
   function gateOk() { if (isAdmin()) return true; const n = gateNode(); return !!(n && n.link === 'مؤكد' && chain(n).length >= 4); }
+  window.JNDgateOk = () => { try { return gateOk(); } catch (e) { return false; } };
   const gateBy = () => { const n = gateNode(); return n ? quad(n) : (isAdmin() ? 'مشرف' : ''); };
   function gateOpen() {
     const g = $('#gate'); if (!g) return;
@@ -6266,6 +6267,7 @@ JNDCloud.start({
   window.openGuideLib=function(){q='';home();lib.classList.add('open');var dl=lib.querySelector('.gdl');if(dl)dl.scrollTop=0};
 
   function auto(n){if(seen()==='seen'||window.__gdDone||n>40)return;if(D.body.classList.contains('gated')){window.__afterGate=window.openGuide;return}
+    if(window.JNDgateOk&&!window.JNDgateOk())return setTimeout(function(){auto(n+1)},1500);
     if(D.querySelector('.modal.open')||D.getElementById('coach'))return setTimeout(function(){auto(n+1)},1500);window.openGuide()}
   try{if(seen()!=='seen')setTimeout(function(){auto(0)},1600)}catch(e){}
 })();
