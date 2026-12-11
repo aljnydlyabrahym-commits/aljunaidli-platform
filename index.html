@@ -3626,10 +3626,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const PP = { idx: null, at: 0, q: null, qAt: 0 };
   try { const c = JSON.parse(localStorage.getItem('jnd-ppidx') || 'null'); if (c && typeof c === 'object' && !Array.isArray(c)) PP.idx = c; } catch (e) { }
   const PP_ON = false;   // مؤجّلة بقرار المالك: الصورة الشخصية مخفية كلها لين نرجّعها (true)
-  const ppAllowed = () => PP_ON && !!(S.me && S.me.gender !== 'female');
+  const ppOn = () => PP_ON || !!S.admin;   // تجربة المشرف: يشوفها ويضيف صورته وهي مخفية عن الأسرة
+  const ppAllowed = () => ppOn() && !!(S.me && S.me.gender !== 'female');
   // v67: صور الأعضاء تظهر للرجل الداخل باسمه وللمشرف فقط. البنت والزائر بلا اسم: الأيقونة، وما نحمّل الفهرس ولا الصور
-  const ppView = () => PP_ON && (!!S.admin || ppAllowed());
-  function ppMine() { if (!PP_ON) return null; try { const o = JSON.parse(localStorage.getItem(PP_K) || 'null'); return o && S.me && String(o.pid) === String(S.me.id) && PP_RX.test(o.b || '') && ['me', 'fam'].includes(o.vis) ? o : null; } catch (e) { return null; } }
+  const ppView = () => ppOn() && (!!S.admin || ppAllowed());
+  function ppMine() { if (!ppOn()) return null; try { const o = JSON.parse(localStorage.getItem(PP_K) || 'null'); return o && S.me && String(o.pid) === String(S.me.id) && PP_RX.test(o.b || '') && ['me', 'fam'].includes(o.vis) ? o : null; } catch (e) { return null; } }
   function ppSave(o) { try { if (o) localStorage.setItem(PP_K, JSON.stringify(o)); else localStorage.removeItem(PP_K); return true; } catch (e) { return false; } }
   // رابط الصورة لأي شخص، أو '' (الحرف)
   function ppUrl(n) {
@@ -3740,7 +3741,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   // قسم «صورتي» في ملفي
   function ppSec(me) {
-    if (!PP_ON || me.gender === 'female') return '';
+    if (!ppOn() || me.gender === 'female') return '';
     const o = ppMine(), stt = !o ? 'لا توجد صورة' : o.vis === 'me' ? 'على هالجهاز فقط' : o.st === 'ok' || (PP.idx && PP.idx[me.id]) ? 'معتمدة' : 'بانتظار مراجعة المشرف';
     let cardOn = false; try { cardOn = localStorage.getItem('jnd-pp-card') === '1'; } catch (e) { }
     return `<section class="mp-sec pp-sec" id="pp-sec"><h3>صورتي</h3>
