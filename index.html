@@ -6180,7 +6180,7 @@ if (!window.JNDCloud) window.JNDCloud = { start: function (c) { window.JunaidliA
     if (Notification.permission === 'denied') return Promise.resolve('denied');
     return cur().then(function (s) { return s && Notification.permission === 'granted' ? 'on' : 'off'; });
   }
-  function send(s, pid, act) { return adminTok().then(function (t) { var o = { sub: s.toJSON(), pid: pid != null ? String(pid) : null, admin: !!t };
+  function send(s, pid, act) { return adminTok().then(function (t) { var o = { sub: s.toJSON(), pid: pid != null ? String(pid) : null, admin: !!t, sa: !!standalone };
     // v62e: أول اشتراك فقط (مو التحديث): الاسم الثنائي وهل الجهاز مثبّت، عشان تنبيه «تفعيل جديد» للمشرفين. الـWorker ما يخزّن الاسم
     if (act && !t && act.nm) { o.act = { nm: String(act.nm).slice(0, 60), f: !!act.f, sa: !!standalone }; } return post('/subscribe', o, t); }); }
   function enable(pid, who) {

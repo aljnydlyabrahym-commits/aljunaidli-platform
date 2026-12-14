@@ -347,7 +347,7 @@ async function stats(env) {
   let subs = 0, subsLive = 0, cursor, n = 0;
   do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || pidsOf(mm).some(q => seenP.has(q)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) { subsLive++;
       // v68: اشتراك حيّ = صاحبه (أو أصحابه) «مفعّل التنبيهات» حتى لو نبضة الجهاز انرسلت قبل التفعيل
-      for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; } } } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
+      for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; if (mm.sa === true) o.sa = 1; } } } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
   const v = { ok: true, now, today: td, act, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }
@@ -589,7 +589,8 @@ async function handle(req, env, ctx) {
     // v61: نحفظ وقت أول اشتراك (التحديث ما يغيّره) عشان رقم «جديد هذا الأسبوع» يكون صادق
     const prev = await env.SUBS.get(id, 'json').catch(() => null), at = prev && typeof prev.at === 'number' ? prev.at : Date.now();
     const pids = [...new Set([pid, ...(prev ? pidsOf(prev) : [])].filter(Boolean))].slice(0, 6);
-    await env.SUBS.put(id, JSON.stringify({ sub, pid, pids, admin, at }), { metadata: { pid, pids, admin, at } });
+    const sa = b.sa === true || (prev && prev.sa === true && b.sa !== false);   // v68: التطبيق مثبّت وقت الاشتراك (على الآيفون لازم، وعلى غيره ممكن بالمتصفح)
+    await env.SUBS.put(id, JSON.stringify({ sub, pid, pids, admin, at, sa }), { metadata: { pid, pids, admin, at, sa } });
     // v62e: «تفعيل جديد» للمشرفين فقط، عند أول اشتراك للجهاز. الاسم يمر في الرسالة ولا يُخزّن
     if (!prev && !admin && b.act && typeof b.act === 'object') ctx.waitUntil(actNotify(env, id, b.act, ip).catch(() => null));
     return json(req, { ok: true, admin });
