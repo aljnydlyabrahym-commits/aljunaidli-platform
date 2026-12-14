@@ -3661,13 +3661,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function ppUrl(n) {
     if (!n || !ppView() || n.gender === 'female') return '';
     if (n === S.me) { const o = ppMine(); return o && ppAllowed() ? o.b : ''; }
-    const v = PP.idx && PP.idx[n.id]; return v && /^[0-9a-z]{1,12}$/.test(String(v)) && /^n?[0-9]{1,16}$/.test(String(n.id)) ? `${PP_W}/pp/${n.id}?v=${v}` : '';
+    const v = PP.idx && PP.idx[n.id]; return v && /^[0-9a-z]{1,12}$/.test(String(v)) && /^n?[0-9]{1,20}$/.test(String(n.id)) ? `${PP_W}/pp/${n.id}?v=${v}` : '';
   }
   const ppAv = (n, letter) => { const u = ppUrl(n); return u ? `<img class="pp-img" src="${esc(u)}" alt="" decoding="async">` : `<span>${esc(letter)}</span>`; };
   async function ppLoad(force) {
     if (!ppView() || !navigator.onLine || (!force && PP.at && Date.now() - PP.at < 10 * 60e3)) return; PP.at = Date.now();
     try { const r = await fetch(PP_W + '/pp/idx', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(), o = {};
-      if (j && typeof j === 'object' && !Array.isArray(j)) Object.keys(j).slice(0, 5000).forEach(k => { if (/^n?[0-9]{1,16}$/.test(k) && /^[0-9a-z]{1,12}$/.test(String(j[k]))) o[k] = String(j[k]); });
+      if (j && typeof j === 'object' && !Array.isArray(j)) Object.keys(j).slice(0, 5000).forEach(k => { if (/^n?[0-9]{1,20}$/.test(k) && /^[0-9a-z]{1,12}$/.test(String(j[k]))) o[k] = String(j[k]); });
       const ch = JSON.stringify(o) !== JSON.stringify(PP.idx || {}); PP.idx = o; try { localStorage.setItem('jnd-ppidx', JSON.stringify(o)); } catch (e) { }
       const m = ppMine(); if (m && m.vis === 'fam' && m.st === 'pend' && o[S.me.id]) { m.st = 'ok'; ppSave(m); }
       if (ch) ppRefresh(); } catch (e) { }
@@ -3788,7 +3788,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const ppAdm = {
     async load(force) { if (!isAdmin() || !(window.JNDCloud && JNDCloud.idTok)) return PP.q || []; if (!force && PP.q && Date.now() - PP.qAt < 60000) return PP.q;
       try { const t = await JNDCloud.idTok(); if (!t) return PP.q || []; const r = await fetch(PP_W + '/admin/pp', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }); if (!r.ok) return PP.q || [];
-        const j = await r.json(); PP.q = (Array.isArray(j.q) ? j.q : []).filter(x => x && /^n?[0-9]{1,16}$/.test(String(x.pid)) && typeof x.b === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(x.b)).slice(0, 30); PP.qAt = Date.now(); bellBadge(); } catch (e) { }
+        const j = await r.json(); PP.q = (Array.isArray(j.q) ? j.q : []).filter(x => x && /^n?[0-9]{1,20}$/.test(String(x.pid)) && typeof x.b === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(x.b)).slice(0, 30); PP.qAt = Date.now(); bellBadge(); } catch (e) { }
       return PP.q || []; },
     list: () => PP.q || [],
     async act(pid, act) { const t = await JNDCloud.idTok(); const r = await fetch(PP_W + '/admin/pp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ pid: String(pid), act }) });
@@ -4554,7 +4554,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   // يرسل تنبيه لصاحب الطلب بعد القرار (موافقة أو رفض). صامت لو فشل
   function rqPush(r) {
-    if (!window.JNDPush || !r || !r.byId || !['ok', 'no'].includes(r.status) || !/^n?[0-9]{1,16}$/.test(String(r.byId))) return;
+    if (!window.JNDPush || !r || !r.byId || !['ok', 'no'].includes(r.status) || !/^n?[0-9]{1,20}$/.test(String(r.byId))) return;
     const p = S.byId[r.byId], f = !!(p && p.gender === 'female'), ok = r.status === 'ok', t = String(r.title || '').replace(/\s+/g, ' ').trim().slice(0, 70);
     JNDPush.notify({ kind: 'decision', title: ok ? (f ? 'أبشري، انقبل طلبكِ' : 'أبشر، انقبل طلبك') : (f ? 'وصلكِ رد على طلبكِ' : 'وصلك رد على طلبك'),
       body: ok ? (t ? t : (f ? 'افتحي المنصة وشوفي التفاصيل' : 'افتح المنصة وشف التفاصيل')) : (f ? 'افتحي المنصة وشوفي رد الإدارة' : 'افتح المنصة وشف رد الإدارة'), url: './#mine', to: { pids: [String(r.byId)] } });
@@ -5118,7 +5118,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   // نسجّل مشاهدة الشخص الداخل باسمه (مو المشرف)، مرة لكل لحظة، ونتذكرها على الجهاز عشان ما نكتب مرتين
   function momView(m) {
     if (isAdmin() || !momCloud() || !JNDCloud.momView || !MOM_VID.test(m.id)) return;
-    const n = gateNode(); if (!n || n.pending || !/^n?[0-9]{1,16}$/.test(String(n.id))) return;
+    const n = gateNode(); if (!n || n.pending || !/^n?[0-9]{1,20}$/.test(String(n.id))) return;
     const pk = 'p' + n.id, key = n.id + '|' + m.id; let s = []; try { s = JSON.parse(localStorage.getItem(MOM_VC) || '[]'); if (!Array.isArray(s)) s = []; } catch (e) { }
     if (s.includes(key) || (MOM.vSend || (MOM.vSend = new Set())).has(key)) return; MOM.vSend.add(key);
     const done = () => { s.push(key); try { localStorage.setItem(MOM_VC, JSON.stringify(s.slice(-600))); } catch (e) { } };
@@ -5146,7 +5146,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (!RX.p) { try { await rxLoad(true); } catch (e) { } }
     const R = Object.entries(MOM.vc[id] || {}).map(([k, t]) => [S.byId[k.slice(1)], t]).sort((a, b) => b[1] - a[1]);
     const hid = rxId(id), pre = 'h__' + hid + '__', HA = RX.ok && RX.p && hid ? Object.entries(RX.p).filter(([k]) => k.startsWith(pre)).map(([k, t]) => [k.slice(pre.length), +t || 0]) : null;
-    const H = HA ? HA.filter(([w]) => /^pn?[0-9]{1,16}$/.test(w)).map(([w, t]) => [S.byId[w.slice(1)], t]).sort((a, b) => b[1] - a[1]) : [], anon = HA ? HA.length - H.length : 0;
+    const H = HA ? HA.filter(([w]) => /^pn?[0-9]{1,20}$/.test(w)).map(([w, t]) => [S.byId[w.slice(1)], t]).sort((a, b) => b[1] - a[1]) : [], anon = HA ? HA.length - H.length : 0;
     let T = tab === 'h' && HA ? 'h' : 'v';
     const V = MOM.v; if (V) { momPause(true); V.hold = true; }
     const old = $('#mm-who'); if (old) old.remove(); const ret = document.activeElement;
@@ -5183,7 +5183,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const RXE = { _: 'u', ':': 'c', '.': 'd', '-': 'h' }, RXD = { u: '_', c: ':', d: '.', h: '-' };
   const rxId = s => { s = String(s == null ? '' : s); return /^[\w:.\-]{1,60}$/.test(s) ? s.replace(/[_:.\-]/g, c => '_' + RXE[c]) : null; };
   const rxUn = s => String(s).replace(/_([ucdh])/g, (m, c) => RXD[c]);
-  const rxMe = () => { const n = S.me || gateNode(); return n && !n.pending && /^n?[0-9]{1,16}$/.test(String(n.id)) ? 'p' + n.id : null; };
+  const rxMe = () => { const n = S.me || gateNode(); return n && !n.pending && /^n?[0-9]{1,20}$/.test(String(n.id)) ? 'p' + n.id : null; };
   const rxWho = () => { const d = DEV(); return rxMe() || (/^d[a-z0-9]{6,40}$/.test(d) ? d : null); };
   const RXL = 'jnd-rx';
   const rxMine = () => { try { const o = JSON.parse(localStorage.getItem(RXL) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
@@ -5320,7 +5320,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $$('[data-nrx]', root || document).forEach(el => {
       const n = (S.news || []).find(x => String(x.id) === el.dataset.nrx), id = n && rxId(n.id); if (!id) { el.hidden = true; return; }
       const t = RX.ok ? nrxType(n) : null, show = rxShow('rxN'), me = rxMe(), who = rxWho();
-      const M = RX.n[id] && typeof RX.n[id] === 'object' ? RX.n[id] : {}, L = Object.keys(M).filter(k => /^pn?[0-9]{1,16}$/.test(k)), on = !!(me && M[me]);
+      const M = RX.n[id] && typeof RX.n[id] === 'object' ? RX.n[id] : {}, L = Object.keys(M).filter(k => /^pn?[0-9]{1,20}$/.test(k)), on = !!(me && M[me]);
       const cnt = (c, k) => show && c > 0 ? `<span class="n">${esc(ar(c))}</span>` : '';
       let h = '';
       if (t) h += `<button type="button" class="nrb-a ${t === 'bless' ? 'bk' : 'du'}${on ? ' on' : ''}" data-nr="r" aria-pressed="${on}" aria-label="${esc(nrxLabel(t, n))}">${nrxSv(t === 'bless' ? 'gift' : 'dua')}${cnt(L.length)}</button>`;
@@ -6140,7 +6140,7 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (arr) { var o = {}; (Array.isArray(arr) ? arr : []).forEach(function (y) { if (!y || !y.found) return;
         var id = String(y.found.name || '').split('/mom/v-')[1], f = ((y.found.fields || {}).v || {}).mapValue, m = {}; if (!id) return;
-        Object.keys((f && f.fields) || {}).forEach(function (k) { if (/^pn?[0-9]{1,16}$/.test(k)) m[k] = Date.parse(f.fields[k].timestampValue || '') || 0; }); o[id] = m; }); return o; });
+        Object.keys((f && f.fields) || {}).forEach(function (k) { if (/^pn?[0-9]{1,20}$/.test(k)) m[k] = Date.parse(f.fields[k].timestampValue || '') || 0; }); o[id] = m; }); return o; });
   }
   /* v63: التفاعل. rx/c عام (أعداد + أسماء تفاعل الأخبار)، rx/p للمشرف فقط. قراءة batchGet وحدة، وكتابة commit وحدة */
   var RXN = 'projects/' + C.projectId + '/databases/(default)/documents/rx/';
