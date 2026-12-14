@@ -5599,7 +5599,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('.mv-n', v).textContent = `${ar(i + 1)} من ${ar(L.length)}`;
     $('.mv-src', v).textContent = (m.k === 'p' ? 'من المشرف' : 'من أخبار الأسرة') + ' · ' + nDate(ymd(new Date(m.at)));
     const st = $('.mv-st', v), cap = $('.mv-cap', v);
-    cap.hidden = !(m.k === 'p' && m.cap); cap.textContent = m.k === 'p' ? m.cap || '' : '';
+    cap.hidden = !(m.k === 'p' && m.cap); cap.textContent = m.k === 'p' ? m.cap || '' : ''; v.classList.remove('has-cap'); v.style.removeProperty('--capH');
     v.classList.toggle('mv-media', m.k === 'p' && m.t === 'yt'); v.classList.toggle('mv-vid', m.k === 'p' && m.t === 'vid'); V.upause = false; clearTimeout(V.tap && V.tap.t); V.tap = null; V.fast = false; momFx('');
     if (m.k === 'p' && m.t !== 'img') { cap.hidden = !(m.cap && m.t !== 'url'); if (m.t === 'url') cap.textContent = ''; momShowX(m, st, V, tok, i); }
     else if (m.k === 'p') {
@@ -5609,7 +5609,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (!src) { st.innerHTML = `<div class="mv-fail"><p class="mv-msg">ما انحمّلت اللحظة، ${momGF() ? 'تأكدي' : 'تأكد'} من النت و${momGF() ? 'جرّبي' : 'جرّب'} مرة ثانية</p><button type="button" class="mv-retry">${momGF() ? 'جرّبي' : 'جرّب'} مرة ثانية</button></div>`;
         $('.mv-retry', st).onclick = e => { e.stopPropagation(); momShow(i); }; momRun(8000); return; }
       const img = new Image(); img.alt = m.cap || 'صورة من المشرف'; img.src = src; try { await img.decode(); } catch (e) { }
-      if (MOM.v !== V || V.n !== tok) return; st.replaceChildren(img); momRun(6000);
+      if (MOM.v !== V || V.n !== tok) return; st.replaceChildren(img); momRun(6000); momCapFit(v, cap);
     } else {
       st.innerHTML = momAutoHtml(m); momRun(7000);
       const c = $('.mv-cta', st); c.onclick = e => { e.stopPropagation(); momClose(); setTimeout(() => {
@@ -5618,6 +5618,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     momSee(m.id); momView(m); momSeenUi(); rxMomUi(); momSideUi();
     const nx = L[i + 1]; if (nx && nx.k === 'p' && nx.t === 'img') momImg(nx.id).then(s => { new Image().src = s; }).catch(() => { }); else if (nx && nx.t === 'pic') new Image().src = momSrc(nx.id);
   }
+  // v68: التعليق ما يغطي الصورة: نحجز له مكاناً تحتها، والصورة تصغر بمقداره
+  function momCapFit(v, cap) { if (!cap || cap.hidden) return; requestAnimationFrame(() => { const vr = v.getBoundingClientRect(), cr = cap.getBoundingClientRect(), h = Math.round(vr.bottom - cr.top + 8); if (h > 0 && h < vr.height * .4) { v.style.setProperty('--capH', h + 'px'); v.classList.add('has-cap'); } }); }
   const momFail = (st, i) => { const f = momGF(); st.innerHTML = `<div class="mv-fail"><p class="mv-msg">ما انحمّلت اللحظة، ${f ? 'تأكدي' : 'تأكد'} من النت و${f ? 'جرّبي' : 'جرّب'} مرة ثانية</p><button type="button" class="mv-retry">${f ? 'جرّبي' : 'جرّب'} مرة ثانية</button></div>`;
     $('.mv-retry', st).onclick = e => { e.stopPropagation(); momShow(i); }; momRun(8000); };
   function momStop(V) { const c = V.ctl; V.ctl = null; if (c) try { c.stop(); } catch (e) { } }
@@ -7603,6 +7605,8 @@ button.br-logo::before{content:'';position:absolute;inset:-6px;border-radius:50%
 .mv-bot .mv-cap{position:static;padding:0 20px 6px;background:none}
 .mv.hold .mv-bot,.mv.end .mv-bot .mv-cap{opacity:0}
 .mv-seen{padding:0 14px 4px}
+.mv-bot .mv-cap{font-size:15px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.mv.has-cap .mv-st img{inset:0 0 var(--capH,0) 0;height:calc(100% - var(--capH,0px))}
 .mv-seen[hidden]{display:none}
 .mv-sb,.mv-sq{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;font:inherit;font-size:13.5px;font-weight:600;color:#fff}
 .mv-sb{pointer-events:auto;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);cursor:pointer}
