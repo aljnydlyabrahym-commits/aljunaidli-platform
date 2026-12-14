@@ -111,6 +111,8 @@ async function verifyAdmin(env, req) {
 }
 
 const idOf = async ep => 's:' + b64u(await crypto.subtle.digest('SHA-256', enc.encode(ep))).slice(0, 32);
+// v68: الجوال الواحد قد يدخل منه أكثر من شخص: نحفظ آخر ٦ أفراد (pids) والأحدث أولاً، والتنبيه الموجّه لأي واحد منهم يوصل
+const pidsOf = mm => { const a = mm && Array.isArray(mm.pids) ? mm.pids : (mm && mm.pid ? [mm.pid] : []); return a.map(x => pidOk(x)).filter(Boolean); };
 const pidOk = p => p == null ? null : /^n?[0-9]{1,16}$/.test(String(p)) ? String(p) : null;
 function goodSub(s) {
   return s && typeof s.endpoint === 'string' && s.endpoint.length < 1024 && /^https:\/\//.test(s.endpoint) && s.keys && typeof s.keys.p256dh === 'string' && typeof s.keys.auth === 'string'
@@ -202,7 +204,7 @@ async function pushStats(env) {
   const DL = (await devList(env)).filter(m => m.pu === 'g' && Date.now() - m.l < ACT * DAY), am = Date.now() - ACT * DAY;
   const live = new Set(DL.filter(m => m.s).map(m => 's:' + m.s)), lp = new Set(DL.filter(m => m.p).map(m => m.p)), hello = DL.length > 0;
   // قبل ما توصل أول نبضة من الأجهزة نعرض العدد الكامل كما كان، عشان الرقم ما ينهار يوم النشر
-  const active = !hello ? keys.length : keys.filter(k => { const mm = k.metadata || {}; return live.has(k.name) || (mm.pid && lp.has(mm.pid)) || mm.admin === true || (typeof mm.at === 'number' && mm.at > am); }).length;
+  const active = !hello ? keys.length : keys.filter(k => { const mm = k.metadata || {}; return live.has(k.name) || pidsOf(mm).some(q => lp.has(q)) || mm.admin === true || (typeof mm.at === 'number' && mm.at > am); }).length;
   return { ok: true, now: Date.now(), devices: active, all: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
 }
 
@@ -261,9 +263,9 @@ async function remind(env, at) {
     await env.SUBS.put(mk, '1', { expirationTtl: 4 * 86400 });
     const t = await title(e), tm = timeAr(e.time);
     const msg = msgOf({ title: (w === 'd' ? 'اليوم: ' : 'غداً: ') + t, body: [w === 'd' && tm ? 'الساعة ' + tm : (tm ? 'غداً الساعة ' + tm : ''), e.venue ? clip(e.venue, 50) : ''].filter(Boolean).join(' · ') || 'لا تفوّتها', url: './#events' }, 'jnd-ev-' + clip(e.id, 20).replace(/[^A-Za-z0-9_-]/g, '') + '-' + w);
-    if (!ids) { ids = []; let cursor; do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) ids.push([x.name, pidOk((x.metadata || {}).pid)]); cursor = l.list_complete ? null : l.cursor; } while (cursor); }
+    if (!ids) { ids = []; let cursor; do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) ids.push([x.name, pidsOf(x.metadata)]); cursor = l.list_complete ? null : l.cursor; } while (cursor); }
     const R = (EV_ID.test(String(e.id)) && await env.SUBS.get('rsv:' + e.id, 'json').catch(() => null)) || {};
-    const gen = [], cm = [], cf = []; for (const [id, p] of ids) (p && R[p] ? (R[p] === 'f' ? cf : cm) : gen).push(id);
+    const gen = [], cm = [], cf = []; for (const [id, ps] of ids) { const p = (Array.isArray(ps) ? ps : [ps]).find(q => q && R[q]); (p ? (R[p] === 'f' ? cf : cm) : gen).push(id); }
     const r = await deliver(env, gen, msg); await logPush(env, 'rem', msg.title, r, gen.length); sent++;
     for (const [L, f] of [[cm, 0], [cf, 1]]) { if (!L.length) continue;
       const ms = msgOf({ title: msg.title, body: (f ? 'أكّدتِ حضورك، ننتظركِ' : 'أكّدت حضورك، ننتظرك') + (tm ? ' الساعة ' + tm : '') + (e.venue ? ' · ' + clip(e.venue, 50) : ''), url: './#events' }, msg.tag);
@@ -283,7 +285,7 @@ async function wnNotify(env, b) {
   let rows = []; try { rows = await fsRead(env, 'jnd-rows'); } catch (x) { rows = []; } if (!Array.isArray(rows)) rows = [];
   const G = new Map(); for (const r of rows) if (r && r.id != null) G.set(String(r.id), r.gender === 'female' ? 'f' : 'm');
   const L = { m: [], f: [], a: [] }; let cursor;
-  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { const mm = x.metadata || {}; if (test && mm.admin !== true) continue; const p = pidOk(mm.pid), g = p && G.get(p); L[g || 'a'].push(x.name); } cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { const mm = x.metadata || {}; if (test && mm.admin !== true) continue; const gs = new Set(pidsOf(mm).map(q => G.get(q)).filter(Boolean)), g = gs.size === 1 ? [...gs][0] : null; L[g || 'a'].push(x.name); } cursor = l.list_complete ? null : l.cursor; } while (cursor);
   const out = { total: 0 }; let okN = 0, gone = 0, err = 0;
   for (const k of ['m', 'f', 'a']) { if (!M[k] || !L[k].length) continue; out.total += L[k].length; const r = await deliver(env, L[k], M[k]); okN += r.ok; gone += r.gone; err += r.err;
     if (!test) await logPush(env, 'me', 'الجديد في المنصة (' + { m: 'رجال', f: 'نساء', a: 'الكل' }[k] + ')', r, L[k].length); }
@@ -343,8 +345,8 @@ async function stats(env) {
   }
   // اشتراكات الإشعارات: النشط = جهازه ظهر خلال 30 يوم، أو اشترك خلال 30 يوم
   let subs = 0, subsLive = 0, cursor, n = 0;
-  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || (mm.pid && seenP.has(mm.pid)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) subsLive++; } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
-  const v = { ok: true, now, today: td, act, sa, pu, dev: D.length, subs, subsLive, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || pidsOf(mm).some(q => seenP.has(q)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) subsLive++; } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
+  const v = { ok: true, now, today: td, act, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }
 // Cron: حذف اشتراكات الإشعارات الميتة (ما ظهر جهازها 60 يوم). مهلة 60 يوم من تشغيل /hello عشان الاشتراكات القديمة ما تنحذف قبل ما ترسل أجهزتها نبضة
@@ -352,7 +354,7 @@ async function prune(env) {
   const h0 = +(await env.SUBS.get('cfg:hello0')) || 0, now = Date.now(); if (!h0 || now - h0 < 60 * DAY) return { ok: true, n: 0, why: 'grace' };
   const DL = await devList(env), live = new Set(DL.filter(m => m.s).map(m => 's:' + m.s)), lp = new Set(DL.filter(m => m.p && m.pu === 'g').map(m => m.p)); let n = 0, cursor, pg = 0;
   do { const l = await env.SUBS.list({ prefix: 's:', cursor });
-    for (const x of l.keys) { const mm = x.metadata || {}; if (live.has(x.name) || (mm.pid && lp.has(mm.pid)) || (typeof mm.at === 'number' && now - mm.at < 60 * DAY) || mm.admin === true) continue; if (n < 200) { await env.SUBS.delete(x.name); n++; } }
+    for (const x of l.keys) { const mm = x.metadata || {}; if (live.has(x.name) || pidsOf(mm).some(q => lp.has(q)) || (typeof mm.at === 'number' && now - mm.at < 60 * DAY) || mm.admin === true) continue; if (n < 200) { await env.SUBS.delete(x.name); n++; } }
     cursor = l.list_complete ? null : l.cursor; } while (cursor && ++pg < 20);
   return { ok: true, n };
 }
@@ -584,7 +586,8 @@ async function handle(req, env, ctx) {
     const admin = !!b.admin && await verifyAdmin(env, req), id = await idOf(sub.endpoint);
     // v61: نحفظ وقت أول اشتراك (التحديث ما يغيّره) عشان رقم «جديد هذا الأسبوع» يكون صادق
     const prev = await env.SUBS.get(id, 'json').catch(() => null), at = prev && typeof prev.at === 'number' ? prev.at : Date.now();
-    await env.SUBS.put(id, JSON.stringify({ sub, pid, admin, at }), { metadata: { pid, admin, at } });
+    const pids = [...new Set([pid, ...(prev ? pidsOf(prev) : [])].filter(Boolean))].slice(0, 6);
+    await env.SUBS.put(id, JSON.stringify({ sub, pid, pids, admin, at }), { metadata: { pid, pids, admin, at } });
     // v62e: «تفعيل جديد» للمشرفين فقط، عند أول اشتراك للجهاز. الاسم يمر في الرسالة ولا يُخزّن
     if (!prev && !admin && b.act && typeof b.act === 'object') ctx.waitUntil(actNotify(env, id, b.act, ip).catch(() => null));
     return json(req, { ok: true, admin });
@@ -604,7 +607,7 @@ async function handle(req, env, ctx) {
     if (!test && c.on[kind] === false) return json(req, { ok: true, sent: 0, off: true });
     let pick = null;
     if (test) pick = m => m.admin === true;
-    else if (b.to && Array.isArray(b.to.pids)) { const set = new Set(b.to.pids.map(pidOk).filter(Boolean).slice(0, 50)); if (!set.size) return json(req, { ok: true, sent: 0 }); pick = m => set.has(m.pid); }
+    else if (b.to && Array.isArray(b.to.pids)) { const set = new Set(b.to.pids.map(pidOk).filter(Boolean).slice(0, 50)); if (!set.size) return json(req, { ok: true, sent: 0 }); pick = m => pidsOf(m).some(q => set.has(q)); }
     else if (b.to !== 'all') return json(req, { error: 'to' }, 400);
     const ids = await listIds(env, pick), r = await deliver(env, ids, msg);
     const src = { news: 'news', moment: 'mom', decision: 'dec', custom: 'me', event: 'me', other: 'me' }[kind];
