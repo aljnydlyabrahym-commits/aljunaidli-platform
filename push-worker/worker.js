@@ -321,7 +321,7 @@ async function hello(env, b) {
   const now = Date.now(), td = dayN(now), k = 'dv:' + dev, pid = pidOk(b.pid), sa = b.sa ? 1 : 0, pu = PU[b.push] || 'n';
   const s = typeof b.ep === 'string' && b.ep.length < 1024 && /^https:\/\//.test(b.ep) ? (await idOf(b.ep)).slice(2) : '';
   // v68: اشتراك الإشعارات اللي ما انربط بشخص: نربطه لما جهازه يفتح المنصة وهو معروف باسم صاحبه (يصحّح عدّ الأشخاص)
-  if (pid && s) { try { const sid = 's:' + s, sv = await env.SUBS.get(sid, 'json'); if (sv && sv.sub && !pidsOf(sv).includes(pid)) { const pids = [...new Set([pid, ...pidsOf(sv)])].slice(0, 6), np = sv.pid || pid;
+  if (pid && s) { try { const sid = 's:' + s, sv = await env.SUBS.get(sid, 'json'); if (sv && sv.sub && !pidsOf(sv).includes(pid)) { const pids = [...new Set([pid, ...pidsOf(sv)])].slice(0, 12), np = sv.pid || pid;
     await env.SUBS.put(sid, JSON.stringify({ ...sv, pid: np, pids }), { metadata: { pid: np, pids, admin: !!sv.admin, at: sv.at, sa: sv.sa } }); } } catch (e) { } }
   const cur = await env.SUBS.getWithMetadata(k), m = cur && cur.metadata || null;
   const ld = m && typeof m.l === 'number' ? dayN(m.l) : null;
@@ -598,7 +598,7 @@ async function handle(req, env, ctx) {
     const admin = !!b.admin && await verifyAdmin(env, req), id = await idOf(sub.endpoint);
     // v61: نحفظ وقت أول اشتراك (التحديث ما يغيّره) عشان رقم «جديد هذا الأسبوع» يكون صادق
     const prev = await env.SUBS.get(id, 'json').catch(() => null), at = prev && typeof prev.at === 'number' ? prev.at : Date.now();
-    const pids = [...new Set([pid, ...(prev ? pidsOf(prev) : [])].filter(Boolean))].slice(0, 6);
+    const pids = [...new Set([pid, ...(prev ? pidsOf(prev) : [])].filter(Boolean))].slice(0, 12);
     const sa = b.sa === true || (prev && prev.sa === true && b.sa !== false);   // v68: التطبيق مثبّت وقت الاشتراك (على الآيفون لازم، وعلى غيره ممكن بالمتصفح)
     await env.SUBS.put(id, JSON.stringify({ sub, pid, pids, admin, at, sa }), { metadata: { pid, pids, admin, at, sa } });
     // v62e: «تفعيل جديد» للمشرفين فقط، عند أول اشتراك للجهاز. الاسم يمر في الرسالة ولا يُخزّن
