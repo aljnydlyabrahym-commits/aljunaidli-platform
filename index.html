@@ -1862,6 +1862,7 @@ html,body{overflow-x:hidden}
       </div></div></div>
       <label for="sg-text" data-gf="اكتبي اقتراحكِ">اكتب اقتراحك</label><textarea id="sg-text" rows="4" required placeholder="مثال: اسم جد فلان مكتوب «عبدالله»، والصحيح «عبدالرحمن»"></textarea>
       <label for="sg-by" data-gf="اسمكِ">اسمك</label><input id="sg-by" required placeholder="الاسم الثلاثي">
+      <div id="sg-auw" hidden><label for="sg-au">من يشوف خبر التهنئة بالمولود</label><select id="sg-au"></select></div>
       <div class="wa-box" id="sg-wab"><label class="as-sw wa-sw" id="sg-wal"><span><b>بلّغوني على الواتس</b><small data-gf="يوصلكِ الرد على جوالكِ">يوصلك الرد على جوالك</small></span><input type="checkbox" id="sg-wa"><i></i></label>
         <div id="sg-phw" class="wa-ph"><label for="sg-ph">رقم الواتس</label><input id="sg-ph" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"><p class="wa-need" id="sg-need" hidden></p><p class="wa-note" aria-live="polite">رقمك مشفّر، وما يشوفه إلا المشرف</p></div></div>
       <div class="row"><button class="btn gold" type="submit" id="sg-go">إرسال</button><button class="btn line" type="button" data-close>إلغاء</button></div>
@@ -1882,6 +1883,7 @@ html,body{overflow-x:hidden}
       <label for="rq-map">رابط الموقع (اختياري)</label><input id="rq-map" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/…">
       <label for="rq-note">تفاصيل (اختياري)</label><input id="rq-note" placeholder="مثال: الرجال بعد صلاة العشاء">
       <label for="rq-by" data-gf="اسمكِ">اسمك</label><input id="rq-by" required placeholder="الاسم الثلاثي">
+      <div id="rq-auw" hidden><label for="rq-au">من يشوف المناسبة</label><select id="rq-au"></select></div>
       <div class="wa-box" id="rq-wab"><label class="as-sw wa-sw" id="rq-wal"><span><b>بلّغوني على الواتس</b><small data-gf="يوصلكِ الرد على جوالكِ">يوصلك الرد على جوالك</small></span><input type="checkbox" id="rq-wa"><i></i></label>
         <div id="rq-phw" class="wa-ph"><label for="rq-ph">رقم الواتس</label><input id="rq-ph" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"><p class="wa-note" aria-live="polite">رقمك مشفّر، وما يشوفه إلا المشرف</p></div></div>
       <div class="row"><button class="btn gold" type="submit">إرسال الطلب</button><button class="btn line" type="button" data-close>إلغاء</button></div>
@@ -2442,7 +2444,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (!hasF) return { sub: 'كل اسم تكرر 4 مرات أو أكثر.', body: topNames.length ? rows(topNames) : none };
       return { sub: 'أسماء الرجال أولاً ثم أسماء البنات.', body: (listM.length || listF.length) ? grp('الرجال', listM, 'ng-m') + grp('البنات', listF, 'ng-f') : none };
     };
-    const up = (S.events || []).filter(e => daysTo(e.date) >= 0).length;
+    const up = evVisible().filter(e => daysTo(e.date) >= 0).length;
     const nowH = (() => { try { return hStr(iso(today())); } catch (e) { return ''; } })();
     // تدرّج أخضر واحد للفروع (حجم، لا هوية) + تسميات مباشرة
     const shade = i => ['#1E4B50', '#2D6369', '#3F7C69', '#5E9A85', '#86B5A3'][i] || '#A9CBBE';
@@ -2470,7 +2472,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     </header>
 
     <section class="kstrip">
-      ${(() => { const nextE = (S.events || []).filter(e => daysTo(e.date) >= 0).sort((x, y) => x.date.localeCompare(y.date))[0];
+      ${(() => { const nextE = evVisible().filter(e => daysTo(e.date) >= 0).sort((x, y) => x.date.localeCompare(y.date))[0];
         const maxKids = Math.max(...fathers.map(n => n.kids.length));
         return [
           ['أجيال', maxD + 1, `أكبرها الجيل <em>${ar(peak + 1)}</em> ${biN(byGen[peak].length, ['اسم واحد', 'اسمين', 'أسماء', 'اسماً'])}`],
@@ -3005,7 +3007,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       out.push('يتشرف بدعوتكم: ' + (h ? esc(e.host).replace(esc(h.name + ' بن ' + h.parent.name), nmLink(h.id, h.name + ' بن ' + h.parent.name)) : esc(e.host))); }
     return out;
   }
-  const evSorted = () => (S.events || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const evVisible = () => (S.events || []).filter(e => !e.au || newsVis(e));
+  const evSorted = () => evVisible().slice().sort((a, b) => a.date.localeCompare(b.date));
   const upcoming = () => evSorted().filter(e => daysTo(e.date) >= 0);
   const daysWord = n => n === 0 ? 'اليوم' : n === 1 ? 'غداً' : n === 2 ? 'بعد يومين' : n <= 10 ? `بعد ${ar(n)} أيام` : `بعد ${ar(n)} يوماً`;
   function gcal(e) {
@@ -3420,7 +3423,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function saveReqs() { if (S.cfg.persistLocal) try { localStorage.setItem('jnd-reqs', JSON.stringify(S.reqs)); } catch (e) { } }
   function openReq() {
     const m = $('#reqm'); $('#rq-form').reset(); $('#rq-form').hidden = false; $('#rq-done').hidden = true; $('#rq-hijri').textContent = '';
-    if (S.me) $('#rq-by').value = lineage(S.me, 3); waInit('rq');
+    if (S.me) $('#rq-by').value = lineage(S.me, 3); waInit('rq'); auFill($('#rq-au'), $('#rq-auw'));
     m.classList.add('open');
   }
   function bindReq() {
@@ -3431,7 +3434,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         time: $('#rq-time').value || null, venue: $('#rq-venue').value.trim() || null, map: $('#rq-map').value.trim() || null, note: $('#rq-note').value.trim() || null,
         by: $('#rq-by').value.trim(), at: new Date().toISOString(), ...who() };
       if (!r.title || !r.date || !r.by) { toast(gw('أكمل العنوان والتاريخ واسمك', 'أكملي العنوان والتاريخ واسمكِ')); return; }
-      const wq = await waGet('rq'); if (wq === null) return; Object.assign(r, wq);
+      const wq = await waGet('rq'); if (wq === null) return; Object.assign(r, wq, auGet($('#rq-au')));
       try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast(gw('ما انرسل الطلب، جرّب مرة ثانية', 'ما انرسل الطلب، جرّبي مرة ثانية')); return; }
       S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req', 'event');
       $('#rq-form').hidden = true; $('#rq-done').hidden = false;
@@ -3448,6 +3451,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const newsVis = n => !n.au || isAdmin() || !!(S.me && chain(S.me).some(x => String(x.id) === String(n.au)));
   const newsPids = n => { const h = S.byId[String(n.au)]; return h ? [h].concat(descendants(h)).map(x => String(x.id)) : []; };
   const newsTo = n => n.au ? { pids: newsPids(n) } : 'all';
+  // v68: «من يشوفها» لطلبات المناسبات والمواليد: عام، أو خاص بذرية واحد من أجداد الشخص نفسه
+  function auFill(sel, wrap) {
+    if (!sel) return; const ch = S.me ? chain(S.me).filter(x => x.kind !== 'دائرة كبيرة' && x.parent).slice(0, 5).filter(x => x !== S.me || S.me.gender !== 'female') : [];
+    sel.innerHTML = '<option value="">الأسرة كلها (عام)</option>' + ch.map(x => `<option value="${esc(String(x.id))}">${x === S.me ? 'خاص: ذريتي أنا' : 'خاص: ذرية ' + esc(lineage(x, 3))}</option>`).join('');
+    if (wrap) wrap.hidden = !ch.length;
+  }
+  const auGet = sel => { const v = sel && !(sel.closest('[hidden]')) ? sel.value : '', h = v && S.byId[v]; return h ? { au: String(h.id), aul: lineage(h, 3) } : {}; };
   const newsSorted = () => (S.news || []).filter(newsVis).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
   const nDate = d => { try { const x = d.slice(0, 10), n = -daysTo(x); return n === 0 ? 'اليوم' : n === 1 ? 'أمس' : n === 2 ? 'قبل يومين' : n < 7 ? `قبل ${ar(n)} أيام` : hStr(x); } catch (e) { return ''; } };
   const nImg = (n, cls) => n.images && n.images.length ? `<img class="${cls}" src="${esc(n.images[0])}" alt="" loading="lazy">` : `<div class="${cls} n-ph"><span>${sv('news')}</span></div>`;
@@ -3531,13 +3541,15 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function nmImgs() { $('#nm-imgs').innerHTML = NE.imgs.map((x, i) => `<div class="nm-im"><img src="${esc(x.url)}" alt="">${i === 0 ? '<em>الغلاف</em>' : `<button type="button" data-cov="${i}" title="اجعلها الغلاف">غلاف</button>`}<button type="button" data-rm="${i}" class="rm" aria-label="حذف الصورة">×</button></div>`).join('');
     $$('#nm-imgs [data-rm]').forEach(b => b.onclick = () => { NE.imgs.splice(+b.dataset.rm, 1); nmImgs(); });
     $$('#nm-imgs [data-cov]').forEach(b => b.onclick = () => { const [x] = NE.imgs.splice(+b.dataset.cov, 1); NE.imgs.unshift(x); nmImgs(); }); }
-  function openNewsEd(n) {
+  function openNewsEd(n, pre) {
     if (!isAdmin()) return; NE.edit = n || null; $('#nm-form').reset();
     $('#nm-h').textContent = n ? 'تعديل الخبر' : 'خبر جديد'; $('#nm-save').textContent = n ? 'حفظ التعديل' : 'نشر الخبر';
     $('#nm-rx').value = n && (n.rx === 'heal' || n.rx === 'none') ? n.rx : ''; $('#nm-sg').value = n && (n.sg === 'm' || n.sg === 'f') ? n.sg : '';
     if (n) { $('#nm-title').value = n.title; $('#nm-body').value = n.body || ''; $('#nm-pin').checked = !!n.pinned; const k = $(`[name=nm-kind][value="${n.kind}"]`); if (k) k.checked = true; }
     { const al = $('#nm-al'); if (al && !al.firstChild) { const cand = S.all.filter(x => !x.pending && x.gender !== 'female' && x.kids && x.kids.length); NE.al = {}; al.innerHTML = cand.map(x => { const l = (x.kind === 'دائرة كبيرة' ? 'فرع ' : '') + lineage(x, 3); NE.al[l] = String(x.id); return `<option value="${esc(l)}">`; }).join(''); }
       const au = n && n.au && S.byId[String(n.au)]; $('#nm-au').value = au ? 'x' : ''; $('#nm-aq').value = au ? (au.kind === 'دائرة كبيرة' ? 'فرع ' : '') + lineage(au, 3) : ''; $('#nm-auw').hidden = !au; }
+    if (pre) { $('#nm-title').value = pre.title || ''; $('#nm-body').value = pre.body || ''; const k = $(`[name=nm-kind][value="${pre.kind}"]`); if (k) k.checked = true;
+      const h = pre.au && S.byId[String(pre.au)]; if (h) { const l = (h.kind === 'دائرة كبيرة' ? 'فرع ' : '') + lineage(h, 3); (NE.al = NE.al || {})[l] = String(h.id); $('#nm-au').value = 'x'; $('#nm-aq').value = l; $('#nm-auw').hidden = false; } }
     NE.imgs = (n && n.images || []).map(u => ({ url: u })); nmImgs(); $('#newsm').classList.add('open');
   }
   function bindNews() {
@@ -3569,7 +3581,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function sgBdErr(k) { const w = $('#sg-bdw'), e = $('#sg-bd-e'), on = !!k; w.classList.toggle('err', on); e.hidden = !on; $('span', e).textContent = on ? SG_BDE[k] : ''; $('#sg-bd-h').hidden = on;
     $$('#sg-bd select').forEach(x => { const bad = on && (k === 'fut' || !x.value); x.classList.toggle('bad', bad); x.setAttribute('aria-invalid', bad ? 'true' : 'false'); }); }
   function sgBdSync() { const k = ($('[name=sg-kind]:checked') || {}).value, on = k === 'إضافة مولود', w = $('#sg-bdw'); if (!w) return;
-    w.classList.toggle('on', on); w.inert = !on; $('#sg-text').placeholder = SG_PH[k] || SG_PH['أخرى'];
+    w.classList.toggle('on', on); w.inert = !on; { const aw = $('#sg-auw'); if (aw) { if (on) auFill($('#sg-au'), aw); else aw.hidden = true; } } $('#sg-text').placeholder = SG_PH[k] || SG_PH['أخرى'];
     if (!on) { $$('#sg-bd select').forEach(x => { x.value = ''; }); const dd = $('#sg-bd .bd-d'); if (dd) dd.disabled = true; } sgBdErr(''); }
   // v62e: من البوابة (ما لقى اسمه): رقم الجوال إلزامي، لأنه ما يقدر يفتح المنصة قبل إضافة اسمه
   const sgPhOk = () => /^9665\d{8}$/.test(waNorm($('#sg-ph').value));
@@ -3587,7 +3599,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       e.preventDefault(); if (S.sgGate) { $('#sg-wa').checked = true; if (!sgPhOk()) { sgGateSync(); toast(gw('اكتب رقم جوالك كامل، مثل 05xxxxxxxx', 'اكتبي رقم جوالكِ كامل، مثل 05xxxxxxxx')); $('#sg-ph').focus(); return; } }
       const x = { id: 's' + Date.now(), status: 'new', kind: ($('[name=sg-kind]:checked') || {}).value || 'أخرى', text: $('#sg-text').value.trim(), by: $('#sg-by').value.trim(), at: new Date().toISOString(), ...who() };
       if (x.kind === 'إضافة مولود') { const p = $('#sg-bd .bd-pick'), y = +$('.bd-y', p).value, m = +$('.bd-m', p).value, d = +$('.bd-d', p).value, er = bdCheck(y, m, d);
-        if (er) { sgBdErr(er); $(`.bd-${er === 'fut' || !y ? 'y' : !m ? 'm' : 'd'}`, p).focus(); return; } x.bd = { y, m, d }; }
+        if (er) { sgBdErr(er); $(`.bd-${er === 'fut' || !y ? 'y' : !m ? 'm' : 'd'}`, p).focus(); return; } x.bd = { y, m, d }; Object.assign(x, auGet($('#sg-au'))); }
       if (!x.text || !x.by) { toast(gw('اكتب الاقتراح واسمك', 'اكتبي الاقتراح واسمكِ')); return; }
       const wq = await waGet('sg'); if (wq === null) return; Object.assign(x, wq);
       try { if (S.cfg.addSuggestion) { const r = await S.cfg.addSuggestion(x); if (r && r.id) x.id = r.id; } } catch (er) { toast(gw('ما انرسل، جرّب مرة ثانية', 'ما انرسل، جرّبي مرة ثانية')); return; }
@@ -4290,7 +4302,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   }
   function calRender() {
     const days = monthDays(W.month.y, W.month.m), byDate = {};
-    (S.events || []).forEach(e => (byDate[e.date] = byDate[e.date] || []).push(e));
+    evVisible().forEach(e => (byDate[e.date] = byDate[e.date] || []).push(e));
     const lead = days[0].getUTCDay(), t = iso(today()), selDate = W.sel ? (S.events.find(e => String(e.id) === String(W.sel)) || {}).date : null;
     $('#cal').innerHTML = `<div class="cal-h"><button id="cm-n" aria-label="الشهر السابق">${ARWB}</button><div><b>${HM[W.month.m - 1]}</b><small>${W.month.y}هـ</small></div><button id="cm-p" aria-label="الشهر التالي">${ARW}</button></div>
       <div class="cal-g">${WD.map(w => `<span class="cw">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}
@@ -5411,7 +5423,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     I.l.forEach(x => { if (x.exp > now) out.push(Object.assign({ k: 'p' }, x)); });
     if (I.auto.b) S.all.filter(n => !n.pending && n.parent).map(n => [n, momBornAt(n)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 5)
       .forEach(([n, at]) => out.push({ id: 'b:' + n.id, k: 'b', at, exp: at + 7 * MOM_DAY, n }));
-    if (I.auto.e) (S.events || []).forEach(e => { if (e && e.id != null && e.date === td) out.push({ id: 'e:' + e.id + ':' + td, k: 'e', at: t0, exp: t0 + MOM_DAY, e }); });
+    if (I.auto.e) evVisible().forEach(e => { if (e && e.id != null && e.date === td) out.push({ id: 'e:' + e.id + ':' + td, k: 'e', at: t0, exp: t0 + MOM_DAY, e }); });
     if (I.auto.n && !hidden('news')) (S.news || []).forEach(n => { const t = Date.parse(String(n.date || '')); if (n && n.id != null && t && now - t < 3 * MOM_DAY && t - now < MOM_DAY) out.push({ id: 'n:' + n.id, k: 'n', at: Math.min(t, now), exp: t + 3 * MOM_DAY, n }); });
     return out.filter(x => x.k === 'p' || !(x.id in I.hid)).sort((a, b) => a.at - b.at);
   }

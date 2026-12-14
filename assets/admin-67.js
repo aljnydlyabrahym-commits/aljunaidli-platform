@@ -78,6 +78,7 @@ window.JNDAdmin = function (J) {
       const res = S.cfg.decideRequest ? await S.cfg.decideRequest(r, ok) : null;
       r.status = ok ? 'ok' : 'no'; stamp(r, r.status, why);
       if (ok) { const ev = { id: 'e' + Date.now(), person_id: null, title: r.title, subtitle: null, host: null, date: r.date, time: r.time, venue: r.venue, map: r.map, note: r.note, kind: r.kind, local: true };
+        if (r.au) { ev.au = r.au; ev.aul = r.aul; }
         if (res && res.event) Object.assign(ev, res.event);
         else if (S.cfg.addEvent && !S.cfg.decideRequest) { const x = await S.cfg.addEvent(ev); if (x && x.id) Object.assign(ev, x); }
         S.events = (S.events || []).concat(ev); saveEvents(); logIt('موافقة على طلب مناسبة', r.title); }
@@ -279,7 +280,8 @@ window.JNDAdmin = function (J) {
   async function sugAct(b, st, msg, why0) {
     const id = b.dataset.sgr || b.dataset.sgd || b.dataset.sgn, x = (S.sugs || []).find(y => String(y.id) === String(id)); if (!x) return;
     const why = st === 'no' ? (why0 || '') : '';
-    try { if (S.cfg.markSuggestion) await S.cfg.markSuggestion(x, st); x.status = st; stamp(x, st === 'review' ? 'review' : st, why); saveSugs(); AD.just.add(String(x.id)); rqRerender(); toast(msg); }
+    try { if (S.cfg.markSuggestion) await S.cfg.markSuggestion(x, st); x.status = st; stamp(x, st === 'review' ? 'review' : st, why); saveSugs(); AD.just.add(String(x.id)); rqRerender(); toast(msg);
+      if (st === 'done' && x.kind === 'إضافة مولود') setTimeout(() => { try { openNewsEd(null, { title: 'مبروك المولود الجديد', body: x.text || '', kind: 'مولود', au: x.au }); } catch (e) { } }, 500); }
     catch (er) { toast('ما مشى، جرّب مرة ثانية'); }
   }
   function sugBind(root) {
@@ -319,10 +321,10 @@ window.JNDAdmin = function (J) {
     else { [ic, lab] = RQK[t]; sub = t === 'event' ? (x.kind || '') : t === 'card' ? ((sd(() => ccMeta(sp.occ)) || {}).t || '') : ''; }
     const p = t === 'birth' ? S.byId[x.pid] : null, cur = p && p.birth ? (bFull(p) || p.birth + 'هـ') : '';
     const title = t === 'birth' ? (x.pname || (p ? lineage(p, 3) : '')) : t === 'sug' ? '' : t === 'card' ? (typeof sp.name === 'string' ? sp.name.slice(0, 60) : '') : (x.title || '');
-    const det = t === 'event' ? rqLine('clock', '<span class="nw">' + esc(sd(() => wday(x.date) + ' ' + hStr(x.date))) + '</span>' + (x.time ? ' · <span class="nw">' + esc(sd(() => t12(x.time))) + '</span>' : '')) + rqLine('pin', x.venue ? esc(x.venue) : '')
+    const det = (t === 'event' ? rqLine('clock', '<span class="nw">' + esc(sd(() => wday(x.date) + ' ' + hStr(x.date))) + '</span>' + (x.time ? ' · <span class="nw">' + esc(sd(() => t12(x.time))) + '</span>' : '')) + rqLine('pin', x.venue ? esc(x.venue) : '')
       : t === 'birth' ? rqLine('cal', `<span class="nw">${esc(bFmt(x.y, x.m, x.d))}</span> · <span class="nw">المسجّل الحالي: ${cur ? esc(cur) : 'ما فيه'}</span>`)
       : t === 'card' ? rqLine('info', [sp.degree, sp.occ === 'birth' && sp.father ? (sp.mom ? 'الأم: ' : 'الأب: ') + sp.father : '', sp.date].filter(Boolean).map(v => '<span class="nw">' + esc(String(v)) + '</span>').join(' · '))
-      : (x.bd && x.bd.y ? rqLine('cal', '<span class="nw">تاريخ الميلاد: ' + esc(bFmt(x.bd.y, x.bd.m, x.bd.d)) + '</span>') : '');
+      : (x.bd && x.bd.y ? rqLine('cal', '<span class="nw">تاريخ الميلاد: ' + esc(bFmt(x.bd.y, x.bd.m, x.bd.d)) + '</span>') : '')) + (x.au && (t === 'event' || t === 'sug') ? rqLine('info', '<span class="nw">' + (t === 'event' ? 'المناسبة' : 'الخبر') + ' خاص: ذرية ' + esc(x.aul || '') + '</span>') : '');
     const txt = t === 'event' ? x.note : t === 'sug' ? x.text : '';
     const others = t === 'birth' && open ? bReqOf({ id: x.pid }).filter(y => y !== x) : [];
     const res = !open ? `<p class="rq2-res ${st === 'ok' ? 'ok' : 'no'}">${sv(st === 'ok' ? 'check' : 'xmark')}<span>${st === 'ok' ? 'تمت الموافقة' : 'لم تتم الموافقة'}${st === 'no' && x.why ? ' · السبب: ' + esc(x.why) : ''}</span></p>` : '';
@@ -394,7 +396,7 @@ window.JNDAdmin = function (J) {
         <b>${esc(x.title || rsSub(x) || x.pname || '')}</b>${x.bd && x.bd.y ? `<small>تاريخ الميلاد: ${esc(bFmt(x.bd.y, x.bd.m, x.bd.d))}</small>` : ''}<small>من: ${esc(x.by || '')} · ${esc(rsWhen(x))}</small>${x.status === 'no' && x.why ? `<p class="rq-why-t">السبب: ${esc(x.why)}</p>` : ''}</article>`;
     if (AD.ib === 'hist' && !nH) AD.ib = '';
     const last = H[0] ? rsWhen(H[0]) : '';
-    el.innerHTML = `<div class="adp-h"><h2>بانتظارك</h2>${tot ? `<small>${nCount(tot, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])} · الأحدث أول</small>` : ''}</div>
+    el.innerHTML = `<div class="adp-h"><h2>بانتظارك <i class="v79new">جديد ٦٨</i></h2>${tot ? `<small>${nCount(tot, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])} · الأحدث أول</small>` : ''}</div>
       ${ppCards()}${L.length ? L.map(([x, s]) => sd(() => rq2(x, s))).join('') : tot ? '' : `<div class="ad-zero"><i>${sv('check')}</i><b>ما فيه شي بانتظارك</b><small>أول ما يوصل طلب أو اقتراح يطلع هنا</small></div>`}
       ${nH ? `<button type="button" class="adr" data-ib="hist" aria-expanded="${AD.ib === 'hist'}">${sv('clock')}<span><b>السابقة</b><small>${nCount(nH, ['قرار واحد', 'قراران', 'قرارات', 'قراراً'])}${last ? ' · آخرها ' + esc(last) : ''}</small></span>${CHV}</button>${AD.ib === 'hist' ? `<div class="ib-prev">${hfHtml()}</div>` : ''}` : ''}
       ${(() => { const al = adAlerts(P), n = (al.match(/class="al /g) || []).length, bad = (al.match(/class="al bad/g) || []).length;

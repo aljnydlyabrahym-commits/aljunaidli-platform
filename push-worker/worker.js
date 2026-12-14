@@ -264,8 +264,15 @@ async function remind(env, at) {
     const t = await title(e), tm = timeAr(e.time);
     const msg = msgOf({ title: (w === 'd' ? 'اليوم: ' : 'غداً: ') + t, body: [w === 'd' && tm ? 'الساعة ' + tm : (tm ? 'غداً الساعة ' + tm : ''), e.venue ? clip(e.venue, 50) : ''].filter(Boolean).join(' · ') || 'لا تفوّتها', url: './#events' }, 'jnd-ev-' + clip(e.id, 20).replace(/[^A-Za-z0-9_-]/g, '') + '-' + w);
     if (!ids) { ids = []; let cursor; do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) ids.push([x.name, pidsOf(x.metadata)]); cursor = l.list_complete ? null : l.cursor; } while (cursor); }
+    let ids2 = ids;
+    if (e.au != null && e.au !== '') {   // v68: مناسبة خاصة: التذكير لذرية الجد بس
+      if (!rows) { try { rows = await fsRead(env, 'jnd-rows'); } catch (x) { rows = []; } if (!Array.isArray(rows)) rows = []; }
+      const ok = new Set([String(e.au)]); for (let g = 0, add = 1; add && g < 25; g++) { add = 0; for (const r of rows) if (r && r.father_id != null && ok.has(String(r.father_id)) && !ok.has(String(r.id))) { ok.add(String(r.id)); add = 1; } }
+      ids2 = ids.filter(([, ps]) => (Array.isArray(ps) ? ps : [ps]).some(q => q && ok.has(String(q).replace(/^p/, ''))));
+      if (!ids2.length) continue;
+    }
     const R = (EV_ID.test(String(e.id)) && await env.SUBS.get('rsv:' + e.id, 'json').catch(() => null)) || {};
-    const gen = [], cm = [], cf = []; for (const [id, ps] of ids) { const p = (Array.isArray(ps) ? ps : [ps]).find(q => q && R[q]); (p ? (R[p] === 'f' ? cf : cm) : gen).push(id); }
+    const gen = [], cm = [], cf = []; for (const [id, ps] of ids2) { const p = (Array.isArray(ps) ? ps : [ps]).find(q => q && R[q]); (p ? (R[p] === 'f' ? cf : cm) : gen).push(id); }
     const r = await deliver(env, gen, msg); await logPush(env, 'rem', msg.title, r, gen.length); sent++;
     for (const [L, f] of [[cm, 0], [cf, 1]]) { if (!L.length) continue;
       const ms = msgOf({ title: msg.title, body: (f ? 'أكّدتِ حضورك، ننتظركِ' : 'أكّدت حضورك، ننتظرك') + (tm ? ' الساعة ' + tm : '') + (e.venue ? ' · ' + clip(e.venue, 50) : ''), url: './#events' }, msg.tag);
