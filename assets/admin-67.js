@@ -662,7 +662,7 @@ window.JNDAdmin = function (J) {
   /* ── أجسام الصفوف ── */
   function setBody() {
     const a = S.all.filter(n => !n.pending && !n.dead), k = a.filter(n => n.birth).length, f = a.filter(n => n.bfull).length, pb = (S.reqs || []).filter(r => r.type === 'birth' && r.status === 'pending').length;
-    return `<div class="as-grp" style="margin-top:0"><h4>نصوص الموقع</h4>
+    return `<div class="as-grp" style="margin-top:0"><h4>هوية المنصة</h4>
         <label class="as-f"><span>اسم المنصة</span><input id="as-name" maxlength="40" value="${esc(S.site.name)}"></label>
         <label class="as-f"><span>عبارة الترحيب <small>تطلع فوق الاسم في الرئيسية</small></span><input id="as-welcome" maxlength="40" value="${esc(S.site.welcome)}"></label>
         <label class="as-f"><span>سطر النسب <small>يطلع تحت الاسم في الرئيسية</small></span><input id="as-lineage" maxlength="80" value="${esc(S.site.lineage)}"></label>
@@ -670,8 +670,11 @@ window.JNDAdmin = function (J) {
         <div class="as-act"><button type="button" class="btn" id="as-save">احفظ</button><button type="button" class="btn line" id="as-reset">رجّع النصوص الأصلية</button></div></div>
       <div class="as-grp"><h4>وش يشوف الزوار</h4>
         ${SECS.map(([k2, t, d]) => `<label class="as-sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-sec="${k2}" ${S.site.hide[k2] ? '' : 'checked'}><i></i></label>`).join('')}
+        <p class="as-note">القسم المطفي يختفي عن الزوار، وأنت تشوفه.</p></div>
+      <div class="as-grp"><h4>ميزات الأسرة <i class="v79new">جديد ٦٨</i></h4>
+        <label class="as-sw"><span><b>التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك${S.site.rx ? '' : ' · مطفأ الحين'}</small></span><input type="checkbox" data-rxon2 ${S.site.rx ? 'checked' : ''}><i></i></label>
         <label class="as-sw"><span><b>تاريخ الميلاد (هجري)</b><small>مسجّل: ${ar(k)} من ${ar(a.length)} · ${ar(f)} بتاريخ كامل · ${pb ? nCount(pb, ['طلب واحد', 'طلبين', 'طلبات', 'طلباً']) + ' بانتظارك' : 'ما فيه طلبات'}</small></span><input type="checkbox" data-birth ${S.site.birthOn ? 'checked' : ''}><i></i></label>
-        <p class="as-note">القسم المطفي يختفي عن الزوار، وأنت تشوفه. «تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p></div>`;
+        <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p></div>`;
   }
   /* ── v60: صحة المنصة. المشاكل التقنية ترتفع تلقائياً من أجهزة الأسرة (مجهولة) للخادم junaidli-push، والمشرف يقراها هنا ── */
   const HL = { d: null, at: 0, busy: false, err: '' };
@@ -990,6 +993,7 @@ window.JNDAdmin = function (J) {
     const saveSite = msg => { try { localStorage.setItem('jnd-site', JSON.stringify(S.site)); } catch (e) { } applySite(); logIt('إعدادات', msg); toast('انحفظت'); };
     on('#as-save', 'onclick', () => { const g = i => { const x = $('#' + i); return x ? x.value.trim() : ''; }; S.site.name = g('as-name') || SITE0.name; S.site.welcome = g('as-welcome') || SITE0.welcome; S.site.lineage = g('as-lineage') || SITE0.lineage; S.site.contact = g('as-contact').replace(/[^\d+]/g, ''); saveSite('تعديل نصوص الموقع'); adminRender(); });
     on('#as-reset', 'onclick', () => { S.site = Object.assign({}, S.site, { name: SITE0.name, welcome: SITE0.welcome, lineage: SITE0.lineage }); saveSite('رجوع النصوص للافتراضي'); adminRender(); });
+    $$('#admin [data-rxon2]').forEach(c => c.onchange = () => rxSetOn(c));
     $$('#admin [data-birth]').forEach(c => c.onchange = () => { S.site.birthOn = c.checked; saveSite(c.checked ? 'فتح تسجيل تاريخ الميلاد' : 'قفل تسجيل تاريخ الميلاد'); if (S.view === 'me') meRender(); });
     $$('#admin [data-sec]').forEach(c => c.onchange = () => { S.site.hide[c.dataset.sec] = !c.checked; saveSite((c.checked ? 'إظهار قسم ' : 'إخفاء قسم ') + (SECS.find(x => x[0] === c.dataset.sec) || [])[1]); });
     on('#bk-dl', 'onclick', bkDownload);
@@ -1047,7 +1051,7 @@ window.JNDAdmin = function (J) {
         <div class="atl-steps"><span>الملف</span><span>المراجعة</span><span>الإضافة</span></div>
         <button type="button" class="abtn pri full" data-xl="imp">استورد من إكسل${ARW}</button></div>`, false)}
       <h3 class="adp-sub">الإعدادات</h3>
-      ${adf('set', 'gear', 'نصوص الموقع وأقسامه', 'اسم المنصة، الترحيب، وش يشوف الزوار')}
+      ${adf('set', 'gear', 'إعدادات المنصة', 'التفاعل: ' + (S.site.rx ? 'شغّال' : 'مطفأ') + ' · تاريخ الميلاد: ' + (S.site.birthOn ? 'مفتوح' : 'مقفل'))}
       ${adf('sup', 'shield', 'المشرفون', ids.length ? nCount(ids.length, ['مشرف واحد', 'مشرفين', 'مشرفين', 'مشرفاً']) : 'ما حددت مشرفين')}`;
   }
   // v68: تبويب «التقارير»: الإحصائيات والتفاعل وتقارير النشر والتقرير الشهري (كانت تحت «الأدوات»)
@@ -2481,25 +2485,20 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       ${top.length ? `<h4 class="rxa-h">${sv('users')}الأكثر تفاعلاً <small style="font-weight:500;color:var(--muted)">من بداية التفاعل</small></h4><div class="rxa-c">${top.map(([w, c]) => `<span>${esc(S.byId[w.slice(1)] ? S.byId[w.slice(1)].name + ' بن ' + ((S.byId[w.slice(1)].parent || {}).name || '') : rxName(w))} · ${esc(ar(c))}</span>`).join('')}</div>` : ''}
     </div>`;
   }
-  const rxMaster = () => `<div class="mm-sw"><label>${sv('heart')}<span><b>شغّل التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك</small></span><input type="checkbox" data-rxon${S.site.rx ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;
   function rxAdPaint() {
     const b = $('#rx-box'), X = window.JNDRx; if (!b || !X) return;
-    if (!S.site.rx) { b.innerHTML = rxMaster() + '<p class="rxa-n">مطفأ الحين: ما يظهر للأسرة أي زر تفاعل. شغّله بعد ما تنضاف قواعد التفاعل لقاعدة البيانات.</p>'; rxAdBind(b); return; }
+    if (!S.site.rx) { b.innerHTML = '<p class="rxa-n">التفاعل مطفأ الحين، وما يظهر للأسرة أي زر تفاعل. شغّله من الأدوات ← إعدادات المنصة ← ميزات الأسرة.</p>'; rxAdBind(b); return; }
     if (!b.firstChild) b.innerHTML = '<p class="ad-empty">جاري التحميل…</p>';
     X.load(true).then(R => {
       if (!document.body.contains(b)) return;
       if (!R.ok) { b.innerHTML = '<p class="rxa-e">ما قدرنا نقرأ التفاعل. إذا ما انضافت قواعد التفاعل لقاعدة البيانات للحين، أضفها أول (راجع المطوّر)، أو تأكد من النت.</p>'; return; }
-      b.innerHTML = rxMaster() + rxAdHtml(R); rxAdBind(b);
+      b.innerHTML = rxAdHtml(R); rxAdBind(b);
       X.fix().then(ch => { if (ch) X.paint(); });
     });
   }
   function rxAdBind(b) {
     $$('[data-rxmom]', b).forEach(x => x.onclick = () => momWho(x.dataset.rxmom, 'h'));
-    const mo = $('[data-rxon]', b); if (mo) mo.onchange = async () => {
-      const on = mo.checked; mo.disabled = true;
-      if (on) { const R = await window.JNDRx.load(true, true); if (!R.ok) { mo.checked = false; mo.disabled = false; toast('ما قدرنا نوصل للتفاعل. تأكد إن قواعد التفاعل انضافت، وجرّب مرة ثانية'); return; } }
-      S.site.rx = on; try { localStorage.setItem('jnd-site', JSON.stringify(S.site)); } catch (e) { } logIt('التفاعل', on ? 'تشغيل التفاعل للأسرة' : 'إيقاف التفاعل'); toast('انحفظ');
-      window.JNDRx.paint(); rxAdPaint(); };
+    const mo = $('[data-rxon]', b); if (mo) mo.onchange = () => rxSetOn(mo);
     $$('[data-rxsw]', b).forEach(c => c.onchange = async () => {
       const k = c.dataset.rxsw, on = c.checked; c.disabled = true;
       try {
@@ -2509,6 +2508,14 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       } catch (e) { c.checked = !on; toast('ما انحفظ، جرّب مرة ثانية'); }
       c.disabled = false;
     });
+  }
+  async function rxSetOn(mo) {
+    {
+      const on = mo.checked; mo.disabled = true;
+      if (on) { const R = await window.JNDRx.load(true, true); if (!R.ok) { mo.checked = false; mo.disabled = false; toast('ما قدرنا نوصل للتفاعل. تأكد إن قواعد التفاعل انضافت، وجرّب مرة ثانية'); return; } }
+      S.site.rx = on; try { localStorage.setItem('jnd-site', JSON.stringify(S.site)); } catch (e) { } logIt('التفاعل', on ? 'تشغيل التفاعل للأسرة' : 'إيقاف التفاعل'); toast('انحفظ');
+      window.JNDRx.paint(); rxAdPaint(); mo.disabled = false; if (S.view === 'admin' && AD.tab === 'tools') adminRender();
+    }
   }
   /* v64: «الجديد في المنصة»: بنود الإصدار (مسودة تنحفظ في jnd-wn.dr)، معاينة كرجل/كامرأة، ثم «أرسل للأسرة»:
      بطاقة داخل المنصة مرة وحدة لكل إرسال + إشعار جوال عام حسب الجمهور (الـWorker يحدد الجنس من الشجرة) */
