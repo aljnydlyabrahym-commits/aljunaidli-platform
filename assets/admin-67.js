@@ -3,7 +3,7 @@
    الكود منقول كما هو من index.html، والدوال المشتركة توصل له من J (نفس الكائنات، مو نسخ). */
 window.JNDAdmin = function (J) {
   'use strict';
-  const { wnCardHtml, wnDoc, wnFor, wnClean, WN_IC, WN_GO, wnSv, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd } = J;
+  const { newsPids, wnCardHtml, wnDoc, wnFor, wnClean, WN_IC, WN_GO, wnSv, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd } = J;
   function decideBirth(r, ok, why) {
     const p = S.byId[r.pid];
     if (ok) {
@@ -962,13 +962,13 @@ window.JNDAdmin = function (J) {
     const c = PN.d && PN.d.cfg, off = !!(c && c.on && c.on.news === false), dv = PN.d ? PN.d.devices : null, back = document.activeElement;
     const m = document.createElement('div'); m.id = 'pn-ask'; m.className = 'modal open pn-ask'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'pn-ask-h');
     m.innerHTML = `<div class="dlg"><div class="pn-ask-h"><span>${sv('news')}</span><h3 id="pn-ask-h">نشرت الخبر. ترسل إشعار؟</h3></div>
-      <label class="pn-opt"><input type="radio" name="pn-ask" value="1"${off ? '' : ' checked'}><span><b>أرسل إشعار للجميع</b><small>${dv ? 'يوصل لـ' + esc(nCount(dv, PN_DEV)) + ' الحين' : 'يوصل لكل جهاز مفعّل'}</small></span></label>
+      <label class="pn-opt"><input type="radio" name="pn-ask" value="1"${off ? '' : ' checked'}><span><b>${n.au ? 'أرسل إشعار لـ' + esc(n.aul || 'الفرع') + ' وذريته' : 'أرسل إشعار للجميع'}</b><small>${n.au ? 'يوصل لأفراد هالفرع بس' : dv ? 'يوصل لـ' + esc(nCount(dv, PN_DEV)) + ' الحين' : 'يوصل لكل جهاز مفعّل'}</small></span></label>
       <label class="pn-opt"><input type="radio" name="pn-ask" value="0"${off ? ' checked' : ''}><span><b>بدون إشعار</b><small>للأخبار البسيطة والتصحيحات</small></span></label>
       ${off ? '<p class="pn-note">إشعارات الأخبار موقوفة من تبويب «الإشعارات»، فما راح يوصل شي حتى لو اخترت الإرسال.</p>' : ''}
       <button type="button" class="pn-done">تم</button></div>`;
     document.body.appendChild(m);
     const close = send => { m.remove(); document.removeEventListener('keydown', key, true);
-      if (send && window.JNDPush) JNDPush.notify({ kind: 'news', title: 'خبر جديد من الأسرة', body: String(n.title || '').replace(/\s+/g, ' ').slice(0, 90), url: './#news', to: 'all' }).then(() => { PN.at = 0; });
+      if (send && window.JNDPush) JNDPush.notify({ kind: 'news', title: 'خبر جديد من الأسرة', body: String(n.title || '').replace(/\s+/g, ' ').slice(0, 90), url: './#news', to: n.au ? { pids: newsPids(n) } : 'all' }).then(() => { PN.at = 0; });
       toast(send ? 'نرسل الإشعار للأسرة' : 'نُشر بدون إشعار'); if (back && back.isConnected) sd(() => back.focus()); };
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } };
     document.addEventListener('keydown', key, true);
@@ -2406,7 +2406,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     // المناسبات: القادمة أو اللي صار لها أقل من أسبوع وفيها ردود
     const EV = (S.events || []).filter(e => e && X.id(e.id) && E[X.id(e.id)] && daysTo(e.date) >= -7).sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const NL = newsSorted().filter(n => X.id(n.id) && NW[X.id(n.id)]).map(n => [n, NW[X.id(n.id)].length]).sort((a, b) => b[1] - a[1]).slice(0, 6), nMax = NL.length ? NL[0][1] : 0;
-    const top = Object.entries(who).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const top = Object.entries(who).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const sw = (k, ic, t, s, on) => `<label>${sv(ic)}<span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-rxsw="${k}"${on ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
     return `<div class="rxa">
       <div class="rxa-t"><div><b>${esc(ar(hT))}</b><small>قلوب اللحظات</small></div><div><b>${esc(ar(yT))}</b><small>تأكيد حضور</small></div><div><b>${esc(ar(nT))}</b><small>تبريك ودعاء</small></div></div>
@@ -2425,7 +2425,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       ${NL.length ? NL.map(([n, c]) => { const t = X.nrxType(n);
         return `${rxBar('nw' + (t === 'mercy' || t === 'heal' ? ' m' : ''), n.title, c, nMax)}<details><summary>${sv('users')}الأسماء${rxLock}</summary><ul>${NW[X.id(n.id)].map(w => `<li><span>${esc(rxName(w))}</span></li>`).join('')}</ul></details>`; }).join('')
         : '<p class="rxa-n">ما فيه تفاعل على الأخبار للحين.</p>'}
-      ${top.length ? `<h4 class="rxa-h">${sv('users')}الأكثر تفاعلاً</h4><div class="rxa-c">${top.map(([w, c]) => `<span>${esc(S.byId[w.slice(1)] ? S.byId[w.slice(1)].name + ' بن ' + ((S.byId[w.slice(1)].parent || {}).name || '') : rxName(w))} · ${esc(ar(c))}</span>`).join('')}</div>` : ''}
+      ${top.length ? `<h4 class="rxa-h">${sv('users')}الأكثر تفاعلاً <small style="font-weight:500;color:var(--muted)">من بداية التفاعل</small></h4><div class="rxa-c">${top.map(([w, c]) => `<span>${esc(S.byId[w.slice(1)] ? S.byId[w.slice(1)].name + ' بن ' + ((S.byId[w.slice(1)].parent || {}).name || '') : rxName(w))} · ${esc(ar(c))}</span>`).join('')}</div>` : ''}
     </div>`;
   }
   const rxMaster = () => `<div class="mm-sw"><label>${sv('heart')}<span><b>شغّل التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك</small></span><input type="checkbox" data-rxon${S.site.rx ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;

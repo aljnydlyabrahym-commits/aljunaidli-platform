@@ -607,7 +607,7 @@ async function handle(req, env, ctx) {
     if (!test && c.on[kind] === false) return json(req, { ok: true, sent: 0, off: true });
     let pick = null;
     if (test) pick = m => m.admin === true;
-    else if (b.to && Array.isArray(b.to.pids)) { const set = new Set(b.to.pids.map(pidOk).filter(Boolean).slice(0, 50)); if (!set.size) return json(req, { ok: true, sent: 0 }); pick = m => pidsOf(m).some(q => set.has(q)); }
+    else if (b.to && Array.isArray(b.to.pids)) { const set = new Set(b.to.pids.map(pidOk).filter(Boolean).slice(0, 600)); if (!set.size) return json(req, { ok: true, sent: 0 }); pick = m => pidsOf(m).some(q => set.has(q)); }
     else if (b.to !== 'all') return json(req, { error: 'to' }, 400);
     const ids = await listIds(env, pick), r = await deliver(env, ids, msg);
     const src = { news: 'news', moment: 'mom', decision: 'dec', custom: 'me', event: 'me', other: 'me' }[kind];
@@ -618,6 +618,14 @@ async function handle(req, env, ctx) {
     if (limited('n' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
     return json(req, { ok: true, cfg: await pcfgSet(env, b) });
+  }
+  // v68: المشرف يسأل: هالأجهزة (d…) لمين؟ (آخر فرد سجّل دخوله منها). عشان تفاعل «زائر غير مسجّل» ينعرف اسمه إذا الجهاز سجّل بعدها
+  if (u.pathname === '/admin/devpids') {
+    if (limited('dp' + ip, 20, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
+    const L = (Array.isArray(b.devs) ? b.devs : []).filter(x => typeof x === 'string' && /^[a-z0-9]{6,40}$/i.test(x)).slice(0, 60), map = {};
+    for (const d of L) { const r = await env.SUBS.getWithMetadata('dv:' + d).catch(() => null), pp = r && r.metadata && pidOk(r.metadata.p); if (pp) map[d] = pp; }
+    return json(req, { ok: true, map });
   }
   if (u.pathname === '/err') { const r = await errPost(req, env, b, ip);
     // v62: «صحة المنصة»: خلل جديد ما شفناه قبل يوصل المشرف، مرة في اليوم كحد أعلى

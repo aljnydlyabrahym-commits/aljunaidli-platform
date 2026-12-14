@@ -1837,6 +1837,8 @@ html,body{overflow-x:hidden}
       <div class="rq-kinds" id="nm-kinds"><label><input type="radio" name="nm-kind" value="خبر" checked><span>خبر</span></label><label><input type="radio" name="nm-kind" value="تهنئة"><span>تهنئة</span></label><label><input type="radio" name="nm-kind" value="مولود"><span>مولود</span></label><label><input type="radio" name="nm-kind" value="تعزية"><span>تعزية</span></label><label><input type="radio" name="nm-kind" value="إعلان"><span>إعلان</span></label></div>
       <div class="nm-rx"><span><label for="nm-rx">زر التفاعل</label><select id="nm-rx"><option value="">حسب التصنيف</option><option value="heal">دعاء بالشفاء (مرض)</option><option value="none">بدون زر</option></select></span>
         <span><label for="nm-sg">الخبر عن</label><select id="nm-sg"><option value="">أكثر من شخص / عام</option><option value="m">رجل</option><option value="f">امرأة</option></select></span></div>
+      <div class="nm-au"><label for="nm-au">من يشوف الخبر</label><select id="nm-au"><option value="">الأسرة كلها (عام)</option><option value="x">خاص: جد وذريته</option></select>
+        <div id="nm-auw" hidden><input id="nm-aq" list="nm-al" autocomplete="off" placeholder="ابدأ اكتب اسم الجد أو الفرع"><datalist id="nm-al"></datalist><small id="nm-ah">يشوفه هو وكل ذريته (أبناؤه وأحفاده) وتوصلهم الإشعارات. بقية الأسرة ما يشوفونه.</small></div></div>
       <label for="nm-body">نص الخبر</label><textarea id="nm-body" rows="6" required placeholder="اكتب تفاصيل الخبر…"></textarea>
       <label>الصور (حتى 6 صور)</label>
       <div class="nm-imgs" id="nm-imgs"></div>
@@ -3442,7 +3444,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
   /* ───────── family news ───────── */
   const NKS = ['خبر', 'تهنئة', 'مولود', 'تعزية', 'إعلان'];   // ترتيب التصنيفات (بلا رموز: لون التصنيف في .k-…)
-  const newsSorted = () => (S.news || []).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
+  // v68: خبر خاص بجد وذريته (n.au = رقم الجد). المشرف يشوف الكل، والفرد يشوف الخبر إذا كان هو الجد أو من ذريته
+  const newsVis = n => !n.au || isAdmin() || !!(S.me && chain(S.me).some(x => String(x.id) === String(n.au)));
+  const newsPids = n => { const h = S.byId[String(n.au)]; return h ? [h].concat(descendants(h)).map(x => String(x.id)) : []; };
+  const newsTo = n => n.au ? { pids: newsPids(n) } : 'all';
+  const newsSorted = () => (S.news || []).filter(newsVis).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
   const nDate = d => { try { const x = d.slice(0, 10), n = -daysTo(x); return n === 0 ? 'اليوم' : n === 1 ? 'أمس' : n === 2 ? 'قبل يومين' : n < 7 ? `قبل ${ar(n)} أيام` : hStr(x); } catch (e) { return ''; } };
   const nImg = (n, cls) => n.images && n.images.length ? `<img class="${cls}" src="${esc(n.images[0])}" alt="" loading="lazy">` : `<div class="${cls} n-ph"><span>${sv('news')}</span></div>`;
   function newsTile() {
@@ -3518,7 +3524,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#newsv').classList.add('open');
   }
   function saveNews() { if (S.cfg.persistLocal) try { localStorage.setItem('jnd-news', JSON.stringify(S.news)); } catch (e) { toast('مساحة الجهاز ما تكفي الصور، قلّل عددها'); throw e; } }
-  const NE = { edit: null, imgs: [] };
+  const NE = { edit: null, imgs: [], al: null };
   function shrinkImg(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
       const M = 1000, k = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res({ url: c.toDataURL('image/jpeg', .72), file }); }; im.src = r.result; }; r.readAsDataURL(file); }); }
@@ -3530,20 +3536,24 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#nm-h').textContent = n ? 'تعديل الخبر' : 'خبر جديد'; $('#nm-save').textContent = n ? 'حفظ التعديل' : 'نشر الخبر';
     $('#nm-rx').value = n && (n.rx === 'heal' || n.rx === 'none') ? n.rx : ''; $('#nm-sg').value = n && (n.sg === 'm' || n.sg === 'f') ? n.sg : '';
     if (n) { $('#nm-title').value = n.title; $('#nm-body').value = n.body || ''; $('#nm-pin').checked = !!n.pinned; const k = $(`[name=nm-kind][value="${n.kind}"]`); if (k) k.checked = true; }
+    { const al = $('#nm-al'); if (al && !al.firstChild) { const cand = S.all.filter(x => !x.pending && x.gender !== 'female' && x.kids && x.kids.length); NE.al = {}; al.innerHTML = cand.map(x => { const l = (x.kind === 'دائرة كبيرة' ? 'فرع ' : '') + lineage(x, 3); NE.al[l] = String(x.id); return `<option value="${esc(l)}">`; }).join(''); }
+      const au = n && n.au && S.byId[String(n.au)]; $('#nm-au').value = au ? 'x' : ''; $('#nm-aq').value = au ? (au.kind === 'دائرة كبيرة' ? 'فرع ' : '') + lineage(au, 3) : ''; $('#nm-auw').hidden = !au; }
     NE.imgs = (n && n.images || []).map(u => ({ url: u })); nmImgs(); $('#newsm').classList.add('open');
   }
   function bindNews() {
+    $('#nm-au').onchange = () => { $('#nm-auw').hidden = $('#nm-au').value !== 'x'; if ($('#nm-au').value === 'x') $('#nm-aq').focus(); };
     $('#nm-file').onchange = async e => { const F = [...e.target.files].slice(0, 6 - NE.imgs.length); for (const f of F) try { NE.imgs.push(await shrinkImg(f)); } catch (x) { toast('فيه صورة ما انفتحت، جرّب صورة ثانية'); } e.target.value = ''; nmImgs(); };
     $('#nm-form').addEventListener('submit', async e => {
       e.preventDefault(); const btn = $('#nm-save'); btn.disabled = true;
       const n = { id: NE.edit ? NE.edit.id : 'n' + Date.now(), title: $('#nm-title').value.trim(), body: $('#nm-body').value.trim(), kind: ($('[name=nm-kind]:checked') || {}).value || 'خبر',
         pinned: $('#nm-pin').checked, date: NE.edit ? NE.edit.date : new Date().toISOString(), images: NE.imgs.map(x => x.url) };
       { const rx = $('#nm-rx').value, sg = $('#nm-sg').value; if (rx === 'heal' || rx === 'none') n.rx = rx; if (sg === 'm' || sg === 'f') n.sg = sg; }
+      if ($('#nm-au').value === 'x') { const id = (NE.al || {})[$('#nm-aq').value.trim()]; if (!id) { toast('اختر اسم الجد من القائمة اللي تطلع لك'); btn.disabled = false; return; } n.au = id; n.aul = $('#nm-aq').value.trim(); }
       try {
         if (S.cfg.saveNews) { const r = await S.cfg.saveNews(n, NE.imgs, !!NE.edit); if (r) Object.assign(n, r); }
         const old = S.news.slice(); S.news = NE.edit ? S.news.map(x => x === NE.edit ? n : x) : S.news.concat(n);
         try { saveNews(); } catch (x) { S.news = old; btn.disabled = false; return; }
-        logIt(NE.edit ? 'تعديل خبر' : 'إضافة خبر', n.title); if (!NE.edit && window.JNDPush) { const pq = () => JNDPush.notify({ kind: 'news', title: 'خبر جديد من الأسرة', body: n.title.replace(/\s+/g, ' ').slice(0, 90), url: './#news', to: 'all' }); admLoad().then(a => (a && a.newsAsk ? a.newsAsk(n) : pq())).catch(pq); } $('#newsm').classList.remove('open'); toast(NE.edit ? 'تم حفظ التعديل' : 'نُشر الخبر'); if (S.view === 'admin') adminRender(); else { go('news'); newsRender(); }
+        logIt(NE.edit ? 'تعديل خبر' : 'إضافة خبر', n.title); if (!NE.edit && window.JNDPush) { const pq = () => JNDPush.notify({ kind: 'news', title: 'خبر جديد من الأسرة', body: n.title.replace(/\s+/g, ' ').slice(0, 90), url: './#news', to: newsTo(n) }); admLoad().then(a => (a && a.newsAsk ? a.newsAsk(n) : pq())).catch(pq); } $('#newsm').classList.remove('open'); toast(NE.edit ? 'تم حفظ التعديل' : 'نُشر الخبر'); if (S.view === 'admin') adminRender(); else { go('news'); newsRender(); }
       } catch (x) { toast('ما انحفظ، جرّب مرة ثانية'); }
       btn.disabled = false;
     });
@@ -4704,7 +4714,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     return admP || (admP = new Promise((res, rej) => {
       if (window.JNDAdmin) return res();
       const sc = document.createElement('script'); sc.src = ADM_URL; sc.onload = () => res(); sc.onerror = () => { sc.remove(); rej(new Error('adm-load')); }; document.head.appendChild(sc);
-    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ wnCardHtml, wnDoc, wnFor, wnClean, WN_IC, WN_GO, wnSv, rqPush, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
+    }).then(() => { if (!ADM) ADM = window.JNDAdmin({ newsPids, wnCardHtml, wnDoc, wnFor, wnClean, WN_IC, WN_GO, wnSv, rqPush, bGet, isBig, $, $$, A, AD, AD_TAB, AD_TABS, ARW, ARWB, BKEYS, CC_OCC, GR, HMS, IDB, JND_V, LK, MOM, MOM_CAP, MOM_DAY, MOM_IDX_MAX, MOM_MAX, NOSELF, momOpen, momVcLoad, momWho, MOM_W, MOM_BG, MOM_TXT, momUrl, momYt, momSrc, ppAdm,RJ, ROLE, S, SECS, SEG, SITE0, adOpen, adSave, adScroller, adTop, addRow, admPend, adminIds, afterUnlock, applySite, ar, armDelete, bFmt, bFull, bReqOf, bellBadge, bkDays, bkDue, ccLoad, ccMeta, ccModal, ccPreview, ccTitle, chain, cloudOn, daysTo, daysWord, decOf, descendants, dispName, dnRM, drawRows, dupScan, errOpen, esc, evSorted, evTitle, gStr, gateId, gateNode, go, grActive, grList, greetOpen, hStr, hasPh, hp, isAdmin, iso, lineage, logIt, meRender, momClean, momCloud, momDay0, momImg, momList, momLogo, mqDays, mqT, nCount, nDate, newsSorted, norm, nz, openEvent, openNewsEd, phDisp, quad, refresh, relTag, reload, removeEvent, rjOpen, rqBind, rqDone, rqRerender, rsGen, rsSub, rsWhen, saveEvents, saveNews, saveReqs, saveRows, saveSugs, sd, search, segHtml, sgOpen, stPill, stamp, sv, t12, toLat, toast, today, treeFocus, upcoming, utc, wday, ymd }); return ADM; }).catch(e => { admP = null; throw e; }));
   }
   const admFail = () => toast('ما انحمّلت أدوات الإدارة، تأكد من النت وجرّب مرة ثانية');
   const admCall = (k, a) => { if (ADM) return ADM[k](...a); admLoad().then(M => M[k](...a)).catch(admFail); };
@@ -5174,9 +5184,16 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const adm = isAdmin();
     if (!force && RX.at && Date.now() - RX.at < 90000 && (!adm || RX.p)) return Promise.resolve(RX);
     if (RX.P) return RX.P;
-    RX.P = JNDCloud.rxGet(adm).then(o => { RX.c = o.c; RX.n = o.n; RX.p = adm ? o.p || {} : null; RX.ok = true; RX.at = Date.now(); return RX; })
+    RX.P = JNDCloud.rxGet(adm).then(o => { RX.c = o.c; RX.n = o.n; RX.p = adm ? o.p || {} : null; RX.ok = true; RX.at = Date.now(); return adm ? rxResolveDev().then(() => RX, () => RX) : RX; })
       .catch(() => { RX.at = Date.now(); return RX; }).finally(() => { RX.P = null; });
     return RX.P;
+  }
+  // v68 (للمشرف): تفاعل الجهاز بلا اسم (d…): نسأل السيرفر لمين الجهاز، وإذا انعرف نحوّله لاسم صاحبه (في الذاكرة فقط)
+  RX.dv = {};
+  async function rxResolveDev() {
+    if (!RX.p) return; const ds = [...new Set(Object.keys(RX.p).map(k => k.split('__')[2]).filter(w => /^d[a-z0-9]{6,40}$/i.test(w) && !(w in RX.dv)))].slice(0, 60);
+    if (ds.length) { try { const t = await JNDCloud.idTok(); if (t) { const r = await fetch(PP_W + '/admin/devpids', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ devs: ds }) }); if (r.ok) { const m = (await r.json()).map || {}; ds.forEach(d => { RX.dv[d] = m[d] || ''; }); } } } catch (e) { } }
+    Object.keys(RX.p).forEach(k => { const a = k.split('__'); if (a.length === 3 && a[0] === 'h' && RX.dv[a[2]]) { const nk = 'h__' + a[1] + '__p' + RX.dv[a[2]]; if (!(nk in RX.p)) RX.p[nk] = RX.p[k]; delete RX.p[k]; } });
   }
   function rxPaintAll() { if (!(S.site && S.site.rx)) RX.ok = false; sd(rxMomUi); sd(() => rsvPaint()); sd(() => nrxPaint()); }
   const rxRefresh = () => rxLoad().then(rxPaintAll).catch(() => { });
