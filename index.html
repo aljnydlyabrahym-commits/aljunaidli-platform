@@ -5105,7 +5105,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     rot: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/>', snd: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
     mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l4.5 5M21.5 9.5l-4.5 5"/>' });
   /* v59: مشاهدات اللحظات بالأشخاص. mom/v-{معرّف اللحظة}: كل شخص داخل باسمه ينحسب مرة لكل لحظة */
-  const MOM_VC = 'jnd-mom-vc', MOM_VID = /^(m[0-9a-z]{6,40}|[bne]:[\w:.\-]{1,120})$/;
+  const MOM_VC = 'jnd-mom-vc2', MOM_VID = /^(m[0-9a-z]{6,40}|[bne]:[\w:.\-]{1,120})$/;
   const momVcOn = () => !!(S.site && S.site.momVc);
   function momVcLoad(force) {
     if (!momCloud() || !JNDCloud.momViews || !(isAdmin() || momVcOn())) return Promise.resolve(MOM.vc);
