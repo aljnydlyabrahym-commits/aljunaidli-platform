@@ -3636,7 +3636,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function switchUser() {
     $$('.modal.open').forEach(x => x.classList.remove('open'));
     try { localStorage.removeItem(meKey); localStorage.removeItem(GATE_K); } catch (e) { }
-    if (S.admin) { if (S.cfg.logout) { try { S.cfg.logout(); } catch (e) { } } else { try { localStorage.removeItem('jnd-admin'); } catch (e) { } S.admin = false; } }
+    if (S.admin) { try { if (window.JNDPush) JNDPush.revokeAdmin(S.me ? S.me.id : null); } catch (e) { } if (S.cfg.logout) { try { S.cfg.logout(); } catch (e) { } } else { try { localStorage.removeItem('jnd-admin'); } catch (e) { } S.admin = false; } }
     S.me = null; try { sheet('peek'); } catch (e) { }
     if (location.hash !== '#home') location.hash = '#home';
     try { applyRole(); } catch (e) { } meBtn(); if (T.svg) treeRender(); rerenderView && rerenderView();
@@ -4447,7 +4447,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (cmd === 'add-news') { $('#morem').classList.remove('open'); go('news'); setTimeout(() => openNewsEd(), 200); }
       if (cmd === 'share-app') { const u = S.cfg.shareBase || location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent('منصة أسرة الجنيدلي: شجرة الأسرة ومناسباتها وأخبارها في مكان واحد\n' + u), '_blank'); }
       if (cmd === 'login') { if (!canAdmin()) { toast('هذا الخيار للمشرفين فقط'); return; } if (S.cfg.loginUrl) location.href = S.cfg.loginUrl; else { $('#lg-pw').value = ''; $('#lg-err').textContent = ''; $('#loginm').classList.add('open'); setTimeout(() => $('#lg-pw').focus(), 60); } }
-      if (cmd === 'logout') { if (S.cfg.logout) S.cfg.logout(); else { try { localStorage.removeItem('jnd-admin'); } catch (x) { } S.admin = false; applyRole(); toast('خرجت من الإدارة'); } }
+      if (cmd === 'logout') { try { if (window.JNDPush) JNDPush.revokeAdmin(S.me ? S.me.id : null); } catch (x) { } if (S.cfg.logout) S.cfg.logout(); else { try { localStorage.removeItem('jnd-admin'); } catch (x) { } S.admin = false; applyRole(); toast('خرجت من الإدارة'); } }
       if (cmd === 'export') exportChanges();
       if (cmd === 'exportlog') exportLog();
       if (cmd === 'reset' ) armDelete(c, () => { try { ['jnd-rows', 'jnd-events-all', 'jnd-log'].forEach(k => localStorage.removeItem(k)); } catch (x) { }
@@ -6200,6 +6200,8 @@ if (!window.JNDCloud) window.JNDCloud = { start: function (c) { window.JunaidliA
   function send(s, pid, act) { return adminTok().then(function (t) { var o = { sub: s.toJSON(), pid: pid != null ? String(pid) : null, admin: !!t, sa: !!standalone };
     // v62e: أول اشتراك فقط (مو التحديث): الاسم الثنائي وهل الجهاز مثبّت، عشان تنبيه «تفعيل جديد» للمشرفين. الـWorker ما يخزّن الاسم
     if (act && !t && act.nm) { o.act = { nm: String(act.nm).slice(0, 60), f: !!act.f, sa: !!standalone }; } return post('/subscribe', o, t); }); }
+  // خرج المشرف من الإدارة: نسقط صفة المشرف عن هذا الجهاز (التجديد بدون توكن يبقيها، فلازم إعلان صريح). ما يرمي خطأ أبداً
+  function revokeAdmin(pid) { try { return cur().then(function (s) { if (!s) return null; return post('/subscribe', { sub: s.toJSON(), pid: pid != null ? String(pid) : null, admin: false, rv: true, sa: !!standalone }); }).catch(function (e) { log(e && e.message); }); } catch (e) { return Promise.resolve(); } }
   function enable(pid, who) {
     if (!sup()) return Promise.reject(new Error('unsupported')); var fresh = false;
     return Notification.requestPermission().then(function (p) {
@@ -6236,7 +6238,7 @@ if (!window.JNDCloud) window.JNDCloud = { start: function (c) { window.JunaidliA
       }).catch(function () { return false; });
     } catch (e) { return Promise.resolve(false); }
   }
-  window.JNDPush = { status: status, enable: enable, disable: disable, refresh: refresh, notify: notify, visitor: visitor, ios: ios, standalone: standalone, API: API, hello: hello };
+  window.JNDPush = { status: status, enable: enable, disable: disable, refresh: refresh, revokeAdmin: revokeAdmin, notify: notify, visitor: visitor, ios: ios, standalone: standalone, API: API, hello: hello };
 })();
 </script>
 <script>

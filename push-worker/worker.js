@@ -600,7 +600,7 @@ async function handle(req, env, ctx) {
     const prev = await env.SUBS.get(id, 'json').catch(() => null), at = prev && typeof prev.at === 'number' ? prev.at : Date.now();
     const pids = [...new Set([pid, ...(prev ? pidsOf(prev) : [])].filter(Boolean))].slice(0, 12);
     // v69: تحديث الاشتراك بدون توكن المشرف (انتهت الجلسة أو فُتحت المنصة قبل الدخول) ما يشطب صفة المشرف عن نفس الجهاز ونفس الشخص. الصفة تُمنح فقط بتوكن صحيح، وهنا نبقيها بس.
-    const admin = adminNow || !!(prev && prev.admin === true && (!pid || pid === prev.pid));
+    const admin = b.rv === true ? false : adminNow || !!(prev && prev.admin === true && (!pid || pid === prev.pid));   // rv: خرج المشرف من الإدارة على هذا الجهاز، فتسقط الصفة
     const sa = b.sa === true || (prev && prev.sa === true && b.sa !== false);   // v68: التطبيق مثبّت وقت الاشتراك (على الآيفون لازم، وعلى غيره ممكن بالمتصفح)
     await env.SUBS.put(id, JSON.stringify({ sub, pid, pids, admin, at, sa }), { metadata: { pid, pids, admin, at, sa } });
     // v62e: «تفعيل جديد» للمشرفين فقط، عند أول اشتراك للجهاز. الاسم يمر في الرسالة ولا يُخزّن
