@@ -2136,13 +2136,13 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, L = c0.sons.slice(0, 10), more = c0.sons.length - L.length;
     ncover(x, img, W, 500, 'تقرير ' + c0.t, 'بيوت ', 'أبنائه', 'نسبة التفعيل في كل بيت من ذريته');
     nsec(x, 'من ' + c0.t, npCnt(c0.sons.length, ['بيت واحد', 'بيتان', 'بيوت', 'بيتاً']), X, 552, CW, 40);
-    const y0 = 620, RH = Math.min(150, Math.floor((H - 200 - y0 - 40 - (more > 0 ? 50 : 0)) / L.length));
+    const y0 = 620, RH = Math.min(130, Math.floor((H - 200 - y0 - 40 - (more > 0 ? 50 : 0)) / L.length));
     L.forEach((o, i) => { const y = y0 + i * RH, h = RH - 14, p = npPc(o.a, o.tot), nm = 'بيت ' + o.n.name, rx = X + CW - 32;
       ncard(x, X, y, CW, h, 22, i % 2 ? '#fff' : '#FBF7EE', 1);
-      tx(x, nm, rx, y + h * .42, fitF(x, nm, CW - 300, 700, 32, 'd'), NC.deep);
-      tx(x, IN(o.a) + ' من ' + IN(o.tot) + ' فعّلوا', rx, y + h * .42 + 34, FNT(400, 22), NC.mut);
-      tx(x, IN(p) + '٪', X + 32, y + h * .5 + 8, FNT(700, 40), NC.deep, 'left');
-      const bx = X + 32, bw = CW - 64, by = y + h - 22; rr(x, NC.track, bx, by, bw, 8, 4);
+      tx(x, nm, rx, y + 33, fitF(x, nm, CW - 300, 700, 32, 'd'), NC.deep);
+      tx(x, IN(o.a) + ' من ' + IN(o.tot) + ' فعّلوا', rx, y + 67, FNT(400, 21), NC.mut);
+      tx(x, IN(p) + '٪', X + 32, y + 52, FNT(700, 40), NC.deep, 'left');
+      const bx = X + 32, bw = CW - 64, by = y + h - 12; rr(x, NC.track, bx, by, bw, 8, 4);
       if (p > 0) { const fw = Math.max(10, bw * Math.min(p, 100) / 100), [c1, c2] = npBarC(p), g = x.createLinearGradient(bx + bw, 0, bx + bw - fw, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); rr(x, g, bx + bw - fw, by, fw, 8, 4); } });
     if (more > 0) tx(x, 'و ' + npCnt(more, ['بيت آخر', 'بيتان آخران', 'بيوت أخرى', 'بيتاً آخر']), W / 2, y0 + L.length * RH + 24, FNT(600, 24), NC.mut, 'center');
     nend(x, img, W, H - 200); return c;
