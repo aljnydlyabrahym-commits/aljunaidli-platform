@@ -3454,8 +3454,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   // v68: «من يشوفها» لطلبات المناسبات والمواليد: عام، أو خاص بذرية واحد من أجداد الشخص نفسه
   function auFill(sel, wrap) {
     if (!sel) return; const ch = S.me ? chain(S.me).filter(x => x.kind !== 'دائرة كبيرة' && x.parent).slice(0, 5).filter(x => x !== S.me || S.me.gender !== 'female') : [];
-    sel.innerHTML = '<option value="">الأسرة كلها (عام)</option>' + ch.map(x => `<option value="${esc(String(x.id))}">${x === S.me ? 'خاص: ذريتي أنا' : 'خاص: ذرية ' + esc(lineage(x, 3))}</option>`).join('');
-    if (wrap) wrap.hidden = !ch.length;
+    const br = S.me ? chain(S.me).find(x => x.kind === 'دائرة كبيرة') : null;
+    sel.innerHTML = '<option value="">الأسرة كلها (عام)</option>' + (br ? `<optgroup label="خاص بفرعي"><option value="${esc(String(br.id))}">الفرع كله: ${esc(lineage(br, 3))}</option></optgroup>` : '')
+      + (ch.length ? '<optgroup label="خاص بجدّي وذريته">' + ch.map(x => `<option value="${esc(String(x.id))}">${x === S.me ? 'أنا وذريتي' : 'جدي ' + esc(lineage(x, 3)) + ' وذريته'}</option>`).join('') + '</optgroup>' : '');
+    if (wrap) wrap.hidden = !(ch.length || br);
   }
   const auGet = sel => { const v = sel && !(sel.closest('[hidden]')) ? sel.value : '', h = v && S.byId[v]; return h ? { au: String(h.id), aul: lineage(h, 3) } : {}; };
   const newsSorted = () => (S.news || []).filter(newsVis).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));

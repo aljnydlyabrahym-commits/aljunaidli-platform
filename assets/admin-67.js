@@ -2115,12 +2115,25 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, mx = L[0][1];
     ncover(x, img, W, 500, 'تقرير ' + (c0 ? c0.t : 'الأسرة'), 'أبرز ', 'المتفاعلين', 'شكراً لمن يدخل ويتابع ويشاركنا فرحه');
     nsec(x, c0 ? 'من ' + c0.t : 'من أسرة الجنيدلي', npCnt(L.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']), X, 552, CW, 40);
-    const RH = Math.min(150, Math.floor((H - 200 - 640 - 60) / L.length)); let y = 640;
-    L.forEach((it, i) => { const n = it[0], ct = it[1]; ncard(x, X, y, CW, RH - 14, 26, i % 2 ? '#fff' : '#FBF7EE', 1); const cy = y + (RH - 14) / 2, nx = X + CW - 54;
-      x.beginPath(); x.arc(nx, cy, 28, 0, 7); x.fillStyle = i === 0 ? NC.gold : '#F1E4C6'; x.fill(); tx(x, IN(i + 1), nx, cy + 9, FNT(700, 26), i === 0 ? '#fff' : NC.brn, 'center');
-      const tr = nx - 28 - 22, nm = quad(n); tx(x, nm, tr, cy - 6, fitF(x, nm, CW - 260, 700, 38, 'd'), NC.deep);
-      const bw = 280, bx = X + 36; x.fillStyle = '#EFE3C6'; rr(x, null, bx, cy + 14, bw, 12, 6); x.fill(); x.fillStyle = NC.gold; rr(x, null, bx, cy + 14, Math.max(14, bw * ct / mx), 12, 6); x.fill();
-      tx(x, [it[2] ? 'دخل ' + npCnt(it[2], ['يوماً', 'يومين', 'أيام', 'يوماً']) : '', it[3] ? npCnt(it[3], ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']) : ''].filter(Boolean).join(' · ') || 'من أسرتنا', tr, cy + 36, FNT(500, 22), '#6B6A5E'); y += RH; });
+    const sub = it => [it[2] ? 'دخل ' + npCnt(it[2], ['يوماً', 'يومين', 'أيام', 'يوماً']) : '', it[3] ? npCnt(it[3], ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']) : ''].filter(Boolean);
+    const two = (s, mw, wt, sz) => { x.font = FNT(wt, sz, 'd'); if (x.measureText(s).width <= mw) return [s]; const w = s.split(' '); let k = Math.ceil(w.length / 2), best = [w.slice(0, k).join(' '), w.slice(k).join(' ')]; return best; };
+    // منصة التتويج: الأول بالوسط وأعلى، والثاني على اليمين، والثالث على اليسار
+    const base = 1090, PD = [[W / 2, 300, ['#E2C483', '#C9A45C']], [W / 2 + 318, 220, ['#4E8A8F', '#2D6369']], [W / 2 - 318, 160, ['#2D6369', '#1C4448']]];
+    x.save(); x.strokeStyle = 'rgba(201,164,92,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, base + 14); x.lineTo(X + CW, base + 14); x.stroke(); x.restore();
+    L.slice(0, 3).forEach((it, i) => { const [cx, h, g] = PD[i], T = base - h, bw = 296, n = it[0], nm = quad(n), ls = two(nm, bw - 8, 700, 34);
+      const gr = x.createLinearGradient(0, T, 0, base); gr.addColorStop(0, g[0]); gr.addColorStop(1, g[1]); rr(x, gr, cx - bw / 2, T, bw, h, 26);
+      x.save(); x.globalAlpha = .12; x.fillStyle = '#fff'; rr(x, null, cx - bw / 2, T, bw, 10, 26); x.fill(); x.restore();
+      x.beginPath(); x.arc(cx, T, 46, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 6; x.strokeStyle = i === 0 ? NC.gold : NC.teal3; x.stroke();
+      tx(x, IN(i + 1), cx, T + 16, FNT(700, 46, 'd'), i === 0 ? NC.brn : NC.deep, 'center');
+      ls.forEach((l, j) => tx(x, l, cx, T - 70 - (ls.length - 1 - j) * 40, fitF(x, l, bw, 700, 34, 'd'), NC.deep, 'center'));
+      const sb = sub(it); sb.forEach((l, j) => tx(x, l, cx, T + 92 + j * 34, FNT(600, 24), i === 0 ? NC.deep : '#fff', 'center')); });
+    // باقي الأسماء: قائمة مرتبة
+    const rest = L.slice(3), y0 = 1150, RH = rest.length ? Math.min(104, Math.floor((H - 200 - y0 - 24) / rest.length)) : 0;
+    rest.forEach((it, k) => { const y = y0 + k * RH, i = k + 3, h = RH - 12, cy = y + h / 2; ncard(x, X, y, CW, h, 22, k % 2 ? '#fff' : '#FBF7EE', 1);
+      const nx = X + CW - 44; x.beginPath(); x.arc(nx, cy, 24, 0, 7); x.fillStyle = '#F1E4C6'; x.fill(); tx(x, IN(i + 1), nx, cy + 9, FNT(700, 24), NC.brn, 'center');
+      const nm = quad(it[0]), tr = nx - 24 - 20; tx(x, nm, tr, cy + 3, fitF(x, nm, CW - 440, 700, 32, 'd'), NC.deep);
+      const sb = sub(it).join(' · '); if (sb) tx(x, sb, X + 28, cy + 8, FNT(500, 21), '#6B6A5E', 'left');
+      const bw = 150, bx = X + 28; x.fillStyle = '#EFE3C6'; rr(x, null, bx, cy + 18, bw, 6, 3); x.fill(); x.fillStyle = NC.gold; rr(x, null, bx, cy + 18, Math.max(10, bw * it[1] / mx), 6, 3); x.fill(); });
     nend(x, img, W, H - 200); return c;
   }
   function npBody() {
