@@ -320,6 +320,9 @@ async function hello(env, b) {
   const dev = typeof b.dev === 'string' && /^[a-z0-9]{6,40}$/i.test(b.dev) ? b.dev : null; if (!dev) return { error: 'dev' };
   const now = Date.now(), td = dayN(now), k = 'dv:' + dev, pid = pidOk(b.pid), sa = b.sa ? 1 : 0, pu = PU[b.push] || 'n';
   const s = typeof b.ep === 'string' && b.ep.length < 1024 && /^https:\/\//.test(b.ep) ? (await idOf(b.ep)).slice(2) : '';
+  // v68: اشتراك الإشعارات اللي ما انربط بشخص: نربطه لما جهازه يفتح المنصة وهو معروف باسم صاحبه (يصحّح عدّ الأشخاص)
+  if (pid && s) { try { const sid = 's:' + s, sv = await env.SUBS.get(sid, 'json'); if (sv && sv.sub && !pidsOf(sv).includes(pid)) { const pids = [...new Set([pid, ...pidsOf(sv)])].slice(0, 6), np = sv.pid || pid;
+    await env.SUBS.put(sid, JSON.stringify({ ...sv, pid: np, pids }), { metadata: { pid: np, pids, admin: !!sv.admin, at: sv.at, sa: sv.sa } }); } } catch (e) { } }
   const cur = await env.SUBS.getWithMetadata(k), m = cur && cur.metadata || null;
   const ld = m && typeof m.l === 'number' ? dayN(m.l) : null;
   if (m && ld === td && m.p === pid && m.sa === sa && m.pu === pu && (m.s || '') === s) return { ok: true, same: true };
