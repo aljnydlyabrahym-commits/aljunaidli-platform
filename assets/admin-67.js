@@ -2349,7 +2349,13 @@ textarea.pn-in{min-height:84px;line-height:1.7}
           const r2 = rx - 20; tx(x, t.a, r2, ly + 10, FNT(700, 31, 'd'), NC.ink); tx(x, t.b, r2 - t.wa - 8, ly + 9, FNT(500, 19), '#6B6A5E'); rx -= t.w; }); });
       y += h; });
     x.restore(); x.strokeStyle = '#E7D7B0'; x.lineWidth = 1.5; rr(x, null, X + .75, top + .75, CW - 1.5, TH - 1.5, R); x.stroke();
-    if (last) t2(x, det ? 'كل اسمٍ له مكانه.' : 'مكانهم بيننا محفوظ.', FNT(700, 29), NC.deep, det ? ' ندعو من لم يفعّل بعد ليلحق بأهله.' : ' كل بيتٍ يدعو أهله، فتكتمل الصلة.', FNT(400, 29), NC.mut2, W / 2, Math.min(top + TH + 80, H - 200 - 50), CW);
+    if (last && !det) t2(x, 'مكانهم بيننا محفوظ.', FNT(700, 29), NC.deep, ' كل بيتٍ يدعو أهله، فتكتمل الصلة.', FNT(400, 29), NC.mut2, W / 2, Math.min(top + TH + 80, H - 200 - 50), CW);
+    if (det) { // بيان الحالات: وش يعني كل لون، والعلامة تبيّن أعلى خطوة وصلها الشخص
+      const cy0 = 1606, ch = 104; ncard(x, X, cy0, CW, ch, 22, '#fff', 1);
+      [[1, 'فعّل', 'دخل المنصة واختار اسمه'], [2, 'ثبّت', 'ثبّت المنصة على جواله'], [3, 'تنبيهات', 'فعّل تنبيهات الأخبار واللحظات'], [0, 'لم يفعّل', 'ما دخل المنصة بعد']].forEach(([k, t, d], i) => {
+        const colR = i % 2 ? X + CW / 2 - 12 : X + CW - 26, yy = cy0 + (i < 2 ? 34 : 76), cw2 = CW / 2 - 56;
+        x.beginPath(); x.arc(colR - 6, yy - 6, 7, 0, 7); if (k) { x.fillStyle = NSTC[k]; x.fill(); } else { x.lineWidth = 2.2; x.strokeStyle = '#B9B19B'; x.stroke(); }
+        x.font = FNT(700, 21); const tw = x.measureText(t).width; tx(x, t, colR - 22, yy, FNT(700, 21), NC.deep); tx(x, d, colR - 22 - tw - 10, yy, fitF(x, d, cw2 - tw - 10, 400, 19), NC.mut); }); }
     nend(x, img, W, H - 200); return c;
   }
   // الأكثر تقدماً: أكثر فرع زاد فيه المفعّلون خلال أسبوع، وإن ما فيه جديد فالأعلى نسبة
