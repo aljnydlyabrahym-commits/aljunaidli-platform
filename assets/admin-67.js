@@ -673,6 +673,7 @@ window.JNDAdmin = function (J) {
         <p class="as-note">القسم المطفي يختفي عن الزوار، وأنت تشوفه.</p></div>
       <div class="as-grp"><h4>ميزات الأسرة <i class="v79new">جديد ٦٨</i></h4>
         <label class="as-sw"><span><b>التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك${S.site.rx ? '' : ' · مطفأ الحين'}</small></span><input type="checkbox" data-rxon2 ${S.site.rx ? 'checked' : ''}><i></i></label>
+        ${S.site.rx ? rxSwHtml() : ''}
         <label class="as-sw"><span><b>تاريخ الميلاد (هجري)</b><small>مسجّل: ${ar(k)} من ${ar(a.length)} · ${ar(f)} بتاريخ كامل · ${pb ? nCount(pb, ['طلب واحد', 'طلبين', 'طلبات', 'طلباً']) + ' بانتظارك' : 'ما فيه طلبات'}</small></span><input type="checkbox" data-birth ${S.site.birthOn ? 'checked' : ''}><i></i></label>
         <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p></div>`;
   }
@@ -994,6 +995,7 @@ window.JNDAdmin = function (J) {
     on('#as-save', 'onclick', () => { const g = i => { const x = $('#' + i); return x ? x.value.trim() : ''; }; S.site.name = g('as-name') || SITE0.name; S.site.welcome = g('as-welcome') || SITE0.welcome; S.site.lineage = g('as-lineage') || SITE0.lineage; S.site.contact = g('as-contact').replace(/[^\d+]/g, ''); saveSite('تعديل نصوص الموقع'); adminRender(); });
     on('#as-reset', 'onclick', () => { S.site = Object.assign({}, S.site, { name: SITE0.name, welcome: SITE0.welcome, lineage: SITE0.lineage }); saveSite('رجوع النصوص للافتراضي'); adminRender(); });
     $$('#admin [data-rxon2]').forEach(c => c.onchange = () => rxSetOn(c));
+    $$('#admin [data-rxsw]').forEach(c => c.onchange = () => rxSubSet(c));
     $$('#admin [data-birth]').forEach(c => c.onchange = () => { S.site.birthOn = c.checked; saveSite(c.checked ? 'فتح تسجيل تاريخ الميلاد' : 'قفل تسجيل تاريخ الميلاد'); if (S.view === 'me') meRender(); });
     $$('#admin [data-sec]').forEach(c => c.onchange = () => { S.site.hide[c.dataset.sec] = !c.checked; saveSite((c.checked ? 'إظهار قسم ' : 'إخفاء قسم ') + (SECS.find(x => x[0] === c.dataset.sec) || [])[1]); });
     on('#bk-dl', 'onclick', bkDownload);
@@ -2435,6 +2437,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 .v82t td small{display:block;font-weight:400;color:#6B7774;font-size:11.5px}.v82t tr.hl td{background:#FBF6EA}
 .v82note{display:flex;gap:8px;font-size:12.5px;color:#6B7774;line-height:1.7;margin:12px 0 0}.v82note svg{width:17px;height:17px;color:#8E7038;margin-top:3px;flex:none}
 .v82tl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.v82tl li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:#fff;border:1px solid var(--line,#F0E9DA);border-radius:12px;padding:8px 12px}.v82tl b{font-size:13.5px}.v82tl small{color:#6B6A5E;font-size:12px;white-space:nowrap}.v82tn{font-size:12px;color:#6B6A5E;margin:8px 2px 0}
+.as-sub{margin:-4px 0 8px;padding:6px 14px 2px;border-inline-start:3px solid #E2C483;background:rgba(201,164,92,.07);border-radius:12px}.as-sub h5{margin:6px 0 2px;font-size:12.5px;color:#8E7038}.as-sub .mm-sw{margin:0;border:0;background:none;box-shadow:none;padding:0}.as-sub .rxa-n{margin:4px 0 8px;font-size:12px}.as-sub .rxa-n svg{width:15px;height:15px;vertical-align:-3px;margin-inline-end:4px;flex:none}
 .v82pvs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
 .v82pvs figure{margin:0;flex:0 0 auto;width:min(78vw,320px);scroll-snap-align:center;text-align:center}
 .v82pvs figure:only-child{margin-inline:auto}
@@ -2464,12 +2467,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const EV = (S.events || []).filter(e => e && X.id(e.id) && E[X.id(e.id)] && daysTo(e.date) >= -7).sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const NL = newsSorted().filter(n => X.id(n.id) && NW[X.id(n.id)]).map(n => [n, NW[X.id(n.id)].length]).sort((a, b) => b[1] - a[1]).slice(0, 6), nMax = NL.length ? NL[0][1] : 0;
     const top = Object.entries(who).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const sw = (k, ic, t, s, on) => `<label>${sv(ic)}<span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-rxsw="${k}"${on ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
     return `<div class="rxa">
       <div class="rxa-t"><div><b>${esc(ar(hT))}</b><small>قلوب اللحظات</small></div><div><b>${esc(ar(yT))}</b><small>تأكيد حضور</small></div><div><b>${esc(ar(nT))}</b><small>تبريك ودعاء</small></div></div>
-      <h4 class="rxa-h">${sv('eye')}ما يراه أفراد الأسرة</h4>
-      <div class="mm-sw">${sw('rxH', 'heart', 'اعرض عدد التفاعل للأسرة', 'إذا أطفأته يبقى القلب ويختفي الرقم', S.site.rxH !== false)}${sw('momVc', 'eye', 'اعرض عدد المشاهدات', 'يظهر أسفل كل لحظة', !!S.site.momVc)}${sw('rxN', 'news', 'اعرض عدد تفاعل الأخبار وأسماءهم', 'إذا أطفأته يبقى الزر ويختفي الرقم والأسماء', S.site.rxN !== false)}</div>
-      <p class="rxa-n">${sv('lock')} أسماء المتفاعلين والحاضرين تطلع لك وحدك دائماً، مهما كان الإعداد.</p>
       <h4 class="rxa-h">${sv('heart')}لحظات الأسرة</h4>
       ${M.length ? M.map(([m, n]) => rxBar('', momTitle(m), n, mMax, `data-rxmom="${esc(m.id)}" aria-label="${esc(momTitle(m))}: ${esc(ar(n))} قلب، اعرض الأسماء"`)).join('') : '<p class="rxa-n">ما فيه قلوب على اللحظات المنشورة الحين.</p>'}
       <h4 class="rxa-h">${sv('cal')}المناسبات</h4>
@@ -2496,18 +2495,27 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       X.fix().then(ch => { if (ch) X.paint(); });
     });
   }
+  // v68: مفاتيح ما يشوفه أفراد الأسرة من التفاعل: مكانها الإعدادات (التقارير للقراءة بس)
+  function rxSwHtml() {
+    const sw = (k, ic, t, s, on) => `<label>${sv(ic)}<span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-rxsw="${k}"${on ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
+    return `<div class="as-sub">
+      <h5>ما يراه أفراد الأسرة</h5>
+      <div class="mm-sw">${sw('rxH', 'heart', 'اعرض عدد التفاعل للأسرة', 'إذا أطفأته يبقى القلب ويختفي الرقم', S.site.rxH !== false)}${sw('momVc', 'eye', 'اعرض عدد المشاهدات', 'يظهر أسفل كل لحظة', !!S.site.momVc)}${sw('rxN', 'news', 'اعرض عدد تفاعل الأخبار وأسماءهم', 'إذا أطفأته يبقى الزر ويختفي الرقم والأسماء', S.site.rxN !== false)}</div>
+      <p class="rxa-n">${sv('lock')} أسماء المتفاعلين والحاضرين تطلع لك وحدك دائماً، مهما كان الإعداد.</p>
+    </div>`;
+  }
   function rxAdBind(b) {
     $$('[data-rxmom]', b).forEach(x => x.onclick = () => momWho(x.dataset.rxmom, 'h'));
     const mo = $('[data-rxon]', b); if (mo) mo.onchange = () => rxSetOn(mo);
-    $$('[data-rxsw]', b).forEach(c => c.onchange = async () => {
-      const k = c.dataset.rxsw, on = c.checked; c.disabled = true;
-      try {
-        if (k === 'momVc') await JNDCloud.momPut('vcfg', { on: on ? '1' : '0' });
-        S.site[k] = on; localStorage.setItem('jnd-site', JSON.stringify(S.site));
-        logIt('التفاعل', (on ? 'إظهار ' : 'إخفاء ') + (k === 'rxH' ? 'عدد قلوب اللحظات' : k === 'momVc' ? 'عدد المشاهدات' : 'عدد تفاعل الأخبار') + ' للأسرة'); toast('انحفظ');
-      } catch (e) { c.checked = !on; toast('ما انحفظ، جرّب مرة ثانية'); }
-      c.disabled = false;
-    });
+  }
+  async function rxSubSet(c) {
+    const k = c.dataset.rxsw, on = c.checked; c.disabled = true;
+    try {
+      if (k === 'momVc') await JNDCloud.momPut('vcfg', { on: on ? '1' : '0' });
+      S.site[k] = on; localStorage.setItem('jnd-site', JSON.stringify(S.site));
+      logIt('التفاعل', (on ? 'إظهار ' : 'إخفاء ') + (k === 'rxH' ? 'عدد قلوب اللحظات' : k === 'momVc' ? 'عدد المشاهدات' : 'عدد تفاعل الأخبار') + ' للأسرة'); toast('انحفظ');
+    } catch (e) { c.checked = !on; toast('ما انحفظ، جرّب مرة ثانية'); }
+    c.disabled = false;
   }
   async function rxSetOn(mo) {
     {
