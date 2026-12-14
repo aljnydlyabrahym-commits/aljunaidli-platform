@@ -341,7 +341,7 @@ async function devList(env) {
 let ST = null;
 async function stats(env) {
   if (ST && Date.now() - ST.at < 20e3) return ST.v;
-  const now = Date.now(), td = dayN(now), D = await devList(env), daily = new Array(HB).fill(0), P = {}, seenS = new Set(), seenP = new Set();
+  const now = Date.now(), td = dayN(now), D = await devList(env), daily = new Array(HB).fill(0), P = {}, seenS = new Set(), seenP = new Set(), linkS = new Set();
   const win = [[0, 1], [1, 2], [0, 7], [7, 14], [0, 30], [30, 60], [0, 365]], uq = win.map(() => 0);
   let act = 0, sa = 0, pu = 0, dsub = 0;
   for (const m of D) {
@@ -349,16 +349,16 @@ async function stats(env) {
     for (let i = 0; i < HB - off; i++) if (bmHas(h, i)) daily[i + off]++;
     win.forEach(([a, z], j) => { for (let d = Math.max(a, off); d < z && d - off < HB; d++) if (bmHas(h, d - off)) { uq[j]++; break; } });
     if (!live) continue;
-    act++; if (m.sa) sa++; if (m.pu === 'g') { pu++; if (m.s) seenS.add('s:' + m.s); if (m.p) seenP.add(m.p); }
+    act++; if (m.sa) sa++; if (m.pu === 'g') { pu++; if (m.s) seenS.add('s:' + m.s); if (m.p) seenP.add(m.p); if (m.s && m.p) linkS.add('s:' + m.s); }
     if (m.p) { const o = P[m.p] || (P[m.p] = { p: m.p, f: m.f, l: m.l, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.d++;
       [30, 90, 365].forEach((w, j) => { for (let d = off; d < w && d - off < HB; d++) if (bmHas(h, d - off)) o.v[j]++; }); o.f = Math.min(o.f, m.f); o.l = Math.max(o.l, m.l); if (m.sa) o.sa = 1; if (m.pu === 'g') o.pu = 1; }
   }
   // اشتراكات الإشعارات: النشط = جهازه ظهر خلال 30 يوم، أو اشترك خلال 30 يوم
-  let subs = 0, subsLive = 0, cursor, n = 0;
-  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || pidsOf(mm).some(q => seenP.has(q)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) { subsLive++;
+  let subs = 0, subsLive = 0, unk = 0, cursor, n = 0;
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || pidsOf(mm).some(q => seenP.has(q)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) { subsLive++; if (!pidsOf(mm).length && !linkS.has(x.name)) unk++;
       // v68: اشتراك حيّ = صاحبه (أو أصحابه) «مفعّل التنبيهات» حتى لو نبضة الجهاز انرسلت قبل التفعيل
       for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; if (mm.sa === true) o.sa = 1; } } } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
-  const v = { ok: true, now, today: td, act, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
+  const v = { ok: true, now, today: td, act, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }
 // Cron: حذف اشتراكات الإشعارات الميتة (ما ظهر جهازها 60 يوم). مهلة 60 يوم من تشغيل /hello عشان الاشتراكات القديمة ما تنحذف قبل ما ترسل أجهزتها نبضة
