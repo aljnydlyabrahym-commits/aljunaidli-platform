@@ -1837,8 +1837,8 @@ html,body{overflow-x:hidden}
       <div class="rq-kinds" id="nm-kinds"><label><input type="radio" name="nm-kind" value="خبر" checked><span>خبر</span></label><label><input type="radio" name="nm-kind" value="تهنئة"><span>تهنئة</span></label><label><input type="radio" name="nm-kind" value="مولود"><span>مولود</span></label><label><input type="radio" name="nm-kind" value="تعزية"><span>تعزية</span></label><label><input type="radio" name="nm-kind" value="إعلان"><span>إعلان</span></label></div>
       <div class="nm-rx"><span><label for="nm-rx">زر التفاعل</label><select id="nm-rx"><option value="">حسب التصنيف</option><option value="heal">دعاء بالشفاء (مرض)</option><option value="none">بدون زر</option></select></span>
         <span><label for="nm-sg">الخبر عن</label><select id="nm-sg"><option value="">أكثر من شخص / عام</option><option value="m">رجل</option><option value="f">امرأة</option></select></span></div>
-      <div class="nm-au"><label for="nm-au">من يشوف الخبر</label><select id="nm-au"><option value="">الأسرة كلها (عام)</option><option value="x">خاص: جد وذريته</option></select>
-        <div id="nm-auw" hidden><input id="nm-aq" list="nm-al" autocomplete="off" placeholder="ابدأ اكتب اسم الجد أو الفرع"><datalist id="nm-al"></datalist><small id="nm-ah">يشوفه هو وكل ذريته (أبناؤه وأحفاده) وتوصلهم الإشعارات. بقية الأسرة ما يشوفونه.</small></div></div>
+      <div class="nm-au"><label for="nm-au">من يشوف الخبر</label><select id="nm-au"><option value="">الأسرة كلها (عام)</option><option value="x">خاص: فرع أو جد وذريته</option></select>
+        <div id="nm-auw" hidden><input id="nm-aq" list="nm-al" autocomplete="off" placeholder="ابدأ اكتب اسم الفرع أو الجد"><datalist id="nm-al"></datalist><small id="nm-ah">يشوفه هو وكل ذريته (أبناؤه وأحفاده) وتوصلهم الإشعارات. بقية الأسرة ما يشوفونه.</small></div></div>
       <label for="nm-body">نص الخبر</label><textarea id="nm-body" rows="6" required placeholder="اكتب تفاصيل الخبر…"></textarea>
       <label>الصور (حتى 6 صور)</label>
       <div class="nm-imgs" id="nm-imgs"></div>
@@ -3453,10 +3453,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const newsTo = n => n.au ? { pids: newsPids(n) } : 'all';
   // v68: «من يشوفها» لطلبات المناسبات والمواليد: عام، أو خاص بذرية واحد من أجداد الشخص نفسه
   function auFill(sel, wrap) {
-    if (!sel) return; const ch = S.me ? chain(S.me).filter(x => x.kind !== 'دائرة كبيرة' && x.parent).slice(0, 5).filter(x => x !== S.me || S.me.gender !== 'female') : [];
-    const br = S.me ? chain(S.me).find(x => x.kind === 'دائرة كبيرة') : null;
+    if (!sel) return; const full = S.me ? chain(S.me) : [], REL = ['', 'أبي', 'جدي', 'جد أبي', 'جد جدي'];   // القرابة من منظور صاحب الطلب (مو المولود)
+    const ch = full.map((x, i) => [x, i]).filter(([x, i]) => x.kind !== 'دائرة كبيرة' && x.parent && (i > 0 || S.me.gender !== 'female')).slice(0, 5);
+    const br = S.me ? full.find(x => x.kind === 'دائرة كبيرة') : null;
     sel.innerHTML = '<option value="">الأسرة كلها (عام)</option>' + (br ? `<optgroup label="خاص بفرعي"><option value="${esc(String(br.id))}">الفرع كله: ${esc(lineage(br, 3))}</option></optgroup>` : '')
-      + (ch.length ? '<optgroup label="خاص بجدّي وذريته">' + ch.map(x => `<option value="${esc(String(x.id))}">${x === S.me ? 'أنا وذريتي' : 'جدي ' + esc(lineage(x, 3)) + ' وذريته'}</option>`).join('') + '</optgroup>' : '');
+      + (ch.length ? '<optgroup label="خاص بأهلي وذريتهم">' + ch.map(([x, i]) => `<option value="${esc(String(x.id))}">${i === 0 ? 'أنا وذريتي' : (REL[i] || 'جدّ أجدادي') + ' ' + esc(lineage(x, 3)) + ' وذريته'}</option>`).join('') + '</optgroup>' : '');
     if (wrap) wrap.hidden = !(ch.length || br);
   }
   const auGet = sel => { const v = sel && !(sel.closest('[hidden]')) ? sel.value : '', h = v && S.byId[v]; return h ? { au: String(h.id), aul: lineage(h, 3) } : {}; };

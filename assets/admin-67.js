@@ -2115,7 +2115,6 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, mx = L[0][1];
     ncover(x, img, W, 500, 'تقرير ' + (c0 ? c0.t : 'الأسرة'), 'أبرز ', 'المتفاعلين', 'شكراً لمن يدخل ويتابع ويشاركنا فرحه');
     nsec(x, c0 ? 'من ' + c0.t : 'من أسرة الجنيدلي', npCnt(L.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']), X, 552, CW, 40);
-    const sub = it => [it[2] ? 'دخل ' + npCnt(it[2], ['يوماً', 'يومين', 'أيام', 'يوماً']) : '', it[3] ? npCnt(it[3], ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']) : ''].filter(Boolean);
     const two = (s, mw, wt, sz) => { x.font = FNT(wt, sz, 'd'); if (x.measureText(s).width <= mw) return [s]; const w = s.split(' '); let k = Math.ceil(w.length / 2), best = [w.slice(0, k).join(' '), w.slice(k).join(' ')]; return best; };
     // منصة التتويج: الأول بالوسط وأعلى، والثاني على اليمين، والثالث على اليسار
     const base = 1090, PD = [[W / 2, 300, ['#E2C483', '#C9A45C']], [W / 2 + 318, 220, ['#4E8A8F', '#2D6369']], [W / 2 - 318, 160, ['#2D6369', '#1C4448']]];
@@ -2126,14 +2125,13 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       x.beginPath(); x.arc(cx, T, 46, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 6; x.strokeStyle = i === 0 ? NC.gold : NC.teal3; x.stroke();
       tx(x, IN(i + 1), cx, T + 16, FNT(700, 46, 'd'), i === 0 ? NC.brn : NC.deep, 'center');
       ls.forEach((l, j) => tx(x, l, cx, T - 70 - (ls.length - 1 - j) * 40, fitF(x, l, bw, 700, 34, 'd'), NC.deep, 'center'));
-      const sb = sub(it); sb.forEach((l, j) => tx(x, l, cx, T + 92 + j * 34, FNT(600, 24), i === 0 ? NC.deep : '#fff', 'center')); });
+      tx(x, ['المركز الأول', 'المركز الثاني', 'المركز الثالث'][i], cx, T + 96, FNT(700, 26), i === 0 ? NC.deep : '#fff', 'center'); });
     // باقي الأسماء: قائمة مرتبة
     const rest = L.slice(3), y0 = 1150, RH = rest.length ? Math.min(104, Math.floor((H - 200 - y0 - 24) / rest.length)) : 0;
     rest.forEach((it, k) => { const y = y0 + k * RH, i = k + 3, h = RH - 12, cy = y + h / 2; ncard(x, X, y, CW, h, 22, k % 2 ? '#fff' : '#FBF7EE', 1);
       const nx = X + CW - 44; x.beginPath(); x.arc(nx, cy, 24, 0, 7); x.fillStyle = '#F1E4C6'; x.fill(); tx(x, IN(i + 1), nx, cy + 9, FNT(700, 24), NC.brn, 'center');
       const nm = quad(it[0]), tr = nx - 24 - 20; tx(x, nm, tr, cy + 3, fitF(x, nm, CW - 440, 700, 32, 'd'), NC.deep);
-      const sb = sub(it).join(' · '); if (sb) tx(x, sb, X + 28, cy + 8, FNT(500, 21), '#6B6A5E', 'left');
-      const bw = 150, bx = X + 28; x.fillStyle = '#EFE3C6'; rr(x, null, bx, cy + 18, bw, 6, 3); x.fill(); x.fillStyle = NC.gold; rr(x, null, bx, cy + 18, Math.max(10, bw * it[1] / mx), 6, 3); x.fill(); });
+      tx(x, 'المركز ' + IN(i + 1), X + 32, cy + 8, FNT(600, 22), '#8E7038', 'left'); });
     nend(x, img, W, H - 200); return c;
   }
   function npBody() {
@@ -2151,7 +2149,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     // v68: صفحة «أبرز المتفاعلين»: أسماء الأكثر تفاعلاً (قلوب وحضور وتبريك) حسب العدد اللي تحدده. للفرع: من الفرع بس. إذا التفاعل ضعيف تطلع الأسماء الموجودة بس
     const tl = npTopList(br ? cur : null, NPR.topN), tcnt = tl ? tl.length : 0;
     const topCard = `<div class="v82cd"><label class="v82tg"><span class="v82ic">${nvi('bars')}</span><span><b>أبرز المتفاعلين</b><small>${NPR.top ? (tl ? (tcnt ? 'صفحة فيها ' + npCnt(tcnt, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']) + ' من أكثر الناس دخولاً وتفاعلاً' : 'ما فيه تفاعل للحين، فما راح تنضاف الصفحة') : 'التفاعل مطفأ أو ما انحمّل للحين') : 'صفحة بأسماء الأكثر تفاعلاً مع المنصة'}</small></span><input type="checkbox" role="switch" id="np-top"${NPR.top ? ' checked' : ''}><i aria-hidden="true"></i></label>
-      ${NPR.top ? `<label class="v82sel"><span class="vh">كم اسم</span><select id="np-topn" aria-label="عدد الأسماء">${[3, 5, 10].map(v => `<option value="${v}"${v === NPR.topN ? ' selected' : ''}>أعلى ${IN(v)}</option>`).join('')}</select></label>` : ''}</div>`;
+      ${NPR.top ? `<label class="v82sel"><span class="vh">كم اسم</span><select id="np-topn" aria-label="عدد الأسماء">${[3, 5, 10].map(v => `<option value="${v}"${v === NPR.topN ? ' selected' : ''}>أعلى ${IN(v)}</option>`).join('')}</select></label>` : ''}
+      ${NPR.top && tcnt ? `<ol class="v82tl" aria-label="أرقام المتفاعلين (لك أنت، ما تظهر في الصورة)">${tl.map(it => `<li><b>${esc(quad(it[0]))}</b><small>${[it[2] ? 'دخل ' + npCnt(it[2], ['يوماً', 'يومين', 'أيام', 'يوماً']) : '', it[3] ? npCnt(it[3], ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']) : ''].filter(Boolean).join(' · ') || '—'}</small></li>`).join('')}</ol><p class="v82tn">الأرقام لك أنت بس. الصورة اللي تنرسل للأسرة فيها الأسماء والمراكز بدون أرقام.</p>` : ''}</div>`;
     return lead + `<div class="v82cd"><div class="v82h">${nvi('doc')}نوع التقرير</div>${seg}${sel}</div>${topCard}
       <div class="v82btns"><button type="button" class="v82bt o" data-np="pv"${NPR.busy ? ' disabled' : ''}>${nvi('eye')}معاينة</button><button type="button" class="v82bt f" data-np="sh"${NPR.busy ? ' disabled' : ''}>${nvi('share')}مشاركة</button></div>
       <div class="v82cd"><div class="v82h">${nvi('bars')}الفروع الآن <span class="v82def">بنسبة التفعيل</span></div>
@@ -2421,6 +2420,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 .v82t td{padding:9px 4px;border-top:1px solid #F0E9DA;font-weight:700;color:#2D6369;vertical-align:top}.v82t td:first-child{color:#1C4448;overflow-wrap:anywhere}.v82t td:first-child b{color:#8E7038;margin-inline-end:4px}
 .v82t td small{display:block;font-weight:400;color:#6B7774;font-size:11.5px}.v82t tr.hl td{background:#FBF6EA}
 .v82note{display:flex;gap:8px;font-size:12.5px;color:#6B7774;line-height:1.7;margin:12px 0 0}.v82note svg{width:17px;height:17px;color:#8E7038;margin-top:3px;flex:none}
+.v82tl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.v82tl li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:#fff;border:1px solid var(--line,#F0E9DA);border-radius:12px;padding:8px 12px}.v82tl b{font-size:13.5px}.v82tl small{color:#6B6A5E;font-size:12px;white-space:nowrap}.v82tn{font-size:12px;color:#6B6A5E;margin:8px 2px 0}
 .v82pvs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
 .v82pvs figure{margin:0;flex:0 0 auto;width:min(78vw,320px);scroll-snap-align:center;text-align:center}
 .v82pvs figure:only-child{margin-inline:auto}
