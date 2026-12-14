@@ -2303,9 +2303,15 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     nend(x, img, W, H - 200); return c;
   }
   // الأكثر تقدماً: أكثر فرع زاد فيه المفعّلون خلال أسبوع، وإن ما فيه جديد فالأعلى نسبة
-  function npBest(B) { const f = B.slice().sort((a, b) => b.f - a.f || npPc(b.a, b.n) - npPc(a.a, a.n))[0];
-    if (f && f.f) return { cap: 'الأكثر تقدماً هذا الأسبوع', t: f.t, s: (f.f === 1 ? 'فرد جديد فعّل' : f.f === 2 ? 'فردان جديدان فعّلا' : IN(f.f) + (f.f <= 10 ? ' أفراد جدد فعّلوا' : ' فرداً جديداً فعّلوا')) + ' خلال أسبوع، أحسنتم.' };
-    const t = B[0]; return { cap: 'الأعلى نسبة تفعيل', t: t.t, s: IN(npPc(t.a, t.n)) + '٪ من أفراده فعّلوا المنصة، أحسنتم.' }; }
+  function npBest(B) {
+    // الأول بنسبة التفعيل، ومعه الأكثر تقدماً هذا الأسبوع (أكثر فرع زاد فيه المفعّلون)؛ إذا هو نفسه نكتبه مرة وحدة
+    const top = B[0], pg = B.slice().sort((a, b) => b.f - a.f || npPc(b.a, b.n) - npPc(a.a, a.n))[0], L = [];
+    const tS = IN(npPc(top.a, top.n)) + '٪ من أفراده فعّلوا المنصة';
+    const pS = f => (f.f === 1 ? 'فرد جديد فعّل' : f.f === 2 ? 'فردان جديدان فعّلا' : IN(f.f) + (f.f <= 10 ? ' أفراد جدد فعّلوا' : ' فرداً جديداً فعّلوا')) + ' هذا الأسبوع';
+    if (pg && pg.f && pg.id === top.id) L.push({ k: 'both', cap: 'الأول والأكثر تقدماً هذا الأسبوع', t: top.t, s: tS + ' · ' + pS(pg) });
+    else { L.push({ k: 'top', cap: 'الأعلى تفعيلاً', t: top.t, s: tS }); if (pg && pg.f) L.push({ k: 'up', cap: 'الأكثر تقدماً هذا الأسبوع', t: pg.t, s: pS(pg) }); }
+    return L;
+  }
   function nqr(x, X, Y, S) { const m = qrM(NP_URL); if (!m) return; const N = m.length, q = 2, u = S / (N + 2 * q);
     x.save(); x.shadowColor = '#E2D6B9'; x.shadowBlur = 0; rr(x, '#E2D6B9', X - 1, Y - 1, S + 2, S + 2, 13); rr(x, '#fff', X, Y, S, S, 12); x.restore(); x.fillStyle = NC.deep;
     for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (m[r][k]) x.fillRect(X + (q + k) * u, Y + (q + r) * u, u + .4, u + .4); }
@@ -2323,11 +2329,15 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       ncard(x, r - w, Y, w, H, 26, '#fff', 1); ntopB(x, r - w, Y, w, H, 26, NCOL[i], 5); nic(x, k, r - P - 20, Y + (sq ? 34 : 42), sq ? 30 : 40, NCOL[i]);
       tx(x, IN(npPc(v, T.n)) + '٪', r - P, Y + (sq ? 108 : 132), FNT(700, sq ? 58 : 72), NC.deep); tx(x, lab, r - P, Y + (sq ? 146 : 178), fitF(x, lab, w - 2 * P, 400, sq ? 23 : 26), NC.mut);
       tx(x, IN(v) + ' من ' + IN(T.n), r - P, Y + (sq ? 178 : 218), FNT(700, sq ? 21 : 23), NC.deep); }); }
-  function npBestCard(x, b, X, Y, W, H, st) { const g = x.createLinearGradient(X, Y, X + W * .4, Y + H); g.addColorStop(0, NC.teal); g.addColorStop(1, NC.deep); ncard(x, X, Y, W, H, 24, g, 0);
+  function npBestCard(x, L, X, Y, W, H, st) { const g = x.createLinearGradient(X, Y, X + W * .4, Y + H); g.addColorStop(0, NC.teal); g.addColorStop(1, NC.deep); ncard(x, X, Y, W, H, 24, g, 0);
     x.save(); rr(x, null, X + 1, Y + 1, W - 2, H - 2, 23); x.strokeStyle = NC.gold; x.lineWidth = 2; x.stroke(); x.restore();
-    if (st) { const r = X + W - 30, top = Y + H / 2 - 90; nic(x, 'up', r - 22, top + 10, 44, NC.gold2, 2); tx(x, b.cap, r, top + 74, fitF(x, b.cap, W - 60, 700, 24), NC.gold2); tx(x, b.t, r, top + 124, fitF(x, b.t, W - 60, 700, 40, 'd'), '#fff');
-      wrapT(x, b.s, W - 60, FNT(400, 23)).slice(0, 2).forEach((l, i) => tx(x, l, r, top + 164 + i * 34, FNT(400, 23), '#CFE0DA')); }
-    else { nic(x, 'up', X + W - 20 - 22, Y + H / 2, 44, NC.gold2, 2); const r = X + W - 20 - 44 - 20, tw = r - X - 20; tx(x, b.cap, r, Y + H / 2 - 30, fitF(x, b.cap, tw, 700, 24), NC.gold2); tx(x, b.t, r, Y + H / 2 + 18, fitF(x, b.t, tw, 700, 34, 'd'), '#fff'); tx(x, b.s, r, Y + H / 2 + 52, fitF(x, b.s, tw, 400, 20), '#CFE0DA'); } }
+    const n = L.length, bh = H / n, I = st ? 36 : 28;
+    L.forEach((b, i) => { const by = Y + i * bh, r = X + W - 22, tr = r - I - 12, tw = tr - X - 18;
+      if (i) { x.fillStyle = 'rgba(226,196,131,.35)'; x.fillRect(X + 22, by, W - 44, 1.5); }
+      nic(x, b.k === 'top' ? 'act' : 'up', r - I / 2, by + (st ? 40 : 26), I, NC.gold2, 2);
+      tx(x, b.cap, tr, by + (st ? 38 : 26), fitF(x, b.cap, tw, 700, st ? 22 : 17), NC.gold2);
+      tx(x, b.t, tr, by + (st ? 80 : 54), fitF(x, b.t, tw, 700, st ? 34 : 27, 'd'), '#fff');
+      tx(x, b.s, tr, by + (st ? 112 : 78), fitF(x, b.s, tw, 400, st ? 20 : 15), '#CFE0DA'); }); }
   function npCta(x, X, Y, W, H, st) { ncard(x, X, Y, W, H, 24, '#fff', 0); x.save(); rr(x, null, X + 1, Y + 1, W - 2, H - 2, 23); x.setLineDash([9, 7]); x.strokeStyle = NC.gold; x.lineWidth = 2; x.stroke(); x.restore();
     if (st) { const S = 170, cx = X + W / 2; nqr(x, cx - S / 2, Y + 16, S); tx(x, 'فعّلوها اليوم،', cx, Y + S + 66, FNT(700, 38, 'd'), NC.deep, 'center'); tx(x, 'وتصلكم أخبار الأسرة أول بأول.', cx, Y + S + 104, fitF(x, 'وتصلكم أخبار الأسرة أول بأول.', W - 32, 600, 22), NC.ink, 'center');
       tx(x, 'امسحوا الرمز بكاميرا الجوال', cx, Y + S + 136, FNT(400, 19), NC.mut, 'center'); }
