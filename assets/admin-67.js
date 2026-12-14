@@ -1053,7 +1053,7 @@ window.JNDAdmin = function (J) {
     return `<div class="adp-h"><h2>التقارير <i class="v79new">جديد ٦٨</i></h2><small>الإحصائيات والتفاعل والنشر</small></div>
       ${fg('st', vi('chart'), 'الإحصائيات', STS.d ? '…' : 'الانتشار والزيارات وتواريخ الميلاد', '<div id="st-box"></div>', false, true)}
       ${fg('rx', sv('heart'), 'التفاعل', 'قلوب اللحظات · الحضور · الأخبار', '<div id="rx-box"></div>', false)}
-      ${fg('np', sv('share'), 'تقارير النشر', 'تقرير لكل فرع، وتقرير عام للأسرة', '<div id="np-box"></div>', false, true)}
+      ${fg('np', sv('share'), 'تقارير النشر', 'تقرير لكل فرع، وتقرير عام للأسرة', '<div id="np-box"></div>', false, '٦٨')}
       ${fg('rp', vi('doc'), 'التقرير الشهري', 'حصاد الشهر · قصة ومربع للواتس', '<div id="rp-box"></div>', false, true)}`;
   }
   function adminRender() {
@@ -2073,9 +2073,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   /* ══════════ v62d: تقارير النشر (design/v82) ══════════
      تقرير فرع (صفحة التقرير + «ننتظرهم معنا» اختيارية) وتقرير عام للأسرة (قصة + مربع). كل نص في HTML يمر على esc()، والرسم على canvas بلا رابط إلا رمز QR في التقرير العام */
   const NP_URL = 'https://aljunaidli.netlify.app';
-  const NPR = { t: 'br', br: '', names: false, busy: false };
-  try { const s0 = JSON.parse(sessionStorage.getItem('jnd-np') || '{}'); if (s0.t === 'br' || s0.t === 'fam') NPR.t = s0.t; if (typeof s0.br === 'string') NPR.br = s0.br; NPR.names = s0.names === true; } catch (e) { }
-  const npSave = () => { try { sessionStorage.setItem('jnd-np', JSON.stringify({ t: NPR.t, br: NPR.br, names: NPR.names })); } catch (e) { } };
+  const NPR = { t: 'br', br: '', names: false, top: false, topN: 5, busy: false };
+  try { const s0 = JSON.parse(sessionStorage.getItem('jnd-np') || '{}'); if (s0.t === 'br' || s0.t === 'fam') NPR.t = s0.t; if (typeof s0.br === 'string') NPR.br = s0.br; NPR.names = s0.names === true; NPR.top = s0.top === true; if ([3, 5, 10].includes(+s0.topN)) NPR.topN = +s0.topN; } catch (e) { }
+  const npSave = () => { try { sessionStorage.setItem('jnd-np', JSON.stringify({ t: NPR.t, br: NPR.br, names: NPR.names, top: NPR.top, topN: NPR.topN })); } catch (e) { } };
   const IN = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const npPc = (v, n) => n ? Math.round(v * 100 / n) : 0;
   const npCnt = (n, w) => n === 1 ? w[0] : n === 2 ? w[1] : IN(n) + ' ' + (n <= 10 ? w[2] : w[3]);
@@ -2099,6 +2099,25 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
     bars: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', down: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>', send: '<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>' };
   const nvi = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${NPV[k] || ''}</svg>`;
+  // الأكثر تفاعلاً: كل قلب لحظة/خبر وكل رد حضور وكل تبريك = تفاعل. مع الفرع: أفراده بس
+  function npTopList(c0, N) {
+    const R = window.JNDRx && window.JNDRx.RX; if (!R || !R.ok || !R.p) return null; const cnt = {};
+    Object.keys(R.p).forEach(k => { const a = k.split('__'); if (a.length === 3 && /^pn?[0-9]{1,16}$/.test(a[2]) && (a[0] === 'h' || a[0] === 'r')) cnt[a[2]] = (cnt[a[2]] || 0) + 1; });
+    Object.values(R.n || {}).forEach(m => Object.keys(m || {}).forEach(w => { if (/^pn?[0-9]{1,16}$/.test(w)) cnt[w] = (cnt[w] || 0) + 1; }));
+    return Object.entries(cnt).map(([w, c]) => [S.byId[w.slice(1)], c]).filter(([n]) => n && (!c0 || (brOf(n) && String(brOf(n).id) === String(c0.id)))).sort((a, b) => b[1] - a[1] || String(a[0].name).localeCompare(String(b[0].name), 'ar')).slice(0, N);
+  }
+  function npTop(c0, L, img) {
+    const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, mx = L[0][1];
+    ncover(x, img, W, 500, 'تقرير ' + (c0 ? c0.t : 'الأسرة'), 'أبرز ', 'المتفاعلين', 'شكراً لكل من شاركنا فرحه ودعاءه');
+    nsec(x, c0 ? 'من ' + c0.t : 'من أسرة الجنيدلي', npCnt(L.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']), X, 552, CW, 40);
+    const RH = Math.min(150, Math.floor((H - 200 - 640 - 60) / L.length)); let y = 640;
+    L.forEach(([n, ct], i) => { ncard(x, X, y, CW, RH - 14, 26, i % 2 ? '#fff' : '#FBF7EE', 1); const cy = y + (RH - 14) / 2, nx = X + CW - 54;
+      x.beginPath(); x.arc(nx, cy, 28, 0, 7); x.fillStyle = i === 0 ? NC.gold : '#F1E4C6'; x.fill(); tx(x, IN(i + 1), nx, cy + 9, FNT(700, 26), i === 0 ? '#fff' : NC.brn, 'center');
+      const tr = nx - 28 - 22, nm = quad(n); tx(x, nm, tr, cy - 6, fitF(x, nm, CW - 260, 700, 38, 'd'), NC.deep);
+      const bw = 280, bx = X + 36; x.fillStyle = '#EFE3C6'; rr(x, null, bx, cy + 14, bw, 12, 6); x.fill(); x.fillStyle = NC.gold; rr(x, null, bx, cy + 14, Math.max(14, bw * ct / mx), 12, 6); x.fill();
+      tx(x, npCnt(ct, ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']), tr, cy + 36, FNT(500, 22), '#6B6A5E'); y += RH; });
+    nend(x, img, W, H - 200); return c;
+  }
   function npBody() {
     const lead = '<p class="v82lead">صور جاهزة لنشر المنصة: تقرير لكل فرع يُرسل لأهله، وتقرير عام لقروب الأسرة.</p>';
     if (!STS.d) return lead + (STS.err ? `<p class="hl-msg">${sv('alert')}${esc(STS.err)} <button type="button" class="hl-retry" data-np="re">جرّب مرة ثانية</button></p>` : '<p class="hl-msg hl-ld"><i></i>نجيب الأرقام…</p>');
@@ -2111,16 +2130,20 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       <button type="button" class="v82xls" data-np="xl"${cur.off.length ? '' : ' disabled'}>${nvi('down')}<span>${cur.off.length ? `تنزيل أسماء من لم يفعّل (إكسل)، ${IN(cur.off.length)} ${cur.off.length <= 10 && cur.off.length > 2 ? 'أسماء' : 'اسماً'}` : 'كل أفراد الفرع فعّلوا المنصة'}</span></button>`
       : `<p class="v82sub">صورتان: قصة ومربع، فيهما ترتيب الفروع ورمز QR للمنصة.</p><button type="button" class="v82xls" data-np="xl">${nvi('down')}<span>تنزيل جدول الفروع (إكسل)</span></button>`;
     const row = o => `<tr${br && o.id === NPR.br ? ' class="hl"' : ''}><td><b>${IN(o.rk)}</b> ${esc(o.nm)}<small>${IN(o.n)} ${o.n <= 10 && o.n > 2 ? 'أفراد' : 'فرداً'}</small></td>${[o.a, o.s, o.u].map(v => `<td>${IN(npPc(v, o.n))}٪<small>${IN(v)}</small></td>`).join('')}</tr>`;
-    return lead + `<div class="v82cd"><div class="v82h">${nvi('doc')}نوع التقرير</div>${seg}${sel}</div>
+    // v68: صفحة «أبرز المتفاعلين»: أسماء الأكثر تفاعلاً (قلوب وحضور وتبريك) حسب العدد اللي تحدده. للفرع: من الفرع بس. إذا التفاعل ضعيف تطلع الأسماء الموجودة بس
+    const tl = npTopList(br ? cur : null, NPR.topN), tcnt = tl ? tl.length : 0;
+    const topCard = `<div class="v82cd"><label class="v82tg"><span class="v82ic">${nvi('bars')}</span><span><b>أبرز المتفاعلين</b><small>${NPR.top ? (tl ? (tcnt ? 'صفحة فيها ' + npCnt(tcnt, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']) + ' من أكثر الناس تفاعلاً' : 'ما فيه تفاعل للحين، فما راح تنضاف الصفحة') : 'التفاعل مطفأ أو ما انحمّل للحين') : 'صفحة بأسماء الأكثر تفاعلاً مع المنصة'}</small></span><input type="checkbox" role="switch" id="np-top"${NPR.top ? ' checked' : ''}><i aria-hidden="true"></i></label>
+      ${NPR.top ? `<label class="v82sel"><span class="vh">كم اسم</span><select id="np-topn" aria-label="عدد الأسماء">${[3, 5, 10].map(v => `<option value="${v}"${v === NPR.topN ? ' selected' : ''}>أعلى ${IN(v)}</option>`).join('')}</select></label>` : ''}</div>`;
+    return lead + `<div class="v82cd"><div class="v82h">${nvi('doc')}نوع التقرير</div>${seg}${sel}</div>${topCard}
       <div class="v82btns"><button type="button" class="v82bt o" data-np="pv"${NPR.busy ? ' disabled' : ''}>${nvi('eye')}معاينة</button><button type="button" class="v82bt f" data-np="sh"${NPR.busy ? ' disabled' : ''}>${nvi('share')}مشاركة</button></div>
       <div class="v82cd"><div class="v82h">${nvi('bars')}الفروع الآن <span class="v82def">بنسبة التفعيل</span></div>
         <div class="v82tw"><table class="v82t"><thead><tr><th scope="col">الفرع</th><th scope="col">تفعيل</th><th scope="col">تثبيت</th><th scope="col">تنبيهات</th></tr></thead><tbody>${B.map(row).join('')}</tbody></table></div>
         <p class="v82note">${nvi('info')}<span>النسبة من أفراد الفرع الأحياء. «تفعيل» جهاز دخل بالاسم خلال ٣٠ يوماً.</span></p></div>`;
   }
-  function npPaint() { const b = $('#np-box'); if (!b) return; const fk = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id || '' : ''; b.innerHTML = npBody(); if (!STS.d && !STS.busy && !STS.err) stLoad(); if (fk) { const x = document.getElementById(fk); if (x) x.focus({ preventScroll: true }); } }
+  function npPaint() { const b = $('#np-box'); if (!b) return; if (NPR.top && !npPaint.l && window.JNDRx && !(window.JNDRx.RX.ok && window.JNDRx.RX.p)) { npPaint.l = 1; window.JNDRx.load(true).then(() => { npPaint.l = 0; npPaint(); }).catch(() => { npPaint.l = 0; }); } const fk = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id || '' : ''; b.innerHTML = npBody(); if (!STS.d && !STS.busy && !STS.err) stLoad(); if (fk) { const x = document.getElementById(fk); if (x) x.focus({ preventScroll: true }); } }
   function npBind() {
     const b = $('#np-box'); if (!b || b.dataset.b) return; b.dataset.b = '1';
-    b.addEventListener('change', e => { const t = e.target; if (t.id === 'np-br') { NPR.br = t.value; npSave(); npPaint(); } else if (t.id === 'np-names') { NPR.names = t.checked; npSave(); } });
+    b.addEventListener('change', e => { const t = e.target; if (t.id === 'np-br') { NPR.br = t.value; npSave(); npPaint(); } else if (t.id === 'np-names') { NPR.names = t.checked; npSave(); } else if (t.id === 'np-top') { NPR.top = t.checked; npSave(); npPaint(); if (t.checked) window.JNDRx.load(true).then(() => npPaint()).catch(() => { }); } else if (t.id === 'np-topn') { NPR.topN = +t.value; npSave(); npPaint(); } });
     b.addEventListener('click', e => { const x = e.target.closest('[data-np]'); if (!x || x.disabled) return; const k = x.dataset.np;
       if (k === 're') { STS.err = ''; stLoad(true); npPaint(); return; }
       if (k === 't') { NPR.t = x.dataset.v; npSave(); npPaint(); const f = $(`#np-box [data-np="t"][data-v="${NPR.t}"]`); if (f) f.focus({ preventScroll: true }); return; }
@@ -2318,9 +2341,11 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const D = npData(), img = await loadImg(S.cfg.logo || ($('.brand img') || {}).src), hj = npHij(), day = ymd(new Date()), out = [];
     if (NPR.t === 'br') { const c0 = D.B.find(o => o.id === NPR.br); if (!c0) throw new Error('nobr'); const base = 'تقرير-' + c0.nm.replace(/\s+/g, '-') + '-' + day;
       out.push([npPage1(c0, D, img, hj), base + '.png']);
+      if (NPR.top) { try { await window.JNDRx.load(true); } catch (e) { } const tl = npTopList(c0, NPR.topN); if (tl && tl.length) out.push([npTop(c0, tl, img), base + '-متفاعلين.png']); }
       if (NPR.names && c0.off.length) { const HS = npHouses(document.createElement('canvas').getContext('2d'), c0.off), PG = npPaginate(HS);
         PG.forEach((rows, i) => out.push([npNames(c0, img, rows, i + 2, i === PG.length - 1, HS.length), base + '-' + (i + 2) + '.png'])); } }
-    else { out.push([npFam(D, img, hj, 0), 'تقرير-الأسرة-قصة-' + day + '.png']); out.push([npFam(D, img, hj, 1), 'تقرير-الأسرة-مربع-' + day + '.png']); }
+    else { out.push([npFam(D, img, hj, 0), 'تقرير-الأسرة-قصة-' + day + '.png']); out.push([npFam(D, img, hj, 1), 'تقرير-الأسرة-مربع-' + day + '.png']);
+      if (NPR.top) { try { await window.JNDRx.load(true); } catch (e) { } const tl = npTopList(null, NPR.topN); if (tl && tl.length) out.push([npTop(null, tl, img), 'تقرير-الأسرة-متفاعلين-' + day + '.png']); } }
     const F = []; for (const [c, name] of out) { const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) throw new Error('blob'); F.push({ blob, name, w: c.width, h: c.height }); }
     return F;
   }
