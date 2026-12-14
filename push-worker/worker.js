@@ -345,7 +345,9 @@ async function stats(env) {
   }
   // اشتراكات الإشعارات: النشط = جهازه ظهر خلال 30 يوم، أو اشترك خلال 30 يوم
   let subs = 0, subsLive = 0, cursor, n = 0;
-  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || pidsOf(mm).some(q => seenP.has(q)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) subsLive++; } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
+  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || pidsOf(mm).some(q => seenP.has(q)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) { subsLive++;
+      // v68: اشتراك حيّ = صاحبه (أو أصحابه) «مفعّل التنبيهات» حتى لو نبضة الجهاز انرسلت قبل التفعيل
+      for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; } } } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
   const v = { ok: true, now, today: td, act, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }

@@ -6189,7 +6189,7 @@ if (!window.JNDCloud) window.JNDCloud = { start: function (c) { window.JunaidliA
       if (p !== 'granted') throw new Error(p === 'denied' ? 'denied' : 'dismissed');
       return reg();
     }).then(function (r) { return r.pushManager.getSubscription().then(function (s) { if (!s) fresh = true; return s || Promise.race([r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VK) }), new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 20000); })]); }); })
-      .then(function (s) { return send(s, pid, fresh ? who : null).then(function () { mark(1); return 'on'; }); });
+      .then(function (s) { return send(s, pid, fresh ? who : null).then(function () { mark(1); try { localStorage.removeItem('jnd-hello'); } catch (e) { } try { hello(pid); } catch (e) { } return 'on'; }); });
   }
   function disable() {
     mark(0);
