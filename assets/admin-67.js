@@ -2081,9 +2081,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   /* ══════════ v62d: تقارير النشر (design/v82) ══════════
      تقرير فرع (صفحة التقرير + «ننتظرهم معنا» اختيارية) وتقرير عام للأسرة (قصة + مربع). كل نص في HTML يمر على esc()، والرسم على canvas بلا رابط إلا رمز QR في التقرير العام */
   const NP_URL = 'https://aljunaidli.netlify.app';
-  const NPR = { t: 'br', br: '', pid: '', names: false, top: false, topN: 5, busy: false };
-  try { const s0 = JSON.parse(sessionStorage.getItem('jnd-np') || '{}'); if (s0.t === 'br' || s0.t === 'fam' || s0.t === 'pr') NPR.t = s0.t; if (typeof s0.pid === 'string') NPR.pid = s0.pid; if (typeof s0.br === 'string') NPR.br = s0.br; NPR.names = s0.names === true; NPR.top = s0.top === true; if ([3, 5, 10].includes(+s0.topN)) NPR.topN = +s0.topN; } catch (e) { }
-  const npSave = () => { try { sessionStorage.setItem('jnd-np', JSON.stringify({ t: NPR.t, br: NPR.br, pid: NPR.pid, names: NPR.names, top: NPR.top, topN: NPR.topN })); } catch (e) { } };
+  const NPR = { t: 'br', br: '', pid: '', names: false, det: false, top: false, topN: 5, busy: false };
+  try { const s0 = JSON.parse(sessionStorage.getItem('jnd-np') || '{}'); if (s0.t === 'br' || s0.t === 'fam' || s0.t === 'pr') NPR.t = s0.t; if (typeof s0.pid === 'string') NPR.pid = s0.pid; if (typeof s0.br === 'string') NPR.br = s0.br; NPR.names = s0.names === true; NPR.det = s0.det === true; NPR.top = s0.top === true; if ([3, 5, 10].includes(+s0.topN)) NPR.topN = +s0.topN; } catch (e) { }
+  const npSave = () => { try { sessionStorage.setItem('jnd-np', JSON.stringify({ t: NPR.t, br: NPR.br, pid: NPR.pid, names: NPR.names, det: NPR.det, top: NPR.top, topN: NPR.topN })); } catch (e) { } };
   const IN = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const npPc = (v, n) => n ? Math.round(v * 100 / n) : 0;
   const npCnt = (n, w) => n === 1 ? w[0] : n === 2 ? w[1] : IN(n) + ' ' + (n <= 10 ? w[2] : w[3]);
@@ -2098,7 +2098,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const P = spPeople(), all = MEM(), wk = Date.now() - 7 * 864e5;
     const B = brList().map(o => { const M = all.filter(n => brOf(n) === o.b); let a = 0, s = 0, u = 0, f = 0; const off = [];
       M.forEach(n => { const p = P.get(String(n.id)); if (p) { a++; if (p.sa) s++; if (p.pu) u++; if (p.f >= wk) f++; } else off.push(n); });
-      return { id: String(o.b.id), t: o.t, nm: o.t.replace(/^فرع /, ''), n: M.length, a, s, u, f, off }; }).filter(o => o.n > 0);
+      return { id: String(o.b.id), t: o.t, nm: o.t.replace(/^فرع /, ''), n: M.length, a, s, u, f, off, M }; }).filter(o => o.n > 0);
     B.sort((x, y) => npPc(y.a, y.n) - npPc(x.a, x.n) || y.n - x.n); B.forEach((o, i) => { o.rk = i + 1; });
     const T = B.reduce((t, o) => ({ n: t.n + o.n, a: t.a + o.a, s: t.s + o.s, u: t.u + o.u }), { n: 0, a: 0, s: 0, u: 0 });
     return { B, T };
@@ -2116,7 +2116,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     M.forEach(n => { const p = P.get(String(n.id)); if (p) { a++; if (p.sa) s++; if (p.pu) u++; if (p.f >= wk) f++; } else off.push(n); });
     const sons = [...grp.entries()].map(([k, L]) => ({ n: k, tot: L.length, a: L.filter(m => P.has(String(m.id))).length })).sort((x, y) => y.tot - x.tot);
     const nm = chain(root).filter(o => o.name && o.depth > 0).slice(0, 3).map(o => o.name).join(' بن ');
-    const c = { id: 'pr' + root.id, pr: 1, root, set, t: 'ذرية ' + nm, nm, n: M.length, a, s, u, f, off, sons, gen, rk: 0, rn: 0, brt: '' };
+    const c = { id: 'pr' + root.id, pr: 1, root, set, t: 'ذرية ' + nm, nm, n: M.length, a, s, u, f, off, M, sons, gen, rk: 0, rn: 0, brt: '' };
     // مركزهم = ترتيب فرعهم المرجعي بين الفروع (نفس ترتيب تقرير الفرع، بنسبة التفعيل)
     if (!bare) { const bn = brOf(root), B = npData().B, bo = bn && B.find(o => o.id === String(bn.id)); if (bo) { c.brt = bo.t; c.rk = bo.rk; c.rn = B.length; } }
     return c;
@@ -2130,7 +2130,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const cnt = k => npCnt(k, ['فرد واحد', 'فردان', 'أفراد', 'فرداً']);
     return `<label class="v82sel"><span class="vh">ابحث عن الشخص</span><input type="search" id="np-q" class="v82in" autocomplete="off" placeholder="اكتب اسمه واسم أبيه وجده" aria-label="ابحث عن الشخص"></label><div id="np-res" class="v82res" aria-live="polite"></div>
       ${c ? `<div class="v82pk"><span class="v82ic">${nvi('doc')}</span><span><b>${esc(c.t)}</b><small>${cnt(c.n)} · ${npCnt(c.gen, ['جيل واحد', 'جيلان', 'أجيال', 'جيلاً'])}${c.sons.length ? ' · ' + npCnt(c.sons.length, ['بيت واحد', 'بيتان', 'بيوت', 'بيتاً']) : ''}</small></span></div>
-      <label class="v82tg"><span class="v82ic">${nvi('lock')}</span><span><b>إضافة صفحة الأسماء</b><small>صفحة ثانية: «ننتظرهم معنا»</small></span><input type="checkbox" role="switch" id="np-names"${NPR.names ? ' checked' : ''}><i aria-hidden="true"></i></label>` : '<p class="v82sub">اكتب اسم الشخص (ومعه اسم أبيه أو جده إذا تشابهت الأسماء) واختره من القائمة، يطلع لك تقرير له ولأبنائه وأحفاده كلهم.</p>'}`;
+      <label class="v82tg"><span class="v82ic">${nvi('lock')}</span><span><b>إضافة صفحة الأسماء</b><small>صفحة ثانية: «ننتظرهم معنا»</small></span><input type="checkbox" role="switch" id="np-names"${NPR.names ? ' checked' : ''}><i aria-hidden="true"></i></label><label class="v82tg"><span class="v82ic">${nvi('eye')}</span><span><b>الأفراد بالتفصيل (بالأسماء)</b><small>كل فرد باسمه وحالته: فعّل، ثبّت، تنبيهات</small></span><input type="checkbox" role="switch" id="np-det"${NPR.det ? ' checked' : ''}><i aria-hidden="true"></i></label>` : '<p class="v82sub">اكتب اسم الشخص (ومعه اسم أبيه أو جده إذا تشابهت الأسماء) واختره من القائمة، يطلع لك تقرير له ولأبنائه وأحفاده كلهم.</p>'}`;
   }
   function npSons(c0, img) {
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, L = c0.sons.slice(0, 10), more = c0.sons.length - L.length;
@@ -2188,7 +2188,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const cur = B.find(o => o.id === NPR.br), br = NPR.t === 'br', pr = NPR.t === 'pr', curP = pr ? npSub(NPR.pid) : null, pOff = pr && !curP;
     const seg = `<div class="v82seg" role="group" aria-label="نوع التقرير">${[['br', 'تقرير فرع'], ['pr', 'شخص وذريته'], ['fam', 'عام للأسرة']].map(([v, t]) => `<button type="button" data-np="t" data-v="${v}" aria-pressed="${NPR.t === v}">${t}</button>`).join('')}</div>`;
     const sel = pr ? npPrUi(curP) : br ? `<label class="v82sel"><span class="vh">الفرع</span><select id="np-br" aria-label="اختر الفرع">${B.slice().sort((x, y) => y.n - x.n).map(o => `<option value="${esc(o.id)}"${o.id === NPR.br ? ' selected' : ''}>${esc(o.t)} (${IN(o.n)} ${o.n <= 10 && o.n > 2 ? 'أفراد' : 'فرداً'})</option>`).join('')}</select>${FCHV}</label>
-      <label class="v82tg"><span class="v82ic">${nvi('lock')}</span><span><b>إضافة صفحة الأسماء</b><small>صفحة ثانية: «ننتظرهم معنا»</small></span><input type="checkbox" role="switch" id="np-names"${NPR.names ? ' checked' : ''}><i aria-hidden="true"></i></label>
+      <label class="v82tg"><span class="v82ic">${nvi('lock')}</span><span><b>إضافة صفحة الأسماء</b><small>صفحة ثانية: «ننتظرهم معنا»</small></span><input type="checkbox" role="switch" id="np-names"${NPR.names ? ' checked' : ''}><i aria-hidden="true"></i></label><label class="v82tg"><span class="v82ic">${nvi('eye')}</span><span><b>الأفراد بالتفصيل (بالأسماء)</b><small>كل فرد باسمه وحالته: فعّل، ثبّت، تنبيهات</small></span><input type="checkbox" role="switch" id="np-det"${NPR.det ? ' checked' : ''}><i aria-hidden="true"></i></label>
       <button type="button" class="v82xls" data-np="xl"${cur.off.length ? '' : ' disabled'}>${nvi('down')}<span>${cur.off.length ? `تنزيل أسماء من لم يفعّل (إكسل)، ${IN(cur.off.length)} ${cur.off.length <= 10 && cur.off.length > 2 ? 'أسماء' : 'اسماً'}` : 'كل أفراد الفرع فعّلوا المنصة'}</span></button>`
       : `<p class="v82sub">صورتان: قصة ومربع، فيهما ترتيب الفروع ورمز QR للمنصة.</p><button type="button" class="v82xls" data-np="xl">${nvi('down')}<span>تنزيل جدول الفروع (إكسل)</span></button>`;
     const row = o => `<tr${br && o.id === NPR.br ? ' class="hl"' : ''}><td><b>${IN(o.rk)}</b> ${esc(o.nm)}<small>${IN(o.n)} ${o.n <= 10 && o.n > 2 ? 'أفراد' : 'فرداً'}</small></td>${[o.a, o.s, o.u].map(v => `<td>${IN(npPc(v, o.n))}٪<small>${IN(v)}</small></td>`).join('')}</tr>`;
@@ -2206,7 +2206,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function npPaint() { const b = $('#np-box'); if (!b) return; if (NPR.top && !npPaint.l && window.JNDRx && !(window.JNDRx.RX.ok && window.JNDRx.RX.p)) { npPaint.l = 1; window.JNDRx.load(true).then(() => { npPaint.l = 0; npPaint(); }).catch(() => { npPaint.l = 0; }); } const fk = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id || '' : ''; b.innerHTML = npBody(); if (!STS.d && !STS.busy && !STS.err) stLoad(); if (fk) { const x = document.getElementById(fk); if (x) x.focus({ preventScroll: true }); } }
   function npBind() {
     const b = $('#np-box'); if (!b || b.dataset.b) return; b.dataset.b = '1';
-    b.addEventListener('change', e => { const t = e.target; if (t.id === 'np-br') { NPR.br = t.value; npSave(); npPaint(); } else if (t.id === 'np-names') { NPR.names = t.checked; npSave(); } else if (t.id === 'np-top') { NPR.top = t.checked; npSave(); npPaint(); if (t.checked) window.JNDRx.load(true).then(() => npPaint()).catch(() => { }); } else if (t.id === 'np-topn') { NPR.topN = +t.value; npSave(); npPaint(); } });
+    b.addEventListener('change', e => { const t = e.target; if (t.id === 'np-br') { NPR.br = t.value; npSave(); npPaint(); } else if (t.id === 'np-names') { NPR.names = t.checked; npSave(); } else if (t.id === 'np-det') { NPR.det = t.checked; npSave(); } else if (t.id === 'np-top') { NPR.top = t.checked; npSave(); npPaint(); if (t.checked) window.JNDRx.load(true).then(() => npPaint()).catch(() => { }); } else if (t.id === 'np-topn') { NPR.topN = +t.value; npSave(); npPaint(); } });
     b.addEventListener('input', e => { if (e.target.id !== 'np-q') return; const R = $('#np-res'); if (!R) return; const L = npFind(e.target.value); R.innerHTML = e.target.value.trim() ? (L.length ? L.map(([n, k]) => `<button type="button" data-np="pick" data-id="${esc(String(n.id))}"><b>${esc(quad(n))}</b><small>${IN(k)} ${k <= 10 && k > 2 ? 'أفراد' : 'فرداً'}</small></button>`).join('') : '<p class="v82tn">ما لقيت اسم بهالشكل، جرّب تكتب اسم أبيه أو جده.</p>') : ''; });
     b.addEventListener('click', e => { const x = e.target.closest('[data-np]'); if (!x || x.disabled) return; const k = x.dataset.np;
       if (k === 're') { STS.err = ''; stLoad(true); npPaint(); return; }
@@ -2302,16 +2302,17 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   /* v62e: صفحة «ننتظرهم معنا» بتصميم جدول البيوت (design/v83 n3): كل بيت (الأب) صف، رقمه واسمه ونسبه القصير يميناً،
      والأسماء الثنائية يساراً بنقطة ذهبية قبل كل اسم (وردية للبنت، بلا تلوين الحروف). البيوت بترتيب الشجرة، والبيت ما ينقسم إلا إذا كان أطول من صفحة */
   const NT = { X: 64, CW: 952, c1: 300, top: 590, th: 52, bot: 1590, lh: 50, pad: 46, minH: 100, gap: 30 };
+  const NSTC = ['', '#C9A45C', '#4E8A8F', '#3FA56B'];
   const NTB = ['بيت واحد', 'بيتان', 'بيوت', 'بيتاً'];
   function npOrd() { const O = new Map(); let k = 0; const st = S.all.filter(n => !n.parent).reverse();
     while (st.length) { const n = st.pop(); O.set(n, k++); for (let i = (n.kids || []).length - 1; i >= 0; i--) st.push(n.kids[i]); } return O; }
-  function npHouses(x, off) {
-    const O = npOrd(), M = new Map(); off.forEach(n => { const f = n.parent; if (!f) return; (M.get(f) || M.set(f, []).get(f)).push(n); });
+  function npHouses(x, off, det) {
+    const O = npOrd(), M = new Map(), PP = det ? spPeople() : null; off.forEach(n => { const f = n.parent; if (!f) return; (M.get(f) || M.set(f, []).get(f)).push(n); });
     const kidI = (f, n) => { const i = (f.kids || []).indexOf(n); return i < 0 ? 1e6 : i; }, cw = NT.CW - NT.c1 - 2 * 24;
     const HS = [...M.entries()].sort((a, b) => (O.get(a[0]) ?? 1e9) - (O.get(b[0]) ?? 1e9)).map(([f, L]) => {
       L.sort((a, b) => kidI(f, a) - kidI(f, b) || String(a.name).localeCompare(String(b.name), 'ar'));
       const fn = String(f.name || '').trim(), it = L.map(n => { const a = String(n.name || '').trim(), b = (n.gender === 'female' ? 'بنت ' : 'بن ') + fn;
-        x.font = FNT(700, 31, 'd'); const wa = x.measureText(a).width; x.font = FNT(500, 19); const wb = x.measureText(b).width; return { a, b, wa, wb, w: 20 + wa + 8 + wb, g: n.gender === 'female' }; });
+        x.font = FNT(700, 31, 'd'); const wa = x.measureText(a).width; x.font = FNT(500, 19); const wb = x.measureText(b).width; const pp = PP && PP.get(String(n.id)); return { a, b, wa, wb, w: 20 + wa + 8 + wb, g: n.gender === 'female', s: PP ? (!pp ? 0 : pp.pu ? 3 : pp.sa ? 2 : 1) : -1 }; });
       const lines = []; let cur = [], u = 0; it.forEach(t => { const need = (cur.length ? NT.gap : 0) + Math.min(t.w, cw); if (cur.length && u + need > cw) { lines.push(cur); cur = []; u = 0; } cur.push(t); u += (cur.length > 1 ? NT.gap : 0) + Math.min(t.w, cw); }); if (cur.length) lines.push(cur);
       const g1 = f.parent, g2 = g1 && g1.parent, lin = g1 ? 'بن ' + String(g1.name).trim() + (g2 && g2.parent ? ' بن ' + String(g2.name).trim() : '') : '';
       return { f, fn, lin, lines, n: L.length }; });
@@ -2328,14 +2329,15 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       while (rest.length) { const k = Math.max(1, Math.floor((CAP - used - NT.pad) / NT.lh)); pg.push({ h, hi, L: rest.slice(0, k), cont }); used += npRowH(Math.min(k, rest.length)); rest = rest.slice(k); cont = true; if (rest.length) flush(); } });
     flush(); return P;
   }
-  function npNames(c0, img, rows, pg, last, nH) {
+  function npNames(c0, img, rows, pg, last, nH, det) {
     const W = 1080, H = 1920, [c, x] = npCan(W, H), { X, CW, c1, top, th } = NT;
-    ncover(x, img, W, 500, 'تقرير ' + c0.t + ' · الصفحة ' + IN(pg), 'ننتظرهم ', 'معنا', 'نتطلع لانضمامهم قريباً');
-    nsec(x, 'أهلنا في ' + c0.t, pg > 2 ? 'تتمة' : npCnt(c0.off.length, NPF) + ' · ' + npCnt(nH, NTB), X, 552, CW, 40);
+    ncover(x, img, W, 500, 'تقرير ' + c0.t + ' · الصفحة ' + IN(pg), det ? 'حالة ' : 'ننتظرهم ', det ? 'الأفراد' : 'معنا', det ? 'من فعّل ومن ننتظره' : 'نتطلع لانضمامهم قريباً');
+    nsec(x, (det ? 'أفراد ' : 'أهلنا في ') + c0.t, pg > 2 ? 'تتمة' : npCnt(det ? c0.M.length : c0.off.length, NPF) + ' · ' + npCnt(nH, NTB), X, 552, CW, 40);
     const TH = th + rows.reduce((t, r) => t + npRowH(r.L.length), 0), R = 26, xr = X + CW, xd = xr - c1;
     ncard(x, X, top, CW, TH, R, '#fff', 1); x.save(); rr(x, null, X, top, CW, TH, R); x.clip();
     x.fillStyle = NC.deep; x.fillRect(X, top, CW, th); x.fillStyle = NC.gold; x.fillRect(X, top + th - 3, CW, 3);
-    tx(x, 'البيت', xr - 26, top + 34, FNT(700, 22), NC.gold2); tx(x, 'أهلنا الذين ننتظرهم', xd - 26, top + 34, FNT(700, 22), NC.gold2);
+    tx(x, 'البيت', xr - 26, top + 34, FNT(700, 22), NC.gold2); tx(x, det ? 'الأفراد وحالتهم' : 'أهلنا الذين ننتظرهم', xd - 26, top + 34, FNT(700, 22), NC.gold2);
+    if (det) { let lx = X + 20; [[3, 'تنبيهات'], [2, 'ثبّت'], [1, 'فعّل'], [0, 'لم يفعّل']].reverse().forEach(([k, l]) => { x.font = FNT(500, 18); const lw = x.measureText(l).width; x.beginPath(); x.arc(lx + 6, top + 27, 6, 0, 7); if (k) { x.fillStyle = NSTC[k]; x.fill(); } else { x.lineWidth = 2; x.strokeStyle = '#B9B19B'; x.stroke(); } tx(x, l, lx + 18 + lw, top + 33, FNT(500, 18), '#CFE0DA'); lx += 18 + lw + 16; }); }
     let y = top + th; rows.forEach((r, i) => { const h = npRowH(r.L.length);
       x.fillStyle = r.hi % 2 ? '#fff' : '#FBF7EE'; x.fillRect(X, y, CW, h); if (i) { x.fillStyle = '#EFE3C6'; x.fillRect(X, y, CW, 1); }
       x.fillStyle = '#E7D7B0'; x.fillRect(xd - 1, y, 2, h);
@@ -2343,11 +2345,11 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       const tr = nx - 20 - 14, tw = tr - xd - 14, sub = r.cont ? 'تتمة البيت' : r.h.lin;
       tx(x, r.h.fn, tr, sub ? cy - 2 : cy + 12, fitF(x, r.h.fn, tw, 700, 36, 'd'), NC.deep); if (sub) tx(x, sub, tr, cy + 36, fitF(x, sub, tw, 500, 19), '#6B6A5E');
       const ly0 = cy - (r.L.length - 1) * NT.lh / 2; r.L.forEach((ln, li) => { let rx = xd - 24; const ly = ly0 + li * NT.lh;
-        ln.forEach((t, ti) => { if (ti) rx -= NT.gap; x.beginPath(); x.arc(rx - 5, ly - 2, t.g ? 5.5 : 4, 0, 7); x.fillStyle = t.g ? '#A4566C' : NC.gold; x.fill();
+        ln.forEach((t, ti) => { if (ti) rx -= NT.gap; x.beginPath(); x.arc(rx - 5, ly - 2, det ? 6 : t.g ? 5.5 : 4, 0, 7); if (det && t.s === 0) { x.lineWidth = 2.2; x.strokeStyle = '#B9B19B'; x.stroke(); } else { x.fillStyle = det ? NSTC[t.s] : t.g ? '#A4566C' : NC.gold; x.fill(); }
           const r2 = rx - 20; tx(x, t.a, r2, ly + 10, FNT(700, 31, 'd'), NC.ink); tx(x, t.b, r2 - t.wa - 8, ly + 9, FNT(500, 19), '#6B6A5E'); rx -= t.w; }); });
       y += h; });
     x.restore(); x.strokeStyle = '#E7D7B0'; x.lineWidth = 1.5; rr(x, null, X + .75, top + .75, CW - 1.5, TH - 1.5, R); x.stroke();
-    if (last) t2(x, 'مكانهم بيننا محفوظ.', FNT(700, 29), NC.deep, ' كل بيتٍ يدعو أهله، فتكتمل الصلة.', FNT(400, 29), NC.mut2, W / 2, Math.min(top + TH + 80, H - 200 - 50), CW);
+    if (last) t2(x, det ? 'كل اسمٍ له مكانه.' : 'مكانهم بيننا محفوظ.', FNT(700, 29), NC.deep, det ? ' ندعو من لم يفعّل بعد ليلحق بأهله.' : ' كل بيتٍ يدعو أهله، فتكتمل الصلة.', FNT(400, 29), NC.mut2, W / 2, Math.min(top + TH + 80, H - 200 - 50), CW);
     nend(x, img, W, H - 200); return c;
   }
   // الأكثر تقدماً: أكثر فرع زاد فيه المفعّلون خلال أسبوع، وإن ما فيه جديد فالأعلى نسبة
@@ -2418,7 +2420,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       out.push([npPage1(c0, D, img, hj), base + '.png']);
       if (c0.pr && c0.sons.length > 1) out.push([npSons(c0, img), base + '-بيوت.png']);
       if (NPR.top) { try { await window.JNDRx.load(true); } catch (e) { } const tl = npTopList(c0, NPR.topN); if (tl && tl.length) out.push([npTop(c0, tl, img), base + '-متفاعلين.png']); }
-      if (NPR.names && c0.off.length) { const HS = npHouses(document.createElement('canvas').getContext('2d'), c0.off), PG = npPaginate(HS);
+      if (NPR.det && c0.M && c0.M.length) { const HS = npHouses(document.createElement('canvas').getContext('2d'), c0.M, true), PG = npPaginate(HS);
+        PG.forEach((rows, i) => out.push([npNames(c0, img, rows, i + 2, i === PG.length - 1, HS.length, true), base + '-أفراد-' + (i + 1) + '.png'])); }
+      else if (NPR.names && c0.off.length) { const HS = npHouses(document.createElement('canvas').getContext('2d'), c0.off), PG = npPaginate(HS);
         PG.forEach((rows, i) => out.push([npNames(c0, img, rows, i + 2, i === PG.length - 1, HS.length), base + '-' + (i + 2) + '.png'])); } }
     else { out.push([npFam(D, img, hj, 0), 'تقرير-الأسرة-قصة-' + day + '.png']); out.push([npFam(D, img, hj, 1), 'تقرير-الأسرة-مربع-' + day + '.png']);
       if (NPR.top) { try { await window.JNDRx.load(true); } catch (e) { } const tl = npTopList(null, NPR.topN); if (tl && tl.length) out.push([npTop(null, tl, img), 'تقرير-الأسرة-متفاعلين-' + day + '.png']); } }
@@ -2462,7 +2466,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const d = document.createElement('div'); d.className = 'sh'; d.id = 'np-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'np-h');
     d.innerHTML = `<div class="sh-c"><div class="sh-grip"></div><div class="sh-h"><h3 id="np-h">معاينة التقرير</h3><button type="button" class="sh-x" data-x aria-label="إغلاق">${sv('xmark')}</button></div>
       <div class="v82pvs">${F.map((f, i) => `<figure><img class="v82pv${f.h > f.w ? ' stq' : ''}" src="${U[i]}" alt="صورة التقرير ${IN(i + 1)} من ${IN(F.length)}"><figcaption>${F.length > 1 ? (NPR.t === 'fam' ? (f.h > f.w ? 'قصة' : 'مربع') : 'الصفحة ' + IN(i + 1)) : ''}</figcaption></figure>`).join('')}</div>
-      <p class="v62note">${sv('lock')}<span>${NPR.t === 'pr' && !NPR.names ? 'أرقام ذرية الشخص ونسبه الرباعي فقط، ورمز QR لرابط المنصة.' : NPR.t === 'fam' ? 'أرقام مجمّعة وأسماء فروع فقط، ورمز QR لرابط المنصة.' : NPR.names ? 'صفحة الأسماء فيها أسماء من لم يفعّل من الفرع. شاركها مع أهل الفرع فقط.' : 'أرقام الفرع فقط، بلا أسماء أفراد وبلا رابط.'}</span></p>
+      <p class="v62note">${sv('lock')}<span>${NPR.det && NPR.t !== 'fam' ? 'فيها أسماء الأفراد وحالة كل واحد. شاركها مع أهل البيت فقط، ولا ترسلها في قروب الأسرة العام.' : NPR.t === 'pr' && !NPR.names ? 'أرقام ذرية الشخص ونسبه الرباعي فقط، ورمز QR لرابط المنصة.' : NPR.t === 'fam' ? 'أرقام مجمّعة وأسماء فروع فقط، ورمز QR لرابط المنصة.' : NPR.names ? 'صفحة الأسماء فيها أسماء من لم يفعّل من الفرع. شاركها مع أهل الفرع فقط.' : 'أرقام الفرع فقط، بلا أسماء أفراد وبلا رابط.'}</span></p>
       <div class="adrow2"><button type="button" class="abtn gold" data-sh="share">${sv('share')}${F.length > 1 ? 'شارك PDF' : 'شارك الصورة'}</button><button type="button" class="abtn line" data-sh="dl">${sv('down')}${F.length > 1 ? 'نزّل PDF' : 'نزّلها'}</button></div>${F.length > 1 ? '<button type="button" class="abtn line" data-sh="img" style="width:100%;margin-top:8px">أو شاركها كصور منفصلة</button>' : ''}</div>`;
     const close = () => { d.remove(); U.forEach(u => URL.revokeObjectURL(u)); document.removeEventListener('keydown', kd, true); if (!$('.sh')) document.body.classList.remove('sh-open'); try { ret && ret.isConnected && ret.focus({ preventScroll: true }); } catch (e) { } };
     const kd = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
