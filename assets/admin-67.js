@@ -2109,14 +2109,19 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const nvi = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${NPV[k] || ''}</svg>`;
   // v68: تقرير شخص وذريته: نفس شكل الفرع، لكن المجموعة = الشخص + كل نسله (الأحياء)
   const npNorm = t => String(t || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
-  function npSub(pid) {
+  function npSub(pid, bare) {
     const root = pid && S.byId[pid]; if (!root) return null; const P = spPeople(), wk = Date.now() - 7 * 864e5, set = new Set(), M = [], grp = new Map(); let gen = 1;
     MEM().forEach(n => { let d = 0, k = null; for (let x = n; x; x = x.parent) { if (x === root) { set.add(String(n.id)); M.push(n); gen = Math.max(gen, d + 1); if (k) { if (!grp.has(k)) grp.set(k, []); grp.get(k).push(n); } break; } k = x; d++; } });
     if (!M.length) return null; let a = 0, s = 0, u = 0, f = 0; const off = [];
     M.forEach(n => { const p = P.get(String(n.id)); if (p) { a++; if (p.sa) s++; if (p.pu) u++; if (p.f >= wk) f++; } else off.push(n); });
     const sons = [...grp.entries()].map(([k, L]) => ({ n: k, tot: L.length, a: L.filter(m => P.has(String(m.id))).length })).sort((x, y) => y.tot - x.tot);
     const nm = chain(root).filter(o => o.name && o.depth > 0).slice(0, 3).map(o => o.name).join(' بن ');
-    return { id: 'pr' + root.id, pr: 1, root, set, t: 'ذرية ' + nm, nm, n: M.length, a, s, u, f, off, sons, gen, rk: 0 };
+    const c = { id: 'pr' + root.id, pr: 1, root, set, t: 'ذرية ' + nm, nm, n: M.length, a, s, u, f, off, sons, gen, rk: 0, rn: 0, brt: '' };
+    // مركزهم: ترتيب هالبيت بين بيوت جيله (نفس العمق) داخل فرعه المرجعي، بنسبة التفعيل
+    if (!bare) { const bn = brOf(root), bo = bn && brList().find(o => o.b === bn);
+      if (bo) { c.brt = bo.t; const pe = []; S.all.forEach(n => { if (n.pending || n.depth !== root.depth || brOf(n) !== bn) return; const q = n === root ? c : npSub(String(n.id), 1); if (q && (n === root || q.n >= 3)) pe.push(q); });
+        pe.sort((x, y) => npPc(y.a, y.n) - npPc(x.a, x.n) || y.n - x.n); c.rk = pe.indexOf(c) + 1; c.rn = pe.length; } }
+    return c;
   }
   function npFind(q) {
     const tk = npNorm(q).split(' ').filter(w => w && w !== 'بن' && w !== 'ابن' && w !== 'بنت'); if (!tk.length) return [];
@@ -2272,10 +2277,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, lab, cx, RY + 330, fitF(x, lab, cw, 700, 29), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), cx, RY + 372, FNT(600, 25), NC.mut, 'center'); });
     // الترتيب والخطوة الجاية
     const DY = 892, DH = 254, dw = (CW - 20) / 2, rx = X + dw + 20;
-    ncard(x, rx, DY, dw, DH, 26, '#fff', 1); ngem(x, rx + dw - 28 - 42, DY + DH / 2, 84, c0.pr ? c0.gen : c0.rk);
-    const tr = rx + dw - 28 - 84 - 22, tw = tr - rx - 24; tx(x, c0.pr ? 'عمق الذرية' : 'ترتيب الفرع', tr, DY + 64, FNT(700, 24), NC.brn);
-    const rkT = c0.pr ? GN : (NPORD[c0.rk - 1] || IN(c0.rk)) + ' من ' + IN(N); tx(x, rkT, tr, DY + 122, fitF(x, rkT, tw, 700, 46), NC.deep);
-    wrapT(x, c0.pr ? 'من الجد إلى أبعد حفيد في المنصة' : npRankTxt(c0.rk, N), tw, FNT(400, 24)).slice(0, 2).forEach((l, i) => tx(x, l, tr, DY + 170 + i * 38, FNT(400, 24), NC.mut));
+    ncard(x, rx, DY, dw, DH, 26, '#fff', 1); ngem(x, rx + dw - 28 - 42, DY + DH / 2, 84, c0.pr ? (c0.rn > 1 ? c0.rk : c0.gen) : c0.rk);
+    const tr = rx + dw - 28 - 84 - 22, tw = tr - rx - 24; const PK = c0.pr && c0.rn > 1; tx(x, c0.pr ? (PK ? 'مركزهم في ' + c0.brt : 'عمق الذرية') : 'ترتيب الفرع', tr, DY + 64, FNT(700, 24), NC.brn);
+    const rkT = c0.pr ? (PK ? (NPORD[c0.rk - 1] || IN(c0.rk)) + ' من ' + npCnt(c0.rn, ['بيت واحد', 'بيتان', 'بيوت', 'بيتاً']) : GN) : (NPORD[c0.rk - 1] || IN(c0.rk)) + ' من ' + IN(N); tx(x, rkT, tr, DY + 122, fitF(x, rkT, tw, 700, 46), NC.deep);
+    wrapT(x, c0.pr ? (PK ? 'بين بيوت جيله في ' + c0.brt : 'من الجد إلى أبعد حفيد في المنصة') : npRankTxt(c0.rk, N), tw, FNT(400, 24)).slice(0, 2).forEach((l, i) => tx(x, l, tr, DY + 170 + i * 38, FNT(400, 24), NC.mut));
     const gx = X, gg = x.createLinearGradient(gx, DY, gx + dw * .4, DY + DH); gg.addColorStop(0, NC.teal); gg.addColorStop(1, NC.deep); ncard(x, gx, DY, dw, DH, 26, gg, 1);
     const gr = gx + dw - 28, rem = c0.n - c0.a, pa = npPc(c0.a, c0.n);
     nic(x, 'flag', gr - 13, DY + 46, 26, NC.gold2); tx(x, 'الخطوة الجاية', gr - 36, DY + 55, FNT(700, 24), NC.gold2);

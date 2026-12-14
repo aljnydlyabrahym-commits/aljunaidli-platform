@@ -5371,7 +5371,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     return JNDCloud.rxW([{ doc: 'c', f: { c: { mapValue: { fields: f } } }, m: ['c'] }]).then(() => { RX.c = c; return true; }).catch(() => false);
   }
   window.JNDRx = { RX, load: rxLoad, id: rxId, un: rxUn, fix: rxFix, paint: rxPaintAll, nrxType, nrxLabel, rsvN };
-  const MOM_SEEN = 'jnd-mom-seen', MOM_TIP = 'jnd-mom-tip', MOM_MAX = 20, MOM_CAP = 120, MOM_DAY = 864e5, MOM_IDX_MAX = 60000;
+  const MOM_SEEN = 'jnd-mom-seen', MOM_TIP = 'jnd-mom-tip', MOM_MAX = 20, MOM_CAP = 200, MOM_DAY = 864e5, MOM_IDX_MAX = 60000;
   const MOM_ID = /^m[0-9a-z]{6,40}$/, MOM_B64 = /^[A-Za-z0-9+/]+={0,2}$/;
   const momCloud = () => !!(window.JNDCloud && JNDCloud.on && JNDCloud.momGet);
   // IndexedDB بسيط (مفتاح ← قيمة)، وإذا ما اشتغل (تصفح خاص مثلاً) نكمّل من الذاكرة
