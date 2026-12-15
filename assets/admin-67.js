@@ -2158,7 +2158,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const P = spPeople(), all = MEM(), wk = Date.now() - 7 * 864e5;
     const B = brList().map(o => { const M = all.filter(n => brOf(n) === o.b); let a = 0, s = 0, u = 0, f = 0; const off = [];
       M.forEach(n => { const p = P.get(String(n.id)); if (p) { a++; if (p.sa) s++; if (p.pu) u++; if (p.f >= wk) f++; } else off.push(n); });
-      return { id: String(o.b.id), t: o.t, nm: o.t.replace(/^فرع /, ''), n: M.length, a, s, u, f, off, M }; }).filter(o => o.n > 0);
+      return { id: String(o.b.id), t: o.t, nm: o.t.replace(/^فرع /, ''), n: M.length, a, s, u, f, off, M, b: o.b }; }).filter(o => o.n > 0);
     B.sort((x, y) => npPc(y.a, y.n) - npPc(x.a, x.n) || y.n - x.n); B.forEach((o, i) => { o.rk = i + 1; });
     const T = B.reduce((t, o) => ({ n: t.n + o.n, a: t.a + o.a, s: t.s + o.s, u: t.u + o.u }), { n: 0, a: 0, s: 0, u: 0 });
     return { B, T };
@@ -2194,7 +2194,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   function npSons(c0, img) {
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, L = c0.sons.slice(0, 10), more = c0.sons.length - L.length;
-    ncover(x, img, W, 500, 'تقرير ' + c0.t, 'بيوت ', 'أبنائه', 'نسبة التفعيل في كل بيت من ذريته');
+    ncover(x, img, W, 500, 'تقرير ' + c0.t, 'بيوت ', c0.pr ? 'أبنائه' : 'الفرع', c0.pr ? 'نسبة التفعيل في كل بيت من ذريته' : 'نسبة التفعيل في كل بيت من بيوت الفرع');
     nsec(x, 'من ' + c0.t, npCnt(c0.sons.length, ['بيت واحد', 'بيتان', 'بيوت', 'بيتاً']), X, 552, CW, 40);
     const y0 = 620, RH = Math.min(130, Math.floor((H - 200 - y0 - 40 - (more > 0 ? 50 : 0)) / L.length));
     L.forEach((o, i) => { const y = y0 + i * RH, h = RH - 14, p = npPc(o.a, o.tot), nm = 'بيت ' + o.n.name, rx = X + CW - 32;
@@ -2488,7 +2488,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const D = npData(), img = await loadImg(S.cfg.logo || ($('.brand img') || {}).src), hj = npHij(), day = ymd(new Date()), out = [];
     if (NPR.t === 'br' || NPR.t === 'pr') { const c0 = NPR.t === 'pr' ? npSub(NPR.pid) : D.B.find(o => o.id === NPR.br); if (!c0) throw new Error('nobr'); const base = 'تقرير-' + (c0.pr ? 'ذرية-' : '') + c0.nm.replace(/\s+/g, '-') + '-' + day;
       out.push([npPage1(c0, D, img, hj), base + '.png']);
-      if (c0.pr && c0.sons.length > 1) out.push([npSons(c0, img), base + '-بيوت.png']);
+      if (!c0.pr && !c0.sons && c0.b && c0.M) { const P = spPeople(), grp = new Map(); c0.M.forEach(n => { if (n === c0.b) return; let k = null; for (let y = n; y; y = y.parent) { if (y === c0.b) break; k = y; } if (k && k !== n || (k === n && n.parent === c0.b)) { if (!grp.has(k)) grp.set(k, []); grp.get(k).push(n); } }); c0.sons = [...grp.entries()].map(([k, L]) => ({ n: k, tot: L.length, a: L.filter(m => P.has(String(m.id))).length })).sort((x, y) => y.tot - x.tot); }
+      if (c0.sons && c0.sons.length > 1) out.push([npSons(c0, img), base + '-بيوت.png']);
       if (NPR.top) { try { await window.JNDRx.load(true); } catch (e) { } const tl = npTopList(c0, NPR.topN); if (tl && tl.length) out.push([npTop(c0, tl, img), base + '-متفاعلين.png']); }
       if (NPR.det && c0.M && c0.M.length) { const HS = npHouses(document.createElement('canvas').getContext('2d'), c0.M, true), PG = npPaginate(HS);
         PG.forEach((rows, i) => out.push([npNames(c0, img, rows, i + 2, i === PG.length - 1, HS.length, true), base + '-أفراد-' + (i + 1) + '.png'])); }
