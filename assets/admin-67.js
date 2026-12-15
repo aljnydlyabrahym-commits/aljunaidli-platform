@@ -2020,11 +2020,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
       tx(x, o.t, nr, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', nr, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
       M.forEach(([k, , f], j) => { const cx = cr - j * cw - cw / 2, t = k === 'v' ? o[k] / mx[k] : o[k] / 100, top = o[k] === mx[k] && o[k] > 0, [c1, c2] = npBarC(t * 100), col = c1, bw = cw * .72, bx = cx - bw / 2, by = mid + 14 * sc;
-        x.fillStyle = rgba6(col, top ? .2 : .11); x.fillRect(cx - cw / 2 + 3 * sc, y0, cw - 6 * sc, rh);
-        const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), mixc(col, '#1D2A29', .45), 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
+                const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), mixc(col, '#1D2A29', .45), 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
         rr(x, '#EFE6D0', bx, by, bw, 10 * sc, 5 * sc);
-        if (o[k] > 0) { const fw = Math.max(10 * sc, bw * Math.min(1, t)), fx = bx + bw - fw, g = x.createLinearGradient(bx + bw, 0, fx, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); rr(x, g, fx, by, fw, 10 * sc, 5 * sc);
-          x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 7 * sc, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 4.5 * sc, 0, 7); x.fillStyle = col; x.fill(); } });
+        if (o[k] > 0) { const fw = Math.max(10 * sc, bw * Math.min(1, t)), fx = bx + bw - fw, g = x.createLinearGradient(bx + bw, 0, fx, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); rr(x, g, fx, by, fw, 10 * sc, 5 * sc); } });
       const rcx = X + ic / 2, rr0 = 29 * sc, ft = Math.max(0, Math.min(1, o.ix / 100)), rc = npBarC(o.ix)[0];
       x.lineWidth = 9 * sc; x.lineCap = 'round'; x.strokeStyle = '#EFE6D0'; x.beginPath(); x.arc(rcx, mid, rr0, 0, 7); x.stroke(); if (ft > 0) { x.strokeStyle = rc; x.beginPath(); x.arc(rcx, mid, rr0, -Math.PI / 2, -Math.PI / 2 + ft * Math.PI * 2); x.stroke(); } x.lineCap = 'butt';
       tx(x, AI(o.ix), rcx, mid + 9 * sc, FNT(700, 25 * sc), mixc(rc, '#1D2A29', .45), 'center'); });
@@ -2068,7 +2066,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       y += 90;
       if (RP.vis && R.series.length > 1 && !(showRank && RP.by === 'all')) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); chart(x, R.series, M, y + 60, W - 2 * M, 200); y += 330; }   // «الكل معاً» يعرض الزيارات لكل فرع، فنخلي المساحة للجدول
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], M, y, W - 2 * M, 1); y += 40; if (ALL) y += board(x, R.B, M, y, W - 2 * M, 1, H - 250 - 110 - y) + 56; else { y += podium(x, R.B, M + 60, y, W - 2 * M - 120, 1); y += 10; const h = rankRows(x, R.B, M, y, W - 2 * M, 1); y += h + 56; }
-        tx(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W / 2, y, fitF(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W - 2 * M, 600, 28), RC.ink, 'center'); }
+        if (!ALL) tx(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W / 2, y, fitF(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W - 2 * M, 600, 28), RC.ink, 'center'); }
       footer(x, img, W, H - 250, 250, 1);
     } else {
       x.save(); x.beginPath(); x.rect(0, 0, W, 300); x.clip(); cover(x, W, 300); x.restore();
