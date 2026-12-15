@@ -2593,8 +2593,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       if (cn > 1) { const t = '+' + IN(cn - 1) + ' مرافق'; x.font = FNT(700, 21); const w2 = x.measureText(t).width + 34; rr(x, '#F1E4C6', X + 28, cy - 19, w2, 38, 19); tx(x, t, X + 28 + w2 / 2, cy + 7, FNT(700, 21), NC.brn, 'center'); } });
     if (last) {
       const by = H - 600, g = x.createLinearGradient(0, by, W * .35, by + 400); g.addColorStop(0, NC.teal); g.addColorStop(1, NC.deep); x.fillStyle = g; x.fillRect(0, by, W, 400); nlat(x, 0, by, W, 400);
-      tx(x, 'رابط المناسبة', W / 2, by + 44, FNT(600, 24), NC.gold2, 'center'); const q2 = 'أكّدوا حضوركم من بطاقتها'; tx(x, q2, W / 2, by + 90, fitF(x, q2, W - 160, 700, 44, 'd'), '#fff', 'center');
-      const QS = 250; nqr(x, (W - QS) / 2, by + 118, QS, url);
+      tx(x, 'رابط مناسبتكم', W / 2, by + 70, FNT(700, 52, 'd'), '#fff', 'center');
+      const QS = 260; nqr(x, (W - QS) / 2, by + 106, QS, url);
       x.fillStyle = NC.gold; x.fillRect(0, H - 203, W, 3);
     }
     nend(x, img, W, H - 200); return c;
@@ -2609,7 +2609,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   async function attGo(id, k, btn) {
     if (ATT.busy) return; const e = (S.events || []).find(v => String(v.id) === String(id)); if (!e) return; ATT.busy = true; const t0 = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = 'جاري التجهيز…'; }
-    try { const F = await attMake(e, true); NP_PV.title = 'معاينة تأكيد الحضور'; NP_PV.note = 'فيها أسماء الحاضرين. شاركها مع صاحب المناسبة وأهل بيته فقط. الأرقام حتى لحظة التجهيز، وتقدر تجهّزها من جديد متى ما وصلت ردود.'; NP_PV.url = NP_URL + '/#ev-' + encodeURIComponent(e.id); NP_PV.msg = 'تأكيد حضور: ' + evTitle(e) + '\nرابط المناسبة، افتحه وأكّد حضورك:\n' + NP_PV.url;
+    try { const F = await attMake(e, true); NP_PV.title = 'معاينة تأكيد الحضور'; NP_PV.note = 'فيها أسماء الحاضرين. شاركها مع صاحب المناسبة وأهل بيته فقط. الأرقام حتى لحظة التجهيز، وتقدر تجهّزها من جديد متى ما وصلت ردود.'; NP_PV.url = NP_URL + '/#ev-' + encodeURIComponent(e.id); NP_PV.msg = 'تأكيد حضور: ' + evTitle(e) + '\nرابط المناسبة:\n' + NP_PV.url;
       if (k === 'sh') { await npShare(F); NP_PV.note = ''; NP_PV.msg = ''; NP_PV.title = ''; NP_PV.url = ''; } else npPreview(F); }
     catch (z) { toast(String(z && z.message) === 'nodata' ? 'ما وصلت الردود، جرّب مرة ثانية' : 'ما تجهّز التقرير، جرّب مرة ثانية'); }
     ATT.busy = false; if (btn) { btn.disabled = false; btn.innerHTML = t0; }
