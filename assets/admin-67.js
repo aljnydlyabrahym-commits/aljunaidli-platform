@@ -1062,7 +1062,7 @@ window.JNDAdmin = function (J) {
       ${fg('st', vi('chart'), 'الإحصائيات', STS.d ? '…' : 'الانتشار والزيارات وتواريخ الميلاد', '<div id="st-box"></div>', false, true)}
       ${fg('rx', sv('heart'), 'التفاعل', 'قلوب اللحظات · الحضور · الأخبار', '<div id="rx-box"></div>', false)}
       ${fg('np', sv('share'), 'تقارير النشر', 'تقرير لكل فرع، وتقرير عام للأسرة', '<div id="np-box"></div>', false, '٦٨')}
-      ${fg('rp', vi('doc'), 'التقرير الشهري', 'حصاد الشهر · قصة ومربع للواتس', '<div id="rp-box"></div>', false, true)}`;
+      ${fg('rp', vi('doc'), 'التقرير الشهري', 'حصاد الشهر · قصة ومربع للواتس', '<div id="rp-box"></div>', false, ['٦٢', '٦٨'])}`;
   }
   function adminRender() {
     const box = $('#admin'); if (!box) return; if (!isAdmin()) { box.innerHTML = ''; return; }
@@ -1688,7 +1688,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const FG = (() => { try { return JSON.parse(sessionStorage.getItem('jnd-fg') || '{}') || {}; } catch (e) { return {}; } })();
   const fgOpen = (k, d) => typeof FG[k] === 'boolean' ? FG[k] : d;
   const fg = (k, ic, t, sum, body, d, isNew) => { const o = fgOpen(k, d);
-    return `<section class="adf v79f" id="fg-${k}"><button type="button" class="adr" data-fg="${k}" aria-expanded="${o}" aria-controls="fgb-${k}">${ic}<span><b>${t}${isNew ? `<i class="v79new">جديد ${isNew === true ? '٦٢' : isNew}</i>` : ''}</b><small data-fgs="${k}">${sum}</small></span>${FCHV}</button><div class="adx" id="fgb-${k}"${o ? '' : ' hidden'}>${body}</div></section>`; };
+    return `<section class="adf v79f" id="fg-${k}"><button type="button" class="adr" data-fg="${k}" aria-expanded="${o}" aria-controls="fgb-${k}">${ic}<span><b>${t}${isNew ? [].concat(isNew === true ? '٦٢' : isNew).map(v => `<i class="v79new">جديد ${v}</i>`).join('') : ''}</b><small data-fgs="${k}">${sum}</small></span>${FCHV}</button><div class="adx" id="fgb-${k}"${o ? '' : ' hidden'}>${body}</div></section>`; };
   function fgSet(k, o) {
     const b = $(`#admin [data-fg="${k}"]`), x = $('#fgb-' + k); if (!b || !x) return;
     b.setAttribute('aria-expanded', String(o)); x.hidden = !o; FG[k] = o; try { sessionStorage.setItem('jnd-fg', JSON.stringify(FG)); } catch (e) { }
@@ -1873,13 +1873,25 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const RP0 = () => ({ per: 'm', mo: 0, num: true, vis: true, push: true, bd: true, rank: false, by: 'act', fair: true, br: '', fmt: 'story' });
   const RP = (() => { const o = RP0(); try { const s = JSON.parse(localStorage.getItem('jnd-rp') || '{}'); Object.keys(o).forEach(k => { if (typeof s[k] === typeof o[k]) o[k] = s[k]; }); } catch (e) { } o.mo = 0; return o; })();
   // الفترة: آخر يوم = نهاية الشهر المختار (أو اليوم إذا هو الشهر الحالي)، والطول شهر أو ربع أو سنة
+  // v68: الفترة بالتقويم الهجري (أم القرى): شهر هجري كامل، أو آخر ٣ أو ١٢ شهراً هجرياً. إذا تعذّر التقويم نرجع للميلادي
+  const HJM = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+  const HJF = (() => { try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return null; } })();
+  const HAI = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);   // سنة بدون فاصل آلاف
+  const hjp = dn => { const p = HJF.formatToParts(new Date(dn * 864e5)), g = t => parseInt((p.find(x => x.type === t) || {}).value, 10); const r = [g('year'), g('month'), g('day')]; if (!(r[0] > 1300) || !(r[1] >= 1 && r[1] <= 12) || !(r[2] >= 1)) throw new Error('hj'); return r; };
+  // رقم أول يوم (أيام منذ 1970) للشهر الهجري المرتّب tot = سنة×12 + (شهر-1)، من اليوم tday للخلف
+  function hjStart(tday, tot) { const [y, m, d] = hjp(tday); let dn = tday - (d - 1), cur = y * 12 + m - 1, g = 0;
+    while (cur > tot && g++ < 400) { dn -= 28; const [y2, m2, d2] = hjp(dn); dn -= d2 - 1; cur = y2 * 12 + m2 - 1; } if (cur !== tot) throw new Error('hj'); return dn; }
+  const hjMonths = () => { const tday = Math.floor((Date.now() + 3 * 3600e3) / 864e5), [y, m] = hjp(tday), cur = y * 12 + m - 1; return [...Array(12)].map((_, i) => { const t = cur - i; return [i, HJM[t % 12] + ' ' + HAI(Math.floor(t / 12)) + 'هـ']; }); };
   function rpWin() {
-    const now = new Date(Date.now() + 3 * 3600e3), y = now.getUTCFullYear(), m = now.getUTCMonth() - RP.mo, end = new Date(Date.UTC(y, m + 1, 0)), len = RP.per === 'y' ? 12 : RP.per === 'q' ? 3 : 1;
-    const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - len + 1, 1)), tday = Math.floor((Date.now() + 3 * 3600e3) / 864e5);
+    const len = RP.per === 'y' ? 12 : RP.per === 'q' ? 3 : 1, tday = Math.floor((Date.now() + 3 * 3600e3) / 864e5);
+    let start, end, mn, yr, sm, sub;
+    try { if (!HJF) throw new Error('hj'); const [hy, hm] = hjp(tday), et = hy * 12 + hm - 1 - RP.mo, st = et - len + 1, sd = hjStart(tday, st), ed = RP.mo === 0 ? tday : hjStart(tday, et + 1) - 1, [, em, edd] = hjp(ed), [, sm0] = hjp(sd);
+      start = new Date(sd * 864e5); end = new Date(ed * 864e5); mn = HJM[em - 1]; yr = HAI(Math.floor(et / 12)) + 'هـ'; sm = HJM[sm0 - 1]; sub = RP.per === 'm' ? 'من ١ إلى ' + AI(edd) : '';
+    } catch (e) { const now = new Date(Date.now() + 3 * 3600e3), y = now.getUTCFullYear(), m = now.getUTCMonth() - RP.mo; end = new Date(Date.UTC(y, m + 1, 0)); start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - len + 1, 1));
+      mn = GM[end.getUTCMonth()]; yr = AI(end.getUTCFullYear()); sm = GM[start.getUTCMonth()]; sub = RP.per === 'm' ? 'من ١ إلى ' + AI(end.getUTCDate()) : ''; }
     const e0 = Math.max(0, tday - Math.floor(end.getTime() / 864e5)), s0 = tday - Math.floor(start.getTime() / 864e5);
-    const mn = GM[end.getUTCMonth()], yr = end.getUTCFullYear();
-    return { a: e0, z: s0 + 1, days: s0 + 1 - e0, start, end, label: RP.per === 'y' ? 'سنة ' + AI(yr) : RP.per === 'q' ? GM[start.getUTCMonth()] + ' – ' + mn + ' ' + AI(yr) : mn + ' ' + AI(yr),
-      word: RP.per === 'y' ? 'العام' : RP.per === 'q' ? 'الربع' : mn, kind: RP.per === 'y' ? 'التقرير السنوي' : RP.per === 'q' ? 'تقرير الربع' : 'التقرير الشهري', sub: RP.per === 'm' ? 'من ١ إلى ' + AI(end.getUTCDate()) : '' };
+    return { a: e0, z: s0 + 1, days: s0 + 1 - e0, start, end, label: RP.per === 'y' ? 'سنة ' + yr : RP.per === 'q' ? sm + ' – ' + mn + ' ' + yr : mn + ' ' + yr,
+      word: RP.per === 'y' ? 'العام' : RP.per === 'q' ? 'الربع' : mn, kind: RP.per === 'y' ? 'التقرير السنوي' : RP.per === 'q' ? 'تقرير الربع' : 'التقرير الشهري', sub };
   }
   // كل أرقام التقرير من البيانات الحالية، مع فرع واحد اختياري
   function rpData() {
@@ -1907,7 +1919,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل' };
   function rpBody() {
     const W = rpWin(), B = brList(), sw = (k, t, s, ic) => `<label class="v62sw">${ic}<span><b>${t}</b><small>${s}</small></span><input type="checkbox" role="switch" data-rp="${k}"${RP[k] ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
-    const mos = [...Array(12)].map((_, i) => { const n = new Date(Date.now() + 3 * 3600e3); const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - i, 1)); return [i, GM[d.getUTCMonth()] + ' ' + AI(d.getUTCFullYear())]; });
+    const mos = (() => { try { return hjMonths(); } catch (e) { return [...Array(12)].map((_, i) => { const n = new Date(Date.now() + 3 * 3600e3); const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - i, 1)); return [i, GM[d.getUTCMonth()] + ' ' + AI(d.getUTCFullYear())]; }); } })();
     return `<p class="v62lead">صمّم حصاد الفترة كما تحب يشوفه أهلك، ثم عاينه قبل المشاركة.</p>
       <div class="v62card"><div class="v62h"><b>${sv('cal')}الفترة</b></div>${segB('rper', [['m', 'الشهر'], ['q', 'الربع'], ['y', 'السنة']], RP.per, 'الفترة').replace(/data-st=/g, 'data-rps=')}
         <label class="v62br"><span>${RP.per === 'm' ? 'الشهر' : 'ينتهي في'}</span><select id="rp-mo" aria-label="اختر الشهر">${mos.map(([i, t]) => `<option value="${i}"${RP.mo === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
