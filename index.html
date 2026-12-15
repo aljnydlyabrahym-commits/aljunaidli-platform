@@ -2599,7 +2599,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
     try {
       try { await Promise.all([document.fonts.load('700 40px Amiri'), document.fonts.load('600 30px "IBM Plex Sans Arabic"'), document.fonts.load('700 30px "IBM Plex Sans Arabic"'), document.fonts.load('400 30px "IBM Plex Sans Arabic"')]); await document.fonts.ready; } catch (e) { }
-      const W = 1080, H = 2860, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      const W = 1080, H = window.__famB ? 3110 : 2860, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       x.direction = 'rtl';
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
@@ -2664,6 +2664,18 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
           T(t, cr - 48, Y, P(600, 24), INK); T(A(v) + ' ذرية' + (d.tot ? ' · ' + Math.round(v / d.tot * 100) + '%' : ''), X + 32, Y, P(700, 24), BSH[Math.min(i, 3)], 'left');
           const bx = X + 32, bwid = colW - 64; x.fillStyle = '#F1EBDD'; rr(bx, Y + 14, bwid, 8, 4); x.fill(); const fw = bwid * v / top5[0][1]; x.fillStyle = BSH[i]; rr(bx + bwid - fw, Y + 14, fw, 8, 4); x.fill(); }); };
       col(60, 'أكبر الفروع', d.bigs);
+      if (window.__famB) {
+      // [نموذج ب] بطاقة ختامية كاملة العرض: الآية ثم الباركود في الوسط
+      const by0 = 2490, bgd = x.createLinearGradient(0, by0, W, H); bgd.addColorStop(0, G2); bgd.addColorStop(1, G1); x.fillStyle = bgd; x.fillRect(0, by0, W, H - by0);
+      x.fillStyle = GOLD; x.fillRect(W / 2 - 60, by0, 120, 5);
+      const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
+      T(vs, W / 2, by0 + 100, D(700, vf), '#FFFEFA', 'center'); T('سورة النساء، الآية ١', W / 2, by0 + 146, P(500, 22), GOLD2, 'center');
+      x.strokeStyle = 'rgba(233,210,154,.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 220, by0 + 190); x.lineTo(W / 2 + 220, by0 + 190); x.stroke();
+      const qm = qrM('https://aljunaidli.netlify.app'), QS = 190, qx = W / 2 - (QS + 20) / 2, qy = by0 + 226;
+      x.fillStyle = GOLD2; rr(qx - 3, qy - 3, QS + 26, QS + 26, 28); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 25); x.fill();
+      if (qm) { const N = qm.length, u = QS / (N + 2); x.fillStyle = G1; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k]) x.fillRect(qx + 10 + (1 + k) * u, qy + 10 + (1 + r) * u, u + .4, u + .4); }
+      T('امسح الرمز وادخل المنصة', W / 2, qy + QS + 78, P(600, 28), GOLD2, 'center'); T('منصة أسرة الجنيدلي · ابحث عن اسمك واعرف قرابتك', W / 2, qy + QS + 122, P(400, 22), '#CFE0DA', 'center');
+      } else {
       // آية صلة الأرحام تختم التقرير
       const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
       T(vs, W / 2, 2540, D(700, vf), G2, 'center'); T('سورة النساء، الآية ١', W / 2, 2586, P(500, 22), '#8E7038', 'center');
@@ -2675,6 +2687,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (qm) { const N = qm.length, u = QS / (N + 2); x.fillStyle = G1; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k]) x.fillRect(qx + 10 + (1 + k) * u, qy + 10 + (1 + r) * u, u + .4, u + .4); }
       const tr = W - 60 - 44; T('منصة أسرة الجنيدلي', tr, fy + 84, D(700, 50), '#FFFEFA'); x.fillStyle = GOLD; rr(tr - 56, fy + 104, 56, 4, 2); x.fill();
       T('امسح الرمز وادخل المنصة', tr, fy + 150, P(600, 28), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, fy + 188, P(400, 22), '#CFE0DA');
+      }
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
       const file = new File([blob], 'تقرير-أسرة-الجنيدلي.png', { type: 'image/png' });
       rpShow(blob, file);
