@@ -982,9 +982,6 @@ body.on-tree .hdr-search .ic{top:auto;bottom:20px;z-index:1}
 .mp-lin{margin:4px 0 10px;font-size:13.5px;color:#D6E4DF}
 .mp-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .mp-meta span{font-size:12px;color:#D6E4DF;background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px} .mp-meta b{color:#F1E0B8}
-.mp-code{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;padding:7px 8px 7px 14px;max-width:max-content;border-radius:14px;border:1px dashed rgba(226,196,131,.55);background:rgba(255,255,255,.06);color:#D6E4DF;font-size:12px}
-.mp-code b{font:700 15px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:.14em;color:#F1E0B8;direction:ltr}
-.mp-code button{border:0;border-radius:10px;padding:6px 11px;background:rgba(226,196,131,.2);color:#F1E0B8;font:600 12px 'IBM Plex Sans Arabic',system-ui,sans-serif;cursor:pointer}
 .mp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 16px}
 .mp-stats div{padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
 .mp-stats b{display:block;font-family:var(--display);font-size:26px;color:#F1E0B8} .mp-stats small{font-size:12px;color:#D6E4DF}
@@ -2068,13 +2065,6 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const svgEl = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const norm = s => String(s || '').replace(/[ً-ٰٟـ​-‏]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, '');
-  // رمز الشخص (جديد ٦٩): يُشتقّ من رقمه نفسه، فيظهر لكل اسم جديد فور إضافته بلا تخزين ولا مزامنة. 6 خانات + خانة تحقق، بلا حروف تتشابه
-  const CODE_AB = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
-  const jCode = id => { let h = 2166136261; const t = 'jnd|' + String(id); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    h = (h ^ (h >>> 15)) >>> 0; h = Math.imul(h, 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; let v = h % 729000000, d = [];
-    for (let i = 0; i < 6; i++) { d.unshift(v % 30); v = Math.floor(v / 30); } const ck = d.reduce((a, x, i) => a + x * (i + 3), 0) % 30; const c = d.concat(ck).map(x => CODE_AB[x]).join('');
-    return 'JN-' + c.slice(0, 4) + '-' + c.slice(4); };
-  window.JNDCode = jCode;
 
   const S = { byId: {}, root: null, all: [], sel: null, view: 'tree', review: false, cfg: {} };
 
@@ -2605,6 +2595,22 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (fm != null) return build(fm);
     let best = null, bp = 1e9; for (let m = 0; m < 8; m++) { const A = build(m), p = pen(A); if (p < bp) { bp = p; best = A; } } return best;
   }
+  /* باركود الأسرة الموحّد: وحدات متدرجة، وعيون زوايا مدوّرة، وشعار الجنيدلي الصغير في وسطه. تستعمله كل مواضع الباركود في المنصة.
+     الشعار يغطي نحو 7٪ من المساحة فقط، فيبقى الباركود مقروءاً (تصحيح الأخطاء M). qz = عدد وحدات الهامش الأبيض داخل المربع. */
+  function qrLogo() { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = (S.cfg && S.cfg.logo) || ''; }); }
+  window.JNDQR = { draw: (...a) => qrDraw(...a), logo: () => qrLogo(), matrix: (...a) => qrM(...a) };
+  function qrDraw(x, m, X, Y, Sz, o) {
+    o = o || {}; const N = m.length, qz = o.qz == null ? 1 : o.qz, u = Sz / (N + 2 * qz), X0 = X + qz * u, Y0 = Y + qz * u;
+    const rp = (a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+    const g = x.createLinearGradient(X, Y, X + Sz, Y + Sz); g.addColorStop(0, o.c1 || '#173A3E'); g.addColorStop(1, o.c2 || '#2D6369');
+    const eye = (r, k) => (r < 7 && k < 7) || (r < 7 && k >= N - 7) || (r >= N - 7 && k < 7), cr = Math.min(3.7, .105 * N) * u, mid = (N - 1) / 2;
+    x.save(); x.fillStyle = g; x.strokeStyle = g;
+    for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (m[r][k] && !eye(r, k)) { if (o.logo && Math.hypot(k - mid, r - mid) * u < cr + u * .75) continue; x.fillRect(X0 + k * u, Y0 + r * u, u + .4, u + .4); }
+    [[0, 0], [0, N - 7], [N - 7, 0]].forEach(([r, k]) => { const ex = X0 + k * u, ey = Y0 + r * u; x.lineWidth = u; rp(ex + u / 2, ey + u / 2, 6 * u, 6 * u, .7 * u); x.stroke(); rp(ex + 2 * u, ey + 2 * u, 3 * u, 3 * u, .5 * u); x.fill(); });
+    if (o.logo) { const cx = X + Sz / 2, cy = Y + Sz / 2; x.fillStyle = '#FFFDF6'; x.beginPath(); x.arc(cx, cy, cr + u * .5, 0, 7); x.fill();
+      x.strokeStyle = o.ring || '#C9A45C'; x.lineWidth = Math.max(2, u * .24); x.beginPath(); x.arc(cx, cy, cr + u * .25, 0, 7); x.stroke();
+      x.beginPath(); x.arc(cx, cy, cr, 0, 7); x.clip(); x.fillStyle = '#2D6369'; x.fillRect(cx - cr, cy - cr, cr * 2, cr * 2); x.drawImage(o.logo, cx - cr, cy - cr, cr * 2, cr * 2); }
+    x.restore(); }
   async function reportImage(d) {
     const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
     try {
@@ -2701,7 +2707,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       x.fillStyle = GOLD; rr(W / 2 - 40, fy, 80, 4, 2); x.fill();
       const qm = qrM('https://aljunaidli.netlify.app'), QS = 170, qx = 60 + 28, qy = fy + (fh - QS - 20) / 2;
       x.fillStyle = GOLD2; rr(qx - 2, qy - 2, QS + 24, QS + 24, 24); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 22); x.fill();
-      if (qm) { const N = qm.length, u = QS / (N + 2); x.fillStyle = G1; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k]) x.fillRect(qx + 10 + (1 + k) * u, qy + 10 + (1 + r) * u, u + .4, u + .4); }
+      if (qm) qrDraw(x, qm, qx + 10, qy + 10, QS, { logo: await qrLogo(), c1: G1, c2: G1, ring: GOLD });
       const tr = W - 60 - 44; T('منصة أسرة الجنيدلي', tr, fy + 84, D(700, 50), '#FFFEFA'); x.fillStyle = GOLD; rr(tr - 56, fy + 104, 56, 4, 2); x.fill();
       T('امسح الرمز وادخل المنصة', tr, fy + 150, P(600, 28), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, fy + 188, P(400, 22), '#CFE0DA');
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
@@ -2730,7 +2736,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function rrPath(x, X, Y, w, h, r) { r = Math.max(0, Math.min(r, h / 2, w / 2)); x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
   async function cardImage(me, fmt) {
     try { await Promise.all([document.fonts.load('700 40px Amiri'), document.fonts.load('400 30px Amiri'), document.fonts.load('700 30px "IBM Plex Sans Arabic"'), document.fonts.load('400 30px "IBM Plex Sans Arabic"')]); await document.fonts.ready; } catch (e) { }
-    const d = cardData(me), t = d.th, Q = fmt === 'q', V = fmt !== 'h', W = V ? 1080 : 1600, H = V ? 1920 : 900, R = V ? 10.8 : 16;
+    const d = cardData(me), t = d.th, V = fmt !== 'h', W = V ? 1080 : 1600, H = V ? 1920 : 900, R = V ? 10.8 : 16;
     const FADE = true; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.direction = 'rtl';
     const D = (w, sz) => `${w} ${sz}px Amiri, "Times New Roman", serif`, P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
     const gold = (X0, Y0, X1, Y1) => { const g = x.createLinearGradient(X0, Y0, X1, Y1); g.addColorStop(0, t.g1); g.addColorStop(.45, t.g2); g.addColorStop(.7, t.g3); g.addColorStop(1, t.g1); return g; };
@@ -2803,34 +2809,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       let cx = V ? W / 2 + tot / 2 : 1090;
       items.forEach((s, i) => { if (typeof s === 'string') tx(s, cx, my, mf, t.g1, 'right'); else { x.font = mf; const wa = x.measureText(s.a).width; tx(s.a, cx, my, mf, t.g1, 'right'); tx(s.n, cx - wa - nsp, my + (V ? 1 : .5) * R * .4, nfont, t.g1, 'right'); } cx -= ws[i]; if (i < items.length - 1) { cx -= gap + (V ? 1.1 : .7) * R; bead(cx, my - (V ? 9 : 7), 1.16 * (V ? 1.1 : .7) * R / 1.4); cx -= (V ? 1.1 : .7) * R + gap; } }); }
     // المربعات
-    if (!Q) { const sx = V ? 80.6 : 77, sw = V ? W - 161.2 : 1013, gap = (V ? 1.6 : 1.1) * R, nb = d.st.length, bw = (sw - gap * (nb - 1)) / nb, by = V ? 1275 : 500, bh = V ? 196 : 134;
+    { const sx = V ? 80.6 : 77, sw = V ? W - 161.2 : 1013, gap = (V ? 1.6 : 1.1) * R, nb = d.st.length, bw = (sw - gap * (nb - 1)) / nb, by = V ? 1275 : 500, bh = V ? 196 : 134;
       d.st.forEach((s, i) => { const bx = sx + sw - bw * (i + 1) - gap * i;
         x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 2.4 * R; x.shadowOffsetY = 1 * R; const g = x.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, 'rgba(255,255,255,.15)'); g.addColorStop(1, 'rgba(255,255,255,.05)'); x.fillStyle = g; rr(bx, by, bw, bh, (V ? 2.2 : 1.5) * R); x.fill(); x.restore();
         { const eg = x.createLinearGradient(0, by, 0, by + bh); eg.addColorStop(0, 'rgba(255,255,255,.32)'); eg.addColorStop(.55, 'rgba(255,255,255,.14)'); eg.addColorStop(1, 'rgba(255,255,255,.09)'); x.strokeStyle = eg; x.lineWidth = 1.2; rr(bx, by, bw, bh, (V ? 2.2 : 1.5) * R); x.stroke(); }
         const nf = D(700, (V ? 8 : 4) * R), ng = x.createLinearGradient(0, by + (V ? 28 : 18), 0, by + (V ? 104 : 70)); ng.addColorStop(0, t.ac1); ng.addColorStop(1, t.ac2); x.save(); x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = .7 * R; x.shadowOffsetY = .25 * R; tx(s[0], bx + bw / 2, by + (V ? 98 : 64), nf, ng); x.restore();
         tx(s[1], bx + bw / 2, by + bh - (V ? 28 : 20), P(400, (V ? 2.5 : 1.4) * R), t.soft); });
  }
-    // باركود الشخص (جديد ٦٨): يفتح المنصة على مكانه في الشجرة. بطاقة باركود كبيرة، وركن صغير في بطاقة الهوية، بلا أي كتابة تحته
-    { const qu = (S.cfg.shareBase || location.href.split('#')[0]) + '#p-' + me.id, qm = qrM(qu), N = qm ? qm.length : 0;
-      const lgI = Q ? await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = S.cfg.logo || ''; }) : null;
-      const eye = (r, k) => (r < 7 && k < 7) || (r < 7 && k >= N - 7) || (r >= N - 7 && k < 7);
-      // الباركود نفسه: وحدات متدرجة، وعيون زوايا مدوّرة بدل المربعات الجامدة
-      const draw = (X0, Y0, Sz, logo) => { x.save(); const u = Sz / (N + 2), qx0 = X0 + u, qy0 = Y0 + u; const g = x.createLinearGradient(X0, Y0, X0 + Sz, Y0 + Sz); g.addColorStop(0, '#173A3E'); g.addColorStop(1, '#2D6369'); x.fillStyle = g; x.strokeStyle = g;
-        for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k] && !eye(r, k)) x.fillRect(qx0 + k * u, qy0 + r * u, u + .4, u + .4);
-        [[0, 0], [0, N - 7], [N - 7, 0]].forEach(([r, k]) => { const ex = qx0 + k * u, ey = qy0 + r * u; x.lineWidth = u; rr(ex + u / 2, ey + u / 2, 6 * u, 6 * u, .7 * u); x.stroke(); rr(ex + 2 * u, ey + 2 * u, 3 * u, 3 * u, .55 * u); x.fill(); });
-        if (logo) { const cx0 = X0 + Sz / 2, cy0 = Y0 + Sz / 2, rd = 3.7 * u; x.save(); x.fillStyle = '#FFFDF6'; x.beginPath(); x.arc(cx0, cy0, rd + u * .5, 0, 7); x.fill(); x.strokeStyle = t.ac3 || '#C9A45C'; x.lineWidth = Math.max(2, u * .22); x.beginPath(); x.arc(cx0, cy0, rd + u * .25, 0, 7); x.stroke(); x.beginPath(); x.arc(cx0, cy0, rd, 0, 7); x.clip(); x.drawImage(logo, cx0 - rd, cy0 - rd, rd * 2, rd * 2); x.restore(); } x.restore(); };
-      const tile = (X, Y, Sz, pad, logo) => { const TS = Sz + pad * 2;
-        x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = 2.6 * R; x.shadowOffsetY = 1.1 * R; x.fillStyle = '#FFFDF6'; rr(X, Y, TS, TS, pad * .85); x.fill(); x.restore();
-        x.save(); x.strokeStyle = t.ac3 || '#C9A45C'; x.globalAlpha = .85; x.lineWidth = Math.max(1.5, pad * .07); rr(X + pad * .3, Y + pad * .3, TS - pad * .6, TS - pad * .6, pad * .62); x.stroke(); x.restore();
-        if (qm) draw(X + pad, Y + pad, Sz, logo); };
-      if (Q) { const Sz = 300, pad = 38, TS = Sz + pad * 2, X = W / 2 - TS / 2, Y = 1118;
-        const gl = x.createRadialGradient(W / 2, Y + TS / 2, 40, W / 2, Y + TS / 2, 330); gl.addColorStop(0, 'rgba(233,210,154,.30)'); gl.addColorStop(1, 'rgba(233,210,154,0)'); x.fillStyle = gl; x.fillRect(0, Y - 140, W, TS + 280);
-        tile(X, Y, Sz, pad, lgI);
-        // زوايا المسح الذهبية حول البطاقة
-        x.save(); x.strokeStyle = t.ac3 || '#E2C483'; x.lineWidth = 7; x.lineCap = 'round'; const o = 24, L = 50;
-        [[X - o, Y - o, 1, 1], [X + TS + o, Y - o, -1, 1], [X - o, Y + TS + o, 1, -1], [X + TS + o, Y + TS + o, -1, -1]].forEach(([cx1, cy1, dx, dy]) => { x.beginPath(); x.moveTo(cx1, cy1 + dy * L); x.lineTo(cx1, cy1 + dy * 16); x.arcTo(cx1, cy1, cx1 + dx * 16, cy1, 16); x.lineTo(cx1 + dx * L, cy1); x.stroke(); });
-        x.restore(); }
-      else if (V) tile(84, 1712, 138, 11, null); else tile(96, 712, 120, 10, null); }
     // سلسلة النسب كاملة
     { const cf = P(400, (V ? 2.4 : 1.25) * R), mf = P(800, (V ? 3 : 1.7) * R), sepW = (V ? 1.2 : .8) * R * 2 + (V ? 1.1 : .7) * R * 2, maxW = V ? 920 : 1013, items = d.ch.map((s, i) => { x.font = i === d.ch.length - 1 ? mf : cf; return { s, w: x.measureText(s).width, me: i === d.ch.length - 1 }; });
       const lines = [[]]; let lw = 0; items.forEach(it => { const add = it.w + (lines[lines.length - 1].length ? sepW : 0); if (lw + add > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(it); lw += it.w + (lines[lines.length - 1].length > 1 ? sepW : 0); });
@@ -2838,15 +2823,19 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       lines.forEach((ln, li) => { const tot = ln.reduce((a, b) => a + b.w, 0) + sepW * (ln.length - 1); let cx = V ? W / 2 + tot / 2 : 1090; const yy = y0 + li * lh;
         ln.forEach((it, i) => { x.font = it.me ? mf : cf; if (it.me) { const g = x.createLinearGradient(cx - it.w, yy - 30, cx, yy + 10); g.addColorStop(0, t.ac1); g.addColorStop(1, t.ac2); tx(it.s, cx, yy, mf, g, 'right'); } else tx(it.s, cx, yy, cf, t.soft, 'right'); cx -= it.w;
           if (i < ln.length - 1) { cx -= sepW / 2; bead(cx, yy - (V ? 9 : 5), 1.16 * (V ? 1.1 : .7) * R / 1.4); cx -= sepW / 2; } }); }); }
-    // التذييل
+    // التذييل: الباركود وحده في ركن بإطار نظيف، وفي الركن المقابل كتلة الشعار واسم المنصة، والمسافات متساوية
     { const fy = V ? 1702 : 708, fx0 = V ? 80.6 : 77, fx1 = V ? W - 80.6 : 1090; const fg2 = x.createLinearGradient(fx0, 0, fx1, 0); fg2.addColorStop(0, t.g2 + '00'); fg2.addColorStop(.2, t.g2 + '8c'); fg2.addColorStop(.8, t.g2 + '8c'); fg2.addColorStop(1, t.g2 + '00'); x.fillStyle = fg2; x.fillRect(fx0, fy, fx1 - fx0, 1.2);
-      const lr = (V ? 8 : 4.8) * R / 2;
-      const nf = D(400, (V ? 4.8 : 2.8) * R), uf = '500 ' + ((V ? 2 : 1.15) * R) + 'px "IBM Plex Sans Arabic", system-ui, sans-serif'; x.font = nf; const nw = x.measureText('منصة أسرة الجنيدلي').width; x.font = uf; const uw = 0, bw = nw, gp = 1.6 * R, tot = lr * 2 + gp + bw;
-      const rx = V ? W / 2 + tot / 2 : fx1, cy = fy + (V ? 83 : 67);
-      const logo = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = S.cfg.logo || ''; });
+      const logo = await qrLogo(), cy = V ? 1791 : 783;
+      // باركود الشخص: يفتح المنصة على مكانه في الشجرة. هو الموضع الوحيد في المنصة للباركود الشخصي
+      const qu = (S.cfg.shareBase || location.href.split('#')[0]) + '#p-' + me.id, qm = qrM(qu);
+      if (qm) { const Sz = V ? 120 : 98, pad = V ? 11 : 9, TS = Sz + pad * 2, X = fx0, Y = cy - TS / 2;
+        x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = 2.6 * R; x.shadowOffsetY = 1.1 * R; x.fillStyle = '#FFFDF6'; rr(X, Y, TS, TS, pad * 1.1); x.fill(); x.restore();
+        x.save(); x.strokeStyle = t.ac3 || '#C9A45C'; x.globalAlpha = .85; x.lineWidth = Math.max(1.5, pad * .1); rr(X + pad * .35, Y + pad * .35, TS - pad * .7, TS - pad * .7, pad * .8); x.stroke(); x.restore();
+        qrDraw(x, qm, X + pad, Y + pad, Sz, { logo, ring: t.ac3 || '#C9A45C' }); }
+      const lr = (V ? 8 : 4.8) * R / 2, nf = D(400, (V ? 4.8 : 2.8) * R), gp = 1.6 * R, rx = fx1;
       x.fillStyle = '#2D6369'; x.beginPath(); x.arc(rx - lr, cy, lr + .3 * R, 0, 7); x.fill();
       if (logo) { const q = lr + .3 * R; x.save(); x.beginPath(); x.arc(rx - lr, cy, q, 0, 7); x.clip(); x.drawImage(logo, rx - lr - q, cy - q, q * 2, q * 2); x.restore(); }
-      const tr = rx - lr * 2 - gp; tx('منصة أسرة الجنيدلي', tr, cy + (V ? 4.8 : 2.8) * R * .3, nf, t.g1, 'right'); }
+      tx('منصة أسرة الجنيدلي', rx - lr * 2 - gp, cy + (V ? 4.8 : 2.8) * R * .3, nf, t.g1, 'right'); }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     return blob;
   }
@@ -2907,11 +2896,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       st.down = 0; st.rx = st.ry = st.tx = st.ty = st.hx = st.hy = 0; st.sc = st.ts = 1; st.vx = st.vy = st.vs = 0; st.sw = -1; apply(); };
     return m._fx = { start, stop, show, fit, enter, burst, st };
   }
-  async function cardShow(me, f0) {
+  async function cardShow(me) {
     let m = $('#cardm'); const f = me.gender === 'female';
     if (!m) { m = document.createElement('div'); m.id = 'cardm'; m.className = 'modal rpm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
       m.innerHTML = `<div class="rp-c cd-c"><div class="rp-h"><b>بطاقة هوية الأسرة</b><button class="rp-x" data-close aria-label="إغلاق">×</button></div>
-        <div class="gseg cd-seg" id="cd-seg"><button data-f="v">عمودي</button><button data-f="h">أفقي</button><button data-f="q">الباركود</button></div>
+        <div class="gseg cd-seg" id="cd-seg"><button data-f="v">عمودي</button><button data-f="h">أفقي</button></div>
         <div class="rp-fr cd-fr"><div class="cd-ld" id="cd-ld">جاري تجهيز البطاقة…</div><img id="cd-img" alt="بطاقة هوية الأسرة"><i class="cd-sheen"></i><i class="cd-sweep"></i></div>
         <button class="rp-b rp-share" id="cd-share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${gw('شارك البطاقة', 'شاركي البطاقة')}</button>
         <button class="rp-b rp-save" id="cd-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${gw('احفظ الصورة', 'احفظي الصورة')}</button>
@@ -2919,10 +2908,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { m.classList.remove('open'); if (m._fx) m._fx.stop(); } }); }
     m.classList.toggle('girl', f); m._me = me; m._c = {};
-    let fmt; try { fmt = localStorage.getItem('jnd-cardfmt'); } catch (e) { } fmt = fmt === 'h' ? 'h' : 'v'; if (f0 === 'q') fmt = 'q';
+    let fmt; try { fmt = localStorage.getItem('jnd-cardfmt'); } catch (e) { } fmt = fmt === 'h' ? 'h' : 'v';
     const img = $('#cd-img', m), ld = $('#cd-ld', m), fr = $('.cd-fr', m), fx = cdFx(m);
     const render = async k => {
-      fmt = k; try { if (k !== 'q') localStorage.setItem('jnd-cardfmt', k); } catch (e) { }
+      fmt = k; try { localStorage.setItem('jnd-cardfmt', k); } catch (e) { }
       $$('#cd-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.f === k));
       const tok = m._tok = (m._tok || 0) + 1; m.classList.toggle('wide', k === 'h'); img.style.opacity = .25; ld.hidden = false; fr.classList.remove('fx');
       try { if (!m._c[k]) { PP.ci = await ppCardImg(m._me); try { m._c[k] = await cardImage(m._me, k); } finally { PP.ci = null; } } } catch (e) { console.error(e); ld.textContent = gw('ما تجهّزت البطاقة، جرّب مرة ثانية', 'ما تجهّزت البطاقة، جرّبي مرة ثانية'); return; }
@@ -2930,7 +2919,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const blob = m._c[k]; if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); const u = URL.createObjectURL(blob); img.dataset.u = u; img.src = u; img.style.opacity = 1; ld.hidden = true; m._blob = blob; m._fmt = k; fx.show();
     };
     $$('#cd-seg button', m).forEach(b => b.onclick = () => render(b.dataset.f));
-    const fname = () => `بطاقة-${m._me.name}-${m._fmt === 'h' ? 'أفقي' : m._fmt === 'q' ? 'الباركود' : 'عمودي'}.png`, file = () => new File([m._blob], fname(), { type: 'image/png' });
+    const fname = () => `بطاقة-${m._me.name}-${m._fmt === 'h' ? 'أفقي' : 'عمودي'}.png`, file = () => new File([m._blob], fname(), { type: 'image/png' });
     const sh = $('#cd-share', m); sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })] }));
     sh.onclick = async () => { if (!m._blob) return; try { await navigator.share({ files: [file()], }); } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، جرّب «احفظ الصورة»', 'ما تمت المشاركة، جرّبي «احفظي الصورة»')); } };
     $('#cd-save', m).onclick = () => { if (!m._blob) return; try { const a = document.createElement('a'); a.href = img.dataset.u; a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); toast('انحفظت البطاقة في التنزيلات'); } catch (e) { toast('اضغط مطوّلاً على الصورة واختر حفظ'); } };
@@ -3920,7 +3909,6 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <h1>${esc(me.name)}</h1>
         <p class="mp-lin">${esc(lineageUp(me, 4))}</p>${ppAllowed() && !ppMine() ? `<button type="button" class="mp-addph" data-pp-add>${sv('cam')}أضف صورتك</button>` : ''}
         <div class="mp-meta"><span>الجيل <b>${ar(me.depth + 1)}</b></span>${big ? `<span>فرع <b>${esc(big.name)} بن ${esc(big.parent.name)}</b></span>` : ''}</div>
-        <div class="mp-code"><span>رمزك في الأسرة</span><b>${jCode(me.id)}</b><button type="button" id="mp-codecp">نسخ</button><button type="button" id="mp-codeqr">باركود</button></div>
         <div class="mp-stats${fem ? ' s3' : ''}">
           <div><b>${ar(sib.length)}</b><small>إخوان</small></div><div><b>${ar(unc.length)}</b><small>أعمام</small></div>
           ${fem ? `<div><b>${ar(girlCous.length)}</b><small>بنات عم</small></div>` : `<div><b>${ar(cous.length)}</b><small>أبناء عم</small></div><div><b>${ar(me.kids.length)}</b><small>أبناء</small></div>`}</div>
@@ -3939,8 +3927,6 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const mm = $('#mp-mine'); if (mm) mm.onclick = () => openMine();
     $('#mp-tree').onclick = () => go('tree', me);
     $('#mp-share').onclick = () => cardShow(me);
-    $('#mp-codeqr').onclick = () => cardShow(me, 'q');
-    $('#mp-codecp').onclick = async e => { const b = e.currentTarget, c = jCode(me.id); try { await navigator.clipboard.writeText(c); b.textContent = 'تم النسخ'; } catch (x) { b.textContent = c; } setTimeout(() => { b.textContent = 'نسخ'; }, 1800); };
     const ccb = $('[data-cc]', box); if (ccb) ccb.onclick = () => ccOpen();
     bBind(box); ppBind(box); ppLoad();
     const tg = $('[data-bdtg]', box); if (tg) tg.onclick = () => { const kb = $('#bd-kids'), o = tg.getAttribute('aria-expanded') !== 'true'; bdOpen = o; tg.setAttribute('aria-expanded', o); kb.hidden = !o; if (o) setTimeout(() => kb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); };
@@ -5029,8 +5015,6 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   /* ───────── search ───────── */
   const STOP = new Set(['بن', 'ابن', 'بنت', 'ال', 'آل', 'الجنيدلي', 'جنيدلي', 'الجنيدل']);
   function search(q) {
-    const cq = String(q || '').toUpperCase().replace(/[\s_-]+/g, '');
-    if (/^(JN)?[0-9A-Z]{7}$/.test(cq) && (cq.startsWith('JN') || /[0-9]/.test(cq))) { const k = cq.length === 9 ? cq.slice(2) : cq; const hit = S.all.filter(n => jCode(n.id).replace(/[^0-9A-Z]/g, '').slice(2) === k); if (hit.length) return hit; }
     const words = q.trim().split(/\s+/).filter(w => w && !STOP.has(w)).map(norm).filter(Boolean);
     if (!words.length) return [];
     const scored = [];

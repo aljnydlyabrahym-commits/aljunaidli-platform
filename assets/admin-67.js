@@ -676,7 +676,7 @@ window.JNDAdmin = function (J) {
         ${S.site.rx ? rxSwHtml() : ''}
         <label class="as-sw"><span><b>تاريخ الميلاد (هجري)</b><small>مسجّل: ${ar(k)} من ${ar(a.length)} · ${ar(f)} بتاريخ كامل · ${pb ? nCount(pb, ['طلب واحد', 'طلبين', 'طلبات', 'طلباً']) + ' بانتظارك' : 'ما فيه طلبات'}</small></span><input type="checkbox" data-birth ${S.site.birthOn ? 'checked' : ''}><i></i></label>
         <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p>
-        <p class="as-note"><b>رمز الفرد</b> <i class="v79new">جديد ٦٨</i> يظهر تلقائياً لكل اسم في «ملفي» وبطاقة الهوية، ومن يضاف جديداً يجيه رمزه فوراً. اكتب الرمز في بحث الشجرة أو في بحث الإضافة وتوصل لصاحبه مباشرة. مثال: <span dir="ltr">${window.JNDCode ? window.JNDCode(S.me ? S.me.id : '1') : 'JN-XXXX-XXX'}</span></p></div>`;
+        <p class="as-note"><b>باركود الفرد</b> <i class="v79new">جديد ٦٨</i> يظهر في بطاقة الهوية فقط، ويفتح المنصة على مكان صاحبه في الشجرة، ومن يضاف جديداً يظهر له باركوده فوراً. في وسط كل باركود بالمنصة شعار الجنيدلي الصغير.</p></div>`;
   }
   /* ── v60: صحة المنصة. المشاكل التقنية ترتفع تلقائياً من أجهزة الأسرة (مجهولة) للخادم junaidli-push، والمشرف يقراها هنا ── */
   const HL = { d: null, at: 0, busy: false, err: '' };
@@ -1128,7 +1128,7 @@ window.JNDAdmin = function (J) {
     m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('open'); });
     $('#a-q').addEventListener('input', () => {
       const res = search($('#a-q').value).slice(0, 8);
-      $('#a-res').innerHTML = res.map(n => `<button type="button" data-id="${n.id}"><span class="dot" style="background:${ROLE[n.role].c}"></span><span style="flex:1;min-width:0"><b>${esc(n.name)}</b> ${window.JNDCode ? `<small dir="ltr" style="opacity:.6;letter-spacing:.06em">${window.JNDCode(n.id)}</small> ` : ''}${n.parent ? (n.gender === 'female' ? 'بنت ' : 'بن ') + esc(chain(n).slice(1, 6).map(dispName).join(' بن ').replace(' بن آل جنيدلي', ' آل جنيدلي')) : 'آل جنيدلي'}<small>${n.kids.length ? ` · ${n.kids.length} أبناء` : ''}</small></span>${relTag(n)}</button>`).join('')
+      $('#a-res').innerHTML = res.map(n => `<button type="button" data-id="${n.id}"><span class="dot" style="background:${ROLE[n.role].c}"></span><span style="flex:1;min-width:0"><b>${esc(n.name)}</b>${n.parent ? (n.gender === 'female' ? 'بنت ' : 'بن ') + esc(chain(n).slice(1, 6).map(dispName).join(' بن ').replace(' بن آل جنيدلي', ' آل جنيدلي')) : 'آل جنيدلي'}<small>${n.kids.length ? ` · ${n.kids.length} أبناء` : ''}</small></span>${relTag(n)}</button>`).join('')
         || ($('#a-q').value.trim() ? '<div class="empty">ما لقيته. اكتب اسم الأب ثم اسم أبوه، مثل «فيصل عثمان».</div>' : '');
       $$('#a-res button').forEach(b => b.onclick = () => { A.father = S.byId[b.dataset.id]; step(2); setTimeout(() => $('#a-rows [data-n]').focus(), 50); });
     });
@@ -2426,9 +2426,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     else { L.push({ k: 'top', cap: 'الأعلى تفعيلاً', t: top.t, s: tS }); if (pg && pg.f) L.push({ k: 'up', cap: 'الأكثر تقدماً هذا الأسبوع', t: pg.t, s: pS(pg) }); }
     return L;
   }
-  function nqr(x, X, Y, S) { const m = qrM(NP_URL); if (!m) return; const N = m.length, q = 2, u = S / (N + 2 * q);
-    x.save(); x.shadowColor = '#E2D6B9'; x.shadowBlur = 0; rr(x, '#E2D6B9', X - 1, Y - 1, S + 2, S + 2, 13); rr(x, '#fff', X, Y, S, S, 12); x.restore(); x.fillStyle = NC.deep;
-    for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (m[r][k]) x.fillRect(X + (q + k) * u, Y + (q + r) * u, u + .4, u + .4); }
+  const NP_LOGO = { v: undefined };
+  function nqr(x, X, Y, S) { const m = qrM(NP_URL); if (!m) return; x.save(); rr(x, '#E2D6B9', X - 1, Y - 1, S + 2, S + 2, 13); rr(x, '#fff', X, Y, S, S, 12); x.restore();
+    if (window.JNDQR) window.JNDQR.draw(x, m, X, Y, S, { qz: 2, logo: NP_LOGO.v, c1: NC.deep, c2: NC.deep, ring: NC.gold });
+    else { const N = m.length, q = 2, u = S / (N + 2 * q); x.fillStyle = NC.deep; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (m[r][k]) x.fillRect(X + (q + k) * u, Y + (q + r) * u, u + .4, u + .4); } }
   function npBars(x, B, X, Y, W, H, sq) {
     ncard(x, X, Y, W, H, 24, '#fff', 1); const n = B.length, pad = sq ? 6 : 12, rh = (H - 2 * pad) / n, P = sq ? 24 : 28, rkR = sq ? 18 : 22, nmW = sq ? 150 : 190, bh = Math.min(sq ? 9 : 12, Math.max(4, (rh - 20) / 3 - 4)), gap = Math.min(sq ? 4 : 7, bh * .6);
     const xr = X + W - P - 2 * rkR - 18 - nmW - 18, emW = sq ? 50 : 62, xl = X + P + emW + 14, bw = xr - xl;
@@ -2456,7 +2457,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     if (st) { const S = 170, cx = X + W / 2; nqr(x, cx - S / 2, Y + 16, S); tx(x, 'فعّلوها اليوم،', cx, Y + S + 66, FNT(700, 38, 'd'), NC.deep, 'center'); tx(x, 'وتصلكم أخبار الأسرة أول بأول.', cx, Y + S + 104, fitF(x, 'وتصلكم أخبار الأسرة أول بأول.', W - 32, 600, 22), NC.ink, 'center');
       tx(x, 'امسحوا الرمز بكاميرا الجوال', cx, Y + S + 136, FNT(400, 19), NC.mut, 'center'); }
     else { const S = 150; nqr(x, X + 20, Y + (H - S) / 2, S); const r = X + W - 20, tw = W - S - 60; tx(x, 'فعّلوها اليوم', r, Y + H / 2 - 8, fitF(x, 'فعّلوها اليوم', tw, 700, 36, 'd'), NC.deep); tx(x, 'وتصلكم أخبار الأسرة أول بأول', r, Y + H / 2 + 30, fitF(x, 'وتصلكم أخبار الأسرة أول بأول', tw, 600, 21), NC.ink); } }
-  function npFam(D, img, hj, sq) {
+  function npFam(D, img, hj, sq) { NP_LOGO.v = img;
     const W = 1080, H = sq ? 1080 : 1920, [c, x] = npCan(W, H), B = D.B, best = npBest(B);
     if (!sq) {
       ncover(x, img, W, 432, 'منصة أسرة الجنيدلي' + (hj ? ' · ' + hj.m + ' ' + hj.y : ''), 'أين ', 'وصلنا؟', '');
