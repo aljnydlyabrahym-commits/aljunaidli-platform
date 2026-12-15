@@ -675,7 +675,8 @@ window.JNDAdmin = function (J) {
         <label class="as-sw"><span><b>التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك${S.site.rx ? '' : ' · مطفأ الحين'}</small></span><input type="checkbox" data-rxon2 ${S.site.rx ? 'checked' : ''}><i></i></label>
         ${S.site.rx ? rxSwHtml() : ''}
         <label class="as-sw"><span><b>تاريخ الميلاد (هجري)</b><small>مسجّل: ${ar(k)} من ${ar(a.length)} · ${ar(f)} بتاريخ كامل · ${pb ? nCount(pb, ['طلب واحد', 'طلبين', 'طلبات', 'طلباً']) + ' بانتظارك' : 'ما فيه طلبات'}</small></span><input type="checkbox" data-birth ${S.site.birthOn ? 'checked' : ''}><i></i></label>
-        <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p></div>`;
+        <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p>
+        <p class="as-note"><b>رمز الفرد</b> <i class="v79new">جديد ٦٨</i> يظهر تلقائياً لكل اسم في «ملفي» وبطاقة الهوية، ومن يضاف جديداً يجيه رمزه فوراً. اكتب الرمز في بحث الشجرة أو في بحث الإضافة وتوصل لصاحبه مباشرة. مثال: <span dir="ltr">${window.JNDCode ? window.JNDCode(S.me ? S.me.id : '1') : 'JN-XXXX-XXX'}</span></p></div>`;
   }
   /* ── v60: صحة المنصة. المشاكل التقنية ترتفع تلقائياً من أجهزة الأسرة (مجهولة) للخادم junaidli-push، والمشرف يقراها هنا ── */
   const HL = { d: null, at: 0, busy: false, err: '' };
@@ -1127,7 +1128,7 @@ window.JNDAdmin = function (J) {
     m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('open'); });
     $('#a-q').addEventListener('input', () => {
       const res = search($('#a-q').value).slice(0, 8);
-      $('#a-res').innerHTML = res.map(n => `<button type="button" data-id="${n.id}"><span class="dot" style="background:${ROLE[n.role].c}"></span><span style="flex:1;min-width:0"><b>${esc(n.name)}</b> ${n.parent ? (n.gender === 'female' ? 'بنت ' : 'بن ') + esc(chain(n).slice(1, 6).map(dispName).join(' بن ').replace(' بن آل جنيدلي', ' آل جنيدلي')) : 'آل جنيدلي'}<small>${n.kids.length ? ` · ${n.kids.length} أبناء` : ''}</small></span>${relTag(n)}</button>`).join('')
+      $('#a-res').innerHTML = res.map(n => `<button type="button" data-id="${n.id}"><span class="dot" style="background:${ROLE[n.role].c}"></span><span style="flex:1;min-width:0"><b>${esc(n.name)}</b> ${window.JNDCode ? `<small dir="ltr" style="opacity:.6;letter-spacing:.06em">${window.JNDCode(n.id)}</small> ` : ''}${n.parent ? (n.gender === 'female' ? 'بنت ' : 'بن ') + esc(chain(n).slice(1, 6).map(dispName).join(' بن ').replace(' بن آل جنيدلي', ' آل جنيدلي')) : 'آل جنيدلي'}<small>${n.kids.length ? ` · ${n.kids.length} أبناء` : ''}</small></span>${relTag(n)}</button>`).join('')
         || ($('#a-q').value.trim() ? '<div class="empty">ما لقيته. اكتب اسم الأب ثم اسم أبوه، مثل «فيصل عثمان».</div>' : '');
       $$('#a-res button').forEach(b => b.onclick = () => { A.father = S.byId[b.dataset.id]; step(2); setTimeout(() => $('#a-rows [data-n]').focus(), 50); });
     });

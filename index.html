@@ -982,6 +982,9 @@ body.on-tree .hdr-search .ic{top:auto;bottom:20px;z-index:1}
 .mp-lin{margin:4px 0 10px;font-size:13.5px;color:#D6E4DF}
 .mp-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .mp-meta span{font-size:12px;color:#D6E4DF;background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px} .mp-meta b{color:#F1E0B8}
+.mp-code{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;padding:7px 8px 7px 14px;max-width:max-content;border-radius:14px;border:1px dashed rgba(226,196,131,.55);background:rgba(255,255,255,.06);color:#D6E4DF;font-size:12px}
+.mp-code b{font:700 15px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:.14em;color:#F1E0B8;direction:ltr}
+.mp-code button{border:0;border-radius:10px;padding:6px 11px;background:rgba(226,196,131,.2);color:#F1E0B8;font:600 12px 'IBM Plex Sans Arabic',system-ui,sans-serif;cursor:pointer}
 .mp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 16px}
 .mp-stats div{padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
 .mp-stats b{display:block;font-family:var(--display);font-size:26px;color:#F1E0B8} .mp-stats small{font-size:12px;color:#D6E4DF}
@@ -2065,6 +2068,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const svgEl = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const norm = s => String(s || '').replace(/[ً-ٰٟـ​-‏]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, '');
+  // رمز الشخص (جديد ٦٩): يُشتقّ من رقمه نفسه، فيظهر لكل اسم جديد فور إضافته بلا تخزين ولا مزامنة. 6 خانات + خانة تحقق، بلا حروف تتشابه
+  const CODE_AB = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const jCode = id => { let h = 2166136261; const t = 'jnd|' + String(id); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    h = (h ^ (h >>> 15)) >>> 0; h = Math.imul(h, 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; let v = h % 729000000, d = [];
+    for (let i = 0; i < 6; i++) { d.unshift(v % 30); v = Math.floor(v / 30); } const ck = d.reduce((a, x, i) => a + x * (i + 3), 0) % 30; const c = d.concat(ck).map(x => CODE_AB[x]).join('');
+    return 'JN-' + c.slice(0, 4) + '-' + c.slice(4); };
+  window.JNDCode = jCode;
 
   const S = { byId: {}, root: null, all: [], sel: null, view: 'tree', review: false, cfg: {} };
 
@@ -2798,7 +2808,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 2.4 * R; x.shadowOffsetY = 1 * R; const g = x.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, 'rgba(255,255,255,.15)'); g.addColorStop(1, 'rgba(255,255,255,.05)'); x.fillStyle = g; rr(bx, by, bw, bh, (V ? 2.2 : 1.5) * R); x.fill(); x.restore();
         { const eg = x.createLinearGradient(0, by, 0, by + bh); eg.addColorStop(0, 'rgba(255,255,255,.32)'); eg.addColorStop(.55, 'rgba(255,255,255,.14)'); eg.addColorStop(1, 'rgba(255,255,255,.09)'); x.strokeStyle = eg; x.lineWidth = 1.2; rr(bx, by, bw, bh, (V ? 2.2 : 1.5) * R); x.stroke(); }
         const nf = D(700, (V ? 8 : 4) * R), ng = x.createLinearGradient(0, by + (V ? 28 : 18), 0, by + (V ? 104 : 70)); ng.addColorStop(0, t.ac1); ng.addColorStop(1, t.ac2); x.save(); x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = .7 * R; x.shadowOffsetY = .25 * R; tx(s[0], bx + bw / 2, by + (V ? 98 : 64), nf, ng); x.restore();
-        tx(s[1], bx + bw / 2, by + bh - (V ? 28 : 20), P(400, (V ? 2.5 : 1.4) * R), t.soft); }); }
+        tx(s[1], bx + bw / 2, by + bh - (V ? 28 : 20), P(400, (V ? 2.5 : 1.4) * R), t.soft); });
+      { const cc = jCode(me.id), cy2 = V ? by - 92 : 170, ccx = V ? W / 2 : 420, cw = V ? 520 : 400, ch = V ? 74 : 46; x.save(); x.setLineDash([10, 8]); x.strokeStyle = t.ac3 || t.g1; x.globalAlpha = .75; x.lineWidth = 2.5; rr(ccx - cw / 2, cy2 - ch / 2, cw, ch, ch / 2); x.stroke(); x.restore();
+        x.font = P(700, (V ? 2.2 : 1.3) * R); x.letterSpacing = (V ? 5 : 3) + 'px'; tx(cc, ccx - (V ? 40 : 26), cy2 + (V ? 12 : 7), P(700, (V ? 2.2 : 1.3) * R), t.soft, 'center'); x.letterSpacing = '0px'; tx('رمزي', ccx + cw / 2 - (V ? 34 : 24), cy2 + (V ? 11 : 6), P(500, (V ? 1.9 : 1.1) * R), t.ac3 || t.g1, 'right'); } }
     // سلسلة النسب كاملة
     { const cf = P(400, (V ? 2.4 : 1.25) * R), mf = P(800, (V ? 3 : 1.7) * R), sepW = (V ? 1.2 : .8) * R * 2 + (V ? 1.1 : .7) * R * 2, maxW = V ? 920 : 1013, items = d.ch.map((s, i) => { x.font = i === d.ch.length - 1 ? mf : cf; return { s, w: x.measureText(s).width, me: i === d.ch.length - 1 }; });
       const lines = [[]]; let lw = 0; items.forEach(it => { const add = it.w + (lines[lines.length - 1].length ? sepW : 0); if (lw + add > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(it); lw += it.w + (lines[lines.length - 1].length > 1 ? sepW : 0); });
@@ -3888,6 +3900,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <h1>${esc(me.name)}</h1>
         <p class="mp-lin">${esc(lineageUp(me, 4))}</p>${ppAllowed() && !ppMine() ? `<button type="button" class="mp-addph" data-pp-add>${sv('cam')}أضف صورتك</button>` : ''}
         <div class="mp-meta"><span>الجيل <b>${ar(me.depth + 1)}</b></span>${big ? `<span>فرع <b>${esc(big.name)} بن ${esc(big.parent.name)}</b></span>` : ''}</div>
+        <div class="mp-code"><span>رمزك في الأسرة</span><b>${jCode(me.id)}</b><button type="button" id="mp-codecp">نسخ</button></div>
         <div class="mp-stats${fem ? ' s3' : ''}">
           <div><b>${ar(sib.length)}</b><small>إخوان</small></div><div><b>${ar(unc.length)}</b><small>أعمام</small></div>
           ${fem ? `<div><b>${ar(girlCous.length)}</b><small>بنات عم</small></div>` : `<div><b>${ar(cous.length)}</b><small>أبناء عم</small></div><div><b>${ar(me.kids.length)}</b><small>أبناء</small></div>`}</div>
@@ -3906,6 +3919,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const mm = $('#mp-mine'); if (mm) mm.onclick = () => openMine();
     $('#mp-tree').onclick = () => go('tree', me);
     $('#mp-share').onclick = () => cardShow(me);
+    $('#mp-codecp').onclick = async e => { const b = e.currentTarget, c = jCode(me.id); try { await navigator.clipboard.writeText(c); b.textContent = 'تم النسخ'; } catch (x) { b.textContent = c; } setTimeout(() => { b.textContent = 'نسخ'; }, 1800); };
     const ccb = $('[data-cc]', box); if (ccb) ccb.onclick = () => ccOpen();
     bBind(box); ppBind(box); ppLoad();
     const tg = $('[data-bdtg]', box); if (tg) tg.onclick = () => { const kb = $('#bd-kids'), o = tg.getAttribute('aria-expanded') !== 'true'; bdOpen = o; tg.setAttribute('aria-expanded', o); kb.hidden = !o; if (o) setTimeout(() => kb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); };
@@ -4994,6 +5008,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   /* ───────── search ───────── */
   const STOP = new Set(['بن', 'ابن', 'بنت', 'ال', 'آل', 'الجنيدلي', 'جنيدلي', 'الجنيدل']);
   function search(q) {
+    const cq = String(q || '').toUpperCase().replace(/[\s_-]+/g, '');
+    if (/^(JN)?[0-9A-Z]{7}$/.test(cq) && (cq.startsWith('JN') || /[0-9]/.test(cq))) { const k = cq.length === 9 ? cq.slice(2) : cq; const hit = S.all.filter(n => jCode(n.id).replace(/[^0-9A-Z]/g, '').slice(2) === k); if (hit.length) return hit; }
     const words = q.trim().split(/\s+/).filter(w => w && !STOP.has(w)).map(norm).filter(Boolean);
     if (!words.length) return [];
     const scored = [];
