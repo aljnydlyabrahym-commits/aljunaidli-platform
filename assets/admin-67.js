@@ -2026,7 +2026,11 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y0 + n * rh + 4 * sc, ch = 44 * sc, gp = 10 * sc;
     const chips = same ? [['يتصدّر المقاييس الثلاثة', lead[0]]] : [['الأعلى تفعيلاً', lead[0]], ['الأكثر زيارة', lead[1]], ['الأكثر تفاعلاً', lead[2]]], w = (W - gp * (chips.length - 1)) / chips.length;
     chips.forEach(([t, o], i) => { const bx = X + W - (i + 1) * w - i * gp; rr(x, '#F3E6C4', bx, cy, w, ch, ch / 2); crown(x, bx + w - 24 * sc, cy + ch / 2 - 1 * sc, 8 * sc, '#B8892F'); const lb = same ? o.t + ' ' + t : t + ' · ' + o.t; tx(x, lb, bx + w - 44 * sc, cy + ch / 2 + 7 * sc, fitF(x, lb, w - 64 * sc, 700, 22 * sc), '#6B4E12'); });
-    const nt = 'الأحمر أقل من ٤٠٪ · البرتقالي حتى ٧٠٪ · الأخضر ٧٠٪ فأكثر · المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى'; tx(x, nt, X + W / 2, cy + ch + 30 * sc, fitF(x, nt, W, 500, 18 * sc), NC.mut, 'center');
+    const LG = [['أحمر: أقل من ٤٠٪', '#C0533A', '#B5452E'], ['برتقالي: حتى ٧٠٪', '#E08A3C', '#C46F14'], ['أخضر: ٧٠٪ فأكثر', '#2E9E6A', '#237F55']], LN = 'المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى', ly = cy + ch + 30 * sc;
+    let lf = 18 * sc, lw = 0; const mz = f => { x.font = FNT(600, f); return LG.reduce((t, g) => t + x.measureText(g[0]).width + f * 1.6 + f * 1.2, 0) + x.measureText(LN).width; };
+    lw = mz(lf); if (lw > W) { lf = lf * W / lw * .97; lw = mz(lf); }
+    let lx = X + W / 2 + lw / 2; LG.forEach(g => { x.font = FNT(600, lf); const tw = x.measureText(g[0]).width; x.beginPath(); x.arc(lx - lf * .4, ly - lf * .3, lf * .34, 0, 7); x.fillStyle = g[1]; x.fill(); tx(x, g[0], lx - lf * 1.0, ly, FNT(600, lf), g[2]); lx -= tw + lf * 1.6 + lf * 1.2; });
+    tx(x, LN, lx, ly, FNT(500, lf), NC.mut);
     return hh + n * rh + 4 * sc + ch + 40 * sc;
   }
   function rankRows(x, B, X, Y, W, sc) {
