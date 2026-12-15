@@ -1974,14 +1974,22 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   // الشعار بحلقته الذهبية الخاصة مباشرة، بدون قرص أبيض حوله: ظل ناعم يرفعه عن الخلفية فقط
   function seal(x, img, cx, cy, r) { const R = r + 6; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1; x.beginPath(); x.arc(cx, cy, R - 1, 0, 7); x.fillStyle = RC.teal2; x.fill(); x.restore();
     if (img) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); x.restore(); } }
+  // أيقونات خطية ملوّنة لبطاقات الأرقام الأربع: زيارات (عين)، مفعّلون (مستخدم وعلامة)، أسماء مضافة (مستخدم وزائد)، تنبيهات (جرس)
+  const NIC = { eye: { c: '#2D6369', p: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'] },
+    uc: { c: '#3E8E5E', p: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M16 11l2 2 4-4'] },
+    up: { c: '#B8893A', p: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M19 8v6M22 11h-6'] },
+    bell: { c: '#A4566C', p: ['M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9', 'M13.7 21a2 2 0 0 1-3.4 0'] } };
+  function nicon(x, k, cx, cy, r, c) { const ic = NIC[k]; x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.globalAlpha = .14; x.fillStyle = c; x.fill(); x.globalAlpha = 1;
+    const sz = r * 1.15, sc2 = sz / 24; x.translate(cx - sz / 2, cy - sz / 2); x.scale(sc2, sc2); x.strokeStyle = c; x.lineWidth = 2; x.lineCap = 'round'; x.lineJoin = 'round'; ic.p.forEach(d => x.stroke(new Path2D(d))); x.restore(); }
   function numCards(x, R, X, Y, W, H, sc) {
-    const it = []; if (RP.vis || RP.num) it.push([AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), R.prevV ? (R.visits >= R.prevV ? 'بزيادة ' : 'بنقص ') + AI(Math.abs(Math.round((R.visits - R.prevV) / R.prevV * 100))) + '٪' : '']);
-    if (RP.num) it.push([AI(R.act), 'عضواً مفعّلاً', R.fresh ? 'منهم ' + AI(R.fresh) + ' جديداً' : '']);
-    if (RP.bd) it.push([AI(R.added), 'اسماً أُضيف للشجرة', '']);
-    if (RP.push && R.pushN != null) it.push([AI(R.pushN), 'تنبيهاً أُرسل', '']);
+    const it = []; if (RP.vis || RP.num) it.push(['eye', AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), R.prevV ? (R.visits >= R.prevV ? 'بزيادة ' : 'بنقص ') + AI(Math.abs(Math.round((R.visits - R.prevV) / R.prevV * 100))) + '٪' : '']);
+    if (RP.num) it.push(['uc', AI(R.act), 'عضواً مفعّلاً', R.fresh ? 'منهم ' + AI(R.fresh) + ' جديداً' : '']);
+    if (RP.bd) it.push(['up', AI(R.added), 'اسماً أُضيف للشجرة', '']);
+    if (RP.push && R.pushN != null) it.push(['bell', AI(R.pushN), 'تنبيهاً أُرسل', '']);
     if (!it.length) return 0; const g = 18 * sc, w = (W - g * (it.length - 1)) / it.length;
-    it.forEach(([v, t, s], i) => { const cx = X + W - i * (w + g); x.save(); x.shadowColor = 'rgba(20,50,50,.14)'; x.shadowBlur = 24 * sc; x.shadowOffsetY = 8 * sc; rr(x, '#fff', cx - w, Y, w, H, 26 * sc); x.restore();
-      x.fillStyle = RC.gold2; x.fillRect(cx - w + 30 * sc, Y, w - 60 * sc, 4 * sc);
+    it.forEach(([ik, v, t, s], i) => { const cx = X + W - i * (w + g), ic = NIC[ik]; x.save(); x.shadowColor = 'rgba(20,50,50,.14)'; x.shadowBlur = 24 * sc; x.shadowOffsetY = 8 * sc; rr(x, '#fff', cx - w, Y, w, H, 26 * sc); x.restore();
+      x.fillStyle = ic.c; x.fillRect(cx - w + 30 * sc, Y, w - 60 * sc, 4 * sc);
+      nicon(x, ik, cx - w + 22 * sc + 24 * sc, Y + 34 * sc, 24 * sc, ic.c);
       tx(x, v, cx - 22 * sc, Y + H * .46, fitF(x, v, w - 40 * sc, 700, 62 * sc), RC.teal); tx(x, t, cx - 22 * sc, Y + H * .7, fitF(x, t, w - 40 * sc, 500, 25 * sc), RC.ink);
       if (s) tx(x, s, cx - 22 * sc, Y + H * .88, fitF(x, s, w - 40 * sc, 700, 21 * sc), '#8E7038'); });
     return 1;
