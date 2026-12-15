@@ -2001,37 +2001,46 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     return 340 * sc;
   }
   // v68: لوحة الفروع بالمقاييس الثلاثة معاً، بنفس روح صفحة «بيوت أبنائه»: بطاقة لكل فرع، ونسبة كبيرة، وشريط متدرّج بألوان التقارير (أحمر تحت ٤٠٪، برتقالي حتى ٧٠٪، أخضر بعدها)
+  const hx6 = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mixc = (a, b, t) => { const A = hx6(a), B = hx6(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  // سلّم الإشارة: أحمر ← برتقالي ← أخضر بحسب النسبة (٠ إلى ١٠٠٪)
+  const HST = [[0, '#D8574B'], [.35, '#EE9A3A'], [.6, '#B2B73F'], [.8, '#3FA56B'], [1, '#2F9461']];
+  const heat = t => { t = Math.max(0, Math.min(1, t)); for (let i = 1; i < HST.length; i++) if (t <= HST[i][0]) return mixc(HST[i - 1][1], HST[i][1], (t - HST[i - 1][0]) / (HST[i][0] - HST[i - 1][0])); return HST[HST.length - 1][1]; };
+  const rgba6 = (c, a) => 'rgba(' + hx6(c).join(',') + ',' + a + ')';
   function crown(x, cx, cy, u, c) { x.beginPath(); [[-1, .7], [-1, -.35], [-.5, .1], [0, -.7], [.5, .1], [1, -.35], [1, .7]].forEach(([a, b], i) => i ? x.lineTo(cx + a * u, cy + b * u) : x.moveTo(cx + a * u, cy + b * u)); x.closePath(); x.fillStyle = c; x.fill(); }
   function board(x, B, X, Y, W, sc, maxH) {
-    const hh = 52 * sc, foot = 86 * sc + hh, ic = 124 * sc; let n = Math.min(B.length, 6), rh = Math.min(112 * sc, (maxH - foot) / n);
-    while (n > 3 && rh < 92 * sc) { n--; rh = Math.min(112 * sc, (maxH - foot) / n); }
-    rh = Math.max(rh, 70 * sc); const R = B.slice(0, n), h = rh - 12 * sc, rx = X + W, nr = rx - 92 * sc, nw = W * .25, mr = nr - nw - 12 * sc, mw = (mr - (X + ic)) / 3;
+    const hdr = 60 * sc, foot = 98 * sc, ic = 124 * sc; let n = Math.min(B.length, 6), rh = Math.min(104 * sc, (maxH - hdr - foot) / n);
+    while (n > 3 && rh < 66 * sc) { n--; rh = Math.min(104 * sc, (maxH - hdr - foot) / n); }
+    rh = Math.max(rh, 56 * sc); const R = B.slice(0, n), H = hdr + n * rh + foot, rx = X + W, nr = rx - 96 * sc, nw = W * .26, cr = nr - nw - 20 * sc, cw = (cr - (X + ic + 10 * sc)) / 3;
     const M = [['a', 'التفعيل', o => AI(o.a) + '٪'], ['v', 'الزيارات لكل فرد', o => AI(o.v)], ['e', 'التفاعل', o => AI(o.e) + '٪']], mx = {};
     M.forEach(([k]) => { mx[k] = Math.max(1e-9, ...R.map(o => o[k])); });
-    const Y0 = Y + hh, hg = x.createLinearGradient(X + W, 0, X, 0); hg.addColorStop(0, '#2D6369'); hg.addColorStop(1, '#1C4448'); rr(x, hg, X, Y, W, 42 * sc, 16 * sc);
-    M.forEach(([k, lb], j) => { tx(x, lb, mr - j * mw - mw / 2, Y + 28 * sc, fitF(x, lb, mw - 10 * sc, 700, 20 * sc), '#F7F1E3', 'center'); });
-    tx(x, 'المؤشر', X + ic / 2 + 4 * sc, Y + 28 * sc, FNT(700, 20 * sc), '#E2C483', 'center'); tx(x, 'الفرع', rx - 22 * sc, Y + 28 * sc, FNT(700, 20 * sc), '#E2C483');
-    R.forEach((o, i) => { const y = Y0 + i * rh, mid = y + h / 2; ncard(x, X, y, W, h, 22 * sc, i % 2 ? '#fff' : '#FBF7EE', 1);
-      const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 44 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
-      tx(x, AI(i + 1), rx - 44 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
-      tx(x, o.t, nr, y + h * .46, fitF(x, o.t, nw, 700, Math.min(31 * sc, h * .32), 'd'), NC.deep); tx(x, AI(o.n) + ' فرداً', nr, y + h * .8, FNT(400, Math.min(20 * sc, h * .2)), NC.mut);
-      M.forEach(([k, lb, f], j) => { const cx = mr - j * mw - mw / 2, p = k === 'v' ? o[k] / mx[k] * 100 : o[k], top = o[k] === mx[k] && o[k] > 0, bw = mw - 30 * sc, bx = cx - bw / 2, by = y + h - 17 * sc;
-        const vt = f(o); x.font = FNT(700, 34 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, y + h * .52, FNT(700, 36 * sc), NC.deep, 'center'); if (top) crown(x, cx + vw / 2 + 17 * sc, y + h * .52 - 13 * sc, 9 * sc, NC.gold);
-        rr(x, NC.track, bx, by, bw, 8 * sc, 4 * sc);
-        if (p > 0) { const fw = Math.max(10 * sc, bw * Math.min(p, 100) / 100), [c1, c2] = npBarC(p), g = x.createLinearGradient(bx + bw, 0, bx + bw - fw, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); rr(x, g, bx + bw - fw, by, fw, 8 * sc, 4 * sc); } });
-      const rcx = X + ic / 2 + 4 * sc, r0 = Math.min(29 * sc, h * .3), ft = Math.max(0, Math.min(1, o.ix / 100)), rc = npBarC(o.ix)[0];
-      x.lineWidth = 8 * sc; x.lineCap = 'round'; x.strokeStyle = NC.track; x.beginPath(); x.arc(rcx, mid + 4 * sc, r0, 0, 7); x.stroke(); if (ft > 0) { x.strokeStyle = rc; x.beginPath(); x.arc(rcx, mid + 4 * sc, r0, -Math.PI / 2, -Math.PI / 2 + ft * Math.PI * 2); x.stroke(); } x.lineCap = 'butt';
-      tx(x, AI(o.ix), rcx, mid + 13 * sc, FNT(700, 23 * sc), NC.deep, 'center'); });
+    x.save(); x.shadowColor = 'rgba(20,50,50,.12)'; x.shadowBlur = 22 * sc; x.shadowOffsetY = 6 * sc; rr(x, '#fff', X, Y, W, H, 24 * sc); x.restore();
+    x.save(); rr(x, null, X, Y, W, H, 24 * sc); x.clip(); const hg = x.createLinearGradient(X, 0, rx, 0); hg.addColorStop(0, '#173A3E'); hg.addColorStop(1, '#2D6369'); x.fillStyle = hg; x.fillRect(X, Y, W, hdr); x.fillStyle = RC.gold2; x.fillRect(X, Y + hdr - 3 * sc, W, 3 * sc); x.restore();
+    tx(x, 'الفرع', nr, Y + hdr / 2 + 8 * sc, FNT(700, 24 * sc), RC.gold2);
+    M.forEach(([k, t], j) => { const cx = cr - j * cw - cw / 2; tx(x, t, cx, Y + hdr / 2 + 8 * sc, fitF(x, t, cw - 8 * sc, 700, 23 * sc), '#F7F1E3', 'center'); });
+    tx(x, 'المؤشر', X + ic / 2, Y + hdr / 2 + 8 * sc, FNT(700, 23 * sc), RC.gold2, 'center');
+    R.forEach((o, i) => { const y0 = Y + hdr + i * rh, mid = y0 + rh / 2; if (i) { x.strokeStyle = RC.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + 20 * sc, y0); x.lineTo(rx - 20 * sc, y0); x.stroke(); }
+      const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 48 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
+      tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
+      tx(x, o.t, nr, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', nr, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
+      M.forEach(([k, , f], j) => { const cx = cr - j * cw - cw / 2, t = k === 'v' ? o[k] / mx[k] : o[k] / 100, top = o[k] === mx[k] && o[k] > 0, col = heat(t), bw = cw * .72, bx = cx - bw / 2, by = mid + 14 * sc;
+        x.fillStyle = rgba6(col, top ? .2 : .11); x.fillRect(cx - cw / 2 + 3 * sc, y0, cw - 6 * sc, rh);
+        const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), mixc(col, '#1D2A29', .45), 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
+        rr(x, '#EFE6D0', bx, by, bw, 10 * sc, 5 * sc);
+        if (o[k] > 0) { const fw = Math.max(10 * sc, bw * Math.min(1, t)), fx = bx + bw - fw, g = x.createLinearGradient(bx + bw, 0, fx, 0); g.addColorStop(0, mixc(col, '#FFFFFF', .6)); g.addColorStop(1, col); rr(x, g, fx, by, fw, 10 * sc, 5 * sc);
+          x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 7 * sc, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 4.5 * sc, 0, 7); x.fillStyle = col; x.fill(); } });
+      const rcx = X + ic / 2, rr0 = 29 * sc, ft = Math.max(0, Math.min(1, o.ix / 100)), rc = heat(ft);
+      x.lineWidth = 9 * sc; x.lineCap = 'round'; x.strokeStyle = '#EFE6D0'; x.beginPath(); x.arc(rcx, mid, rr0, 0, 7); x.stroke(); if (ft > 0) { x.strokeStyle = rc; x.beginPath(); x.arc(rcx, mid, rr0, -Math.PI / 2, -Math.PI / 2 + ft * Math.PI * 2); x.stroke(); } x.lineCap = 'butt';
+      tx(x, AI(o.ix), rcx, mid + 9 * sc, FNT(700, 25 * sc), mixc(rc, '#1D2A29', .45), 'center'); });
     // أبطال المقاييس
-    const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y0 + n * rh + 4 * sc, ch = 44 * sc, gp = 10 * sc;
-    const chips = same ? [['يتصدّر المقاييس الثلاثة', lead[0]]] : [['الأعلى تفعيلاً', lead[0]], ['الأكثر زيارة', lead[1]], ['الأكثر تفاعلاً', lead[2]]], w = (W - gp * (chips.length - 1)) / chips.length;
-    chips.forEach(([t, o], i) => { const bx = X + W - (i + 1) * w - i * gp; rr(x, '#F3E6C4', bx, cy, w, ch, ch / 2); crown(x, bx + w - 24 * sc, cy + ch / 2 - 1 * sc, 8 * sc, '#B8892F'); const lb = same ? o.t + ' ' + t : t + ' · ' + o.t; tx(x, lb, bx + w - 44 * sc, cy + ch / 2 + 7 * sc, fitF(x, lb, w - 64 * sc, 700, 22 * sc), '#6B4E12'); });
-    const LG = [['أحمر: أقل من ٤٠٪', '#C0533A', '#B5452E'], ['برتقالي: حتى ٧٠٪', '#E08A3C', '#C46F14'], ['أخضر: ٧٠٪ فأكثر', '#2E9E6A', '#237F55']], LN = 'المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى', ly = cy + ch + 30 * sc;
-    let lf = 18 * sc, lw = 0; const mz = f => { x.font = FNT(600, f); return LG.reduce((t, g) => t + x.measureText(g[0]).width + f * 1.6 + f * 1.2, 0) + x.measureText(LN).width; };
-    lw = mz(lf); if (lw > W) { lf = lf * W / lw * .97; lw = mz(lf); }
-    let lx = X + W / 2 + lw / 2; LG.forEach(g => { x.font = FNT(600, lf); const tw = x.measureText(g[0]).width; x.beginPath(); x.arc(lx - lf * .4, ly - lf * .3, lf * .34, 0, 7); x.fillStyle = g[1]; x.fill(); tx(x, g[0], lx - lf * 1.0, ly, FNT(600, lf), g[2]); lx -= tw + lf * 1.6 + lf * 1.2; });
-    tx(x, LN, lx, ly, FNT(500, lf), NC.mut);
-    return hh + n * rh + 4 * sc + ch + 40 * sc;
+    const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y + hdr + n * rh + 8 * sc, ch = 46 * sc, gp = 10 * sc, cx0 = X + 20 * sc, tw = W - 40 * sc;
+    const chips = same ? [['يتصدّر المقاييس الثلاثة', lead[0]]] : [['الأعلى تفعيلاً', lead[0]], ['الأكثر زيارة', lead[1]], ['الأكثر تفاعلاً', lead[2]]], w = (tw - gp * (chips.length - 1)) / chips.length;
+    chips.forEach(([t, o], i) => { const bx = cx0 + tw - (i + 1) * w - i * gp; rr(x, '#F3E6C4', bx, cy, w, ch, ch / 2); crown(x, bx + w - 24 * sc, cy + ch / 2 - 1 * sc, 8 * sc, '#B8892F'); const lb = same ? o.t + ' ' + t : t + ' · ' + o.t; tx(x, lb, bx + w - 44 * sc, cy + ch / 2 + 7 * sc, fitF(x, lb, w - 64 * sc, 700, 22 * sc), '#6B4E12'); });
+    const LG = [['أحمر: منخفض', HST[0][1]], ['برتقالي: متوسط', HST[1][1]], ['أخضر: مرتفع', HST[3][1]]], LN = 'المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى', ly = Y + H - 18 * sc;
+    let lf = 17 * sc; const mz = f => { x.font = FNT(600, f); return LG.reduce((t, g) => t + x.measureText(g[0]).width + f * 2.8, 0) + x.measureText(LN).width; };
+    const lw0 = mz(lf); if (lw0 > W - 40 * sc) lf = lf * (W - 40 * sc) / lw0 * .97;
+    let lx = X + W / 2 + mz(lf) / 2; LG.forEach(g => { x.font = FNT(600, lf); const tw2 = x.measureText(g[0]).width; x.beginPath(); x.arc(lx - lf * .4, ly - lf * .3, lf * .34, 0, 7); x.fillStyle = g[1]; x.fill(); tx(x, g[0], lx - lf, ly, FNT(600, lf), mixc(g[1], '#1D2A29', .3)); lx -= tw2 + lf * 2.8; });
+    tx(x, LN, lx, ly, FNT(500, lf), '#8E7038');
+    return H;
   }
   function rankRows(x, B, X, Y, W, sc) {
     const R = B.slice(3, 6); if (!R.length) return 0; const rh = 52 * sc, H = R.length * rh + 26 * sc, mx = Math.max(...B.map(o => o.val), 1);
