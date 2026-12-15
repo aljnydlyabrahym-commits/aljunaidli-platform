@@ -2541,7 +2541,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const summary = `تقرير أسرة الجنيدلي\n• ${nCount(N, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} في ${nCount(maxD + 1, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])}\n• ${nCount(bigs.length, ['فرع كبير واحد', 'فرعان كبيران', 'فروع كبيرة', 'فرعاً كبيراً'])}: ${bigs.map(b => `${b.name} (${b.desc})`).join('، ')}${hasF ? `\n• ${menN(M)} و${girlsN(F)}` : ''}\n• أكبر أسرة: ${families[0].name} بن ${families[0].parent.name} (${nCount(families[0].kids.length, ['ابن واحد', 'ابنان', 'أبناء', 'ابناً'])})\n• المؤكد: ${ar(st[0][1])} من ${ar(N)}`;
     $('#r-copy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(summary) : Promise.reject()).then(() => toast('انتسخ ملخص التقرير'), () => toast(gw('ما انتسخ، جرّب مرة ثانية', 'ما انتسخ، جرّبي مرة ثانية')));
     
-    $('#r-img').onclick = () => reportImage({ N, gens: maxD + 1, byGen: byGen.map(g => g.length), peak, bigs: bigs.slice(0, 5).map(b => [b.name + ' بن ' + b.parent.name, b.desc]), fathers: fathers.length, avg, up, nowH, roles, rp: RP, M, F, fByGen });
+    $('#r-img').onclick = () => reportImage({ N, gens: maxD + 1, byGen: byGen.map(g => g.length), peak, bigs: bigs.slice(0, 5).map(b => [b.name + ' بن ' + b.parent.name, b.desc]), tot: totalB, fathers: fathers.length, avg, up, nowH, roles, rp: RP, M, F, fByGen });
     $$('#report .gseg[data-for=names] button').forEach(bt => bt.onclick = () => { $$('#report .gseg[data-for=names] button').forEach(x => x.classList.toggle('on', x === bt)); const r = namesBlock(bt.dataset.m); $('#rn-sub').textContent = r.sub; $('#rn-body').innerHTML = r.body; });
   }
 
@@ -2566,7 +2566,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
     try {
       try { await Promise.all([document.fonts.load('700 40px Amiri'), document.fonts.load('600 30px "IBM Plex Sans Arabic"'), document.fonts.load('700 30px "IBM Plex Sans Arabic"'), document.fonts.load('400 30px "IBM Plex Sans Arabic"')]); await document.fonts.ready; } catch (e) { }
-      const W = 1080, H = 2520, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      const W = 1080, H = 2680, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       x.direction = 'rtl';
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
@@ -2624,10 +2624,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const col = (X, title, rows, hl) => { card(X, Y0, colW, 380, 30);
         T(title, X + colW - 32, Y0 + 60, D(700, 38), INK); x.fillStyle = GOLD; rr(X + colW - 32 - 56, Y0 + 76, 56, 5, 3); x.fill();
         const mx = Math.max(...rows.map(r => r[1]));
-        rows.slice(0, 5).forEach(([nm, v], i) => { const Y = Y0 + 136 + i * 52; let t = nm; x.font = P(600, 24); while (x.measureText(t).width > colW - 150 && t.length > 4) t = t.slice(0, -2); if (t !== nm) t += '…';
-          T(t, X + colW - 32, Y, P(600, 24), INK); T(A(v), X + 32, Y, P(700, 24), hl, 'left');
+        rows.slice(0, 5).forEach(([nm, v], i) => { const Y = Y0 + 136 + i * 52; let t = nm; x.font = P(600, 24); while (x.measureText(t).width > colW - 330 && t.length > 4) t = t.slice(0, -2); if (t !== nm) t += '…';
+          T(t, X + colW - 32, Y, P(600, 24), INK); T(A(v) + ' ذرية' + (d.tot ? ' · ' + Math.round(v / d.tot * 100) + '%' : ''), X + 32, Y, P(700, 24), hl, 'left');
           const bx = X + 32, bwid = colW - 64; x.fillStyle = '#F1EBDD'; rr(bx, Y + 14, bwid, 7, 4); x.fill(); x.fillStyle = hl; const fw = bwid * v / mx; rr(bx + bwid - fw, Y + 14, fw, 7, 4); x.fill(); }); };
       col(60, 'أكبر الفروع', d.bigs, G2);
+      // آية صلة الأرحام تختم التقرير
+      const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
+      T(vs, W / 2, 2486, D(700, vf), G2, 'center'); T('سورة النساء، الآية ١', W / 2, 2532, P(500, 22), '#8E7038', 'center');
       // footer
       const fy = H - 116; x.fillStyle = G1; rr(60, fy, W - 120, 92, 28); x.fill();
       x.fillStyle = GOLD; rr(W / 2 - 40, fy, 80, 4, 2); x.fill();

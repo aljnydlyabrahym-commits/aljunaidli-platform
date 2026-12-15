@@ -2048,7 +2048,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function footer(x, img, W, Y, H, sc) {
     const g = x.createLinearGradient(0, Y, W, Y + H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, Y, W, H);
     const v = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; tx(x, v, W / 2, Y + H * .38, fitF(x, v, W - 120 * sc, 700, 46 * sc, 'd'), '#F7F1E3', 'center');
-    tx(x, 'سورة النساء · ١', W / 2, Y + H * .38 + 40 * sc, FNT(500, 22 * sc), RC.gold2, 'center');
+    tx(x, 'سورة النساء، الآية ١', W / 2, Y + H * .38 + 40 * sc, FNT(500, 22 * sc), RC.gold2, 'center');
     if (H > 200 * sc) { tx(x, 'أسرة الجنيدلي · صلة تجمعنا', W / 2 - 24 * sc, Y + H * .78, FNT(500, 24 * sc), '#D6E4DF', 'center'); if (img) seal(x, img, W / 2 + 150 * sc, Y + H * .78 - 9 * sc, 18 * sc); }
   }
   async function rpDraw() {
@@ -2303,7 +2303,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     t2(x, a, FNT(700, 84, 'd'), '#fff', b, FNT(700, 84, 'd'), NC.gold2, W / 2, 352, W - 120); if (sub) tx(x, sub, W / 2, 418, FNT(400, 36, 'd'), '#CFE0DA', 'center'); }
   function nend(x, img, W, Y) { const H = 200, g = x.createLinearGradient(0, Y, W * .35, Y + H); g.addColorStop(0, NC.teal); g.addColorStop(1, NC.deep); x.fillStyle = g; x.fillRect(0, Y, W, H); nlat(x, 0, Y, W, H);
     const v = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; tx(x, v, W / 2, Y + 72, fitF(x, v, W - 120, 400, 44, 'd'), '#fff', 'center');
-    tx(x, 'سورة النساء · ١', W / 2, Y + 124, FNT(500, 22), NC.gold2, 'center');
+    tx(x, 'سورة النساء، الآية ١', W / 2, Y + 124, FNT(500, 22), NC.gold2, 'center');
     const ft = 'أسرة الجنيدلي · صلة تجمعنا'; x.font = FNT(500, 23); const fw = x.measureText(ft).width, tot = fw + 12 + 44, r = W / 2 + tot / 2;
     tx(x, ft, r, Y + 176, FNT(500, 23), '#CFE0DA'); const cx = r - fw - 12 - 22; x.beginPath(); x.arc(cx, Y + 168, 24, 0, 7); x.fillStyle = NC.gold; x.fill(); x.beginPath(); x.arc(cx, Y + 168, 22, 0, 7); x.fillStyle = NC.paper; x.fill(); if (img) x.drawImage(img, cx - 17, Y + 151, 34, 34); }
   function nsec(x, t, chip, X, Y, W, sz) { tx(x, t, X + W, Y, FNT(700, sz, 'd'), NC.deep); x.font = FNT(700, sz, 'd'); let e = X + W - x.measureText(t).width - 16;
