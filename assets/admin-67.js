@@ -2003,29 +2003,31 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   // v68: لوحة الفروع بالمقاييس الثلاثة معاً، بنفس روح صفحة «بيوت أبنائه»: بطاقة لكل فرع، ونسبة كبيرة، وشريط متدرّج بألوان التقارير (أحمر تحت ٤٠٪، برتقالي حتى ٧٠٪، أخضر بعدها)
   function crown(x, cx, cy, u, c) { x.beginPath(); [[-1, .7], [-1, -.35], [-.5, .1], [0, -.7], [.5, .1], [1, -.35], [1, .7]].forEach(([a, b], i) => i ? x.lineTo(cx + a * u, cy + b * u) : x.moveTo(cx + a * u, cy + b * u)); x.closePath(); x.fillStyle = c; x.fill(); }
   function board(x, B, X, Y, W, sc, maxH) {
-    const foot = 86 * sc, ic = 124 * sc; let n = Math.min(B.length, 6), rh = Math.min(112 * sc, (maxH - foot) / n);
+    const hh = 52 * sc, foot = 86 * sc + hh, ic = 124 * sc; let n = Math.min(B.length, 6), rh = Math.min(112 * sc, (maxH - foot) / n);
     while (n > 3 && rh < 92 * sc) { n--; rh = Math.min(112 * sc, (maxH - foot) / n); }
     rh = Math.max(rh, 70 * sc); const R = B.slice(0, n), h = rh - 12 * sc, rx = X + W, nr = rx - 92 * sc, nw = W * .25, mr = nr - nw - 12 * sc, mw = (mr - (X + ic)) / 3;
     const M = [['a', 'التفعيل', o => AI(o.a) + '٪'], ['v', 'الزيارات لكل فرد', o => AI(o.v)], ['e', 'التفاعل', o => AI(o.e) + '٪']], mx = {};
     M.forEach(([k]) => { mx[k] = Math.max(1e-9, ...R.map(o => o[k])); });
-    R.forEach((o, i) => { const y = Y + i * rh, mid = y + h / 2; ncard(x, X, y, W, h, 22 * sc, i % 2 ? '#fff' : '#FBF7EE', 1);
+    const Y0 = Y + hh; rr(x, '#EFE6D0', X, Y, W, 40 * sc, 20 * sc);
+    M.forEach(([k, lb], j) => { tx(x, lb, mr - j * mw - mw / 2, Y + 27 * sc, fitF(x, lb, mw - 10 * sc, 700, 20 * sc), '#6B4E12', 'center'); });
+    tx(x, 'المؤشر', X + ic / 2 + 4 * sc, Y + 27 * sc, FNT(700, 20 * sc), '#6B4E12', 'center'); tx(x, 'الفرع', rx - 22 * sc, Y + 27 * sc, FNT(700, 20 * sc), '#6B4E12');
+    R.forEach((o, i) => { const y = Y0 + i * rh, mid = y + h / 2; ncard(x, X, y, W, h, 22 * sc, i % 2 ? '#fff' : '#FBF7EE', 1);
       const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 44 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
       tx(x, AI(i + 1), rx - 44 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
       tx(x, o.t, nr, y + h * .46, fitF(x, o.t, nw, 700, Math.min(31 * sc, h * .32), 'd'), NC.deep); tx(x, AI(o.n) + ' فرداً', nr, y + h * .8, FNT(400, Math.min(20 * sc, h * .2)), NC.mut);
       M.forEach(([k, lb, f], j) => { const cx = mr - j * mw - mw / 2, p = k === 'v' ? o[k] / mx[k] * 100 : o[k], top = o[k] === mx[k] && o[k] > 0, bw = mw - 30 * sc, bx = cx - bw / 2, by = y + h - 17 * sc;
-        tx(x, lb, cx, y + h * .27, fitF(x, lb, mw - 10 * sc, 500, 19 * sc), NC.mut, 'center');
-        const vt = f(o); x.font = FNT(700, 34 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, y + h * .6, FNT(700, 34 * sc), NC.deep, 'center'); if (top) crown(x, cx + vw / 2 + 17 * sc, y + h * .6 - 12 * sc, 9 * sc, NC.gold);
+        const vt = f(o); x.font = FNT(700, 34 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, y + h * .52, FNT(700, 36 * sc), NC.deep, 'center'); if (top) crown(x, cx + vw / 2 + 17 * sc, y + h * .52 - 13 * sc, 9 * sc, NC.gold);
         rr(x, NC.track, bx, by, bw, 8 * sc, 4 * sc);
         if (p > 0) { const fw = Math.max(10 * sc, bw * Math.min(p, 100) / 100), [c1, c2] = npBarC(p), g = x.createLinearGradient(bx + bw, 0, bx + bw - fw, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); rr(x, g, bx + bw - fw, by, fw, 8 * sc, 4 * sc); } });
       const rcx = X + ic / 2 + 4 * sc, r0 = Math.min(29 * sc, h * .3), ft = Math.max(0, Math.min(1, o.ix / 100)), rc = npBarC(o.ix)[0];
       x.lineWidth = 8 * sc; x.lineCap = 'round'; x.strokeStyle = NC.track; x.beginPath(); x.arc(rcx, mid + 4 * sc, r0, 0, 7); x.stroke(); if (ft > 0) { x.strokeStyle = rc; x.beginPath(); x.arc(rcx, mid + 4 * sc, r0, -Math.PI / 2, -Math.PI / 2 + ft * Math.PI * 2); x.stroke(); } x.lineCap = 'butt';
-      tx(x, AI(o.ix), rcx, mid + 13 * sc, FNT(700, 23 * sc), NC.deep, 'center'); tx(x, 'المؤشر', rcx, y + 15 * sc, FNT(600, 15 * sc), NC.mut, 'center'); });
+      tx(x, AI(o.ix), rcx, mid + 13 * sc, FNT(700, 23 * sc), NC.deep, 'center'); });
     // أبطال المقاييس
-    const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y + n * rh + 4 * sc, ch = 44 * sc, gp = 10 * sc;
+    const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y0 + n * rh + 4 * sc, ch = 44 * sc, gp = 10 * sc;
     const chips = same ? [['يتصدّر المقاييس الثلاثة', lead[0]]] : [['الأعلى تفعيلاً', lead[0]], ['الأكثر زيارة', lead[1]], ['الأكثر تفاعلاً', lead[2]]], w = (W - gp * (chips.length - 1)) / chips.length;
     chips.forEach(([t, o], i) => { const bx = X + W - (i + 1) * w - i * gp; rr(x, '#F3E6C4', bx, cy, w, ch, ch / 2); crown(x, bx + w - 24 * sc, cy + ch / 2 - 1 * sc, 8 * sc, '#B8892F'); const lb = same ? o.t + ' ' + t : t + ' · ' + o.t; tx(x, lb, bx + w - 44 * sc, cy + ch / 2 + 7 * sc, fitF(x, lb, w - 64 * sc, 700, 22 * sc), '#6B4E12'); });
     const nt = 'الأحمر أقل من ٤٠٪ · البرتقالي حتى ٧٠٪ · الأخضر ٧٠٪ فأكثر · المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى'; tx(x, nt, X + W / 2, cy + ch + 30 * sc, fitF(x, nt, W, 500, 18 * sc), NC.mut, 'center');
-    return n * rh + 4 * sc + ch + 40 * sc;
+    return hh + n * rh + 4 * sc + ch + 40 * sc;
   }
   function rankRows(x, B, X, Y, W, sc) {
     const R = B.slice(3, 6); if (!R.length) return 0; const rh = 52 * sc, H = R.length * rh + 26 * sc, mx = Math.max(...B.map(o => o.val), 1);
