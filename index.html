@@ -2599,7 +2599,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
     try {
       try { await Promise.all([document.fonts.load('700 40px Amiri'), document.fonts.load('600 30px "IBM Plex Sans Arabic"'), document.fonts.load('700 30px "IBM Plex Sans Arabic"'), document.fonts.load('400 30px "IBM Plex Sans Arabic"')]); await document.fonts.ready; } catch (e) { }
-      const W = 1080, H = 3220, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      const W = 1080, H = 3162, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       x.direction = 'rtl';
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
@@ -2676,22 +2676,19 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
           T(t, cr - 48, Y, P(600, 24), INK); T(A(v) + ' ذرية' + (d.tot ? ' · ' + Math.round(v / d.tot * 100) + '%' : ''), X + 32, Y, P(700, 24), BSH[Math.min(i, 3)], 'left');
           const bx = X + 32, bwid = colW - 64; x.fillStyle = '#F1EBDD'; rr(bx, Y + 14, bwid, 8, 4); x.fill(); const fw = bwid * v / top5[0][1]; x.fillStyle = BSH[i]; rr(bx + bwid - fw, Y + 14, fw, 8, 4); x.fill(); }); };
       col(60, 'أكبر الفروع', d.bigs);
-      // أدوات الخاتمة: نقش، زوايا الباركود، فاصل زخرفي، ختم
-      const pat = (X, Y, w, h) => { x.save(); rrPath(x, X, Y, w, h, 0); x.clip(); x.globalAlpha = .11; x.strokeStyle = '#E2C483'; x.lineWidth = 2; for (let k = -h; k < w; k += 56) { x.beginPath(); x.moveTo(X + k, Y); x.lineTo(X + k + h, Y + h); x.stroke(); x.beginPath(); x.moveTo(X + k + h, Y); x.lineTo(X + k, Y + h); x.stroke(); } x.restore(); };
-      const brk = (X, Y, w, h, L, col) => { x.save(); x.strokeStyle = col; x.lineWidth = 5; x.lineCap = 'round'; [[X, Y, 1, 1], [X + w, Y, -1, 1], [X, Y + h, 1, -1], [X + w, Y + h, -1, -1]].forEach(([a, b, dx, dy]) => { x.beginPath(); x.moveTo(a, b + dy * L); x.lineTo(a, b); x.lineTo(a + dx * L, b); x.stroke(); }); x.restore(); };
-      const orn = (cx, cy, hw, col) => { x.save(); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - hw, cy); x.lineTo(cx - 16, cy); x.moveTo(cx + 16, cy); x.lineTo(cx + hw, cy); x.stroke(); x.beginPath(); x.moveTo(cx, cy - 7); x.lineTo(cx + 7, cy); x.lineTo(cx, cy + 7); x.lineTo(cx - 7, cy); x.closePath(); x.fill(); x.restore(); };
-      const seal = (cx, cy, r) => { x.fillStyle = IV; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = GOLD; x.lineWidth = 5; x.stroke(); if (logo) { x.save(); x.beginPath(); x.arc(cx, cy, r - 7, 0, 7); x.clip(); x.drawImage(logo, cx - (r - 7) * 1.05, cy - (r - 7) * 1.05, (r - 7) * 2.1, (r - 7) * 2.1); x.restore(); } };
-      const qrDraw = (qx, qy, QS) => { const qm = qrM('https://aljunaidli.netlify.app'); x.fillStyle = GOLD2; rr(qx - 3, qy - 3, QS + 26, QS + 26, 28); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 25); x.fill();
-        if (qm) { const N = qm.length, u = QS / (N + 2); x.fillStyle = G1; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k]) x.fillRect(qx + 10 + (1 + k) * u, qy + 10 + (1 + r) * u, u + .4, u + .4); } brk(qx - 18, qy - 18, QS + 56, QS + 56, 30, GOLD); };
+      // آية صلة الأرحام تختم التقرير (بخط عناوين التقرير نفسه، وتحتها الخط الذهبي المعتمد في العناوين)
       const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
-        // [نموذج ج] بطاقة أفقية مطوّرة بختم ونقش وزوايا
-        const vy = Y0 + CH + 96; T(vs, W / 2, vy, D(700, vf), G2, 'center'); orn(W / 2, vy + 40, 230, GOLD); T('سورة النساء، الآية ١', W / 2, vy + 82, P(500, 22), '#8E7038', 'center');
-        const fy = Y0 + CH + 214, fh = 250, fg = x.createLinearGradient(60, 0, W - 60, 0); fg.addColorStop(0, G2); fg.addColorStop(1, G1);
-        x.fillStyle = fg; rr(60, fy, W - 120, fh, 36); x.fill(); x.save(); rrPath(x, 60, fy, W - 120, fh, 36); x.clip(); pat(60, fy, W - 120, fh); x.restore();
-        x.strokeStyle = 'rgba(233,210,154,.55)'; x.lineWidth = 2; rrPath(x, 76, fy + 16, W - 152, fh - 32, 26); x.stroke();
-        qrDraw(60 + 80, fy + 35, 160);
-        const tr = W - 60 - 50; seal(tr - 52, fy + 86, 52); T('منصة أسرة الجنيدلي', tr - 124, fy + 104, D(700, 44), '#FFFEFA'); x.fillStyle = GOLD; rr(tr - 124 - 44, fy + 120, 44, 4, 2); x.fill();
-        T('امسح الرمز وادخل المنصة', tr, fy + 178, P(600, 28), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, fy + 216, P(400, 22), '#CFE0DA');
+      const vy = Y0 + CH + 96; T(vs, W / 2, vy, D(700, vf), G2, 'center'); T('سورة النساء، الآية ١', W / 2, vy + 46, P(500, 22), '#8E7038', 'center'); x.fillStyle = GOLD; rr(W / 2 - 35, vy + 66, 70, 5, 3); x.fill();
+      // الخاتمة: رمز الدخول إلى المنصة
+      const fy = vy + 104, fh = 210, fg = x.createLinearGradient(60, 0, W - 60, 0); fg.addColorStop(0, G2); fg.addColorStop(1, G1);
+      x.fillStyle = fg; rr(60, fy, W - 120, fh, 32); x.fill();
+      x.save(); rrPath(x, 60, fy, W - 120, fh, 32); x.clip(); x.globalAlpha = .07; x.strokeStyle = '#fff'; x.lineWidth = 2; for (let k = -fh; k < W; k += 34) { x.beginPath(); x.moveTo(60 + k, fy); x.lineTo(60 + k + fh, fy + fh); x.stroke(); } x.restore();
+      x.fillStyle = GOLD; rr(W / 2 - 40, fy, 80, 4, 2); x.fill();
+      const qm = qrM('https://aljunaidli.netlify.app'), QS = 170, qx = 60 + 28, qy = fy + (fh - QS - 20) / 2;
+      x.fillStyle = GOLD2; rr(qx - 2, qy - 2, QS + 24, QS + 24, 24); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 22); x.fill();
+      if (qm) { const N = qm.length, u = QS / (N + 2); x.fillStyle = G1; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k]) x.fillRect(qx + 10 + (1 + k) * u, qy + 10 + (1 + r) * u, u + .4, u + .4); }
+      const tr = W - 60 - 44; T('منصة أسرة الجنيدلي', tr, fy + 84, D(700, 50), '#FFFEFA'); x.fillStyle = GOLD; rr(tr - 56, fy + 104, 56, 4, 2); x.fill();
+      T('امسح الرمز وادخل المنصة', tr, fy + 150, P(600, 28), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, fy + 188, P(400, 22), '#CFE0DA');
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
       const file = new File([blob], 'تقرير-أسرة-الجنيدلي.png', { type: 'image/png' });
       rpShow(blob, file);
