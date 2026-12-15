@@ -49,6 +49,14 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font-family:var(--font);background:var(--paper);color:var(--ink);direction:rtl;-webkit-font-smoothing:antialiased}
+#spl{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,#2D6369,#1C4448);color:#E2C483;transition:opacity .3s}
+#spl img{width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 2px rgba(226,196,131,.55),0 10px 28px rgba(0,0,0,.28)}
+#spl b{font:700 26px/1.2 'Amiri',serif;letter-spacing:.2px}
+#spl i{display:block;width:96px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+#spl i::after{content:'';position:absolute;inset:0;width:40%;border-radius:3px;background:#E2C483;animation:splrun 1.1s ease-in-out infinite}
+@keyframes splrun{0%{transform:translateX(-120%)}100%{transform:translateX(280%)}}
+#spl.out{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#spl i::after{animation:none;width:100%}}
 button,input,select,textarea{font-family:inherit;color:var(--ink)}
 button{cursor:pointer}
 a{color:var(--g)}
@@ -1611,6 +1619,8 @@ html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
+<div id="spl" aria-hidden="true"><img src="assets/logo-61.png" alt="" width="112" height="112"><b>أسرة الجنيدلي</b><i></i></div>
+<script>window.jndSplOff=function(){var e=document.getElementById('spl');if(!e)return;e.classList.add('out');setTimeout(function(){e.remove()},350)};setTimeout(function(){window.jndSplOff()},15000)</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="brRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2AE"/><stop offset=".55" stop-color="#C9A866"/><stop offset="1" stop-color="#8E7038"/></linearGradient></defs></svg>
 <header class="hdr">
   <div class="brand">
@@ -3020,7 +3030,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#gt-eye').textContent = st.lineage || SITE0.lineage; $('#gt-wel').textContent = st.welcome && st.welcome !== SITE0.welcome ? st.welcome : 'حيّاكم الله في';   // v58: قبل ما نعرف الزائر نخاطب الجميع
     { const w = String(st.name || SITE0.name).trim().split(/\s+/), last = w.pop(), nm = $('#gt-name'); nm.textContent = w.join(' ') + (w.length ? ' ' : ''); const g = document.createElement('b'); g.textContent = last; nm.appendChild(g); }
     gateChips();
-    g.hidden = false; g.classList.remove('girl'); document.body.classList.add('gated');
+    g.hidden = false; g.classList.remove('girl'); document.body.classList.add('gated'); if (window.jndSplOff) window.jndSplOff();
     $('#gt-form').hidden = false; $('#gt-pick').hidden = true; $('#gt-nf').hidden = true; $('#gt-ok').hidden = true; $('#gt-foot').hidden = false; $('#gt-err').textContent = '';
     setTimeout(() => { try { $('#gt-in').focus({ preventScroll: true }); } catch (e) { } }, 350);
   }
@@ -5133,7 +5143,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     // v61.1: الضغط على تنبيه والمنصة مفتوحة: عامل الخدمة يرسل الوجهة، فننتقل لها بدون إعادة تحميل
     try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', (e) => { const u = e.data && e.data.jndNav; if (!u) return; const h = (String(u).split('#')[1] || 'home'); if (location.hash === '#' + h) show(h); else location.hash = h; }); } catch (e) { }
     bindGate(); if (!gateOk()) gateOpen();
-    show(location.hash.slice(1) || 'home');
+    show(location.hash.slice(1) || 'home'); if (window.jndSplOff) window.jndSplOff();
     setTimeout(() => { const g = grActive(); if (g && !seenN().includes('gr:' + g.id) && !$$('.modal.open').length) toast(gw('وصلتك', 'وصلتكِ') + ' تهنئة من أسرة الجنيدلي، بطاقتك على الرئيسية'); }, 3000);
     setTimeout(() => wnAuto(), 3500);   // v64: «الجديد في منصتك» مرة وحدة لكل إرسال
     setTimeout(() => dnPush(mineNotifs()), 1800);
