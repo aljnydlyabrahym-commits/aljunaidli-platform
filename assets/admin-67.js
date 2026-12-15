@@ -2208,6 +2208,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     nend(x, img, W, H - 200); return c;
   }
   // الأكثر تفاعلاً: كل قلب لحظة/خبر وكل رد حضور وكل تبريك = تفاعل. مع الفرع: أفراده بس
+  // v68: اسم رباعي بصيغة صحيحة للمرأة: «بنت» بدل «بن»
+  const npQuad = n => { const ch = chain(n).slice(0, 4).map(dispName); if (!ch.length) return ''; const r = ch.slice(1).join(' بن '); return (ch[0] + (r ? (n.gender === 'female' ? ' بنت ' : ' بن ') + r : '')).replace(/ بن(ت)? آل جنيدلي/, ' آل جنيدلي'); };
   function npTopList(c0, N) {
     const R = window.JNDRx && window.JNDRx.RX; if (!R || !R.ok || !R.p) return null; const cnt = {};
     Object.keys(R.p).forEach(k => { const a = k.split('__'); if (a.length === 3 && /^pn?[0-9]{1,20}$/.test(a[2]) && (a[0] === 'h' || a[0] === 'r')) cnt[a[2]] = (cnt[a[2]] || 0) + 1; });
@@ -2225,7 +2227,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     // منصة التتويج: الأول بالوسط وأعلى، والثاني على اليمين، والثالث على اليسار
     const base = 1090, PD = [[W / 2, 300, ['#E2C483', '#C9A45C']], [W / 2 + 318, 220, ['#4E8A8F', '#2D6369']], [W / 2 - 318, 160, ['#2D6369', '#1C4448']]];
     x.save(); x.strokeStyle = 'rgba(201,164,92,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, base + 14); x.lineTo(X + CW, base + 14); x.stroke(); x.restore();
-    L.slice(0, 3).forEach((it, i) => { const [cx, h, g] = PD[i], T = base - h, bw = 296, n = it[0], nm = quad(n), ls = two(nm, bw - 8, 700, 34);
+    L.slice(0, 3).forEach((it, i) => { const [cx, h, g] = PD[i], T = base - h, bw = 296, n = it[0], nm = npQuad(n), ls = two(nm, bw - 8, 700, 34);
       const gr = x.createLinearGradient(0, T, 0, base); gr.addColorStop(0, g[0]); gr.addColorStop(1, g[1]); rr(x, gr, cx - bw / 2, T, bw, h, 26);
       x.save(); x.globalAlpha = .12; x.fillStyle = '#fff'; rr(x, null, cx - bw / 2, T, bw, 10, 26); x.fill(); x.restore();
       x.beginPath(); x.arc(cx, T, 46, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 6; x.strokeStyle = i === 0 ? NC.gold : NC.teal3; x.stroke();
@@ -2256,7 +2258,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const tl = pOff ? null : npTopList(pr ? curP : br ? cur : null, NPR.topN), tcnt = tl ? tl.length : 0;
     const topCard = `<div class="v82cd"><label class="v82tg"><span class="v82ic">${nvi('bars')}</span><span><b>أبرز المتفاعلين</b><small>${NPR.top ? (tl ? (tcnt ? 'صفحة فيها ' + npCnt(tcnt, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']) + ' من أكثر الناس دخولاً وتفاعلاً' : 'ما فيه تفاعل للحين، فما راح تنضاف الصفحة') : 'التفاعل مطفأ أو ما انحمّل للحين') : 'صفحة بأسماء الأكثر تفاعلاً مع المنصة'}</small></span><input type="checkbox" role="switch" id="np-top"${NPR.top ? ' checked' : ''}><i aria-hidden="true"></i></label>
       ${NPR.top ? `<label class="v82sel"><span class="vh">كم اسم</span><select id="np-topn" aria-label="عدد الأسماء">${[3, 5, 10].map(v => `<option value="${v}"${v === NPR.topN ? ' selected' : ''}>أعلى ${IN(v)}</option>`).join('')}</select></label>` : ''}
-      ${NPR.top && tcnt ? `<ol class="v82tl" aria-label="أرقام المتفاعلين (لك أنت، ما تظهر في الصورة)">${tl.map(it => `<li><b>${esc(quad(it[0]))}</b><small>${[it[2] ? 'دخل ' + npCnt(it[2], ['يوماً', 'يومين', 'أيام', 'يوماً']) : '', it[3] ? npCnt(it[3], ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']) : ''].filter(Boolean).join(' · ') || '—'}</small></li>`).join('')}</ol><p class="v82tn">الأرقام لك أنت بس. الصورة اللي تنرسل للأسرة فيها الأسماء والمراكز بدون أرقام.</p>` : ''}</div>`;
+      ${NPR.top && tcnt ? `<ol class="v82tl" aria-label="أرقام المتفاعلين (لك أنت، ما تظهر في الصورة)">${tl.map(it => `<li><b>${esc(npQuad(it[0]))}</b><small>${[it[2] ? 'دخل ' + npCnt(it[2], ['يوماً', 'يومين', 'أيام', 'يوماً']) : '', it[3] ? npCnt(it[3], ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']) : ''].filter(Boolean).join(' · ') || '—'}</small></li>`).join('')}</ol><p class="v82tn">الأرقام لك أنت بس. الصورة اللي تنرسل للأسرة فيها الأسماء والمراكز بدون أرقام.</p>` : ''}</div>`;
     return lead + `<div class="v82cd"><div class="v82h">${nvi('doc')}نوع التقرير</div>${seg}${sel}</div>${topCard}
       <div class="v82btns"><button type="button" class="v82bt o" data-np="pv"${NPR.busy || pOff ? ' disabled' : ''}>${nvi('eye')}معاينة</button><button type="button" class="v82bt f" data-np="sh"${NPR.busy || pOff ? ' disabled' : ''}>${nvi('share')}مشاركة</button></div>
       <div class="v82cd"><div class="v82h">${nvi('bars')}الفروع الآن <span class="v82def">بنسبة التفعيل</span></div>
