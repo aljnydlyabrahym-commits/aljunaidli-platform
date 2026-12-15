@@ -2992,7 +2992,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     setTimeout(() => { g.hidden = true; g.classList.remove('out'); }, 1650);
     if (T.svg) treeRender(); meBtn(); if (S.view && !['tree', 'poster'].includes(S.view)) rerenderView();
     applyRole();
-    if (window.__afterGate) { const f = window.__afterGate; window.__afterGate = null; setTimeout(f, 1900); }
+    const dl = window.__gateGo; window.__gateGo = null;   // رابط عميق (لحظات/طلباتي): يفتح أول، ودليل الاستخدام ينتظر لين يقفله
+    if (window.__afterGate) { const f = window.__afterGate; window.__afterGate = null; if (dl) { setTimeout(dl, 1900); setTimeout(() => { let t = 0; const w = setInterval(() => { if (!MOM.v || ++t > 120) { clearInterval(w); f(); } }, 1000); }, 2600); } else setTimeout(f, 1900); } else if (dl) setTimeout(dl, 1900);
     sd(momLogo); setTimeout(() => sd(momTipLater), 2600); setTimeout(() => sd(pushInvLater), 4000); sd(gApply); if (window.JNDPush) { JNDPush.refresh(n.id); setTimeout(() => sd(() => JNDPush.hello(n.id)), 5000); }
   }
   function gateChips() {
@@ -3080,7 +3081,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       '&location=' + encodeURIComponent(e.venue || '') + '&details=' + encodeURIComponent(`${hStr(e.date)} — أسرة الجنيدلي` + (e.note ? '\n' + e.note : ''));
   }
   function wa(e) {
-    const t = `${evTitle(e)}${e.subtitle ? '\n' + e.subtitle : ''}${e.host ? '\nيتشرف بدعوتكم: ' + e.host : ''}\nالموعد: ${wday(e.date)} ${hStr(e.date)} (${gStr(e.date)})${e.time ? '\nالساعة: ' + t12(e.time) : ''}${e.venue ? '\nالمكان: ' + e.venue : ''}${e.map ? '\n' + e.map : ''}\n\n${evPid(e) || e.kind === 'زواج' ? 'اللهم بارك لهما وبارك عليهما واجمع بينهما في خير' : 'حيّاكم الله'}`;
+    const t = `${evTitle(e)}${e.subtitle ? '\n' + e.subtitle : ''}${e.host ? '\nيتشرف بدعوتكم: ' + e.host : ''}\nالموعد: ${wday(e.date)} ${hStr(e.date)} (${gStr(e.date)})${e.time ? '\nالساعة: ' + t12(e.time) : ''}${e.venue ? '\nالمكان: ' + e.venue : ''}${e.map ? '\n' + e.map : ''}\n\n${evPid(e) || e.kind === 'زواج' ? 'اللهم بارك لهما وبارك عليهما واجمع بينهما في خير' : 'حيّاكم الله'}\n\nمنصة أسرة الجنيدلي:\n${(S.cfg.shareBase || location.origin + location.pathname) + '#weddings'}`;
     return 'https://wa.me/?text=' + encodeURIComponent(t);
   }
   function evActions(e, big) {
@@ -4963,7 +4964,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (view === 'girls') view = 'report';
     // v61.1: روابط التنبيهات: كل تنبيه يفتح مكانه (المناسبات، طلباتي، اللحظات)
     if (view === 'events') { view = 'weddings'; try { history.replaceState(null, '', '#weddings'); } catch (e) { } }
-    if (view === 'mine' || view === 'moments') { const k = view; try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { if (k === 'mine') { if (S.me) openMine(); } else if ((MOM.L = momList()).length) momOpen(); }, 700); }
+    if (view === 'mine' || view === 'moments') { const k = view; try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { const go = () => { if (k === 'mine') { if (S.me) openMine(); } else if ((MOM.L = momList()).length) momOpen(); }; if (document.body.classList.contains('gated')) window.__gateGo = go; else go(); }, 700); }   // الزائر الجديد: يسجّل اسمه الرباعي أول، وبعدها ننقله مباشرة للحظات
     if (!['home', 'news', 'me', 'tree', 'weddings', 'poster', 'branches', 'generations', 'report', 'about', 'admin'].includes(view) || (view === 'admin' && !isAdmin()) || hidden(view)) view = 'home';
     S.view = view;
     $$('.tabs a,.bnav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + view));
@@ -5374,7 +5375,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>' };
   const nrxSv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${NRX_IC[k]}</svg>`;
   const nrxHtml = n => n && rxId(n.id) ? `<div class="nrx" data-nrx="${esc(n.id)}"></div>` : '';
-  const nrxLink = () => location.origin + location.pathname + '#news';
+  const nrxLink = () => (S.cfg.shareBase || location.origin + location.pathname) + '#news';
   // القلب: مفتاح خاص h__N<خبر>__<فرد أو جهاز> وعدّاد عام nl__<خبر> (نفس نموذج قلب اللحظة)
   const nlKey = (id, who) => 'h__N' + id + '__' + who;
   function nrxPaint(root) {
@@ -5753,7 +5754,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const momFile = m => !!(m && m.k === 'p' && /^(img|pic|vid)$/.test(m.t) && MOM_ID.test(m.id));
   const momNoFw = id => !!(MOM.idx && Array.isArray(MOM.idx.ns) && MOM.idx.ns.includes(id));
   // v68: التحويل يرفق رابط المنصة مع الصورة أو المقطع
-  const momShareUrl = () => location.origin + location.pathname + '#moments';
+  const momShareUrl = () => (S.cfg.shareBase || location.origin + location.pathname) + '#moments';
   const momShareTx = m => (m && m.cap ? m.cap + '\n' : '') + 'لحظة من منصة أسرة الجنيدلي:\n' + momShareUrl();
   const momCanFiles = () => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } };
   const MOM_FB = {};
