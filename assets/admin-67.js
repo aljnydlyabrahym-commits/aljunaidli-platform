@@ -2462,9 +2462,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, b.t, tr, by + (st ? 80 : 54), fitF(x, b.t, tw, 700, st ? 34 : 27, 'd'), '#fff');
       tx(x, b.s, tr, by + (st ? 112 : 78), fitF(x, b.s, tw, 400, st ? 20 : 15), '#CFE0DA'); }); }
   function npCta(x, X, Y, W, H, st) { ncard(x, X, Y, W, H, 24, '#fff', 0); x.save(); rr(x, null, X + 1, Y + 1, W - 2, H - 2, 23); x.setLineDash([9, 7]); x.strokeStyle = NC.gold; x.lineWidth = 2; x.stroke(); x.restore();
-    if (st) { const S = 170, cx = X + W / 2; nqr(x, cx - S / 2, Y + 16, S); tx(x, 'فعّلوها اليوم،', cx, Y + S + 66, FNT(700, 38, 'd'), NC.deep, 'center'); tx(x, 'وتصلكم أخبار الأسرة أول بأول.', cx, Y + S + 104, fitF(x, 'وتصلكم أخبار الأسرة أول بأول.', W - 32, 600, 22), NC.ink, 'center');
-      tx(x, 'امسحوا الرمز بكاميرا الجوال', cx, Y + S + 136, FNT(400, 19), NC.mut, 'center'); }
-    else { const S = 150; nqr(x, X + 20, Y + (H - S) / 2, S); const r = X + W - 20, tw = W - S - 60; tx(x, 'فعّلوها اليوم', r, Y + H / 2 - 8, fitF(x, 'فعّلوها اليوم', tw, 700, 36, 'd'), NC.deep); tx(x, 'وتصلكم أخبار الأسرة أول بأول', r, Y + H / 2 + 30, fitF(x, 'وتصلكم أخبار الأسرة أول بأول', tw, 600, 21), NC.ink); } }
+    if (st) { const S = 170, cx = X + W / 2; nqr(x, cx - S / 2, Y + 16, S); tx(x, 'فعّلوها اليوم،', cx, Y + S + 66, FNT(700, 38, 'd'), NC.deep, 'center'); tx(x, 'ثبّتوا التطبيق وفعّلوا التنبيهات', cx, Y + S + 104, fitF(x, 'ثبّتوا التطبيق وفعّلوا التنبيهات', W - 32, 600, 24), NC.ink, 'center');
+      tx(x, 'لتصلكم أخبار الأسرة · امسحوا الرمز بكاميرا الجوال', cx, Y + S + 136, fitF(x, 'لتصلكم أخبار الأسرة · امسحوا الرمز بكاميرا الجوال', W - 32, 400, 19), NC.mut, 'center'); }
+    else { const S = 150; nqr(x, X + 20, Y + (H - S) / 2, S); const r = X + W - 20, tw = W - S - 60; tx(x, 'فعّلوها اليوم', r, Y + H / 2 - 8, fitF(x, 'فعّلوها اليوم', tw, 700, 36, 'd'), NC.deep); tx(x, 'ثبّتوا التطبيق وفعّلوا التنبيهات', r, Y + H / 2 + 30, fitF(x, 'ثبّتوا التطبيق وفعّلوا التنبيهات', tw, 600, 22), NC.ink); } }
   function npFam(D, img, hj, sq) { NP_LOGO.v = img;
     const W = 1080, H = sq ? 1080 : 1920, [c, x] = npCan(W, H), B = D.B, best = npBest(B);
     if (!sq) {
