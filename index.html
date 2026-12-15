@@ -2599,7 +2599,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
     try {
       try { await Promise.all([document.fonts.load('700 40px Amiri'), document.fonts.load('600 30px "IBM Plex Sans Arabic"'), document.fonts.load('700 30px "IBM Plex Sans Arabic"'), document.fonts.load('400 30px "IBM Plex Sans Arabic"')]); await document.fonts.ready; } catch (e) { }
-      const W = 1080, H = window.__famB ? 3110 : 2860, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      const W = 1080, H = 3376, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       x.direction = 'rtl';
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
@@ -2653,20 +2653,31 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         T(A(i + 1), X + w / 2, base + 38, P(500, 22), MU, 'center'); });
       T('رقم الجيل ←', W - 60, base + 76, P(400, 20), MU);
       // two columns
-      Y0 = 2010; const colW = W - 120, BSH = ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'];
-      const col = (X, title, rows) => { card(X, Y0, colW, 440, 30);
-        T(title, X + colW - 32, Y0 + 60, D(700, 38), INK); x.fillStyle = GOLD; rr(X + colW - 32 - 56, Y0 + 76, 56, 5, 3); x.fill();
-        const top5 = rows.slice(0, 5), sum = top5.reduce((a, r) => a + r[1], 0) || 1, sx = X + 32, sw = colW - 64; let cur = sx + sw;
-        x.save(); rrPath(x, sx, Y0 + 104, sw, 22, 11); x.clip(); top5.forEach((r, i) => { const w = sw * r[1] / sum; x.fillStyle = BSH[i]; x.fillRect(cur - w, Y0 + 104, w, 22); cur -= w; if (i) { x.fillStyle = '#fff'; x.fillRect(cur + w - 1.5, Y0 + 104, 3, 22); } }); x.restore();
-        top5.forEach(([nm, v], i) => { const Y = Y0 + 190 + i * 52, mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0', cr = X + colW - 32;
+      Y0 = 2010; const colW = W - 120, BSH = ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], CH = 736;
+      const col = (X, title, rows) => { card(X, Y0, colW, CH, 30);
+        const cr = X + colW - 32; T(title, cr, Y0 + 60, D(700, 38), INK); x.fillStyle = GOLD; rr(cr - 56, Y0 + 76, 56, 5, 3); x.fill();
+        const top5 = rows.slice(0, 5), sum5 = top5.reduce((a, r) => a + r[1], 0) || 1, ccx = X + 190, ccy = Y0 + 262, DR = 92, DW = 36;
+        // حلقة نصيب الفروع
+        x.lineWidth = DW; x.lineCap = 'butt'; let a0 = -Math.PI / 2; top5.forEach((r, i) => { const sw = r[1] / sum5 * Math.PI * 2; x.strokeStyle = BSH[i]; x.beginPath(); x.arc(ccx, ccy, DR, a0 + .018, a0 + sw - .018); x.stroke(); a0 += sw; });
+        T(A(sum5), ccx, ccy + 8, P(700, 46), INK, 'center'); T('ذرية', ccx, ccy + 40, P(500, 20), MU, 'center');
+        // أبرز الفروع: الأكبر
+        const lead = top5[0], lpc = d.tot ? Math.round(lead[1] / d.tot * 100) : 0, fam = d.N ? Math.round(sum5 / d.N * 100) : 0;
+        x.fillStyle = '#F3E6C4'; rr(cr - 150, Y0 + 154, 150, 44, 22); x.fill();
+        x.fillStyle = '#B8892F'; x.beginPath(); [[-1, .7], [-1, -.35], [-.5, .1], [0, -.7], [.5, .1], [1, -.35], [1, .7]].forEach(([u, v], q) => { const px = cr - 28 + u * 10, py = Y0 + 176 + v * 10; q ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); x.fill();
+        T('الأكبر ذرية', cr - 48, Y0 + 184, P(700, 22), '#6B4E12');
+        let ln = 'فرع ' + lead[0]; x.font = D(700, 44); let lf = 44; while (x.measureText(ln).width > colW - 440 && lf > 28) { lf -= 2; x.font = D(700, lf); }
+        T(ln, cr, Y0 + 262, D(700, lf), INK);
+        T(A(lpc) + '% من ذرية الفروع الكبرى · ' + A(lead[1]) + ' ذرية', cr, Y0 + 306, P(600, 24), G2);
+        T('وأكبر ' + A(top5.length) + ' فروع تضم ' + A(fam) + '% من أسماء الشجرة', cr, Y0 + 346, P(400, 22), MU);
+        x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 32, Y0 + 394); x.lineTo(cr, Y0 + 394); x.stroke();
+        top5.forEach(([nm, v], i) => { const Y = Y0 + 470 + i * 52, mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0';
           x.beginPath(); x.arc(cr - 17, Y - 9, 17, 0, 7); x.fillStyle = mc; x.fill(); T(A(i + 1), cr - 17, Y - 1, P(700, 20), i < 3 ? '#3A2D10' : '#8E7038', 'center');
           let t = nm; x.font = P(600, 24); while (x.measureText(t).width > colW - 330 && t.length > 4) t = t.slice(0, -2); if (t !== nm) t += '…';
           T(t, cr - 48, Y, P(600, 24), INK); T(A(v) + ' ذرية' + (d.tot ? ' · ' + Math.round(v / d.tot * 100) + '%' : ''), X + 32, Y, P(700, 24), BSH[Math.min(i, 3)], 'left');
           const bx = X + 32, bwid = colW - 64; x.fillStyle = '#F1EBDD'; rr(bx, Y + 14, bwid, 8, 4); x.fill(); const fw = bwid * v / top5[0][1]; x.fillStyle = BSH[i]; rr(bx + bwid - fw, Y + 14, fw, 8, 4); x.fill(); }); };
       col(60, 'أكبر الفروع', d.bigs);
-      if (window.__famB) {
       // [نموذج ب] بطاقة ختامية كاملة العرض: الآية ثم الباركود في الوسط
-      const by0 = 2490, bgd = x.createLinearGradient(0, by0, W, H); bgd.addColorStop(0, G2); bgd.addColorStop(1, G1); x.fillStyle = bgd; x.fillRect(0, by0, W, H - by0);
+      const by0 = Y0 + CH + 40, bgd = x.createLinearGradient(0, by0, W, H); bgd.addColorStop(0, G2); bgd.addColorStop(1, G1); x.fillStyle = bgd; x.fillRect(0, by0, W, H - by0);
       x.fillStyle = GOLD; x.fillRect(W / 2 - 60, by0, 120, 5);
       const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
       T(vs, W / 2, by0 + 100, D(700, vf), '#FFFEFA', 'center'); T('سورة النساء، الآية ١', W / 2, by0 + 146, P(500, 22), GOLD2, 'center');
@@ -2675,19 +2686,6 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       x.fillStyle = GOLD2; rr(qx - 3, qy - 3, QS + 26, QS + 26, 28); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 25); x.fill();
       if (qm) { const N = qm.length, u = QS / (N + 2); x.fillStyle = G1; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k]) x.fillRect(qx + 10 + (1 + k) * u, qy + 10 + (1 + r) * u, u + .4, u + .4); }
       T('امسح الرمز وادخل المنصة', W / 2, qy + QS + 78, P(600, 28), GOLD2, 'center'); T('منصة أسرة الجنيدلي · ابحث عن اسمك واعرف قرابتك', W / 2, qy + QS + 122, P(400, 22), '#CFE0DA', 'center');
-      } else {
-      // آية صلة الأرحام تختم التقرير
-      const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
-      T(vs, W / 2, 2540, D(700, vf), G2, 'center'); T('سورة النساء، الآية ١', W / 2, 2586, P(500, 22), '#8E7038', 'center');
-      // الخاتمة: رمز الدخول إلى المنصة
-      const fy = H - 238, fh = 210, fg = x.createLinearGradient(60, 0, W - 60, 0); fg.addColorStop(0, G2); fg.addColorStop(1, G1);
-      x.fillStyle = fg; rr(60, fy, W - 120, fh, 32); x.fill(); x.fillStyle = GOLD; rr(W / 2 - 40, fy, 80, 4, 2); x.fill();
-      const qm = qrM('https://aljunaidli.netlify.app'), QS = 170, qx = 60 + 28, qy = fy + (fh - QS - 20) / 2;
-      x.fillStyle = GOLD2; rr(qx - 2, qy - 2, QS + 24, QS + 24, 24); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 22); x.fill();
-      if (qm) { const N = qm.length, u = QS / (N + 2); x.fillStyle = G1; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (qm[r][k]) x.fillRect(qx + 10 + (1 + k) * u, qy + 10 + (1 + r) * u, u + .4, u + .4); }
-      const tr = W - 60 - 44; T('منصة أسرة الجنيدلي', tr, fy + 84, D(700, 50), '#FFFEFA'); x.fillStyle = GOLD; rr(tr - 56, fy + 104, 56, 4, 2); x.fill();
-      T('امسح الرمز وادخل المنصة', tr, fy + 150, P(600, 28), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, fy + 188, P(400, 22), '#CFE0DA');
-      }
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
       const file = new File([blob], 'تقرير-أسرة-الجنيدلي.png', { type: 'image/png' });
       rpShow(blob, file);
