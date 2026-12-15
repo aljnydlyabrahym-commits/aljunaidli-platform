@@ -2360,7 +2360,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         tx(x, IN(p) + '٪', bx + bw / 2, RY + 226, fitF(x, IN(p) + '٪', bw - 30, 700, 84, 'd'), col, 'center'); tx(x, lab, bx + bw / 2, RY + 300, fitF(x, lab, bw - 24, 700, 29), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), bx + bw / 2, RY + 346, FNT(600, 24), NC.mut, 'center'); return; }
       x.lineWidth = 26; x.strokeStyle = NC.track; x.beginPath(); x.arc(cx, cy, 108, 0, 7); x.stroke();
       if (p > 0) { x.strokeStyle = col; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, 108, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.min(p, 100) / 100); x.stroke(); x.lineCap = 'butt'; }
-      nic(x, k, cx, cy - 36, 40, col); tx(x, IN(p) + '٪', cx, cy + 46, FNT(700, 58), NC.deep, 'center');
+      nic(x, k, cx, cy - 36, 40, col); tx(x, IN(p) + '٪', cx, cy + 46, FNT(700, 58), window.__pctCol ? col : NC.deep, 'center');
       tx(x, lab, cx, RY + 330, fitF(x, lab, cw, 700, 29), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), cx, RY + 372, FNT(600, 25), NC.mut, 'center'); });
     // الترتيب والخطوة الجاية
     const DY = 892, DH = 254, dw = (CW - 20) / 2, rx = X + dw + 20;
@@ -2476,7 +2476,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function npKps(x, T, X, Y, W, H, sq) { const g = sq ? 14 : 20, w = (W - 2 * g) / 3;
     [[T.a, 'فعّلوا المنصة', 'act'], [T.s, 'ثبّتوا التطبيق', 'inst'], [T.u, 'فعّلوا التنبيهات', 'bell']].forEach(([v, lab, k], i) => { const r = X + W - i * (w + g), P = sq ? 18 : 26;
       ncard(x, r - w, Y, w, H, 26, '#fff', 1); ntopB(x, r - w, Y, w, H, 26, NCOL[i], 5); nic(x, k, r - P - 20, Y + (sq ? 34 : 42), sq ? 30 : 40, NCOL[i]);
-      tx(x, IN(npPc(v, T.n)) + '٪', r - P, Y + (sq ? 108 : 132), FNT(700, sq ? 58 : 72), NC.deep); tx(x, lab, r - P, Y + (sq ? 146 : 178), fitF(x, lab, w - 2 * P, 400, sq ? 23 : 26), NC.mut);
+      tx(x, IN(npPc(v, T.n)) + '٪', r - P, Y + (sq ? 108 : 132), FNT(700, sq ? 58 : 72), NCOL[i]); tx(x, lab, r - P, Y + (sq ? 146 : 178), fitF(x, lab, w - 2 * P, 400, sq ? 23 : 26), NC.mut);
       tx(x, IN(v) + ' من ' + IN(T.n), r - P, Y + (sq ? 178 : 218), FNT(700, sq ? 21 : 23), NC.deep); }); }
   function npBestCard(x, L, X, Y, W, H, st) { const g = x.createLinearGradient(X, Y, X + W * .4, Y + H); g.addColorStop(0, NC.teal); g.addColorStop(1, NC.deep); ncard(x, X, Y, W, H, 24, g, 0);
     x.save(); rr(x, null, X + 1, Y + 1, W - 2, H - 2, 23); x.strokeStyle = NC.gold; x.lineWidth = 2; x.stroke(); x.restore();
