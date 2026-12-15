@@ -65,6 +65,12 @@ async function pushOne(env, id, sub, msg) {
   } catch (e) { return 'fail'; }
 }
 /* الإرسال لقائمة مفاتيح: دفعة هنا، والباقي يتوزع على استدعاءات جديدة عبر SELF */
+// v68: صحة الاشتراك: أي فشل يخرج الجهاز من عدّاد «جهاز مفعّل» ويسجّل رمز الخطأ (bs)، ويرجع للعدّاد أول ما يوصله إشعار. 404/410 ينحذف فوراً (قديم). ما نحذف بسبب أخطاء ثانية لين نعرف أسبابها
+async function health(env, id, v, bad, bs) {
+  try { const o = Object.assign({}, v); if (bad) { o.bad = bad; o.bs = bs; } else { delete o.bad; delete o.bs; }
+    const md = { pid: o.pid, pids: o.pids, admin: o.admin, at: o.at, sa: o.sa }; if (bad) { md.bad = bad; md.bs = bs; }
+    await env.SUBS.put(id, JSON.stringify(o), { metadata: md }); } catch (e) { }
+}
 async function deliver(env, ids, msg) {
   const out = { ok: 0, gone: 0, err: 0 };
   const mine = ids.slice(0, BATCH), rest = ids.slice(BATCH);
@@ -75,7 +81,10 @@ async function deliver(env, ids, msg) {
   }
   await Promise.all(mine.map(async id => {
     const v = await env.SUBS.get(id, 'json'); if (!v || !v.sub) return;
-    const r = await pushOne(env, id, v.sub, msg); if (r === 'ok') out.ok++; else if (r === 'gone') out.gone++; else out.err++;
+    const r = await pushOne(env, id, v.sub, msg);
+    if (r === 'ok') { out.ok++; if (v.bad) await health(env, id, v, 0, 0); }
+    else if (r === 'gone') out.gone++;
+    else { const st = typeof r === 'string' && r.slice(0, 3) === 'err' ? (+r.slice(3) || 0) : 0, n = (v.bad | 0) + 1; out.err++; await health(env, id, v, n, st); }
   }));
   await Promise.all(jobs); return out;
 }
@@ -188,7 +197,7 @@ async function pcfgSet(env, b) {
 }
 async function logPush(env, src, title, r, total) {
   const at = Date.now();
-  try { await env.SUBS.put('lg:' + (9e15 - at).toString(36) + Math.random().toString(36).slice(2, 5), '1', { expirationTtl: LOG_TTL, metadata: { s: src, t: clip(title, 70), ok: r.ok | 0, n: total | 0, at } }); } catch (e) { }
+  try { await env.SUBS.put('lg:' + (9e15 - at).toString(36) + Math.random().toString(36).slice(2, 5), '1', { expirationTtl: LOG_TTL, metadata: { s: src, t: clip(title, 70), ok: r.ok | 0, n: total | 0, g: r.gone | 0, e: r.err | 0, at } }); } catch (e) { }
 }
 async function pushStats(env) {
   const keys = []; let cursor;
@@ -204,8 +213,8 @@ async function pushStats(env) {
   const DL = (await devList(env)).filter(m => m.pu === 'g' && Date.now() - m.l < ACT * DAY), am = Date.now() - ACT * DAY;
   const live = new Set(DL.filter(m => m.s).map(m => 's:' + m.s)), lp = new Set(DL.filter(m => m.p).map(m => m.p)), hello = DL.length > 0;
   // قبل ما توصل أول نبضة من الأجهزة نعرض العدد الكامل كما كان، عشان الرقم ما ينهار يوم النشر
-  const active = !hello ? keys.length : keys.filter(k => { const mm = k.metadata || {}; return live.has(k.name) || pidsOf(mm).some(q => lp.has(q)) || mm.admin === true || (typeof mm.at === 'number' && mm.at > am); }).length;
-  return { ok: true, now: Date.now(), devices: active, all: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
+  const good = keys.filter(k => !((k.metadata || {}).bad > 0)), active = !hello ? good.length : good.filter(k => { const mm = k.metadata || {}; return live.has(k.name) || pidsOf(mm).some(q => lp.has(q)) || mm.admin === true || (typeof mm.at === 'number' && mm.at > am); }).length;
+  return { ok: true, now: Date.now(), devices: active, bad: keys.length - good.length, all: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
 }
 
 /* ---------- v60: تذكير المناسبات (Cron 05/09/13 UTC، ويرسل بس في الساعة اللي اختارها المشرف) ---------- */
