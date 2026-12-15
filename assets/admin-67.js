@@ -1964,8 +1964,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const loadImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   function cover(x, W, H) { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.save(); x.globalAlpha = .07; x.strokeStyle = '#E2C483'; x.lineWidth = 2; for (let i = -H; i < W; i += 56) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); x.beginPath(); x.moveTo(i + H, 0); x.lineTo(i, H); x.stroke(); } x.restore(); }
-  function seal(x, img, cx, cy, r) { x.beginPath(); x.arc(cx, cy, r + 10, 0, 7); x.fillStyle = '#F3E6C4'; x.fill(); x.beginPath(); x.arc(cx, cy, r + 4, 0, 7); x.fillStyle = RC.gold; x.fill(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#fff'; x.fill();
-    if (img) { x.save(); x.beginPath(); x.arc(cx, cy, r - 4, 0, 7); x.clip(); x.drawImage(img, cx - r + 4, cy - r + 4, 2 * r - 8, 2 * r - 8); x.restore(); } }
+  // الشعار بحلقته الذهبية الخاصة مباشرة، بدون قرص أبيض حوله: ظل ناعم يرفعه عن الخلفية فقط
+  function seal(x, img, cx, cy, r) { const R = r + 6; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1; x.beginPath(); x.arc(cx, cy, R - 1, 0, 7); x.fillStyle = RC.teal2; x.fill(); x.restore();
+    if (img) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); x.restore(); } }
   // [نموذج شعار] أ: ختم أكبر بهالات ذهبية وعلامة مائية في الغلاف · ب: ختم أصغر وعلامة مائية كبيرة في جسم التقرير
   function logoTop(x, img, cx, cy, r, W, Hh) { const V = window.__logoV;
     if (V === 'A') { if (img) { x.save(); x.beginPath(); x.rect(0, 0, W, Hh); x.clip(); x.globalAlpha = .09; x.drawImage(img, W / 2 - 330, cy - 120, 660, 660); x.restore(); }
@@ -2297,8 +2298,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     x.stroke(); x.restore(); }
   function nbg(x, W, Y, H) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, NC.teal); g.addColorStop(.7, NC.deep); g.addColorStop(1, NC.deep);
     x.save(); x.beginPath(); x.rect(0, Y, W, H); x.clip(); x.translate(W / 2, Y); x.scale(1.2 * W, .9 * H); x.fillStyle = g; x.fillRect(-1, 0, 2, H / (.9 * H) + .1); x.restore(); nlat(x, 0, Y, W, H); }
-  function nseal(x, img, cx, cy, d) { const r = d / 2; x.beginPath(); x.arc(cx, cy, r + 12, 0, 7); x.fillStyle = 'rgba(226,196,131,.16)'; x.fill(); x.beginPath(); x.arc(cx, cy, r + 3, 0, 7); x.fillStyle = NC.gold; x.fill(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = NC.paper; x.fill();
-    if (img) x.drawImage(img, cx - .39 * d, cy - .39 * d, .78 * d, .78 * d); }
+  function nseal(x, img, cx, cy, d) { const r = d / 2 + 6; x.beginPath(); x.arc(cx, cy, r + 12, 0, 7); x.fillStyle = 'rgba(226,196,131,.16)'; x.fill();
+    x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = r * .35; x.shadowOffsetY = r * .08; x.beginPath(); x.arc(cx, cy, r - 1, 0, 7); x.fillStyle = '#2D6369'; x.fill(); x.restore();
+    if (img) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); x.drawImage(img, cx - r, cy - r, 2 * r, 2 * r); x.restore(); } }
   // نص بجزأين متتاليين (يمين ← يسار) في المنتصف
   function t2(x, a, fa, ca, b, fb, cb, cx, y, max) { x.font = fa; let wa = x.measureText(a).width; x.font = fb; let wb = x.measureText(b).width, k = 1;
     if (max && wa + wb > max) { k = max / (wa + wb); fa = fa.replace(/(\d+(\.\d+)?)px/, (m, p) => (p * k).toFixed(1) + 'px'); fb = fb.replace(/(\d+(\.\d+)?)px/, (m, p) => (p * k).toFixed(1) + 'px'); wa *= k; wb *= k; }
