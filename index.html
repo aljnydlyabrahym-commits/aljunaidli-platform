@@ -5008,6 +5008,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (view === 'girls') view = 'report';
     // v61.1: روابط التنبيهات: كل تنبيه يفتح مكانه (المناسبات، طلباتي، اللحظات)
     if (view === 'events') { view = 'weddings'; try { history.replaceState(null, '', '#weddings'); } catch (e) { } }
+    // إشعار «باركودك»: الزائر الجديد يسجّل اسمه الرباعي أول، وبعدها تنفتح شاشة باركوده مباشرة
+    if (view === 'qr') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { const go = () => { if (S.me) qrShow(S.me); }; if (document.body.classList.contains('gated')) window.__gateGo = go; else go(); }, 700); }
     if (view === 'mine' || view === 'moments') { const k = view; try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { const go = () => { if (k === 'mine') { if (S.me) openMine(); } else if ((MOM.L = momList()).length) momOpen(); }; if (document.body.classList.contains('gated')) window.__gateGo = go; else go(); }, 700); }   // الزائر الجديد: يسجّل اسمه الرباعي أول، وبعدها ننقله مباشرة للحظات
     if (!['home', 'news', 'me', 'tree', 'weddings', 'poster', 'branches', 'generations', 'report', 'about', 'admin'].includes(view) || (view === 'admin' && !isAdmin()) || hidden(view)) view = 'home';
     S.view = view;
