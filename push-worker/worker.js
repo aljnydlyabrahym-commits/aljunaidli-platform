@@ -679,5 +679,5 @@ export default {
     ctx.waitUntil(remind(env, ev.scheduledTime).catch(() => null));
     if (h === 3) ctx.waitUntil(mdUsage(env).catch(() => null));
     if (h === 5) ctx.waitUntil(prune(env).catch(() => null));
-    if (h === 13) ctx.waitUntil(digest(env, ev.scheduledTime).catch(() => null)); }
+    if (h === 20) ctx.waitUntil(digest(env, ev.scheduledTime).catch(() => null)); }   // v69: الملخص اليومي 23:59 بتوقيت الرياض (20:59 UTC)، يغطي اليوم كاملاً
 };
