@@ -1914,8 +1914,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       const val = RP.fair ? (RP.by === 'vis' ? raw / nn : Math.round(raw / nn * 100)) : raw;
       // v68: المقاييس الثلاثة معاً (نسبة داخل الفرع): التفعيل، الزيارات لكل فرد، التفاعل
       return { t: o.t, n: M.length, raw, val, a: Math.round(pp.length / nn * 100), v: Math.round(pp.reduce((s, x) => s + (x.v ? x.v[vk] : 0), 0) / nn * 10) / 10, e: Math.round(pp.filter(x => x.pu).length / nn * 100) }; }).filter(o => o.n >= 3);
-    // «الكل معاً»: الترتيب العام = متوسط مركز الفرع في المقاييس الثلاثة (التعادل يُكسر بالتفعيل)
-    if (RP.by === 'all') { const rk = k => { const q = B0.map(o => o[k]).sort((a, b) => b - a); return o => 1 + q.indexOf(o[k]); }, ra = rk('a'), rv = rk('v'), re = rk('e'); B0.forEach(o => { o.sc = (ra(o) + rv(o) + re(o)) / 3; }); B0.sort((a, b) => a.sc - b.sc || b.a - a.a); }
+    // «الكل معاً»: المؤشر العام من ١٠٠ = متوسط نسبة الفرع إلى الأعلى في كل مقياس (التعادل يُكسر بالتفعيل)
+    if (RP.by === 'all') { const m = k => Math.max(1e-9, ...B0.map(o => o[k])), ma = m('a'), mv = m('v'), me = m('e'); B0.forEach(o => { o.ix = Math.round((o.a / ma + o.v / mv + o.e / me) / 3 * 100); }); B0.sort((a, b) => b.ix - a.ix || b.a - a.a); }
     else B0.sort((a, b) => b.val - a.val);
     const B = B0.slice(0, 6);
     return { W, L, visits, prevV, act: actL.length, fresh, added, pushN, series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
@@ -1934,7 +1934,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i><i class="v79new">جديد ٦٨</i>', 'فعّله للمعاينة، وطفّه متى ما بغيت', vi('bars'))}</div>
         <div class="v62rk"${RP.rank ? '' : ' hidden'}><p class="v62lb">مقياس الترتيب</p>${segB('rby', [['eng', 'التفاعل'], ['vis', 'الزيارات'], ['act', 'نسبة التفعيل'], ['all', 'الكل معاً']], RP.by, 'مقياس الترتيب').replace(/data-st=/g, 'data-rps=')}
           ${RP.by === 'all' ? '' : `<div class="v62fair"><label class="v62sw">${vi('scale')}<span><b>الترتيب العادل</b><small>تُحسب النسبة داخل كل فرع لا العدد الخام، فلا يُظلم الفرع الصغير أمام الكبير.</small></span><input type="checkbox" role="switch" data-rp="fair"${RP.fair ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`}
-          <p class="v62note">${sv('info')}<span>${RP.by === 'all' ? 'يعرض الفروع بالمقاييس الثلاثة معاً: التفعيل والزيارات والتفاعل. النسب داخل كل فرع، والترتيب العام بمتوسط المركز.' : 'يظهر في التقرير اسم الفرع فقط، بلا أسماء أفراد، مع عبارة تشجيعية ودّية.'}</span></p></div></div>
+          <p class="v62note">${sv('info')}<span>${RP.by === 'all' ? 'يعرض الفروع بالمقاييس الثلاثة معاً: التفعيل والزيارات والتفاعل. النسب داخل كل فرع، والمؤشر العام من ١٠٠ هو متوسط قرب الفرع من الأعلى في كل مقياس.' : 'يظهر في التقرير اسم الفرع فقط، بلا أسماء أفراد، مع عبارة تشجيعية ودّية.'}</span></p></div></div>
       <div class="v62card"><div class="v62h"><b>${sv('tree')}تقرير فرع واحد</b><em>لك أنت</em></div>
         <label class="v62br">${vi('filter')}<span>الفرع:</span><select id="rp-br" aria-label="تقرير فرع واحد"><option value="">كل الأسرة</option>${B.map(o => `<option value="${esc(o.b.id)}"${String(o.b.id) === RP.br ? ' selected' : ''}>${esc(o.t)}</option>`).join('')}</select></label></div>
       <div class="v62card"><div class="v62h"><b>${sv('down')}صيغ التصدير</b></div><div class="v62fmt" role="group" aria-label="صيغة الصورة">
@@ -2000,25 +2000,39 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         tx(x, AI(rk[i]), cx + w / 2, gy + 10 * sc, FNT(700, 26 * sc), '#4A3A1A', 'center'); } cx -= g; });
     return 340 * sc;
   }
-  // v68: لوحة الفروع بالمقاييس الثلاثة معاً. الأعلى في كل مقياس بالذهبي، والمركز العام بمتوسط المراكز
+  // v68: لوحة الفروع بالمقاييس الثلاثة معاً: خلية حرارية وشريط متدرّج اللون بحسب القيمة، وحلقة للمؤشر العام، وأبطال المقاييس. الأعلى بالذهبي
+  const hx6 = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mixc = (a, b, t) => { const A = hx6(a), B = hx6(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const heat = t => t < .5 ? mixc('#CFE5E0', '#5E9EA2', t / .5) : mixc('#5E9EA2', '#1F5359', (t - .5) / .5);
+  function crown(x, cx, cy, u, c) { x.beginPath(); [[-1, .7], [-1, -.35], [-.5, .1], [0, -.7], [.5, .1], [1, -.35], [1, .7]].forEach(([a, b], i) => i ? x.lineTo(cx + a * u, cy + b * u) : x.moveTo(cx + a * u, cy + b * u)); x.closePath(); x.fillStyle = c; x.fill(); }
   function board(x, B, X, Y, W, sc, maxH) {
-    const hdr = 60 * sc, foot = 44 * sc; let n = Math.min(B.length, 6), rh = Math.min(104 * sc, (maxH - hdr - foot) / n);
+    const hdr = 60 * sc, foot = 84 * sc, ic = 124 * sc; let n = Math.min(B.length, 6), rh = Math.min(104 * sc, (maxH - hdr - foot) / n);
     while (n > 3 && rh < 66 * sc) { n--; rh = Math.min(104 * sc, (maxH - hdr - foot) / n); }
-    rh = Math.max(rh, 56 * sc); const R = B.slice(0, n), H = hdr + n * rh + foot, rx = X + W, nw = W * .3, cw = (W - 96 * sc - nw - 24 * sc) / 3;
-    const M = [['a', 'التفعيل', o => AI(o.a) + '٪'], ['v', 'الزيارات لكل فرد', o => AI(o.v)], ['e', 'التفاعل', o => AI(o.e) + '٪']], mx = {}, ld = {};
-    M.forEach(([k]) => { mx[k] = Math.max(1, ...R.map(o => o[k])); ld[k] = Math.max(...R.map(o => o[k])); });
+    rh = Math.max(rh, 56 * sc); const R = B.slice(0, n), H = hdr + n * rh + foot, rx = X + W, nr = rx - 96 * sc, nw = W * .26, cr = nr - nw - 20 * sc, cw = (cr - (X + ic + 10 * sc)) / 3;
+    const M = [['a', 'التفعيل', o => AI(o.a) + '٪'], ['v', 'الزيارات لكل فرد', o => AI(o.v)], ['e', 'التفاعل', o => AI(o.e) + '٪']], mx = {};
+    M.forEach(([k]) => { mx[k] = Math.max(1e-9, ...R.map(o => o[k])); });
     x.save(); x.shadowColor = 'rgba(20,50,50,.12)'; x.shadowBlur = 22 * sc; x.shadowOffsetY = 6 * sc; rr(x, '#fff', X, Y, W, H, 24 * sc); x.restore();
-    x.save(); rr(x, null, X, Y, W, H, 24 * sc); x.clip(); x.fillStyle = RC.teal; x.fillRect(X, Y, W, hdr); x.fillStyle = RC.gold2; x.fillRect(X, Y + hdr - 3 * sc, W, 3 * sc); x.restore();
-    tx(x, 'الفرع', rx - 96 * sc, Y + hdr / 2 + 8 * sc, FNT(700, 24 * sc), RC.gold2);
-    M.forEach(([k, t], i) => { const cx = rx - 96 * sc - nw - 24 * sc - i * cw - cw / 2; tx(x, t, cx, Y + hdr / 2 + 8 * sc, fitF(x, t, cw - 10 * sc, 700, 23 * sc), '#F7F1E3', 'center'); });
+    x.save(); rr(x, null, X, Y, W, H, 24 * sc); x.clip(); const hg = x.createLinearGradient(X, 0, rx, 0); hg.addColorStop(0, '#173A3E'); hg.addColorStop(1, '#2D6369'); x.fillStyle = hg; x.fillRect(X, Y, W, hdr); x.fillStyle = RC.gold2; x.fillRect(X, Y + hdr - 3 * sc, W, 3 * sc); x.restore();
+    tx(x, 'الفرع', nr, Y + hdr / 2 + 8 * sc, FNT(700, 24 * sc), RC.gold2);
+    M.forEach(([k, t], j) => { const cx = cr - j * cw - cw / 2; tx(x, t, cx, Y + hdr / 2 + 8 * sc, fitF(x, t, cw - 8 * sc, 700, 23 * sc), '#F7F1E3', 'center'); });
+    tx(x, 'المؤشر', X + ic / 2, Y + hdr / 2 + 8 * sc, FNT(700, 23 * sc), RC.gold2, 'center');
     R.forEach((o, i) => { const y0 = Y + hdr + i * rh, mid = y0 + rh / 2; if (i) { x.strokeStyle = RC.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + 20 * sc, y0); x.lineTo(rx - 20 * sc, y0); x.stroke(); }
       const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 48 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
       tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
-      tx(x, o.t, rx - 96 * sc, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', rx - 96 * sc, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
-      M.forEach(([k, , f], j) => { const cx = rx - 96 * sc - nw - 24 * sc - j * cw - cw / 2, top = o[k] === ld[k] && o[k] > 0, bw = cw * .74, bx = cx - bw / 2;
-        tx(x, f(o), cx, mid - 6 * sc, FNT(700, 30 * sc), top ? '#8E6A1F' : RC.ink, 'center');
-        rr(x, '#EFE6D0', bx, mid + 12 * sc, bw, 10 * sc, 5 * sc); if (o[k] > 0) rr(x, top ? RC.gold : RC.teal2, bx + bw * (1 - o[k] / mx[k]), mid + 12 * sc, Math.max(10 * sc, bw * o[k] / mx[k]), 10 * sc, 5 * sc); }); });
-    tx(x, 'الذهبي: الأعلى في المقياس · الترتيب العام بمتوسط المركز في الثلاثة', X + W / 2, Y + H - 14 * sc, fitF(x, 'الذهبي: الأعلى في المقياس · الترتيب العام بمتوسط المركز في الثلاثة', W - 40 * sc, 500, 20 * sc), '#8E7038', 'center');
+      tx(x, o.t, nr, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', nr, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
+      M.forEach(([k, , f], j) => { const cx = cr - j * cw - cw / 2, t = o[k] / mx[k], top = o[k] === mx[k] && o[k] > 0, bw = cw * .72, bx = cx - bw / 2, by = mid + 14 * sc;
+        rr(x, top ? 'rgba(201,164,92,.16)' : 'rgba(45,99,105,' + (.03 + .12 * t).toFixed(3) + ')', cx - cw / 2 + 5 * sc, y0 + 7 * sc, cw - 10 * sc, rh - 14 * sc, 14 * sc);
+        const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), top ? '#8E6A1F' : RC.ink, 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
+        rr(x, '#EFE6D0', bx, by, bw, 10 * sc, 5 * sc);
+        if (o[k] > 0) { const fw = Math.max(10 * sc, bw * t), fx = bx + bw - fw, col = top ? '#B8892F' : heat(t), g = x.createLinearGradient(bx + bw, 0, fx, 0); g.addColorStop(0, top ? '#EBD59B' : mixc(col, '#FFFFFF', .62)); g.addColorStop(1, col); rr(x, g, fx, by, fw, 10 * sc, 5 * sc);
+          x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 7 * sc, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 4.5 * sc, 0, 7); x.fillStyle = col; x.fill(); } });
+      const rcx = X + ic / 2, rr0 = 29 * sc, ft = Math.max(0, Math.min(1, o.ix / 100)), rc = i === 0 ? '#B8892F' : heat(Math.max(.25, ft));
+      x.lineWidth = 9 * sc; x.lineCap = 'round'; x.strokeStyle = '#EFE6D0'; x.beginPath(); x.arc(rcx, mid, rr0, 0, 7); x.stroke(); if (ft > 0) { x.strokeStyle = rc; x.beginPath(); x.arc(rcx, mid, rr0, -Math.PI / 2, -Math.PI / 2 + ft * Math.PI * 2); x.stroke(); } x.lineCap = 'butt';
+      tx(x, AI(o.ix), rcx, mid + 9 * sc, FNT(700, 25 * sc), i === 0 ? '#8E6A1F' : RC.ink, 'center'); });
+    // أبطال المقاييس
+    const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y + hdr + n * rh + 8 * sc, ch = 46 * sc, gp = 10 * sc, cx0 = X + 20 * sc, tw = W - 40 * sc;
+    const chips = same ? [['يتصدّر المقاييس الثلاثة', lead[0]]] : [['الأعلى تفعيلاً', lead[0]], ['الأكثر زيارة', lead[1]], ['الأكثر تفاعلاً', lead[2]]], w = (tw - gp * (chips.length - 1)) / chips.length;
+    chips.forEach(([t, o], i) => { const bx = cx0 + tw - (i + 1) * w - i * gp; rr(x, '#F3E6C4', bx, cy, w, ch, ch / 2); crown(x, bx + w - 24 * sc, cy + ch / 2 - 1 * sc, 8 * sc, '#B8892F'); const lb = same ? o.t + ' ' + t : t + ' · ' + o.t; tx(x, lb, bx + w - 44 * sc, cy + ch / 2 + 7 * sc, fitF(x, lb, w - 64 * sc, 700, 22 * sc), '#6B4E12'); });
+    tx(x, 'المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى في كل مقياس', X + W / 2, Y + H - 12 * sc, fitF(x, 'المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى في كل مقياس', W - 40 * sc, 500, 17 * sc), '#8E7038', 'center');
     return H;
   }
   function rankRows(x, B, X, Y, W, sc) {
@@ -2048,7 +2062,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W / 2, 462, FNT(500, 32), '#D6E4DF', 'center');
       let y = 520; if (numCards(x, R, M, y, W - 2 * M, 196, 1)) y += 196;
       y += 90;
-      if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); chart(x, R.series, M, y + 60, W - 2 * M, 200); y += 330; }
+      if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); const chH = showRank && RP.by === 'all' ? 120 : 200; chart(x, R.series, M, y + 60, W - 2 * M, chH); y += chH + 130; }
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], M, y, W - 2 * M, 1); y += 40; if (ALL) y += board(x, R.B, M, y, W - 2 * M, 1, H - 250 - 110 - y) + 56; else { y += podium(x, R.B, M + 60, y, W - 2 * M - 120, 1); y += 10; const h = rankRows(x, R.B, M, y, W - 2 * M, 1); y += h + 56; }
         tx(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W / 2, y, fitF(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W - 2 * M, 600, 28), RC.ink, 'center'); }
       footer(x, img, W, H - 250, 250, 1);
