@@ -1967,13 +1967,6 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   // الشعار بحلقته الذهبية الخاصة مباشرة، بدون قرص أبيض حوله: ظل ناعم يرفعه عن الخلفية فقط
   function seal(x, img, cx, cy, r) { const R = r + 6; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1; x.beginPath(); x.arc(cx, cy, R - 1, 0, 7); x.fillStyle = RC.teal2; x.fill(); x.restore();
     if (img) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); x.restore(); } }
-  // [نموذج شعار] أ: ختم أكبر بهالات ذهبية وعلامة مائية في الغلاف · ب: ختم أصغر وعلامة مائية كبيرة في جسم التقرير
-  function logoTop(x, img, cx, cy, r, W, Hh) { const V = window.__logoV;
-    if (V === 'A') { if (img) { x.save(); x.beginPath(); x.rect(0, 0, W, Hh); x.clip(); x.globalAlpha = .09; x.drawImage(img, W / 2 - 330, cy - 120, 660, 660); x.restore(); }
-      x.save(); [r + 46, r + 32].forEach((q, i) => { x.beginPath(); x.arc(cx, cy, q, 0, 7); x.strokeStyle = 'rgba(226,196,131,' + (i ? .5 : .28) + ')'; x.lineWidth = i ? 2 : 1.5; x.stroke(); });
-      for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24; x.beginPath(); x.arc(cx + (r + 39) * Math.cos(a), cy + (r + 39) * Math.sin(a), k % 4 ? 1.6 : 2.8, 0, 7); x.fillStyle = 'rgba(226,196,131,.75)'; x.fill(); } x.restore(); seal(x, img, cx, cy, r * 1.12); return; }
-    if (V === 'B') { if (img) { const st = Hh > 400, z = st ? 660 : 520; x.save(); x.beginPath(); x.rect(0, 0, W, Hh); x.clip(); x.globalAlpha = .12; x.drawImage(img, st ? -170 : W - 400, st ? Hh - 440 : -150, z, z); x.restore(); } seal(x, img, cx, cy, r * .8); return; }
-    seal(x, img, cx, cy, r); }
   function numCards(x, R, X, Y, W, H, sc) {
     const it = []; if (RP.vis || RP.num) it.push([AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), R.prevV ? (R.visits >= R.prevV ? 'بزيادة ' : 'بنقص ') + AI(Math.abs(Math.round((R.visits - R.prevV) / R.prevV * 100))) + '٪' : '']);
     if (RP.num) it.push([AI(R.act), 'عضواً مفعّلاً', R.fresh ? 'منهم ' + AI(R.fresh) + ' جديداً' : '']);
@@ -2067,7 +2060,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const ttl = 'حصاد ' + R.W.word, kick = R.W.kind + ' · ' + R.W.label;
     if (story) {
       x.save(); x.beginPath(); x.rect(0, 0, W, 610); x.clip(); cover(x, W, 610); x.restore();
-      logoTop(x, img, W / 2, 130, 66, W, 610); tx(x, kick, W / 2, 268, FNT(600, 30), RC.gold2, 'center');
+      seal(x, img, W / 2, 130, 66); tx(x, kick, W / 2, 268, FNT(600, 30), RC.gold2, 'center');
       tx(x, ttl, W / 2, 390, fitF(x, ttl, W - 160, 700, 118, 'd'), '#FFFEFA', 'center');
       tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W / 2, 462, FNT(500, 32), '#D6E4DF', 'center');
       let y = 520; if (numCards(x, R, M, y, W - 2 * M, 196, 1)) y += 196;
@@ -2078,7 +2071,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       footer(x, img, W, H - 250, 250, 1);
     } else {
       x.save(); x.beginPath(); x.rect(0, 0, W, 300); x.clip(); cover(x, W, 300); x.restore();
-      logoTop(x, img, 150, 140, 62, W, 300); tx(x, kick, W - M, 80, FNT(600, 26), RC.gold2); tx(x, ttl, W - M, 178, fitF(x, ttl, W - 340, 700, 92, 'd'), '#FFFEFA'); tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W - M, 232, FNT(500, 27), '#D6E4DF');
+      seal(x, img, 150, 140, 62); tx(x, kick, W - M, 80, FNT(600, 26), RC.gold2); tx(x, ttl, W - M, 178, fitF(x, ttl, W - 340, 700, 92, 'd'), '#FFFEFA'); tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W - M, 232, FNT(500, 27), '#D6E4DF');
       let y = 270; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150; y += 80;
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; if (ALL) y += board(x, R.B, 56, y + 6, W - 112, .72, H - 160 - 24 - y - 6) + 30; else { y += podium(x, R.B, 200, y, W - 400, .72); const h = rankRows(x, R.B, 56, y + 6, W - 112, .72); y += h + 40; } }
       else if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', 56, y, W - 112, .8); chart(x, R.series, 56, y + 60, W - 112, 260); }

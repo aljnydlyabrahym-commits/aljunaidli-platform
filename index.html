@@ -2617,16 +2617,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.moveTo(160, 778); x.lineTo(W - 160, 778); x.stroke();
       // logo
       const logo = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = S.cfg.logo || ''; });
-      const LV = window.__famLogo | 0, sealAt = (cx, cy, R) => { const Q = R + 8; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = R * .4; x.shadowOffsetY = R * .1; x.beginPath(); x.arc(cx, cy, Q - 1, 0, 7); x.fillStyle = G2; x.fill(); x.restore();
+      const sealAt = (cx, cy, R) => { const Q = R + 8; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = R * .4; x.shadowOffsetY = R * .1; x.beginPath(); x.arc(cx, cy, Q - 1, 0, 7); x.fillStyle = G2; x.fill(); x.restore();
         if (logo) { x.save(); x.beginPath(); x.arc(cx, cy, Q, 0, 7); x.clip(); x.drawImage(logo, cx - Q, cy - Q, 2 * Q, 2 * Q); x.restore(); } };
-      if (LV === 1 && logo) { x.save(); rr(0, -40, W, 820, 70); x.clip(); x.globalAlpha = .09; x.drawImage(logo, W / 2 - 360, 20, 720, 720); x.restore();
-        x.strokeStyle = 'rgba(233,210,154,.55)'; x.lineWidth = 2; [[W / 2, 160, 128], [W / 2, 160, 112]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.stroke(); });
-        x.fillStyle = 'rgba(233,210,154,.8)'; for (let k = 0; k < 56; k++) { const an = k / 56 * Math.PI * 2; x.beginPath(); x.arc(W / 2 + Math.cos(an) * 120, 160 + Math.sin(an) * 120, 2.6, 0, 7); x.fill(); }
-        sealAt(W / 2, 160, 92); }
-      else if (LV === 2 && logo) { x.save(); rr(0, -40, W, 820, 70); x.clip(); x.globalAlpha = .13; x.drawImage(logo, -190, 190, 760, 760); x.restore(); sealAt(W / 2, 160, 70); }
-      else if (LV === 3 && logo) { x.save(); rr(0, -40, W, 820, 70); x.clip(); x.globalAlpha = .07; const sz = 118; for (let r2 = 0; r2 < 7; r2++) for (let c2 = -1; c2 < 7; c2++) x.drawImage(logo, c2 * 190 + (r2 % 2 ? 95 : 0) - 30, r2 * 118 - 20, sz, sz); x.restore();
-        x.strokeStyle = 'rgba(233,210,154,.45)'; x.lineWidth = 2; x.beginPath(); x.arc(W / 2, 160, 104, 0, 7); x.stroke(); sealAt(W / 2, 160, 82); }
-      else { sealAt(W / 2, 160, 82); x.strokeStyle = 'rgba(233,210,154,.45)'; x.lineWidth = 2; x.beginPath(); x.arc(W / 2, 160, 100, 0, 7); x.stroke(); }
+      sealAt(W / 2, 160, 82);
       T('تقرير أسرة الجنيدلي', W / 2, 314, P(600, 30), GOLD2, 'center');
       T('الأسرة في أرقام', W / 2, 452, D(700, 92), '#FFFEFA', 'center');
       if (d.nowH) { x.font = P(500, 26); const tw = x.measureText(d.nowH).width + 44; x.fillStyle = 'rgba(255,255,255,.1)'; rr(W / 2 - tw / 2, 490, tw, 46, 23); x.fill(); T(d.nowH, W / 2, 522, P(500, 26), '#DCEBE5', 'center'); }
