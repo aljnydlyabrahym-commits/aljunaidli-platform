@@ -2141,9 +2141,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   /* ══════════ v62d: تقارير النشر (design/v82) ══════════
      تقرير فرع (صفحة التقرير + «ننتظرهم معنا» اختيارية) وتقرير عام للأسرة (قصة + مربع). كل نص في HTML يمر على esc()، والرسم على canvas بلا رابط إلا رمز QR في التقرير العام */
   const NP_URL = 'https://aljunaidli.netlify.app';
-  const NPR = { t: 'br', br: '', pid: '', names: false, det: false, top: false, topN: 5, busy: false };
-  try { const s0 = JSON.parse(sessionStorage.getItem('jnd-np') || '{}'); if (s0.t === 'br' || s0.t === 'fam' || s0.t === 'pr') NPR.t = s0.t; if (typeof s0.pid === 'string') NPR.pid = s0.pid; if (typeof s0.br === 'string') NPR.br = s0.br; NPR.names = s0.names === true; NPR.det = s0.det === true; NPR.top = s0.top === true; if ([3, 5, 10].includes(+s0.topN)) NPR.topN = +s0.topN; } catch (e) { }
-  const npSave = () => { try { sessionStorage.setItem('jnd-np', JSON.stringify({ t: NPR.t, br: NPR.br, pid: NPR.pid, names: NPR.names, det: NPR.det, top: NPR.top, topN: NPR.topN })); } catch (e) { } };
+  const NPR = { t: 'br', br: '', pid: '', names: false, det: false, top: false, topN: 5, per: 'all', pk: 0, busy: false };
+  try { const s0 = JSON.parse(sessionStorage.getItem('jnd-np') || '{}'); if (s0.t === 'br' || s0.t === 'fam' || s0.t === 'pr') NPR.t = s0.t; if (typeof s0.pid === 'string') NPR.pid = s0.pid; if (typeof s0.br === 'string') NPR.br = s0.br; NPR.names = s0.names === true; NPR.det = s0.det === true; NPR.top = s0.top === true; if ([3, 5, 10].includes(+s0.topN)) NPR.topN = +s0.topN; if (['all', 'w', 'm', 'y'].includes(s0.per)) NPR.per = s0.per; if (+s0.pk >= 0 && +s0.pk < 13) NPR.pk = +s0.pk | 0; } catch (e) { }
+  const npSave = () => { try { sessionStorage.setItem('jnd-np', JSON.stringify({ t: NPR.t, br: NPR.br, pid: NPR.pid, names: NPR.names, det: NPR.det, top: NPR.top, topN: NPR.topN, per: NPR.per, pk: NPR.pk })); } catch (e) { } };
   const IN = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const npPc = (v, n) => n ? Math.round(v * 100 / n) : 0;
   const npCnt = (n, w) => n === 1 ? w[0] : n === 2 ? w[1] : IN(n) + ' ' + (n <= 10 ? w[2] : w[3]);
@@ -2210,18 +2210,38 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   // الأكثر تفاعلاً: كل قلب لحظة/خبر وكل رد حضور وكل تبريك = تفاعل. مع الفرع: أفراده بس
   // v68: اسم رباعي بصيغة صحيحة للمرأة: «بنت» بدل «بن»
   const npQuad = n => { const ch = chain(n).slice(0, 4).map(dispName); if (!ch.length) return ''; const r = ch.slice(1).join(' بن '); return (ch[0] + (r ? (n.gender === 'female' ? ' بنت ' : ' بن ') + r : '')).replace(/ بن(ت)? آل جنيدلي/, ' آل جنيدلي'); };
+  // v68: فترة التفاعل: أسبوع / شهر هجري / سنة هجرية، تُحسب بالتاريخ الفعلي (القلوب والردود على الأخبار بوقتها، وحضور المناسبة بتاريخ المناسبة)
+  const NPW_MS = (n) => n * 864e5 - 3 * 3600e3;
+  const npDayT = dn => { try { const [, m, d] = hjp(dn); return IN(d) + ' ' + HJM[m - 1]; } catch (e) { return ''; } };
+  function npWinMs() {
+    const per = NPR.per; if (per === 'all') return null; const pk = NPR.pk | 0, tday = Math.floor((Date.now() + 3 * 3600e3) / 864e5);
+    try {
+      if (per === 'w') { const b = tday - pk * 7, a = b - 6; return { a: NPW_MS(a), b: NPW_MS(b + 1) - 1, vk: -1, label: pk ? npDayT(a) + ' – ' + npDayT(b) : 'آخر ٧ أيام' }; }
+      const [hy, hm] = hjp(tday);
+      if (per === 'm') { const et = hy * 12 + hm - 1 - pk, sd = hjStart(tday, et), ed = pk === 0 ? tday : hjStart(tday, et + 1) - 1; return { a: NPW_MS(sd), b: NPW_MS(ed + 1) - 1, vk: pk === 0 ? 0 : -1, label: HJM[et % 12] + ' ' + HAI(Math.floor(et / 12)) + 'هـ' }; }
+      const y0 = hy - pk, sd = hjStart(tday, y0 * 12), ed = pk === 0 ? tday : hjStart(tday, (y0 + 1) * 12) - 1; return { a: NPW_MS(sd), b: NPW_MS(ed + 1) - 1, vk: pk === 0 ? 2 : -1, label: 'سنة ' + HAI(y0) + 'هـ' };
+    } catch (e) { return null; }
+  }
+  function npPkOpts() {
+    const per = NPR.per, tday = Math.floor((Date.now() + 3 * 3600e3) / 864e5);
+    if (per === 'w') return [...Array(8)].map((_, i) => [i, i ? npDayT(tday - i * 7 - 6) + ' – ' + npDayT(tday - i * 7) : 'آخر ٧ أيام']);
+    if (per === 'm') return hjMonths();
+    if (per === 'y') { const hy = hjp(tday)[0]; return [0, 1, 2].map(i => [i, 'سنة ' + HAI(hy - i) + 'هـ' + (i ? '' : ' (حتى الآن)')]); }
+    return [];
+  }
   function npTopList(c0, N) {
-    const R = window.JNDRx && window.JNDRx.RX; if (!R || !R.ok || !R.p) return null; const cnt = {};
-    Object.keys(R.p).forEach(k => { const a = k.split('__'); if (a.length === 3 && /^pn?[0-9]{1,20}$/.test(a[2]) && (a[0] === 'h' || a[0] === 'r')) cnt[a[2]] = (cnt[a[2]] || 0) + 1; });
-    Object.values(R.n || {}).forEach(m => Object.keys(m || {}).forEach(w => { if (/^pn?[0-9]{1,20}$/.test(w)) cnt[w] = (cnt[w] || 0) + 1; }));
+    const R = window.JNDRx && window.JNDRx.RX; if (!R || !R.ok || !R.p) return null; const cnt = {}, W = npWinMs(), inW = t => !W || (+t >= W.a && +t <= W.b), evD = {};
+    (S.events || []).forEach(e => { try { const id = window.JNDRx.id(e.id); if (id && e.date) evD[id] = Date.parse(String(e.date).slice(0, 10) + 'T12:00:00+03:00'); } catch (x) { } });
+    Object.keys(R.p).forEach(k => { const a = k.split('__'); if (a.length === 3 && /^pn?[0-9]{1,20}$/.test(a[2]) && (a[0] === 'h' || a[0] === 'r')) { if (a[0] === 'h' ? !inW(R.p[k]) : (W && !(a[1] in evD && inW(evD[a[1]])))) return; cnt[a[2]] = (cnt[a[2]] || 0) + 1; } });
+    Object.values(R.n || {}).forEach(m => Object.keys(m || {}).forEach(w => { if (/^pn?[0-9]{1,20}$/.test(w) && inW(m[w])) cnt[w] = (cnt[w] || 0) + 1; }));
     // الدخول للمنصة: أيام دخل فيها آخر 30 يوم (من نبضة الجهاز)، تُحسب مع التفاعل
-    const vis = {}; ((STS.d && STS.d.people) || []).forEach(o => { if (o && o.p != null && o.v && o.v[0] > 0) vis['p' + o.p] = o.v[0]; });
+    const vis = {}; ((STS.d && STS.d.people) || []).forEach(o => { const vk = W ? W.vk : 0, dv = o && o.v && vk >= 0 ? o.v[vk] : 0; if (o && o.p != null && dv > 0) vis['p' + o.p] = dv; });
     Object.keys(vis).forEach(w => { if (cnt[w] == null) cnt[w] = 0; });
     return Object.entries(cnt).map(([w, c]) => [S.byId[w.slice(1)], c + (vis[w] || 0), vis[w] || 0, c]).filter(([n]) => n && (!c0 || (c0.set ? c0.set.has(String(n.id)) : brOf(n) && String(brOf(n).id) === String(c0.id)))).sort((a, b) => b[1] - a[1] || String(a[0].name).localeCompare(String(b[0].name), 'ar')).slice(0, N);
   }
   function npTop(c0, L, img) {
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, mx = L[0][1];
-    ncover(x, img, W, 500, 'تقرير ' + (c0 ? c0.t : 'الأسرة'), 'أبرز ', 'المتفاعلين', 'شكراً لمن يدخل ويتابع ويشاركنا فرحه');
+    ncover(x, img, W, 500, 'تقرير ' + (c0 ? c0.t : 'الأسرة'), 'أبرز ', 'المتفاعلين', (npWinMs() ? 'التفاعل: ' + npWinMs().label : 'شكراً لمن يدخل ويتابع ويشاركنا فرحه'));
     nsec(x, c0 ? 'من ' + c0.t : 'من أسرة الجنيدلي', npCnt(L.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']), X, 552, CW, 40);
     const two = (s, mw, wt, sz) => { x.font = FNT(wt, sz, 'd'); if (x.measureText(s).width <= mw) return [s]; const w = s.split(' '); let k = Math.ceil(w.length / 2), best = [w.slice(0, k).join(' '), w.slice(k).join(' ')]; return best; };
     // منصة التتويج: الأول بالوسط وأعلى، والثاني على اليمين، والثالث على اليسار
@@ -2256,8 +2276,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const row = o => `<tr${br && o.id === NPR.br ? ' class="hl"' : ''}><td><b>${IN(o.rk)}</b> ${esc(o.nm)}<small>${IN(o.n)} ${o.n <= 10 && o.n > 2 ? 'أفراد' : 'فرداً'}</small></td>${[o.a, o.s, o.u].map(v => `<td>${IN(npPc(v, o.n))}٪<small>${IN(v)}</small></td>`).join('')}</tr>`;
     // v68: صفحة «أبرز المتفاعلين»: أسماء الأكثر تفاعلاً (قلوب وحضور وتبريك) حسب العدد اللي تحدده. للفرع: من الفرع بس. إذا التفاعل ضعيف تطلع الأسماء الموجودة بس
     const tl = pOff ? null : npTopList(pr ? curP : br ? cur : null, NPR.topN), tcnt = tl ? tl.length : 0;
-    const topCard = `<div class="v82cd"><label class="v82tg"><span class="v82ic">${nvi('bars')}</span><span><b>أبرز المتفاعلين</b><small>${NPR.top ? (tl ? (tcnt ? 'صفحة فيها ' + npCnt(tcnt, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']) + ' من أكثر الناس دخولاً وتفاعلاً' : 'ما فيه تفاعل للحين، فما راح تنضاف الصفحة') : 'التفاعل مطفأ أو ما انحمّل للحين') : 'صفحة بأسماء الأكثر تفاعلاً مع المنصة'}</small></span><input type="checkbox" role="switch" id="np-top"${NPR.top ? ' checked' : ''}><i aria-hidden="true"></i></label>
-      ${NPR.top ? `<label class="v82sel"><span class="vh">كم اسم</span><select id="np-topn" aria-label="عدد الأسماء">${[3, 5, 10].map(v => `<option value="${v}"${v === NPR.topN ? ' selected' : ''}>أعلى ${IN(v)}</option>`).join('')}</select></label>` : ''}
+    const topCard = `<div class="v82cd"><label class="v82tg"><span class="v82ic">${nvi('bars')}</span><span><b>أبرز المتفاعلين <i class="v79new">جديد ٦٨</i></b><small>${NPR.top ? (tl ? (tcnt ? 'صفحة فيها ' + npCnt(tcnt, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']) + ' من أكثر الناس دخولاً وتفاعلاً' : 'ما فيه تفاعل للحين، فما راح تنضاف الصفحة') : 'التفاعل مطفأ أو ما انحمّل للحين') : 'صفحة بأسماء الأكثر تفاعلاً مع المنصة'}</small></span><input type="checkbox" role="switch" id="np-top"${NPR.top ? ' checked' : ''}><i aria-hidden="true"></i></label>
+      ${NPR.top ? `<label class="v82sel"><span class="vh">كم اسم</span><select id="np-topn" aria-label="عدد الأسماء">${[3, 5, 10].map(v => `<option value="${v}"${v === NPR.topN ? ' selected' : ''}>أعلى ${IN(v)}</option>`).join('')}</select></label>
+        <label class="v82sel"><span class="vh">الفترة</span><select id="np-per" aria-label="فترة التفاعل">${[['all', 'من البداية'], ['w', 'أسبوع'], ['m', 'شهر'], ['y', 'سنة']].map(([v, t]) => `<option value="${v}"${v === NPR.per ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        ${NPR.per !== 'all' ? `<label class="v82sel"><span class="vh">${NPR.per === 'w' ? 'الأسبوع' : NPR.per === 'm' ? 'الشهر' : 'السنة'}</span><select id="np-pk" aria-label="اختر الفترة">${npPkOpts().map(([v, t]) => `<option value="${v}"${v === NPR.pk ? ' selected' : ''}>${t}</option>`).join('')}</select></label>${((npWinMs() || {}).vk | 0) < 0 && npWinMs() ? '<p class="v62sub2">القلوب والردود تُحسب كاملة لهذه الفترة. الدخول للمنصة ما يُحسب لها، لأن الجهاز يسجّل أيام الدخول لآخر ٣٠ يوماً وآخر سنة فقط.</p>' : ''}` : ''}` : ''}
       ${NPR.top && tcnt ? `<ol class="v82tl" aria-label="أرقام المتفاعلين (لك أنت، ما تظهر في الصورة)">${tl.map(it => `<li><b>${esc(npQuad(it[0]))}</b><small>${[it[2] ? 'دخل ' + npCnt(it[2], ['يوماً', 'يومين', 'أيام', 'يوماً']) : '', it[3] ? npCnt(it[3], ['تفاعل', 'تفاعلان', 'تفاعلات', 'تفاعلاً']) : ''].filter(Boolean).join(' · ') || '—'}</small></li>`).join('')}</ol><p class="v82tn">الأرقام لك أنت بس. الصورة اللي تنرسل للأسرة فيها الأسماء والمراكز بدون أرقام.</p>` : ''}</div>`;
     return lead + `<div class="v82cd"><div class="v82h">${nvi('doc')}نوع التقرير</div>${seg}${sel}</div>${topCard}
       <div class="v82btns"><button type="button" class="v82bt o" data-np="pv"${NPR.busy || pOff ? ' disabled' : ''}>${nvi('eye')}معاينة</button><button type="button" class="v82bt f" data-np="sh"${NPR.busy || pOff ? ' disabled' : ''}>${nvi('share')}مشاركة</button></div>
@@ -2268,7 +2290,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function npPaint() { const b = $('#np-box'); if (!b) return; if (NPR.top && !npPaint.l && !npPaint.d && window.JNDRx && !(window.JNDRx.RX.ok && window.JNDRx.RX.p)) { npPaint.l = 1; window.JNDRx.load(true).then(() => { npPaint.l = 0; npPaint.d = 1; npPaint(); }).catch(() => { npPaint.l = 0; npPaint.d = 1; }); } /* محاولة وحدة: إذا التفاعل مطفأ يرجع الرد بدون بيانات، وما نعيد الطلب في حلقة */ const fk = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id || '' : ''; b.innerHTML = npBody(); if (!STS.d && !STS.busy && !STS.err) stLoad(); if (fk) { const x = document.getElementById(fk); if (x) x.focus({ preventScroll: true }); } }
   function npBind() {
     const b = $('#np-box'); if (!b || b.dataset.b) return; b.dataset.b = '1';
-    b.addEventListener('change', e => { const t = e.target; if (t.id === 'np-br') { NPR.br = t.value; npSave(); npPaint(); } else if (t.id === 'np-names') { NPR.names = t.checked; npSave(); } else if (t.id === 'np-det') { NPR.det = t.checked; npSave(); } else if (t.id === 'np-top') { NPR.top = t.checked; npPaint.d = 0; npSave(); npPaint(); if (t.checked) window.JNDRx.load(true).then(() => npPaint()).catch(() => { }); } else if (t.id === 'np-topn') { NPR.topN = +t.value; npSave(); npPaint(); } });
+    b.addEventListener('change', e => { const t = e.target; if (t.id === 'np-br') { NPR.br = t.value; npSave(); npPaint(); } else if (t.id === 'np-names') { NPR.names = t.checked; npSave(); } else if (t.id === 'np-det') { NPR.det = t.checked; npSave(); } else if (t.id === 'np-top') { NPR.top = t.checked; npPaint.d = 0; npSave(); npPaint(); if (t.checked) window.JNDRx.load(true).then(() => npPaint()).catch(() => { }); } else if (t.id === 'np-topn') { NPR.topN = +t.value; npSave(); npPaint(); } else if (t.id === 'np-per') { NPR.per = t.value; NPR.pk = 0; npSave(); npPaint(); } else if (t.id === 'np-pk') { NPR.pk = +t.value | 0; npSave(); npPaint(); } });
     b.addEventListener('input', e => { if (e.target.id !== 'np-q') return; const R = $('#np-res'); if (!R) return; const L = npFind(e.target.value); R.innerHTML = e.target.value.trim() ? (L.length ? L.map(([n, k]) => `<button type="button" data-np="pick" data-id="${esc(String(n.id))}"><b>${esc(quad(n))}</b><small>${IN(k)} ${k <= 10 && k > 2 ? 'أفراد' : 'فرداً'}</small></button>`).join('') : '<p class="v82tn">ما لقيت اسم بهالشكل، جرّب تكتب اسم أبيه أو جده.</p>') : ''; });
     b.addEventListener('click', e => { const x = e.target.closest('[data-np]'); if (!x || x.disabled) return; const k = x.dataset.np;
       if (k === 're') { STS.err = ''; stLoad(true); npPaint(); return; }
