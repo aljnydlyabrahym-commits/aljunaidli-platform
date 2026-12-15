@@ -2307,7 +2307,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const v = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; tx(x, v, W / 2, Y + 72, fitF(x, v, W - 120, 400, 44, 'd'), '#fff', 'center');
     tx(x, 'سورة النساء، الآية ١', W / 2, Y + 124, FNT(500, 22), NC.gold2, 'center');
     const ft = 'أسرة الجنيدلي · صلة تجمعنا'; x.font = FNT(500, 23); const fw = x.measureText(ft).width, tot = fw + 12 + 44, r = W / 2 + tot / 2;
-    tx(x, ft, r, Y + 176, FNT(500, 23), '#CFE0DA'); const cx = r - fw - 12 - 22; x.beginPath(); x.arc(cx, Y + 168, 24, 0, 7); x.fillStyle = NC.gold; x.fill(); x.beginPath(); x.arc(cx, Y + 168, 22, 0, 7); x.fillStyle = NC.paper; x.fill(); if (img) x.drawImage(img, cx - 17, Y + 151, 34, 34); }
+    tx(x, ft, r, Y + 176, FNT(500, 23), '#CFE0DA'); const cx = r - fw - 12 - 22; x.beginPath(); x.arc(cx, Y + 168, 25, 0, 7); x.fillStyle = '#2D6369'; x.fill(); if (img) { x.save(); x.beginPath(); x.arc(cx, Y + 168, 25, 0, 7); x.clip(); x.drawImage(img, cx - 25, Y + 143, 50, 50); x.restore(); } }
   function nsec(x, t, chip, X, Y, W, sz) { tx(x, t, X + W, Y, FNT(700, sz, 'd'), NC.deep); x.font = FNT(700, sz, 'd'); let e = X + W - x.measureText(t).width - 16;
     if (chip) { const cf = FNT(600, 22); x.font = cf; const cw = x.measureText(chip).width + 32; rr(x, '#F1E4C6', e - cw, Y - 30, cw, 40, 20); tx(x, chip, e - cw / 2, Y - 2, cf, NC.brn, 'center'); e -= cw + 16; }
     x.strokeStyle = '#E2D6B9'; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 20, Y - 10); x.lineTo(e, Y - 10); x.stroke(); }

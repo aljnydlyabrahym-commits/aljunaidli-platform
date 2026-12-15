@@ -2812,8 +2812,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const nf = D(400, (V ? 4.8 : 2.8) * R), uf = '500 ' + ((V ? 2 : 1.15) * R) + 'px "IBM Plex Sans Arabic", system-ui, sans-serif'; x.font = nf; const nw = x.measureText('منصة أسرة الجنيدلي').width; x.font = uf; const uw = 0, bw = nw, gp = 1.6 * R, tot = lr * 2 + gp + bw;
       const rx = V ? W / 2 + tot / 2 : fx1, cy = fy + (V ? 83 : 67);
       const logo = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = S.cfg.logo || ''; });
-      x.fillStyle = t.g2; x.beginPath(); x.arc(rx - lr, cy, lr + .3 * R, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(rx - lr, cy, lr, 0, 7); x.fill();
-      if (logo) { x.save(); x.beginPath(); x.arc(rx - lr, cy, lr - .4 * R, 0, 7); x.clip(); x.drawImage(logo, rx - lr - (lr - .4 * R), cy - (lr - .4 * R), (lr - .4 * R) * 2, (lr - .4 * R) * 2); x.restore(); }
+      x.fillStyle = '#2D6369'; x.beginPath(); x.arc(rx - lr, cy, lr + .3 * R, 0, 7); x.fill();
+      if (logo) { const q = lr + .3 * R; x.save(); x.beginPath(); x.arc(rx - lr, cy, q, 0, 7); x.clip(); x.drawImage(logo, rx - lr - q, cy - q, q * 2, q * 2); x.restore(); }
       const tr = rx - lr * 2 - gp; tx('منصة أسرة الجنيدلي', tr, cy + (V ? 4.8 : 2.8) * R * .3, nf, t.g1, 'right'); }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     return blob;

@@ -120,7 +120,7 @@
     var rr = function (X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     x.strokeStyle = t.acc; x.globalAlpha = .75; x.lineWidth = 2.5; rr(34, 34, W - 68, H - 68, 30); x.stroke(); x.globalAlpha = .35; x.lineWidth = 1.5; rr(54, 54, W - 108, H - 108, 22); x.stroke(); x.globalAlpha = 1;
     // الشعار
-    x.save(); x.beginPath(); x.arc(W / 2, 146, 58, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(W / 2 - 58, 88, 116, 116);
+    x.save(); x.beginPath(); x.arc(W / 2, 146, 58, 0, 7); x.clip(); x.fillStyle = '#2D6369'; x.fillRect(W / 2 - 58, 88, 116, 116);
     if (logo) { try { x.drawImage(logo, W / 2 - 58, 88, 116, 116); } catch (e) { } } x.restore();
     x.strokeStyle = t.acc; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, 146, 64, 0, 7); x.stroke();
     x.fillStyle = t.g1; x.font = D(700, 44); x.fillText('أسرة الجنيدلي', W / 2, 262);
