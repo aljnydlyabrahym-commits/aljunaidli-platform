@@ -677,8 +677,7 @@ window.JNDAdmin = function (J) {
         <label class="as-sw"><span><b>تاريخ الميلاد (هجري)</b><small>مسجّل: ${ar(k)} من ${ar(a.length)} · ${ar(f)} بتاريخ كامل · ${pb ? nCount(pb, ['طلب واحد', 'طلبين', 'طلبات', 'طلباً']) + ' بانتظارك' : 'ما فيه طلبات'}</small></span><input type="checkbox" data-birth ${S.site.birthOn ? 'checked' : ''}><i></i></label>
         <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p>
         <p class="as-note"><b>باركود الفرد</b> <i class="v79new">جديد ٦٨</i> يظهر في بطاقة الهوية فقط، ويفتح المنصة على مكان صاحبه في الشجرة، ومن يضاف جديداً يظهر له باركوده فوراً. في وسط كل باركود بالمنصة شعار الجنيدلي الصغير.</p>
-        <button type="button" class="btn gold" id="as-qrsend" style="width:100%;margin-top:6px">أرسل إشعار «باركودك الخاص» للأسرة</button>
-        <p class="as-note">يوصل لكل جهاز مفعّل الإشعارات، بصيغة الرجال وصيغة النساء. ومن يضغطه تنفتح له شاشة باركوده مباشرة، وإذا كان زائراً جديداً يسجّل اسمه الرباعي أول.</p></div>`;
+      </div>`;
   }
   /* ── v60: صحة المنصة. المشاكل التقنية ترتفع تلقائياً من أجهزة الأسرة (مجهولة) للخادم junaidli-push، والمشرف يقراها هنا ── */
   const HL = { d: null, at: 0, busy: false, err: '' };
@@ -1002,7 +1001,6 @@ window.JNDAdmin = function (J) {
     on('#as-reset', 'onclick', () => { S.site = Object.assign({}, S.site, { name: SITE0.name, welcome: SITE0.welcome, lineage: SITE0.lineage }); saveSite('رجوع النصوص للافتراضي'); adminRender(); });
     $$('#admin [data-rxon2]').forEach(c => c.onchange = () => rxSetOn(c));
     $$('#admin [data-rxsw]').forEach(c => c.onchange = () => rxSubSet(c));
-    { const qb = $('#as-qrsend'); if (qb) qb.onclick = () => arm2(qb, 'ترسله للأسرة؟', () => qrSend(qb)); }
     $$('#admin [data-birth]').forEach(c => c.onchange = () => { S.site.birthOn = c.checked; saveSite(c.checked ? 'فتح تسجيل تاريخ الميلاد' : 'قفل تسجيل تاريخ الميلاد'); if (S.view === 'me') meRender(); });
     $$('#admin [data-sec]').forEach(c => c.onchange = () => { S.site.hide[c.dataset.sec] = !c.checked; saveSite((c.checked ? 'إظهار قسم ' : 'إخفاء قسم ') + (SECS.find(x => x[0] === c.dataset.sec) || [])[1]); });
     on('#bk-dl', 'onclick', bkDownload);
@@ -2355,9 +2353,11 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, N = D.B.length;
     ncover(x, img, W, 500, 'تقرير ' + (c0.pr ? 'الذرية' : c0.t) + (hj ? ' / ' + hj.m + ' ' + hj.y : ''), c0.pr ? 'ذرية ' : 'فرع ', c0.nm, 'منصتكم، وبكم تكتمل'); const FW = c0.pr ? 'ذريتكم' : 'فرعكم', GN = c0.pr ? npCnt(c0.gen, ['جيل واحد', 'جيلان', 'أجيال', 'جيلاً']) : '';
     // الحلقات الثلاث
-    const RY = 470, RH = 400; ncard(x, X, RY, CW, RH, 30, '#fff', 1); ntopB(x, X, RY, CW, RH, 30, NC.gold, 4);
+    const RY = 470, RH = 400, CRD = !!window.__numCards; if (!CRD) { ncard(x, X, RY, CW, RH, 30, '#fff', 1); ntopB(x, X, RY, CW, RH, 30, NC.gold, 4); }
     const cw = (CW - 32 - 36) / 3; [[c0.a, 'فعّلوا المنصة', 'act'], [c0.s, 'ثبّتوا التطبيق', 'inst'], [c0.u, 'فعّلوا التنبيهات', 'bell']].forEach(([v, lab, k], i) => {
       const cx = X + CW - 16 - cw / 2 - i * (cw + 18), cy = RY + 154, p = npPc(v, c0.n), col = NCOL[i];
+      if (CRD) { const bw = (CW - 40) / 3, bx = X + CW - (i + 1) * bw - i * 20; ncard(x, bx, RY + 20, bw, 300, 24, '#fff', 1); x.fillStyle = col; x.fillRect(bx + 24, RY + 20, bw - 48, 6); nic(x, k, bx + bw / 2, RY + 90, 40, col);
+        tx(x, IN(p) + '٪', bx + bw / 2, RY + 196, fitF(x, IN(p) + '٪', bw - 30, 700, 74, 'd'), col, 'center'); tx(x, lab, bx + bw / 2, RY + 258, fitF(x, lab, bw - 24, 700, 27), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), bx + bw / 2, RY + 296, FNT(600, 22), NC.mut, 'center'); return; }
       x.lineWidth = 26; x.strokeStyle = NC.track; x.beginPath(); x.arc(cx, cy, 108, 0, 7); x.stroke();
       if (p > 0) { x.strokeStyle = col; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, 108, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.min(p, 100) / 100); x.stroke(); x.lineCap = 'butt'; }
       nic(x, k, cx, cy - 36, 40, col); tx(x, IN(p) + '٪', cx, cy + 46, FNT(700, 58), NC.deep, 'center');
@@ -2788,16 +2788,6 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const x = $('#admin [data-wnskip]'); if (x) x.onclick = () => arm2(x, 'تتجاهله؟', () => { try { wnPut({ sk: JND_V }); } catch (e) { } logIt('الجديد في المنصة', 'تجاهل إعلان الإصدار ' + JND_V); adminRender(); });
   }
   const WA = { pv: 'm', push: true, msg: '', bad: false, busy: false, t: 0 };
-  // إشعار «باركودك الخاص»: نسختان (رجال/نساء) ونسخة للأجهزة بلا اسم معروف. النقر يفتح #qr مباشرة
-  const QR_PUSH = { m: ['صار لك باركودك الخاص في الأسرة', 'افتح «باركودي» من ملفك: يعرّف بك وبمكانك في الشجرة، وأي قريب يمسحه يصل إليك'],
-    f: ['صار لكِ باركودكِ الخاص في الأسرة', 'افتحي «باركودي» من ملفكِ: يعرّف بكِ وبمكانكِ في الشجرة، وأي قريب يمسحه يصل إليكِ'],
-    a: ['باركودكم الخاص في الأسرة صار جاهزاً', 'ادخلوا المنصة باسمكم الرباعي وافتحوا باركودكم: يعرّف بكم، وأي قريب يمسحه يصل إليكم'] };
-  async function qrSend(b) {
-    if (b.dataset.busy) return; b.dataset.busy = 1; const old = b.innerHTML; b.textContent = 'جاري الإرسال…';
-    try { const mk = k => ({ title: QR_PUSH[k][0], body: QR_PUSH[k][1] }), r = await pnReq('/notify', { kind: 'qr', to: 'all', url: './#qr', v: 'q' + Date.now().toString(36), m: mk('m'), f: mk('f'), a: mk('a') });
-      logIt('باركود الفرد', 'إشعار للأسرة'); toast(r && r.total ? 'وصل الإشعار لـ' + ar(r.ok | 0) + ' من ' + ar(r.total) + ' جهاز' : 'ما فيه أجهزة مفعّلة للإشعار للحين'); }
-    catch (e) { toast('ما انرسل الإشعار، تأكد من النت'); }
-    delete b.dataset.busy; b.classList.remove('armed'); delete b.dataset.armed; b.innerHTML = old; }
   const WN_PUSH = { m: ['عندنا لك جديد في منصتك', 'جهّزنا لك أشياء تقرّبك من أهلك، افتحها وشوف'], f: ['عندنا لكِ جديد في منصتكِ', 'جهّزنا لكِ أشياء تقرّبكِ من أهلكِ، افتحيها وشوفي'], a: ['عندنا لكم جديد في المنصة', 'جهّزنا لكم أشياء تقرّبكم من أهلكم، افتحوا المنصة وشوفوا'] };
   const wnDraft = () => { const D = wnDoc(), R = wnRel(); if (D.dr && D.drV === JND_V) return D.dr; if (R && D.rv !== JND_V) return R; return D.dr || []; };
   function wnSaveDraft(L, now) { clearTimeout(WA.t); const run = () => { try { wnPut({ dr: wnClean(L), drV: JND_V }); } catch (e) { toast('ما انحفظت المسودة'); } };
