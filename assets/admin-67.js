@@ -2008,9 +2008,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     rh = Math.max(rh, 70 * sc); const R = B.slice(0, n), h = rh - 12 * sc, rx = X + W, nr = rx - 92 * sc, nw = W * .25, mr = nr - nw - 12 * sc, mw = (mr - (X + ic)) / 3;
     const M = [['a', 'التفعيل', o => AI(o.a) + '٪'], ['v', 'الزيارات لكل فرد', o => AI(o.v)], ['e', 'التفاعل', o => AI(o.e) + '٪']], mx = {};
     M.forEach(([k]) => { mx[k] = Math.max(1e-9, ...R.map(o => o[k])); });
-    const Y0 = Y + hh; rr(x, '#EFE6D0', X, Y, W, 40 * sc, 20 * sc);
-    M.forEach(([k, lb], j) => { tx(x, lb, mr - j * mw - mw / 2, Y + 27 * sc, fitF(x, lb, mw - 10 * sc, 700, 20 * sc), '#6B4E12', 'center'); });
-    tx(x, 'المؤشر', X + ic / 2 + 4 * sc, Y + 27 * sc, FNT(700, 20 * sc), '#6B4E12', 'center'); tx(x, 'الفرع', rx - 22 * sc, Y + 27 * sc, FNT(700, 20 * sc), '#6B4E12');
+    const Y0 = Y + hh, hg = x.createLinearGradient(X + W, 0, X, 0); hg.addColorStop(0, '#2D6369'); hg.addColorStop(1, '#1C4448'); rr(x, hg, X, Y, W, 42 * sc, 16 * sc);
+    M.forEach(([k, lb], j) => { tx(x, lb, mr - j * mw - mw / 2, Y + 28 * sc, fitF(x, lb, mw - 10 * sc, 700, 20 * sc), '#F7F1E3', 'center'); });
+    tx(x, 'المؤشر', X + ic / 2 + 4 * sc, Y + 28 * sc, FNT(700, 20 * sc), '#E2C483', 'center'); tx(x, 'الفرع', rx - 22 * sc, Y + 28 * sc, FNT(700, 20 * sc), '#E2C483');
     R.forEach((o, i) => { const y = Y0 + i * rh, mid = y + h / 2; ncard(x, X, y, W, h, 22 * sc, i % 2 ? '#fff' : '#FBF7EE', 1);
       const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 44 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
       tx(x, AI(i + 1), rx - 44 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
