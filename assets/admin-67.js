@@ -2325,7 +2325,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function npRankTxt(rk, n) { return rk === 1 ? (n > 1 ? 'فرعكم في الصدارة، أحسنتم، وحافظوا عليها.' : 'أحسنتم، وكل اسمٍ ينضم يزيدها جمالاً.') : rk <= 3 ? 'فرعكم قريب من الصدارة، وخطوة واحدة تكفي.' : 'كل اسمٍ ينضم يرفع ترتيب فرعكم.'; }
   async function npFonts() { try { await Promise.all(['700 40px "Amiri"', '400 40px "Amiri"', '700 40px "IBM Plex Sans Arabic"', '600 20px "IBM Plex Sans Arabic"', '500 20px "IBM Plex Sans Arabic"', '400 20px "IBM Plex Sans Arabic"'].map(f => document.fonts && document.fonts.load(f))); } catch (e) { } }
   const npCan = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = NC.ivory; x.fillRect(0, 0, W, H); return [c, x]; };
-  function npPage1(c0, D, img, hj) {
+  function npPage1(c0, D, img, hj) { NP_LOGO.v = img;
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, N = D.B.length;
     ncover(x, img, W, 500, 'تقرير ' + (c0.pr ? 'الذرية' : c0.t) + (hj ? ' / ' + hj.m + ' ' + hj.y : ''), c0.pr ? 'ذرية ' : 'فرع ', c0.nm, 'منصتكم، وبكم تكتمل'); const FW = c0.pr ? 'ذريتكم' : 'فرعكم', GN = c0.pr ? npCnt(c0.gen, ['جيل واحد', 'جيلان', 'أجيال', 'جيلاً']) : '';
     // الحلقات الثلاث
