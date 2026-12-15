@@ -2002,7 +2002,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   // v68: لوحة الفروع بالمقاييس الثلاثة معاً: خلية حرارية وشريط متدرّج اللون بحسب القيمة، وحلقة للمؤشر العام، وأبطال المقاييس. الأعلى بالذهبي
   const hx6 = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mixc = (a, b, t) => { const A = hx6(a), B = hx6(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-  const heat = t => t < .5 ? mixc('#CFE5E0', '#5E9EA2', t / .5) : mixc('#5E9EA2', '#1F5359', (t - .5) / .5);
+  // سلّم الإشارة: أحمر ← برتقالي ← أخضر بحسب النسبة (٠ إلى ١٠٠٪)
+  const HST = [[0, '#D8574B'], [.35, '#EE9A3A'], [.6, '#B2B73F'], [.8, '#3FA56B'], [1, '#2F9461']];
+  const heat = t => { t = Math.max(0, Math.min(1, t)); for (let i = 1; i < HST.length; i++) if (t <= HST[i][0]) return mixc(HST[i - 1][1], HST[i][1], (t - HST[i - 1][0]) / (HST[i][0] - HST[i - 1][0])); return HST[HST.length - 1][1]; };
+  const rgba6 = (c, a) => 'rgba(' + hx6(c).join(',') + ',' + a + ')';
   function crown(x, cx, cy, u, c) { x.beginPath(); [[-1, .7], [-1, -.35], [-.5, .1], [0, -.7], [.5, .1], [1, -.35], [1, .7]].forEach(([a, b], i) => i ? x.lineTo(cx + a * u, cy + b * u) : x.moveTo(cx + a * u, cy + b * u)); x.closePath(); x.fillStyle = c; x.fill(); }
   function board(x, B, X, Y, W, sc, maxH) {
     const hdr = 60 * sc, foot = 84 * sc, ic = 124 * sc; let n = Math.min(B.length, 6), rh = Math.min(104 * sc, (maxH - hdr - foot) / n);
@@ -2019,20 +2022,20 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 48 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
       tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
       tx(x, o.t, nr, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', nr, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
-      M.forEach(([k, , f], j) => { const cx = cr - j * cw - cw / 2, t = o[k] / mx[k], top = o[k] === mx[k] && o[k] > 0, bw = cw * .72, bx = cx - bw / 2, by = mid + 14 * sc;
-        rr(x, top ? 'rgba(201,164,92,.16)' : 'rgba(45,99,105,' + (.03 + .12 * t).toFixed(3) + ')', cx - cw / 2 + 5 * sc, y0 + 7 * sc, cw - 10 * sc, rh - 14 * sc, 14 * sc);
-        const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), top ? '#8E6A1F' : RC.ink, 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
+      M.forEach(([k, , f], j) => { const cx = cr - j * cw - cw / 2, t = k === 'v' ? o[k] / mx[k] : o[k] / 100, top = o[k] === mx[k] && o[k] > 0, col = heat(t), bw = cw * .72, bx = cx - bw / 2, by = mid + 14 * sc;
+        rr(x, rgba6(col, top ? .2 : .11), cx - cw / 2 + 5 * sc, y0 + 7 * sc, cw - 10 * sc, rh - 14 * sc, 14 * sc);
+        const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), mixc(col, '#1D2A29', .45), 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
         rr(x, '#EFE6D0', bx, by, bw, 10 * sc, 5 * sc);
-        if (o[k] > 0) { const fw = Math.max(10 * sc, bw * t), fx = bx + bw - fw, col = top ? '#B8892F' : heat(t), g = x.createLinearGradient(bx + bw, 0, fx, 0); g.addColorStop(0, top ? '#EBD59B' : mixc(col, '#FFFFFF', .62)); g.addColorStop(1, col); rr(x, g, fx, by, fw, 10 * sc, 5 * sc);
+        if (o[k] > 0) { const fw = Math.max(10 * sc, bw * Math.min(1, t)), fx = bx + bw - fw, g = x.createLinearGradient(bx + bw, 0, fx, 0); g.addColorStop(0, mixc(col, '#FFFFFF', .6)); g.addColorStop(1, col); rr(x, g, fx, by, fw, 10 * sc, 5 * sc);
           x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 7 * sc, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(fx + 5 * sc, by + 5 * sc, 4.5 * sc, 0, 7); x.fillStyle = col; x.fill(); } });
-      const rcx = X + ic / 2, rr0 = 29 * sc, ft = Math.max(0, Math.min(1, o.ix / 100)), rc = i === 0 ? '#B8892F' : heat(Math.max(.25, ft));
+      const rcx = X + ic / 2, rr0 = 29 * sc, ft = Math.max(0, Math.min(1, o.ix / 100)), rc = heat(ft);
       x.lineWidth = 9 * sc; x.lineCap = 'round'; x.strokeStyle = '#EFE6D0'; x.beginPath(); x.arc(rcx, mid, rr0, 0, 7); x.stroke(); if (ft > 0) { x.strokeStyle = rc; x.beginPath(); x.arc(rcx, mid, rr0, -Math.PI / 2, -Math.PI / 2 + ft * Math.PI * 2); x.stroke(); } x.lineCap = 'butt';
-      tx(x, AI(o.ix), rcx, mid + 9 * sc, FNT(700, 25 * sc), i === 0 ? '#8E6A1F' : RC.ink, 'center'); });
+      tx(x, AI(o.ix), rcx, mid + 9 * sc, FNT(700, 25 * sc), mixc(rc, '#1D2A29', .45), 'center'); });
     // أبطال المقاييس
     const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y + hdr + n * rh + 8 * sc, ch = 46 * sc, gp = 10 * sc, cx0 = X + 20 * sc, tw = W - 40 * sc;
     const chips = same ? [['يتصدّر المقاييس الثلاثة', lead[0]]] : [['الأعلى تفعيلاً', lead[0]], ['الأكثر زيارة', lead[1]], ['الأكثر تفاعلاً', lead[2]]], w = (tw - gp * (chips.length - 1)) / chips.length;
     chips.forEach(([t, o], i) => { const bx = cx0 + tw - (i + 1) * w - i * gp; rr(x, '#F3E6C4', bx, cy, w, ch, ch / 2); crown(x, bx + w - 24 * sc, cy + ch / 2 - 1 * sc, 8 * sc, '#B8892F'); const lb = same ? o.t + ' ' + t : t + ' · ' + o.t; tx(x, lb, bx + w - 44 * sc, cy + ch / 2 + 7 * sc, fitF(x, lb, w - 64 * sc, 700, 22 * sc), '#6B4E12'); });
-    tx(x, 'المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى في كل مقياس', X + W / 2, Y + H - 12 * sc, fitF(x, 'المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى في كل مقياس', W - 40 * sc, 500, 17 * sc), '#8E7038', 'center');
+    tx(x, 'اللون من الأحمر إلى الأخضر بحسب النسبة · المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى', X + W / 2, Y + H - 12 * sc, fitF(x, 'اللون من الأحمر إلى الأخضر بحسب النسبة · المؤشر من ١٠٠ = متوسط قرب الفرع من الأعلى', W - 40 * sc, 500, 17 * sc), '#8E7038', 'center');
     return H;
   }
   function rankRows(x, B, X, Y, W, sc) {
