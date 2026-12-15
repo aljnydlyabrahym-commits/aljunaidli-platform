@@ -2457,7 +2457,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     return L;
   }
   const NP_LOGO = { v: undefined };
-  function nqr(x, X, Y, S) { const m = qrM(NP_URL); if (!m) return; x.save(); rr(x, '#E2D6B9', X - 1, Y - 1, S + 2, S + 2, 13); rr(x, '#fff', X, Y, S, S, 12); x.restore();
+  function nqr(x, X, Y, S, url) { const m = qrM(url || NP_URL); if (!m) return; x.save(); rr(x, '#E2D6B9', X - 1, Y - 1, S + 2, S + 2, 13); rr(x, '#fff', X, Y, S, S, 12); x.restore();
     if (window.JNDQR) window.JNDQR.draw(x, m, X, Y, S, { qz: 2, logo: NP_LOGO.v, c1: NC.deep, c2: NC.deep, ring: NC.gold });
     else { const N = m.length, q = 2, u = S / (N + 2 * q); x.fillStyle = NC.deep; for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) if (m[r][k]) x.fillRect(X + (q + k) * u, Y + (q + r) * u, u + .4, u + .4); } }
   function npBars(x, B, X, Y, W, H, sq) {
@@ -2542,16 +2542,76 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     push(t + `trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
     return { blob: new Blob(parts, { type: 'application/pdf' }), name: F[0].name.replace(/\.png$/, '') + '.pdf', n: pg.length };
   }
-  const NP_MSG = 'منصة أسرة الجنيدلي\n' + NP_URL;
+  const NP_MSG = 'منصة أسرة الجنيدلي\n' + NP_URL, NP_PV = { note: '', msg: '', title: '' };
   const npDlOne = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
   async function npShare(F, mode) {
     let files, pdf = mode === 'img' ? null : await npPdf(F);
     if (pdf && pdf.n < 2 && mode !== 'pdf') pdf = null;
     files = pdf ? [new File([pdf.blob], pdf.name, { type: 'application/pdf' })] : F.map(f => new File([f.blob], f.name, { type: 'image/png' }));
-    const data = { files, text: NP_MSG };
+    const data = { files, text: NP_PV.msg || NP_MSG };
     if (navigator.canShare && navigator.share && navigator.canShare(data)) { try { await navigator.share(data); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
     if (pdf) { npDlOne(pdf.blob, pdf.name); toast('نزل ملف PDF'); return; } npDl(F); }
   async function npDlPdf(F) { const pdf = await npPdf(F); if (!pdf) { npDl(F); return; } npDlOne(pdf.blob, pdf.name); toast('نزل ملف PDF'); }
+
+  // ===== v68: صورة تأكيد الحضور للمناسبة (للمشرف: معاينة وPDF) =====
+  const ATT = { busy: false };
+  function attDays(d) { return d < 0 ? 'الحضور النهائي' : d === 0 ? 'اليوم' : d === 1 ? 'غداً' : d === 2 ? 'بعد يومين' : 'باقي ' + IN(d) + (d <= 10 ? ' أيام' : ' يوماً'); }
+  function attList(e) {
+    const X = window.JNDRx, R = X && X.RX; if (!R || !R.ok || !R.p) return null; const id = X.id(e.id), y = [], no = [];
+    Object.keys(R.p).forEach(k => { const a = k.split('__'); if (a.length === 3 && a[0] === 'r' && a[1] === id) { (R.p[k] === 'n' ? no : y).push([a[2], R.p[k]]); } });
+    y.sort((a, b) => X.rsvN(b[1]) - X.rsvN(a[1]) || rxName(a[0]).localeCompare(rxName(b[0]), 'ar'));
+    return { y, no, all: y.reduce((t, r) => t + X.rsvN(r[1]), 0) };
+  }
+  function attPage(e, L, img, rows, pg, last, names, url) {
+    const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, d = daysTo(e.date), h = sd(() => hp(utc(e.date))) || {}, hs = h.y ? IN(h.d) + ' ' + HMF[h.m - 1] + ' ' + IN(h.y) + 'هـ' : '', ttl = evTitle(e);
+    NP_LOGO.v = img;
+    let y0;
+    if (pg === 1) {
+      nbg(x, W, 0, 500); nseal(x, img, W / 2, 126, 140); tx(x, 'تقرير المناسبة', W / 2, 252, FNT(600, 28), NC.gold2, 'center');
+      t2(x, 'تأكيد ', FNT(700, 84, 'd'), '#fff', 'الحضور', FNT(700, 84, 'd'), NC.gold2, W / 2, 352, W - 120);
+      tx(x, ttl, W / 2, 424, fitF(x, ttl, W - 140, 600, 36), '#CFE0DA', 'center');
+      // بطاقة التاريخ ومدة الباقي
+      ncard(x, X, 536, CW, 130, 26, '#fff', 1); tx(x, hs, X + CW - 36, 596, FNT(700, 38, 'd'), NC.deep);
+      const gr = (() => { try { return IN(new Date(utc(e.date)).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })); } catch (z) { return e.date; } })();
+      tx(x, gr, X + CW - 36, 640, FNT(500, 24), '#6B7774');
+      const ch = attDays(d), cf = FNT(700, 26); x.font = cf; const cw = x.measureText(ch).width + 48; rr(x, d < 0 ? '#E8E3D6' : '#F1E4C6', X + 36, 568, cw, 56, 28); tx(x, ch, X + 36 + cw / 2, 606, cf, NC.brn, 'center');
+      // الأرقام
+      const bw = (CW - 40) / 3, items = [[IN(L.all), 'إجمالي الحضور', 'بالمرافقين', NC.deep], [IN(L.y.length), 'ردّوا بالحضور', 'من الأسرة', NC.teal], [IN(L.no.length), 'اعتذروا', 'عن الحضور', '#A4566C']];
+      items.forEach((it, i) => { const bx = X + CW - (i + 1) * bw - i * 20; ncard(x, bx, 696, bw, 168, 24, '#fff', 1); x.fillStyle = it[3]; x.fillRect(bx + 24, 696, bw - 48, 6);
+        tx(x, it[0], bx + bw / 2, 790, fitF(x, it[0], bw - 30, 700, 64, 'd'), it[3], 'center'); tx(x, it[1], bx + bw / 2, 826, FNT(600, 23), NC.ink, 'center'); tx(x, it[2], bx + bw / 2, 852, FNT(500, 19), '#6B7774', 'center'); });
+      const au = (e.au && S.byId[e.au] ? 'خاصة بذرية ' + lineage(S.byId[e.au], 3) : 'مناسبة عامة لأسرة الجنيدلي') + ' · الردود حتى لحظة التجهيز';
+      tx(x, au, W / 2, 904, fitF(x, au, CW, 500, 22), '#6B7774', 'center');
+      if (names && L.y.length) nsec(x, 'الحاضرون', npCnt(L.y.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']), X, 976, CW, 38);
+      y0 = 1012;
+    } else {
+      nbg(x, W, 0, 290); nseal(x, img, W / 2, 96, 110); tx(x, 'تأكيد الحضور · الصفحة ' + IN(pg), W / 2, 214, FNT(600, 26), NC.gold2, 'center');
+      tx(x, ttl, W / 2, 262, fitF(x, ttl, W - 140, 700, 40, 'd'), '#fff', 'center'); y0 = 330;
+    }
+    const RH = 84; rows.forEach((r, k) => { const yy = y0 + k * RH, hh = RH - 12, cy = yy + hh / 2, n = S.byId[String(r[0]).slice(1)], f = n && n.gender === 'female', nm = n ? npQuad(n) : rxName(r[0]), cn = window.JNDRx.rsvN(r[1]);
+      ncard(x, X, yy, CW, hh, 20, k % 2 ? '#fff' : '#FBF7EE', 1); const nx = X + CW - 40; x.beginPath(); x.arc(nx, cy, 20, 0, 7); x.fillStyle = f ? '#F4DCE3' : '#F1E4C6'; x.fill(); tx(x, IN((rows._o || 0) + k + 1), nx, cy + 8, FNT(700, 20), f ? '#A4566C' : NC.brn, 'center');
+      tx(x, nm, nx - 20 - 18, cy + 4, fitF(x, nm, CW - 300, 700, 30, 'd'), NC.deep);
+      if (cn > 1) { const t = '+' + IN(cn - 1) + ' مرافق'; x.font = FNT(700, 21); const w2 = x.measureText(t).width + 34; rr(x, '#F1E4C6', X + 28, cy - 19, w2, 38, 19); tx(x, t, X + 28 + w2 / 2, cy + 7, FNT(700, 21), NC.brn, 'center'); } });
+    if (last) {
+      const qy = H - 200 - 270, QS = 190; ncard(x, X, qy, CW, 246, 28, '#fff', 1); nlat(x, X, qy, CW, 246);
+      nqr(x, X + 36, qy + 28, QS, url); tx(x, 'ادخلوا المناسبة', X + CW - 36, qy + 100, FNT(700, 40, 'd'), NC.deep); const q2 = 'امسحوا الباركود، وأكّدوا حضوركم من بطاقتها'; tx(x, q2, X + CW - 36, qy + 150, fitF(x, q2, CW - QS - 130, 500, 24), '#4C5E5B');
+    }
+    nend(x, img, W, H - 200); return c;
+  }
+  async function attMake(e, names) {
+    await npFonts(); try { await window.JNDRx.load(true); } catch (z) { } const L = attList(e); if (!L) throw new Error('nodata');
+    const img = await loadImg(S.cfg.logo || ($('.brand img') || {}).src), url = NP_URL + '/#ev-' + encodeURIComponent(e.id), out = [], rows = names ? L.y : [], base = 'تأكيد-الحضور-' + String(evTitle(e)).replace(/\s+/g, '-').slice(0, 40) + '-' + ymd(new Date());
+    const pg = []; let rest = rows.slice(); while (true) { const k = pg.length, capL = k === 0 ? 5 : 13, cap = k === 0 ? 8 : 16; if (rest.length <= capL) { pg.push([rest, true]); break; } pg.push([rest.slice(0, cap), false]); rest = rest.slice(cap); }
+    let o = 0; pg.forEach(([r, last], i) => { r._o = o; o += r.length; out.push([attPage(e, L, img, r, i + 1, last, names, url), base + (pg.length > 1 ? '-' + (i + 1) : '') + '.png']); });
+    const F = []; for (const [c, name] of out) { const blob = await new Promise(ok => c.toBlob(ok, 'image/png')), jpg = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92)); if (!blob) throw new Error('blob'); F.push({ blob, jpg, name, w: c.width, h: c.height }); }
+    return F;
+  }
+  async function attGo(id, k, btn) {
+    if (ATT.busy) return; const e = (S.events || []).find(v => String(v.id) === String(id)); if (!e) return; ATT.busy = true; const t0 = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = 'جاري التجهيز…'; }
+    try { const F = await attMake(e, true); NP_PV.title = 'معاينة تأكيد الحضور'; NP_PV.note = 'فيها أسماء الحاضرين. شاركها مع صاحب المناسبة وأهل بيته فقط. الأرقام حتى لحظة التجهيز، وتقدر تجهّزها من جديد متى ما وصلت ردود.'; NP_PV.msg = 'تأكيد حضور: ' + evTitle(e) + '\n' + NP_URL + '/#ev-' + encodeURIComponent(e.id);
+      if (k === 'sh') await npShare(F); else npPreview(F); }
+    catch (z) { toast(String(z && z.message) === 'nodata' ? 'ما وصلت الردود، جرّب مرة ثانية' : 'ما تجهّز التقرير، جرّب مرة ثانية'); }
+    ATT.busy = false; if (btn) { btn.disabled = false; btn.innerHTML = t0; }
+  }
   async function npGo(k) {
     if (NPR.busy) return; NPR.busy = true; npPaint(); let F;
     try { F = await npMake(); } catch (e) { NPR.busy = false; npPaint(); toast(String(e && e.message) === 'nodata' ? 'ما وصلت الأرقام، جرّب مرة ثانية' : 'ما تجهّز التقرير، جرّب مرة ثانية'); return; }
@@ -2560,11 +2620,11 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function npPreview(F) {
     const U = F.map(f => URL.createObjectURL(f.blob)), ret = document.activeElement, old = $('#np-sh'); if (old) old.remove();
     const d = document.createElement('div'); d.className = 'sh'; d.id = 'np-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'np-h');
-    d.innerHTML = `<div class="sh-c"><div class="sh-grip"></div><div class="sh-h"><h3 id="np-h">معاينة التقرير</h3><button type="button" class="sh-x" data-x aria-label="إغلاق">${sv('xmark')}</button></div>
+    d.innerHTML = `<div class="sh-c"><div class="sh-grip"></div><div class="sh-h"><h3 id="np-h">${NP_PV.title || 'معاينة التقرير'}</h3><button type="button" class="sh-x" data-x aria-label="إغلاق">${sv('xmark')}</button></div>
       <div class="v82pvs">${F.map((f, i) => `<figure><img class="v82pv${f.h > f.w ? ' stq' : ''}" src="${U[i]}" alt="صورة التقرير ${IN(i + 1)} من ${IN(F.length)}"><figcaption>${F.length > 1 ? (NPR.t === 'fam' ? (f.h > f.w ? 'قصة' : 'مربع') : 'الصفحة ' + IN(i + 1)) : ''}</figcaption></figure>`).join('')}</div>
-      <p class="v62note">${sv('lock')}<span>${NPR.det && NPR.t !== 'fam' ? 'فيها أسماء الأفراد وحالة كل واحد. شاركها مع أهل البيت فقط، ولا ترسلها في قروب الأسرة العام.' : NPR.t === 'pr' && !NPR.names ? 'أرقام ذرية الشخص ونسبه الرباعي فقط، ورمز QR لرابط المنصة.' : NPR.t === 'fam' ? 'أرقام مجمّعة وأسماء فروع فقط، ورمز QR لرابط المنصة.' : NPR.names ? 'صفحة الأسماء فيها أسماء من لم يفعّل من الفرع. شاركها مع أهل الفرع فقط.' : 'أرقام الفرع فقط، بلا أسماء أفراد وبلا رابط.'}</span></p>
+      <p class="v62note">${sv('lock')}<span>${NP_PV.note ? NP_PV.note : NPR.det && NPR.t !== 'fam' ? 'فيها أسماء الأفراد وحالة كل واحد. شاركها مع أهل البيت فقط، ولا ترسلها في قروب الأسرة العام.' : NPR.t === 'pr' && !NPR.names ? 'أرقام ذرية الشخص ونسبه الرباعي فقط، ورمز QR لرابط المنصة.' : NPR.t === 'fam' ? 'أرقام مجمّعة وأسماء فروع فقط، ورمز QR لرابط المنصة.' : NPR.names ? 'صفحة الأسماء فيها أسماء من لم يفعّل من الفرع. شاركها مع أهل الفرع فقط.' : 'أرقام الفرع فقط، بلا أسماء أفراد وبلا رابط.'}</span></p>
       <div class="adrow2"><button type="button" class="abtn gold" data-sh="share">${sv('share')}${F.length > 1 ? 'شارك PDF' : 'شارك الصورة'}</button><button type="button" class="abtn line" data-sh="dl">${sv('down')}${F.length > 1 ? 'نزّل PDF' : 'نزّلها'}</button></div>${F.length > 1 ? '<button type="button" class="abtn line" data-sh="img" style="width:100%;margin-top:8px">أو شاركها كصور منفصلة</button>' : ''}</div>`;
-    const close = () => { d.remove(); U.forEach(u => URL.revokeObjectURL(u)); document.removeEventListener('keydown', kd, true); if (!$('.sh')) document.body.classList.remove('sh-open'); try { ret && ret.isConnected && ret.focus({ preventScroll: true }); } catch (e) { } };
+    const close = () => { NP_PV.note = ''; NP_PV.msg = ''; NP_PV.title = ''; d.remove(); U.forEach(u => URL.revokeObjectURL(u)); document.removeEventListener('keydown', kd, true); if (!$('.sh')) document.body.classList.remove('sh-open'); try { ret && ret.isConnected && ret.focus({ preventScroll: true }); } catch (e) { } };
     const kd = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
     d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) { close(); return; } const b = e.target.closest('[data-sh]'); if (!b) return; if (b.dataset.sh === 'dl') { if (F.length > 1) npDlPdf(F); else npDl(F); } else if (b.dataset.sh === 'img') npShare(F, 'img'); else npShare(F); };
     document.body.appendChild(d); document.body.classList.add('sh-open'); document.addEventListener('keydown', kd, true);
@@ -2595,6 +2655,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
 .v82sub{margin:12px 2px 0;font-size:13px;line-height:1.7;color:#6B7774}
 .v82xls{width:100%;margin-top:10px;min-height:48px;border:0;border-radius:14px;background:#F6EBD3;color:#6E5427;display:flex;align-items:center;gap:8px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;text-align:start;cursor:pointer}
 .v82xls svg{width:18px;height:18px;flex:none}.v82xls:disabled{opacity:.7;cursor:default}
+.v68att{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px}.v68att .abtn{flex:1 1 130px;min-height:44px;font-size:13.5px;justify-content:center}.v68att .abtn svg{width:18px;height:18px}
 .v82btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .v82bt{min-height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer}.v82bt svg{width:20px;height:20px}
 .v82bt.o{border:1.5px solid #2D6369;color:#2D6369;background:#fff}.v82bt.f{border:0;background:#2D6369;color:#fff;box-shadow:0 4px 12px rgba(45,99,105,.3)}
@@ -2633,7 +2694,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     // اللحظات المنشورة الحين، الأكثر قلوب أول
     const M = momList().map(m => [m, H[X.id(m.id)] || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 6), mMax = M.length ? M[0][1] : 0;
     // المناسبات: القادمة أو اللي صار لها أقل من أسبوع وفيها ردود
-    const EV = (S.events || []).filter(e => e && X.id(e.id) && E[X.id(e.id)] && daysTo(e.date) >= -7).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const EV = (S.events || []).filter(e => e && X.id(e.id) && E[X.id(e.id)] && daysTo(e.date) >= -30).sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const NL = newsSorted().filter(n => X.id(n.id) && NW[X.id(n.id)]).map(n => [n, NW[X.id(n.id)].length]).sort((a, b) => b[1] - a[1]).slice(0, 6), nMax = NL.length ? NL[0][1] : 0;
     const top = Object.entries(who).sort((a, b) => b[1] - a[1]).slice(0, 10);
     return `<div class="rxa">
@@ -2644,6 +2705,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       ${EV.length ? EV.map(e => { const L = E[X.id(e.id)], y = L.filter(x => x[1] !== 'n'), no = L.filter(x => x[1] === 'n'), all = y.reduce((a, x) => a + X.rsvN(x[1]), 0), mx = Math.max(y.length, no.length);
         return `<div class="rxa-ev"><p class="rxa-h" style="margin-top:10px;font-size:13.5px">${esc(evTitle(e))}</p>${rxBar('ev', 'حاضر', y.length, mx)}${rxBar('no', 'معتذر', no.length, mx)}
           <p class="rxa-n">الإجمالي بالمرافقين ${esc(ar(all))}</p>
+          <div class="v68att"><button type="button" class="abtn line" data-attv="${esc(e.id)}">${sv('eye')}معاينة الصورة</button><button type="button" class="abtn gold" data-atts="${esc(e.id)}">${sv('share')}شارك PDF</button><span class="v79new">جديد ٦٨</span></div>
           <details><summary>${sv('users')}الأسماء (${esc(ar(L.length))})${rxLock}</summary><ul>${y.sort((a, b) => X.rsvN(b[1]) - X.rsvN(a[1])).map(([w, v]) => `<li><span>${esc(rxName(w))}</span><em>${X.rsvN(v) > 1 ? '+' + esc(ar(X.rsvN(v) - 1)) : esc(ar(0)) + '+'}</em></li>`).join('')}${no.map(([w]) => `<li><span>${esc(rxName(w))}</span><em class="no">معتذر</em></li>`).join('')}</ul></details></div>`; }).join('')
         : '<p class="rxa-n">ما فيه ردود حضور على المناسبات القادمة.</p>'}
       <h4 class="rxa-h">${sv('news')}الأخبار</h4>
@@ -2675,6 +2737,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   function rxAdBind(b) {
     $$('[data-rxmom]', b).forEach(x => x.onclick = () => momWho(x.dataset.rxmom, 'h'));
+    $$('[data-attv],[data-atts]', b).forEach(x => x.onclick = () => attGo(x.dataset.attv || x.dataset.atts, x.dataset.attv ? 'pv' : 'sh', x));
     const mo = $('[data-rxon]', b); if (mo) mo.onchange = () => rxSetOn(mo);
   }
   async function rxSubSet(c) {

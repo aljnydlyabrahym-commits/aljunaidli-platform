@@ -478,6 +478,7 @@ button.chip:hover{border-color:var(--g);color:var(--g)}
  
 .w-cal{position:sticky;top:12px;margin:0}
 .wc-note{font-size:12.5px;color:var(--muted);margin:10px 4px 0;line-height:1.8}
+.ev2.evhl{box-shadow:0 0 0 3px #C9A45C,0 8px 24px rgba(201,164,92,.35)}
 .ev2{gap:18px;background:linear-gradient(180deg,#fff,#FFFCF5);border:1px solid #E6D7B5;border-radius:20px;padding:16px 18px;margin-bottom:12px;transition:box-shadow .25s,transform .25s,border-color .25s}
 .ev2:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
 .ev2.past{opacity:.72}
@@ -5016,6 +5017,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const pm = /^p-([0-9A-Za-z]+)$/.exec(view || '');
     if (pm) { const n = S.byId[pm[1]]; view = 'tree'; if (n) setTimeout(() => select(n), 60); }
     if (view === 'girls') view = 'report';
+    // رابط المناسبة: #ev-<رقم> يفتح المناسبات وينزل على بطاقتها (والزائر الجديد يسجّل اسمه أول)
+    const em = /^ev-([0-9A-Za-z_-]{1,40})$/.exec(view || '');
+    if (em) { const id = em[1]; try { history.replaceState(null, '', '#weddings'); } catch (e) { } view = 'weddings'; setTimeout(() => { const go = () => { const el = $(`[data-evcard="${id}"]`); if (el) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('evhl'); setTimeout(() => el.classList.remove('evhl'), 2600); } catch (e) { } } }; if (document.body.classList.contains('gated')) window.__gateGo = go; else go(); }, 700); }
     // v61.1: روابط التنبيهات: كل تنبيه يفتح مكانه (المناسبات، طلباتي، اللحظات)
     if (view === 'events') { view = 'weddings'; try { history.replaceState(null, '', '#weddings'); } catch (e) { } }
     // إشعار «باركودك»: الزائر الجديد يسجّل اسمه الرباعي أول، وبعدها تنفتح شاشة باركوده مباشرة
