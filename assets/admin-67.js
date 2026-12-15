@@ -2535,14 +2535,14 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     for (let i = 0; i < pg.length; i++) { const f = pg[i], by = new Uint8Array(await f.jpg.arrayBuffer()), w = Math.round(f.w * K), h = Math.round(f.h * K), im = base + i * 4, ct = im + 1, an = im + 2, pa = im + 3, c = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
       off[im] = len; push(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${f.w} /Height ${f.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${by.length} >>\nstream\n`); push(by); push('\nendstream\nendobj\n');
       obj(ct, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
-      obj(an, `<< /Type /Annot /Subtype /Link /Rect [0 0 ${w} ${Math.round(200 * K)}] /Border [0 0 0] /A << /S /URI /URI (${NP_URL}) >> >>`);
+      obj(an, `<< /Type /Annot /Subtype /Link /Rect [0 0 ${w} ${Math.round((NP_PV.url ? 600 : 200) * K)}] /Border [0 0 0] /A << /S /URI /URI (${NP_PV.url || NP_URL}) >> >>`);
       obj(pa, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R /Annots [${an} 0 R] >>`); kids.push(pa + ' 0 R'); }
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pg.length} >>`);
     const n = base + pg.length * 4, xr = len; let t = `xref\n0 ${n}\n0000000000 65535 f \n`; for (let i = 1; i < n; i++) t += String(off[i]).padStart(10, '0') + ' 00000 n \n';
     push(t + `trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
     return { blob: new Blob(parts, { type: 'application/pdf' }), name: F[0].name.replace(/\.png$/, '') + '.pdf', n: pg.length };
   }
-  const NP_MSG = 'منصة أسرة الجنيدلي\n' + NP_URL, NP_PV = { note: '', msg: '', title: '' };
+  const NP_MSG = 'منصة أسرة الجنيدلي\n' + NP_URL, NP_PV = { note: '', msg: '', title: '', url: '' };
   const npDlOne = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
   async function npShare(F, mode) {
     let files, pdf = mode === 'img' ? null : await npPdf(F);
@@ -2593,8 +2593,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       if (cn > 1) { const t = '+' + IN(cn - 1) + ' مرافق'; x.font = FNT(700, 21); const w2 = x.measureText(t).width + 34; rr(x, '#F1E4C6', X + 28, cy - 19, w2, 38, 19); tx(x, t, X + 28 + w2 / 2, cy + 7, FNT(700, 21), NC.brn, 'center'); } });
     if (last) {
       const by = H - 600, g = x.createLinearGradient(0, by, W * .35, by + 400); g.addColorStop(0, NC.teal); g.addColorStop(1, NC.deep); x.fillStyle = g; x.fillRect(0, by, W, 400); nlat(x, 0, by, W, 400);
-      const q2 = 'أكّدوا حضوركم من بطاقة المناسبة'; tx(x, q2, W / 2, by + 62, fitF(x, q2, W - 160, 700, 40, 'd'), '#fff', 'center');
-      const QS = 250; nqr(x, (W - QS) / 2, by + 100, QS, url);
+      tx(x, 'رابط المناسبة', W / 2, by + 44, FNT(600, 24), NC.gold2, 'center'); const q2 = 'أكّدوا حضوركم من بطاقتها'; tx(x, q2, W / 2, by + 90, fitF(x, q2, W - 160, 700, 44, 'd'), '#fff', 'center');
+      const QS = 250; nqr(x, (W - QS) / 2, by + 118, QS, url);
       x.fillStyle = NC.gold; x.fillRect(0, H - 203, W, 3);
     }
     nend(x, img, W, H - 200); return c;
@@ -2609,8 +2609,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   async function attGo(id, k, btn) {
     if (ATT.busy) return; const e = (S.events || []).find(v => String(v.id) === String(id)); if (!e) return; ATT.busy = true; const t0 = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = 'جاري التجهيز…'; }
-    try { const F = await attMake(e, true); NP_PV.title = 'معاينة تأكيد الحضور'; NP_PV.note = 'فيها أسماء الحاضرين. شاركها مع صاحب المناسبة وأهل بيته فقط. الأرقام حتى لحظة التجهيز، وتقدر تجهّزها من جديد متى ما وصلت ردود.'; NP_PV.msg = 'تأكيد حضور: ' + evTitle(e) + '\n' + NP_URL + '/#ev-' + encodeURIComponent(e.id);
-      if (k === 'sh') await npShare(F); else npPreview(F); }
+    try { const F = await attMake(e, true); NP_PV.title = 'معاينة تأكيد الحضور'; NP_PV.note = 'فيها أسماء الحاضرين. شاركها مع صاحب المناسبة وأهل بيته فقط. الأرقام حتى لحظة التجهيز، وتقدر تجهّزها من جديد متى ما وصلت ردود.'; NP_PV.url = NP_URL + '/#ev-' + encodeURIComponent(e.id); NP_PV.msg = 'تأكيد حضور: ' + evTitle(e) + '\nرابط المناسبة، افتحه وأكّد حضورك:\n' + NP_PV.url;
+      if (k === 'sh') { await npShare(F); NP_PV.note = ''; NP_PV.msg = ''; NP_PV.title = ''; NP_PV.url = ''; } else npPreview(F); }
     catch (z) { toast(String(z && z.message) === 'nodata' ? 'ما وصلت الردود، جرّب مرة ثانية' : 'ما تجهّز التقرير، جرّب مرة ثانية'); }
     ATT.busy = false; if (btn) { btn.disabled = false; btn.innerHTML = t0; }
   }
@@ -2626,7 +2626,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       <div class="v82pvs">${F.map((f, i) => `<figure><img class="v82pv${f.h > f.w ? ' stq' : ''}" src="${U[i]}" alt="صورة التقرير ${IN(i + 1)} من ${IN(F.length)}"><figcaption>${F.length > 1 ? (NPR.t === 'fam' ? (f.h > f.w ? 'قصة' : 'مربع') : 'الصفحة ' + IN(i + 1)) : ''}</figcaption></figure>`).join('')}</div>
       <p class="v62note">${sv('lock')}<span>${NP_PV.note ? NP_PV.note : NPR.det && NPR.t !== 'fam' ? 'فيها أسماء الأفراد وحالة كل واحد. شاركها مع أهل البيت فقط، ولا ترسلها في قروب الأسرة العام.' : NPR.t === 'pr' && !NPR.names ? 'أرقام ذرية الشخص ونسبه الرباعي فقط، ورمز QR لرابط المنصة.' : NPR.t === 'fam' ? 'أرقام مجمّعة وأسماء فروع فقط، ورمز QR لرابط المنصة.' : NPR.names ? 'صفحة الأسماء فيها أسماء من لم يفعّل من الفرع. شاركها مع أهل الفرع فقط.' : 'أرقام الفرع فقط، بلا أسماء أفراد وبلا رابط.'}</span></p>
       <div class="adrow2"><button type="button" class="abtn gold" data-sh="share">${sv('share')}${F.length > 1 ? 'شارك PDF' : 'شارك الصورة'}</button><button type="button" class="abtn line" data-sh="dl">${sv('down')}${F.length > 1 ? 'نزّل PDF' : 'نزّلها'}</button></div>${F.length > 1 ? '<button type="button" class="abtn line" data-sh="img" style="width:100%;margin-top:8px">أو شاركها كصور منفصلة</button>' : ''}</div>`;
-    const close = () => { NP_PV.note = ''; NP_PV.msg = ''; NP_PV.title = ''; d.remove(); U.forEach(u => URL.revokeObjectURL(u)); document.removeEventListener('keydown', kd, true); if (!$('.sh')) document.body.classList.remove('sh-open'); try { ret && ret.isConnected && ret.focus({ preventScroll: true }); } catch (e) { } };
+    const close = () => { NP_PV.note = ''; NP_PV.msg = ''; NP_PV.title = ''; NP_PV.url = ''; d.remove(); U.forEach(u => URL.revokeObjectURL(u)); document.removeEventListener('keydown', kd, true); if (!$('.sh')) document.body.classList.remove('sh-open'); try { ret && ret.isConnected && ret.focus({ preventScroll: true }); } catch (e) { } };
     const kd = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
     d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) { close(); return; } const b = e.target.closest('[data-sh]'); if (!b) return; if (b.dataset.sh === 'dl') { if (F.length > 1) npDlPdf(F); else npDl(F); } else if (b.dataset.sh === 'img') npShare(F, 'img'); else npShare(F); };
     document.body.appendChild(d); document.body.classList.add('sh-open'); document.addEventListener('keydown', kd, true);
