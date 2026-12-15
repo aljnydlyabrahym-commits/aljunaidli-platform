@@ -2356,8 +2356,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const RY = 470, RH = 400, CRD = !!window.__numCards; if (!CRD) { ncard(x, X, RY, CW, RH, 30, '#fff', 1); ntopB(x, X, RY, CW, RH, 30, NC.gold, 4); }
     const cw = (CW - 32 - 36) / 3; [[c0.a, 'فعّلوا المنصة', 'act'], [c0.s, 'ثبّتوا التطبيق', 'inst'], [c0.u, 'فعّلوا التنبيهات', 'bell']].forEach(([v, lab, k], i) => {
       const cx = X + CW - 16 - cw / 2 - i * (cw + 18), cy = RY + 154, p = npPc(v, c0.n), col = NCOL[i];
-      if (CRD) { const bw = (CW - 40) / 3, bx = X + CW - (i + 1) * bw - i * 20; ncard(x, bx, RY + 20, bw, 300, 24, '#fff', 1); x.fillStyle = col; x.fillRect(bx + 24, RY + 20, bw - 48, 6); nic(x, k, bx + bw / 2, RY + 90, 40, col);
-        tx(x, IN(p) + '٪', bx + bw / 2, RY + 196, fitF(x, IN(p) + '٪', bw - 30, 700, 74, 'd'), col, 'center'); tx(x, lab, bx + bw / 2, RY + 258, fitF(x, lab, bw - 24, 700, 27), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), bx + bw / 2, RY + 296, FNT(600, 22), NC.mut, 'center'); return; }
+      if (CRD) { const bw = (CW - 40) / 3, bx = X + CW - (i + 1) * bw - i * 20; ncard(x, bx, RY + 10, bw, 372, 24, '#fff', 1); x.fillStyle = col; x.fillRect(bx + 24, RY + 10, bw - 48, 6); nic(x, k, bx + bw / 2, RY + 98, 44, col);
+        tx(x, IN(p) + '٪', bx + bw / 2, RY + 226, fitF(x, IN(p) + '٪', bw - 30, 700, 84, 'd'), col, 'center'); tx(x, lab, bx + bw / 2, RY + 300, fitF(x, lab, bw - 24, 700, 29), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), bx + bw / 2, RY + 346, FNT(600, 24), NC.mut, 'center'); return; }
       x.lineWidth = 26; x.strokeStyle = NC.track; x.beginPath(); x.arc(cx, cy, 108, 0, 7); x.stroke();
       if (p > 0) { x.strokeStyle = col; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, 108, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.min(p, 100) / 100); x.stroke(); x.lineCap = 'butt'; }
       nic(x, k, cx, cy - 36, 40, col); tx(x, IN(p) + '٪', cx, cy + 46, FNT(700, 58), NC.deep, 'center');

@@ -2685,6 +2685,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const RC = { grand: ['جد', G1], father: ['أب', '#A7864B'], son: ['ابن', G3], girl: ['بنت', '#B4637B'], cut: ['لا عقب له', '#9A8B6E'] };
       const nr = d.roles.length, rw = (W - 120 - (nr - 1) * 18) / nr; d.roles.forEach(([r, v], i) => { const X = W - 60 - rw - i * (rw + 18), Y = Y0 + 100, cx = X + rw / 2, cy = Y + 100, R = 62, pct = d.N ? v / d.N : 0, [lb, col] = RC[r] || [r, G2];
         card(X, Y, rw, 250, 28); if (r === 'cut') { x.save(); x.setLineDash([10, 8]); x.strokeStyle = '#B9A77F'; x.lineWidth = 2.5; rr(X + 8, Y + 8, rw - 16, 234, 22); x.stroke(); x.restore(); }
+        if (window.__numCards) { x.fillStyle = col; rr(X + rw / 2 - 34, Y, 68, 6, 3); x.fill(); T(A(v), cx, Y + 116, P(700, 64), col, 'center'); T(lb, cx, Y + 178, P(700, 28), INK, 'center'); T((d.rp ? d.rp[i] : Math.round(pct * 100)) + '%', cx, Y + 224, P(600, 22), MU, 'center'); return; }
         x.lineWidth = 14; x.strokeStyle = '#F1EBDD'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
         x.strokeStyle = col; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.max(.04, pct) * Math.PI * 2); x.stroke(); x.lineCap = 'butt';
         T(A(v), cx, cy + 14, P(700, 42), INK, 'center');
