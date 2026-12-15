@@ -5619,6 +5619,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       $('.pv-go', c).onclick = () => { close(); pushCmd().then(pushRow, () => { }); };
     }).catch(() => { });
   }
+  // رجع للتطبيق بعد غياب نص ساعة أو أكثر: يعتبر دخولاً جديداً، فتظهر دعوة التنبيهات من جديد لمن ما فعّلها
+  { let hid = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { hid = Date.now(); return; } if (hid && Date.now() - hid >= 18e5) { try { sessionStorage.removeItem(PINV); } catch (e) { } clearTimeout(pushInvLater.t); pushInvLater.t = setTimeout(() => pushInvLater(0), 4000); } hid = 0; }); }
   // نقرأ الفهرس: من الجهاز أول (الشعار يطلع فوراً)، ثم من السحابة بقراءة وحدة
   async function momLoad() {
     if (MOM.busy) return; MOM.busy = 1;

@@ -2360,7 +2360,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         tx(x, IN(p) + '٪', bx + bw / 2, RY + 226, fitF(x, IN(p) + '٪', bw - 30, 700, 84, 'd'), col, 'center'); tx(x, lab, bx + bw / 2, RY + 300, fitF(x, lab, bw - 24, 700, 29), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), bx + bw / 2, RY + 346, FNT(600, 24), NC.mut, 'center'); return; }
       x.lineWidth = 26; x.strokeStyle = NC.track; x.beginPath(); x.arc(cx, cy, 108, 0, 7); x.stroke();
       if (p > 0) { x.strokeStyle = col; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, 108, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.min(p, 100) / 100); x.stroke(); x.lineCap = 'butt'; }
-      nic(x, k, cx, cy - 36, 40, col); tx(x, IN(p) + '٪', cx, cy + 46, FNT(700, 58), window.__pctCol ? col : NC.deep, 'center');
+      nic(x, k, cx, cy - 36, 40, col); tx(x, IN(p) + '٪', cx, cy + 46, FNT(700, 58), col, 'center');
       tx(x, lab, cx, RY + 330, fitF(x, lab, cw, 700, 29), NC.ink, 'center'); tx(x, IN(v) + ' من ' + IN(c0.n), cx, RY + 372, FNT(600, 25), NC.mut, 'center'); });
     // الترتيب والخطوة الجاية
     const DY = 892, DH = 254, dw = (CW - 20) / 2, rx = X + dw + 20;
