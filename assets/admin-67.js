@@ -1962,7 +1962,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function tx(x, s, X, Y, f, c, al) { x.font = f; x.fillStyle = c; x.textAlign = al || 'right'; x.direction = 'rtl'; x.fillText(String(s), X, Y); }
   function fitF(x, s, max, w, sz, fam) { let z = sz; x.font = FNT(w, z, fam); while (z > 12 && x.measureText(String(s)).width > max) { z -= 2; x.font = FNT(w, z, fam); } return FNT(w, z, fam); }
   const loadImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-  function cover(x, W, H) { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  function cover(x, W, H) { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, 0, W, H); lat(x, 0, 0, W, H); }
+  // نقش المعيّنات الذهبية الخفيف: واحد للغلاف والخاتمة في التقرير الشهري
+  function lat(x, X, Y, W, H) { x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.globalAlpha = .07; x.strokeStyle = '#E2C483'; x.lineWidth = 2; for (let i = -H; i < W; i += 56) { x.beginPath(); x.moveTo(X + i, Y); x.lineTo(X + i + H, Y + H); x.stroke(); x.beginPath(); x.moveTo(X + i + H, Y); x.lineTo(X + i, Y + H); x.stroke(); } x.restore(); }
   // الشعار بحلقته الذهبية الخاصة مباشرة، بدون قرص أبيض حوله: ظل ناعم يرفعه عن الخلفية فقط
   function seal(x, img, cx, cy, r) { const R = r + 6; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1; x.beginPath(); x.arc(cx, cy, R - 1, 0, 7); x.fillStyle = RC.teal2; x.fill(); x.restore();
     if (img) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); x.restore(); } }
@@ -2046,7 +2048,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     return H;
   }
   function footer(x, img, W, Y, H, sc) {
-    const g = x.createLinearGradient(0, Y, W, Y + H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, Y, W, H);
+    const g = x.createLinearGradient(0, Y, W, Y + H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, Y, W, H); lat(x, 0, Y, W, H);
     const v = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; tx(x, v, W / 2, Y + H * .38, fitF(x, v, W - 120 * sc, 700, 46 * sc, 'd'), '#F7F1E3', 'center');
     tx(x, 'سورة النساء، الآية ١', W / 2, Y + H * .38 + 40 * sc, FNT(500, 22 * sc), RC.gold2, 'center');
     if (H > 200 * sc) { tx(x, 'أسرة الجنيدلي · صلة تجمعنا', W / 2 - 24 * sc, Y + H * .78, FNT(500, 24 * sc), '#D6E4DF', 'center'); if (img) seal(x, img, W / 2 + 150 * sc, Y + H * .78 - 9 * sc, 18 * sc); }
