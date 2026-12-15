@@ -2327,7 +2327,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const npCan = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = NC.ivory; x.fillRect(0, 0, W, H); return [c, x]; };
   function npPage1(c0, D, img, hj) {
     const W = 1080, H = 1920, [c, x] = npCan(W, H), X = 64, CW = W - 128, N = D.B.length;
-    ncover(x, img, W, 500, 'تقرير ' + (c0.pr ? 'الذرية' : c0.t) + (hj ? ' · ' + hj.m + ' ' + hj.y : ''), c0.pr ? 'ذرية ' : 'فرع ', c0.nm, 'منصتكم، وبكم تكتمل'); const FW = c0.pr ? 'ذريتكم' : 'فرعكم', GN = c0.pr ? npCnt(c0.gen, ['جيل واحد', 'جيلان', 'أجيال', 'جيلاً']) : '';
+    ncover(x, img, W, 500, 'تقرير ' + (c0.pr ? 'الذرية' : c0.t) + (hj ? ' / ' + hj.m + ' ' + hj.y : ''), c0.pr ? 'ذرية ' : 'فرع ', c0.nm, 'منصتكم، وبكم تكتمل'); const FW = c0.pr ? 'ذريتكم' : 'فرعكم', GN = c0.pr ? npCnt(c0.gen, ['جيل واحد', 'جيلان', 'أجيال', 'جيلاً']) : '';
     // الحلقات الثلاث
     const RY = 470, RH = 400; ncard(x, X, RY, CW, RH, 30, '#fff', 1); ntopB(x, X, RY, CW, RH, 30, NC.gold, 4);
     const cw = (CW - 32 - 36) / 3; [[c0.a, 'فعّلوا المنصة', 'act'], [c0.s, 'ثبّتوا التطبيق', 'inst'], [c0.u, 'فعّلوا التنبيهات', 'bell']].forEach(([v, lab, k], i) => {
@@ -2351,15 +2351,18 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     if (pa > 0) { const fw = Math.max(14, bw * Math.min(pa, 100) / 100), [c1, c2] = npBarC(pa), bg = x.createLinearGradient(gx + 28 + bw, 0, gx + 28 + bw - fw, 0); bg.addColorStop(0, c1); bg.addColorStop(1, c2); rr(x, bg, gx + 28 + bw - fw, by, fw, 14, 7); }
     tx(x, 'أقل من ٤٠٪', gr, by + 44, FNT(600, 17), '#E07A4F'); tx(x, '٤٠–٧٠٪', gx + 28 + bw / 2, by + 44, FNT(600, 17), '#E9B04F', 'center'); tx(x, 'أكثر من ٧٠٪', gx + 28, by + 44, FNT(600, 17), '#5FCB8F', 'left');
     // كيف يفعّلونها؟
-    nsec(x, 'كيف يفعّلونها؟', 'ثلاث خطوات', X, 1242, CW, 40);
-    const SY = 1290, SH = 255, sw = (CW - 92) / 3;
-    [['link', 'افتحوا الرابط', 'من رسالة الأسرة'], ['user', 'اختاروا أسماءكم', 'من شجرة الأسرة'], ['bell', 'فعّلوا التنبيهات', 'لتصلكم الأخبار']].forEach(([k, t, s], i) => {
-      const r = X + CW - i * (sw + 46), cx = r - sw / 2; ncard(x, r - sw, SY, sw, SH, 26, '#fff', 1);
-      if (i) nic(x, 'chev', r + 23, SY + 128, 34, NC.gold, 2.2);
-      x.beginPath(); x.arc(cx, SY, 20, 0, 7); x.fillStyle = NC.gold; x.fill(); tx(x, IN(i + 1), cx, SY + 8, FNT(700, 22), NC.deep, 'center');
-      x.beginPath(); x.arc(cx, SY + 82, 48, 0, 7); x.fillStyle = '#EAF1EF'; x.fill(); nic(x, k, cx, SY + 82, 46, NC.teal);
-      tx(x, t, cx, SY + 178, fitF(x, t, sw - 24, 700, 31), NC.ink, 'center'); tx(x, s, cx, SY + 220, fitF(x, s, sw - 24, 400, 23), NC.mut, 'center'); });
-    t2(x, 'كل اسمٍ ينضم، يقرّب البعيد ويصل الرحم.', FNT(700, 29), NC.deep, ' شاركوا الرابط مع أهلكم.', FNT(400, 29), NC.mut2, W / 2, 1640, CW);
+    nsec(x, 'كيف يفعّلونها؟', 'أربع خطوات', X, 1242, CW, 40);
+    const SY = 1290, SH = 236, GP = 30, sw = (CW - GP * 3) / 4;
+    [['link', 'افتحوا الرابط', 'أو امسحوا الباركود'], ['user', 'اختاروا أسماءكم', 'من شجرة الأسرة'], ['inst', 'ثبّتوا التطبيق', 'على شاشة الجوال'], ['bell', 'فعّلوا التنبيهات', 'لتصلكم الأخبار']].forEach(([k, t, s], i) => {
+      const r = X + CW - i * (sw + GP), cx = r - sw / 2; ncard(x, r - sw, SY, sw, SH, 24, '#fff', 1);
+      if (i) nic(x, 'chev', r + GP / 2, SY + 118, 26, NC.gold, 2.2);
+      x.beginPath(); x.arc(cx, SY, 19, 0, 7); x.fillStyle = NC.gold; x.fill(); tx(x, IN(i + 1), cx, SY + 8, FNT(700, 21), NC.deep, 'center');
+      x.beginPath(); x.arc(cx, SY + 74, 42, 0, 7); x.fillStyle = '#EAF1EF'; x.fill(); nic(x, k, cx, SY + 74, 40, NC.teal);
+      tx(x, t, cx, SY + 160, fitF(x, t, sw - 18, 700, 27), NC.ink, 'center'); tx(x, s, cx, SY + 198, fitF(x, s, sw - 18, 400, 20), NC.mut, 'center'); });
+    // بطاقة الباركود: امسحوا وادخلوا
+    { const QY = SY + SH + 28, QH = 146, QS = 118; ncard(x, X, QY, CW, QH, 26, '#fff', 1); nqr(x, X + 22, QY + (QH - QS) / 2, QS);
+      const rx = X + CW - 34; tx(x, 'امسحوا الباركود وادخلوا المنصة', rx, QY + 62, fitF(x, 'امسحوا الباركود وادخلوا المنصة', CW - QS - 110, 700, 34, 'd'), NC.deep);
+      tx(x, 'كل اسمٍ ينضم، يقرّب البعيد ويصل الرحم.', rx, QY + 104, fitF(x, 'كل اسمٍ ينضم، يقرّب البعيد ويصل الرحم.', CW - QS - 110, 400, 23), NC.mut); }
     nend(x, img, W, H - 200); return c;
   }
   /* v62e: صفحة «ننتظرهم معنا» بتصميم جدول البيوت (design/v83 n3): كل بيت (الأب) صف، رقمه واسمه ونسبه القصير يميناً،
@@ -2465,7 +2468,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function npFam(D, img, hj, sq) { NP_LOGO.v = img;
     const W = 1080, H = sq ? 1080 : 1920, [c, x] = npCan(W, H), B = D.B, best = npBest(B);
     if (!sq) {
-      ncover(x, img, W, 432, 'منصة أسرة الجنيدلي' + (hj ? ' · ' + hj.m + ' ' + hj.y : ''), 'أين ', 'وصلنا؟', '');
+      ncover(x, img, W, 432, 'منصة أسرة الجنيدلي' + (hj ? ' / ' + hj.m + ' ' + hj.y : ''), 'أين ', 'وصلنا؟', '');
       const X = 64, CW = W - 128; npKps(x, D.T, X, 398, CW, 246, 0);
       nsec(x, NPCW[B.length] || 'الفروع', NPCW[B.length] ? '' : IN(B.length), X, 704, CW, 38);
       let lx = X + CW; [['تفعيل', 0], ['تثبيت', 1], ['تنبيهات', 2]].forEach(([t, j]) => { rr(x, NCOL[j], lx - 22, 754, 22, 12, 6); tx(x, t, lx - 30, 768, FNT(600, 23), NC.mut2); x.font = FNT(600, 23); lx -= 30 + x.measureText(t).width + 26; });
@@ -2476,7 +2479,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     } else {
       const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, NC.teal); g.addColorStop(.75, NC.deep); g.addColorStop(1, NC.deep);
       x.save(); x.beginPath(); x.rect(0, 0, W, 147); x.clip(); x.translate(W / 2, 0); x.scale(1.2 * W, 1.4 * 147); x.fillStyle = g; x.fillRect(-1, 0, 2, 1); x.restore(); nlat(x, 0, 0, W, 147);
-      nseal(x, img, W - 48 - 40, 73, 80); const kk = 'منصة أسرة الجنيدلي' + (hj ? ' · ' + hj.m : ''); tx(x, kk, W - 48 - 80 - 26, 52, FNT(600, 24), NC.gold2);
+      nseal(x, img, W - 48 - 40, 73, 80); const kk = 'منصة أسرة الجنيدلي' + (hj ? ' / ' + hj.m : ''); tx(x, kk, W - 48 - 80 - 26, 52, FNT(600, 24), NC.gold2);
       x.font = FNT(700, 58, 'd'); const aw = x.measureText('أين ').width, tr = W - 48 - 80 - 26; tx(x, 'أين ', tr, 118, FNT(700, 58, 'd'), '#fff'); tx(x, 'وصلنا؟', tr - aw, 118, FNT(700, 58, 'd'), NC.gold2);
       const X = 48, CW = W - 96; npKps(x, D.T, X, 173, CW, 194, 1); npBars(x, B, X, 380, CW, 426, 1);
       const bw = (CW - 16) / 2; npBestCard(x, best, X + bw + 16, 820, bw, 184, 0); npCta(x, X, 820, bw, 184, 0);
