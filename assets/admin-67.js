@@ -1962,8 +1962,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function tx(x, s, X, Y, f, c, al) { x.font = f; x.fillStyle = c; x.textAlign = al || 'right'; x.direction = 'rtl'; x.fillText(String(s), X, Y); }
   function fitF(x, s, max, w, sz, fam) { let z = sz; x.font = FNT(w, z, fam); while (z > 12 && x.measureText(String(s)).width > max) { z -= 2; x.font = FNT(w, z, fam); } return FNT(w, z, fam); }
   const loadImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-  function cover(x, W, H) { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.save(); x.globalAlpha = .07; x.strokeStyle = '#E2C483'; x.lineWidth = 2; for (let i = -H; i < W; i += 56) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); x.beginPath(); x.moveTo(i + H, 0); x.lineTo(i, H); x.stroke(); } x.restore(); }
+  function cover(x, W, H) { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2D6369'); g.addColorStop(1, '#173A3E'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   // الشعار بحلقته الذهبية الخاصة مباشرة، بدون قرص أبيض حوله: ظل ناعم يرفعه عن الخلفية فقط
   function seal(x, img, cx, cy, r) { const R = r + 6; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1; x.beginPath(); x.arc(cx, cy, R - 1, 0, 7); x.fillStyle = RC.teal2; x.fill(); x.restore();
     if (img) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); x.restore(); } }
