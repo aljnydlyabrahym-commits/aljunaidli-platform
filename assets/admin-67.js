@@ -710,7 +710,7 @@ window.JNDAdmin = function (J) {
   }
   function hlState() {
     if (!HL.d) return null; const { act } = hlItems(), wk = Date.now() - 7 * 864e5, day = Date.now() - 864e5;
-    const live = act.filter(o => o.last > wk); if (!live.length) return { lv: 'ok', t: 'سليمة', sub: 'المنصة تعمل بشكل سليم' };
+    const live = act.filter(o => o.last > day); if (!live.length) return { lv: 'ok', t: 'سليمة', sub: 'المنصة تعمل بشكل سليم' };
     const dev = live.reduce((a, o) => a + (o.dev || 0), 0), recent = live.some(o => o.last > day);
     const lv = recent && (dev >= 3 || live.some(o => o.n >= 20)) ? 'bad' : 'warn';
     return { lv, t: lv === 'bad' ? 'خلل' : 'تنبيه', sub: lv === 'bad' ? 'فيه خلل يحتاج متابعة' : 'فيه مشكلة بسيطة تأثر على عدد قليل' };
@@ -725,18 +725,21 @@ window.JNDAdmin = function (J) {
   }
   function hlHtml() {
     if (!HL.d) return HL.err ? `<p class="hl-msg">${sv('alert')}${esc(HL.err)} <button type="button" class="hl-retry" data-hl="re">جرّب مرة ثانية</button></p>` : `<p class="hl-msg hl-ld"><i></i>نجيب آخر الأخبار من أجهزة الأسرة…</p>`;
-    const { act, hid } = hlItems();
-    const list = act.length ? `<ol class="hl-l">${act.slice(0, 20).map(o => { const [ck, ct] = hlChip(o);
+    const { act, hid } = hlItems(), day = Date.now() - 864e5, cur = act.filter(o => o.last > day), old = act.filter(o => o.last <= day);
+    const li = o => { const [ck, ct] = hlChip(o);
       return `<li class="hl-i"><div class="hl-it"><b>${esc(hlDesc(o))}</b><span class="hl-st ${ck}">${ct}</span></div>
-        <div class="hl-ft"><p class="hl-m">${sv('users')}<span>${nCount(Math.max(1, o.dev || 1), ['جهاز واحد', 'جهازين', 'أجهزة', 'جهازاً'])} تقريباً · من ${esc(hlRel(o.first).replace(/^قبل /, ''))}${ck === 'gone' ? ' · آخر مرة ' + esc(hlRel(o.last)) : ''}</span></p>
-        <button type="button" class="hl-hide" data-hl="fx" data-fp="${esc(o.fp)}">إخفاء</button></div></li>`; }).join('')}</ol>`
-      : `<div class="hl-ok"><span>${sv('shield')}</span><b>المنصة تعمل بشكل سليم</b><small>ما وصلت أي مشكلة من أجهزة الأسرة. لو صار شي يوصلك هنا تلقائياً، بدون ما أحد يرسل لك.</small></div>`;
-    return `${hlBars()}${list}${hid ? `<p class="hl-hid">${nCount(hid, ['مشكلة وحدة مخفية', 'مشكلتين مخفيتين', 'مشاكل مخفية', 'مشكلة مخفية'])} لأنك أخفيتها، وترجع لو تكررت. <button type="button" data-hl="un">أظهرها</button></p>` : ''}
+        <div class="hl-ft"><p class="hl-m">${sv('users')}<span>${nCount(Math.max(1, o.dev || 1), ['جهاز واحد', 'جهازين', 'أجهزة', 'جهازاً'])} تقريباً · آخر مرة ${esc(hlRel(o.last))}</span></p>
+        <button type="button" class="hl-hide" data-hl="fx" data-fp="${esc(o.fp)}">إخفاء</button></div></li>`; };
+    const list = cur.length ? `<ol class="hl-l">${cur.slice(0, 5).map(li).join('')}</ol>`
+      : `<div class="hl-ok"><span>${sv('shield')}</span><b>المنصة تعمل بشكل سليم</b><small>ما وصلت أي مشكلة آخر ٢٤ ساعة. لو صار شي يوصلك هنا تلقائياً، بدون ما أحد يرسل لك.</small></div>`;
+    const nOld = old.length + hid;
+    const hist = nOld ? `<details class="hl-hs"><summary>السجل · ${nCount(nOld, ['مشكلة سابقة', 'مشكلتان سابقتان', 'مشاكل سابقة', 'مشكلة سابقة'])}</summary>${hlBars()}${old.length ? `<ol class="hl-l">${old.slice(0, 20).map(li).join('')}</ol>` : ''}${hid ? `<p class="hl-hid">${nCount(hid, ['مشكلة وحدة مخفية', 'مشكلتين مخفيتين', 'مشاكل مخفية', 'مشكلة مخفية'])} لأنك أخفيتها، وترجع لو تكررت. <button type="button" data-hl="un">أظهرها</button></p>` : ''}</details>` : '';
+    return `${list}${hist}
       <p class="hl-pv">${sv('lock')}التقارير مجهولة: ما فيها أسماء ولا أرقام ولا نصوص كتبها أحد، وتنحذف تلقائياً بعد 30 يوم.</p>`;
   }
   function hlHead() {
     const st = hlState(), lv = st ? st.lv : 'ld';
-    return `<div class="atl-h"><span class="atl-ic hl-ic ${lv}">${sv('shield')}</span><span><b>صحة المنصة</b><small>${st ? esc(st.sub) : 'نتأكد من أجهزة الأسرة…'}</small></span><span class="hl-pill ${lv}"><i></i>${st ? esc(st.t) : '…'}</span></div>`;
+    return `<div class="atl-h"><span class="atl-ic hl-ic ${lv}">${sv('shield')}</span><span><b>صحة المنصة <em class="v79new">جديد ٦٨</em></b><small>${st ? esc(st.sub) : 'نتأكد من أجهزة الأسرة…'}</small></span><span class="hl-pill ${lv}"><i></i>${st ? esc(st.t) : '…'}</span></div>`;
   }
   function hlPaint() { const b = $('#hl-box'); if (!b) return; b.innerHTML = hlHead() + `<div class="hl-b">${hlHtml()}</div>`; }
   async function hlLoad(force) {
@@ -1517,6 +1520,7 @@ button.mm-th:focus-visible,.mm-vc:focus-visible{outline:3px solid var(--gold);ou
 .mm-lock{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:12.5px;color:var(--muted)}
 .mm-lock svg{width:16px;height:16px;flex:none}
 /* v60 · صحة المنصة */
+.hl-hs{margin-top:12px;border-top:1px solid #EFE7D2;padding-top:6px}.hl-hs summary{min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:600;color:#2D6369;cursor:pa [left out to save space] ssor:pointer;list-style:none}.hl-hs summary::-webkit-details-marker{display:none}.hl-hs[open] summary{color:#1C4448}
 .atl.hl{margin-top:0;padding:16px 14px}
 .hl .atl-h{align-items:center}
 .hl-ic.ok{background:#E6F3EC;color:#2F7A57}.hl-ic.warn{background:#FBF1DC;color:#8A6420}.hl-ic.bad{background:#FBE7E2;color:#A8432C}
