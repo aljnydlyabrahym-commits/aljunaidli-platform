@@ -822,7 +822,7 @@ window.JNDAdmin = function (J) {
   }
   const pnWhen = at => { const d = new Date(at), day = sd(() => nDate(ymd(d))) || '', h = d.getHours(), tm = ar((h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0')) + ' ' + (h < 12 ? 'ص' : 'م'); return [day, tm].filter(Boolean).join(' · '); };
   function pnTopHtml() {
-    const D = PN.d, c = D && D.cfg, L = D && D.last;
+    const D = PN.d, c = D && D.cfg, L = D && D.last ? (() => { const a0 = D.last; let ok = 0; (D.log || [a0]).forEach(m => { if (m && m.s === a0.s && Math.abs((m.at | 0) - (a0.at | 0)) < 180000) ok += m.ok | 0; }); return Object.assign({}, a0, { ok }); })() : null;   // v68: «وصلهم آخر إشعار» يجمع كل دفعة الإرسال (رجال ونساء وأجهزة غير معروفة)، مو آخر سطر فقط
     const tile = (v, t) => `<div><dd>${v}</dd><dt>${t}</dt></div>`;
     const stats = `<dl class="pn-st" aria-label="أرقام الإشعارات" aria-busy="${!D}">${tile(D ? esc(ar(D.devices)) : '…', 'جهاز مفعّل')}${tile(D ? (L ? esc(ar(L.ok)) : '—') : '…', 'وصلهم آخر إشعار')}${tile(D ? '+' + esc(ar(D.fresh)) : '…', 'هذا الأسبوع')}</dl>`;
     if (!D) return stats + (PN.err ? `<p class="hl-msg">${sv('alert')}${esc(PN.err)} <button type="button" class="hl-retry" data-pn="re">جرّب مرة ثانية</button></p>` : `<p class="hl-msg hl-ld"><i></i>نجيب أرقام الإشعارات…</p>`);
