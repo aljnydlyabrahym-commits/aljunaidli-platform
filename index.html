@@ -2627,9 +2627,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     // الصورة المحفوظة: البلاطة على خلفية لون البطاقة، بلا كتابة
     const mk = () => new Promise(r => { const k = document.createElement('canvas'); k.width = k.height = 1080; const y = k.getContext('2d'); const g = y.createRadialGradient(540, 0, 80, 540, 300, 1100); g.addColorStop(0, t.c); g.addColorStop(1, t.a); y.fillStyle = g; y.fillRect(0, 0, 1080, 1080); y.save(); y.shadowColor = 'rgba(0,0,0,.4)'; y.shadowBlur = 40; y.shadowOffsetY = 14; tile(y, 150, 150, 780); y.restore(); k.toBlob(r, 'image/png'); });
     const file = async () => new File([await mk()], 'باركودي-' + me.name + '.png', { type: 'image/png' });
-    const sh = $('#qrm-share', m); sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })] }));
+    const sh = $('#qrm-share', m), canSh = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'a.png', { type: 'image/png' })] }));
     $('#qrm-save', m).onclick = async () => { const fl = await file(), a = document.createElement('a'); a.href = URL.createObjectURL(fl); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-    sh.onclick = async () => { try { await navigator.share({ files: [await file()] }); } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، جرّب «احفظ الصورة»', 'ما تمت المشاركة، جرّبي «احفظي الصورة»')); } };
+    sh.onclick = async () => { if (!canSh) { $('#qrm-save', m).click(); return; } try { await navigator.share({ files: [await file()] }); } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، جرّب «احفظ الصورة»', 'ما تمت المشاركة، جرّبي «احفظي الصورة»')); } };
     m.classList.add('open'); }
   async function reportImage(d) {
     const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
