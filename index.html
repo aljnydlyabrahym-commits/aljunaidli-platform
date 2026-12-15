@@ -2599,7 +2599,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
     try {
       try { await Promise.all([document.fonts.load('700 40px Amiri'), document.fonts.load('600 30px "IBM Plex Sans Arabic"'), document.fonts.load('700 30px "IBM Plex Sans Arabic"'), document.fonts.load('400 30px "IBM Plex Sans Arabic"')]); await document.fonts.ready; } catch (e) { }
-      const W = 1080, H = 3162, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      const W = 1080, H = 3290, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       x.direction = 'rtl';
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
@@ -2653,7 +2653,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         T(A(i + 1), X + w / 2, base + 38, P(500, 22), MU, 'center'); });
       T('رقم الجيل ←', W - 60, base + 76, P(400, 20), MU);
       // two columns
-      Y0 = 2010; const colW = W - 120, BSH = ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], CH = 736;
+      Y0 = 2010; const colW = W - 120, BSH = ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], CH = 864, hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), rgba = (c, a) => 'rgba(' + hx(c).join(',') + ',' + a + ')', mixw = (c, t) => '#' + hx(c).map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
       const col = (X, title, rows) => { card(X, Y0, colW, CH, 30);
         const cr = X + colW - 32; T(title, cr, Y0 + 60, D(700, 38), INK); x.fillStyle = GOLD; rr(cr - 56, Y0 + 76, 56, 5, 3); x.fill();
         const top5 = rows.slice(0, 5), sum5 = top5.reduce((a, r) => a + r[1], 0) || 1, ccx = X + 190, ccy = Y0 + 262, DR = 92, DW = 36;
@@ -2668,13 +2668,18 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         let ln = 'فرع ' + lead[0]; x.font = D(700, 44); let lf = 44; while (x.measureText(ln).width > colW - 440 && lf > 28) { lf -= 2; x.font = D(700, lf); }
         T(ln, cr, Y0 + 262, D(700, lf), INK);
         T(A(lpc) + '% من ذرية الفروع الكبرى · ' + A(lead[1]) + ' ذرية', cr, Y0 + 306, P(600, 24), G2);
-        T('وأكبر ' + A(top5.length) + ' فروع تضم ' + A(fam) + '% من أسماء الشجرة', cr, Y0 + 346, P(400, 22), MU);
-        x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 32, Y0 + 394); x.lineTo(cr, Y0 + 394); x.stroke();
-        top5.forEach(([nm, v], i) => { const Y = Y0 + 470 + i * 52, mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0';
-          x.beginPath(); x.arc(cr - 17, Y - 9, 17, 0, 7); x.fillStyle = mc; x.fill(); T(A(i + 1), cr - 17, Y - 1, P(700, 20), i < 3 ? '#3A2D10' : '#8E7038', 'center');
-          let t = nm; x.font = P(600, 24); while (x.measureText(t).width > colW - 330 && t.length > 4) t = t.slice(0, -2); if (t !== nm) t += '…';
-          T(t, cr - 48, Y, P(600, 24), INK); T(A(v) + ' ذرية' + (d.tot ? ' · ' + Math.round(v / d.tot * 100) + '%' : ''), X + 32, Y, P(700, 24), BSH[Math.min(i, 3)], 'left');
-          const bx = X + 32, bwid = colW - 64; x.fillStyle = '#F1EBDD'; rr(bx, Y + 14, bwid, 8, 4); x.fill(); const fw = bwid * v / top5[0][1]; x.fillStyle = BSH[i]; rr(bx + bwid - fw, Y + 14, fw, 8, 4); x.fill(); }); };
+        const pill = (txt, px, py, col, bg) => { x.font = P(600, 21); const w = x.measureText(txt).width + 36; x.fillStyle = bg; rr(px - w, py, w, 40, 20); x.fill(); T(txt, px - 18, py + 27, P(600, 21), col); return w; };
+        let pw = pill('الفروع الخمسة تضم ' + A(fam) + '% من أسماء الشجرة', cr, Y0 + 326, G2, 'rgba(45,99,105,.1)');
+        if (top5.length > 1) pill('يتقدّم على فرع ' + top5[1][0].split(' بن ')[0] + ' بـ' + A(lead[1] - top5[1][1]) + ' ذرية', cr, Y0 + 376, '#8E7038', 'rgba(201,168,102,.2)');
+        x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 32, Y0 + 438); x.lineTo(cr, Y0 + 438); x.stroke();
+        top5.forEach(([nm, v], i) => { const RY = Y0 + 462 + i * 74, mid = RY + 33, mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0', sh = BSH[Math.min(i, 3)], pc = d.tot ? Math.round(v / d.tot * 100) : 0;
+          x.fillStyle = i % 2 ? '#fff' : '#FBF7EE'; rr(X + 14, RY, colW - 28, 66, 18); x.fill();
+          x.beginPath(); x.arc(cr - 6, mid, 19, 0, 7); x.fillStyle = mc; x.fill(); T(A(i + 1), cr - 6, mid + 7, P(700, 21), i < 3 ? '#3A2D10' : '#8E7038', 'center');
+          let t = nm; x.font = P(600, 25); while (x.measureText(t).width > colW - 380 && t.length > 4) t = t.slice(0, -2); if (t !== nm) t += '…';
+          T(t, cr - 38, RY + 28, P(600, 25), INK);
+          const bx = X + 200, bwid = cr - 38 - bx, fw = Math.max(10, bwid * v / top5[0][1]);
+          x.fillStyle = '#EFE6D0'; rr(bx, RY + 42, bwid, 10, 5); x.fill(); const gr = x.createLinearGradient(bx + bwid, 0, bx + bwid - fw, 0); gr.addColorStop(0, BSH[i]); gr.addColorStop(1, mixw(BSH[i], .4)); x.fillStyle = gr; rr(bx + bwid - fw, RY + 42, fw, 10, 5); x.fill();
+          x.fillStyle = rgba(BSH[Math.min(i, 3)], .12); rr(X + 36, RY + 9, 128, 48, 24); x.fill(); T(A(pc) + '%', X + 100, RY + 33, P(700, 26), sh, 'center'); T(A(v) + ' ذرية', X + 100, RY + 51, P(500, 16), MU, 'center'); }); };
       col(60, 'أكبر الفروع', d.bigs);
       // آية صلة الأرحام تختم التقرير (بخط عناوين التقرير نفسه، وتحتها الخط الذهبي المعتمد في العناوين)
       const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
