@@ -1909,14 +1909,19 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const pushN = !brId && PN.d && Array.isArray(PN.d.log) ? PN.d.log.filter(x => x.at >= t0 && x.at < t1).length : null;
     const series = []; if (!brId) { if (W.days > 92) { for (let i = W.z - 30; i >= W.a; i -= 30) series.push(vw(Math.max(W.a, i), i + 30)); } else for (let i = W.z - 1; i >= W.a; i--) series.push(D[i] || 0); }
     // ترتيب الفروع: نسبة داخل الفرع (العادل) أو العدد الخام
-    const B = brList().map(o => { const M = all.filter(n => brOf(n) === o.b), pp = M.map(n => P.get(String(n.id))).filter(Boolean);
+    const B0 = brList().map(o => { const M = all.filter(n => brOf(n) === o.b), pp = M.map(n => P.get(String(n.id))).filter(Boolean), nn = Math.max(1, M.length);
       const raw = RP.by === 'vis' ? pp.reduce((s, x) => s + (x.v ? x.v[vk] : 0), 0) : RP.by === 'eng' ? pp.filter(x => x.pu).length : pp.length;
-      const val = RP.fair ? (RP.by === 'vis' ? raw / Math.max(1, M.length) : Math.round(raw / Math.max(1, M.length) * 100)) : raw;
-      return { t: o.t, n: M.length, raw, val }; }).filter(o => o.n >= 3).sort((a, b) => b.val - a.val).slice(0, 6);
+      const val = RP.fair ? (RP.by === 'vis' ? raw / nn : Math.round(raw / nn * 100)) : raw;
+      // v68: المقاييس الثلاثة معاً (نسبة داخل الفرع): التفعيل، الزيارات لكل فرد، التفاعل
+      return { t: o.t, n: M.length, raw, val, a: Math.round(pp.length / nn * 100), v: Math.round(pp.reduce((s, x) => s + (x.v ? x.v[vk] : 0), 0) / nn * 10) / 10, e: Math.round(pp.filter(x => x.pu).length / nn * 100) }; }).filter(o => o.n >= 3);
+    // «الكل معاً»: الترتيب العام = متوسط مركز الفرع في المقاييس الثلاثة (التعادل يُكسر بالتفعيل)
+    if (RP.by === 'all') { const rk = k => { const q = B0.map(o => o[k]).sort((a, b) => b - a); return o => 1 + q.indexOf(o[k]); }, ra = rk('a'), rv = rk('v'), re = rk('e'); B0.forEach(o => { o.sc = (ra(o) + rv(o) + re(o)) / 3; }); B0.sort((a, b) => a.sc - b.sc || b.a - a.a); }
+    else B0.sort((a, b) => b.val - a.val);
+    const B = B0.slice(0, 6);
     return { W, L, visits, prevV, act: actL.length, fresh, added, pushN, series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
   }
   const rpValT = v => RP.fair ? (RP.by === 'vis' ? AI(Math.round(v * 10) / 10) + ' لكل فرد' : AI(v) + '٪') : AI(v);
-  const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل' };
+  const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل', all: 'التفعيل والزيارات والتفاعل' };
   function rpBody() {
     const W = rpWin(), B = brList(), sw = (k, t, s, ic) => `<label class="v62sw">${ic}<span><b>${t}</b><small>${s}</small></span><input type="checkbox" role="switch" data-rp="${k}"${RP[k] ? ' checked' : ''}><i aria-hidden="true"></i></label>`;
     const mos = (() => { try { return hjMonths(); } catch (e) { return [...Array(12)].map((_, i) => { const n = new Date(Date.now() + 3 * 3600e3); const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - i, 1)); return [i, GM[d.getUTCMonth()] + ' ' + AI(d.getUTCFullYear())]; }); } })();
@@ -1926,10 +1931,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         <p class="v62sub2">${esc(W.label)}${W.sub ? ' · ' + W.sub : ''}</p></div>
       <div class="v62card"><div class="v62h"><b>${vi('list')}ما يدخل التقرير</b></div><div class="v62sws">
         ${sw('num', 'الأرقام العامة', 'الأعضاء والتفعيل والإضافات', vi('bars'))}${sw('vis', 'الزيارات', 'رسم يومي للفترة', vi('chart'))}${sw('push', 'التنبيهات', 'عدد ما أُرسل من تنبيهات', sv('bell'))}${sw('bd', 'الأسماء المضافة', 'عدد فقط، بلا أسماء', sv('plus'))}</div></div>
-      <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i>', 'فعّله للمعاينة، وطفّه متى ما بغيت', vi('bars'))}</div>
-        <div class="v62rk"${RP.rank ? '' : ' hidden'}><p class="v62lb">مقياس الترتيب</p>${segB('rby', [['eng', 'التفاعل'], ['vis', 'الزيارات'], ['act', 'نسبة التفعيل']], RP.by, 'مقياس الترتيب').replace(/data-st=/g, 'data-rps=')}
-          <div class="v62fair"><label class="v62sw">${vi('scale')}<span><b>الترتيب العادل</b><small>تُحسب النسبة داخل كل فرع لا العدد الخام، فلا يُظلم الفرع الصغير أمام الكبير.</small></span><input type="checkbox" role="switch" data-rp="fair"${RP.fair ? ' checked' : ''}><i aria-hidden="true"></i></label></div>
-          <p class="v62note">${sv('info')}<span>يظهر في التقرير اسم الفرع فقط، بلا أسماء أفراد، مع عبارة تشجيعية ودّية.</span></p></div></div>
+      <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i><i class="v79new">جديد ٦٨</i>', 'فعّله للمعاينة، وطفّه متى ما بغيت', vi('bars'))}</div>
+        <div class="v62rk"${RP.rank ? '' : ' hidden'}><p class="v62lb">مقياس الترتيب</p>${segB('rby', [['eng', 'التفاعل'], ['vis', 'الزيارات'], ['act', 'نسبة التفعيل'], ['all', 'الكل معاً']], RP.by, 'مقياس الترتيب').replace(/data-st=/g, 'data-rps=')}
+          ${RP.by === 'all' ? '' : `<div class="v62fair"><label class="v62sw">${vi('scale')}<span><b>الترتيب العادل</b><small>تُحسب النسبة داخل كل فرع لا العدد الخام، فلا يُظلم الفرع الصغير أمام الكبير.</small></span><input type="checkbox" role="switch" data-rp="fair"${RP.fair ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`}
+          <p class="v62note">${sv('info')}<span>${RP.by === 'all' ? 'يعرض الفروع بالمقاييس الثلاثة معاً: التفعيل والزيارات والتفاعل. النسب داخل كل فرع، والترتيب العام بمتوسط المركز.' : 'يظهر في التقرير اسم الفرع فقط، بلا أسماء أفراد، مع عبارة تشجيعية ودّية.'}</span></p></div></div>
       <div class="v62card"><div class="v62h"><b>${sv('tree')}تقرير فرع واحد</b><em>لك أنت</em></div>
         <label class="v62br">${vi('filter')}<span>الفرع:</span><select id="rp-br" aria-label="تقرير فرع واحد"><option value="">كل الأسرة</option>${B.map(o => `<option value="${esc(o.b.id)}"${String(o.b.id) === RP.br ? ' selected' : ''}>${esc(o.t)}</option>`).join('')}</select></label></div>
       <div class="v62card"><div class="v62h"><b>${sv('down')}صيغ التصدير</b></div><div class="v62fmt" role="group" aria-label="صيغة الصورة">
@@ -1995,6 +2000,27 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         tx(x, AI(rk[i]), cx + w / 2, gy + 10 * sc, FNT(700, 26 * sc), '#4A3A1A', 'center'); } cx -= g; });
     return 340 * sc;
   }
+  // v68: لوحة الفروع بالمقاييس الثلاثة معاً. الأعلى في كل مقياس بالذهبي، والمركز العام بمتوسط المراكز
+  function board(x, B, X, Y, W, sc, maxH) {
+    const hdr = 60 * sc, foot = 44 * sc; let n = Math.min(B.length, 6), rh = Math.min(104 * sc, (maxH - hdr - foot) / n);
+    while (n > 3 && rh < 66 * sc) { n--; rh = Math.min(104 * sc, (maxH - hdr - foot) / n); }
+    rh = Math.max(rh, 56 * sc); const R = B.slice(0, n), H = hdr + n * rh + foot, rx = X + W, nw = W * .3, cw = (W - 96 * sc - nw - 24 * sc) / 3;
+    const M = [['a', 'التفعيل', o => AI(o.a) + '٪'], ['v', 'الزيارات لكل فرد', o => AI(o.v)], ['e', 'التفاعل', o => AI(o.e) + '٪']], mx = {}, ld = {};
+    M.forEach(([k]) => { mx[k] = Math.max(1, ...R.map(o => o[k])); ld[k] = Math.max(...R.map(o => o[k])); });
+    x.save(); x.shadowColor = 'rgba(20,50,50,.12)'; x.shadowBlur = 22 * sc; x.shadowOffsetY = 6 * sc; rr(x, '#fff', X, Y, W, H, 24 * sc); x.restore();
+    x.save(); rr(x, null, X, Y, W, H, 24 * sc); x.clip(); x.fillStyle = RC.teal; x.fillRect(X, Y, W, hdr); x.fillStyle = RC.gold2; x.fillRect(X, Y + hdr - 3 * sc, W, 3 * sc); x.restore();
+    tx(x, 'الفرع', rx - 96 * sc, Y + hdr / 2 + 8 * sc, FNT(700, 24 * sc), RC.gold2);
+    M.forEach(([k, t], i) => { const cx = rx - 96 * sc - nw - 24 * sc - i * cw - cw / 2; tx(x, t, cx, Y + hdr / 2 + 8 * sc, fitF(x, t, cw - 10 * sc, 700, 23 * sc), '#F7F1E3', 'center'); });
+    R.forEach((o, i) => { const y0 = Y + hdr + i * rh, mid = y0 + rh / 2; if (i) { x.strokeStyle = RC.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + 20 * sc, y0); x.lineTo(rx - 20 * sc, y0); x.stroke(); }
+      const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 48 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
+      tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
+      tx(x, o.t, rx - 96 * sc, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', rx - 96 * sc, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
+      M.forEach(([k, , f], j) => { const cx = rx - 96 * sc - nw - 24 * sc - j * cw - cw / 2, top = o[k] === ld[k] && o[k] > 0, bw = cw * .74, bx = cx - bw / 2;
+        tx(x, f(o), cx, mid - 6 * sc, FNT(700, 30 * sc), top ? '#8E6A1F' : RC.ink, 'center');
+        rr(x, '#EFE6D0', bx, mid + 12 * sc, bw, 10 * sc, 5 * sc); if (o[k] > 0) rr(x, top ? RC.gold : RC.teal2, bx + bw * (1 - o[k] / mx[k]), mid + 12 * sc, Math.max(10 * sc, bw * o[k] / mx[k]), 10 * sc, 5 * sc); }); });
+    tx(x, 'الذهبي: الأعلى في المقياس · الترتيب العام بمتوسط المركز في الثلاثة', X + W / 2, Y + H - 14 * sc, fitF(x, 'الذهبي: الأعلى في المقياس · الترتيب العام بمتوسط المركز في الثلاثة', W - 40 * sc, 500, 20 * sc), '#8E7038', 'center');
+    return H;
+  }
   function rankRows(x, B, X, Y, W, sc) {
     const R = B.slice(3, 6); if (!R.length) return 0; const rh = 52 * sc, H = R.length * rh + 26 * sc, mx = Math.max(...B.map(o => o.val), 1);
     rr(x, '#fff', X, Y, W, H, 22 * sc);
@@ -2023,14 +2049,14 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       let y = 520; if (numCards(x, R, M, y, W - 2 * M, 196, 1)) y += 196;
       y += 90;
       if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); chart(x, R.series, M, y + 60, W - 2 * M, 200); y += 330; }
-      if (showRank) { head2(x, 'ترتيب الفروع', RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], M, y, W - 2 * M, 1); y += 40; y += podium(x, R.B, M + 60, y, W - 2 * M - 120, 1); y += 10; const h = rankRows(x, R.B, M, y, W - 2 * M, 1); y += h + 56;
+      if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], M, y, W - 2 * M, 1); y += 40; if (ALL) y += board(x, R.B, M, y, W - 2 * M, 1, H - 250 - 110 - y) + 56; else { y += podium(x, R.B, M + 60, y, W - 2 * M - 120, 1); y += 10; const h = rankRows(x, R.B, M, y, W - 2 * M, 1); y += h + 56; }
         tx(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W / 2, y, fitF(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W - 2 * M, 600, 28), RC.ink, 'center'); }
       footer(x, img, W, H - 250, 250, 1);
     } else {
       x.save(); x.beginPath(); x.rect(0, 0, W, 300); x.clip(); cover(x, W, 300); x.restore();
       seal(x, img, 150, 140, 62); tx(x, kick, W - M, 80, FNT(600, 26), RC.gold2); tx(x, ttl, W - M, 178, fitF(x, ttl, W - 340, 700, 92, 'd'), '#FFFEFA'); tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W - M, 232, FNT(500, 27), '#D6E4DF');
       let y = 270; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150; y += 80;
-      if (showRank) { head2(x, 'ترتيب الفروع', RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; y += podium(x, R.B, 200, y, W - 400, .72); const h = rankRows(x, R.B, 56, y + 6, W - 112, .72); y += h + 40; }
+      if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; if (ALL) y += board(x, R.B, 56, y + 6, W - 112, .72, H - 160 - 24 - y - 6) + 30; else { y += podium(x, R.B, 200, y, W - 400, .72); const h = rankRows(x, R.B, 56, y + 6, W - 112, .72); y += h + 40; } }
       else if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', 56, y, W - 112, .8); chart(x, R.series, 56, y + 60, W - 112, 260); }
       footer(x, img, W, H - 160, 160, .8);
     }
