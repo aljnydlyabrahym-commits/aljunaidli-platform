@@ -2592,17 +2592,17 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, nm, nx - 20 - 18, cy + 4, fitF(x, nm, CW - 300, 700, 30, 'd'), NC.deep);
       if (cn > 1) { const t = '+' + IN(cn - 1) + ' مرافق'; x.font = FNT(700, 21); const w2 = x.measureText(t).width + 34; rr(x, '#F1E4C6', X + 28, cy - 19, w2, 38, 19); tx(x, t, X + 28 + w2 / 2, cy + 7, FNT(700, 21), NC.brn, 'center'); } });
     if (last) {
-      const by = H - 600, g = x.createLinearGradient(0, by, W * .35, by + 400); g.addColorStop(0, NC.teal); g.addColorStop(1, NC.deep); x.fillStyle = g; x.fillRect(0, by, W, 400); nlat(x, 0, by, W, 400);
-      tx(x, 'رابط مناسبتكم', W / 2, by + 70, FNT(700, 52, 'd'), '#fff', 'center');
-      const QS = 260; nqr(x, (W - QS) / 2, by + 106, QS, url);
-      x.fillStyle = NC.gold; x.fillRect(0, H - 203, W, 3);
+      // نفس بطاقة الباركود في التقارير السابقة: الباركود يسار، والعنوان يمين
+      const QY = H - 200 - 28 - 146, QH = 146, QS = 118; ncard(x, X, QY, CW, QH, 26, '#fff', 1); nqr(x, X + 22, QY + (QH - QS) / 2, QS, url);
+      const rx = X + CW - 34, t1 = 'رابط مناسبتكم'; tx(x, t1, rx, QY + 62, fitF(x, t1, CW - QS - 110, 700, 34, 'd'), NC.deep);
+      tx(x, ttl, rx, QY + 104, fitF(x, ttl, CW - QS - 110, 400, 23), NC.mut);
     }
     nend(x, img, W, H - 200); return c;
   }
   async function attMake(e, names) {
     await npFonts(); try { await window.JNDRx.load(true); } catch (z) { } const L = attList(e); if (!L) throw new Error('nodata');
     const img = await loadImg(S.cfg.logo || ($('.brand img') || {}).src), url = NP_URL + '/#ev-' + encodeURIComponent(e.id), out = [], rows = names ? L.y : [], base = 'تأكيد-الحضور-' + String(evTitle(e)).replace(/\s+/g, '-').slice(0, 40) + '-' + ymd(new Date());
-    const pg = []; let rest = rows.slice(); while (true) { const k = pg.length, capL = k === 0 ? 3 : 11, cap = k === 0 ? 8 : 16; if (rest.length <= capL) { pg.push([rest, true]); break; } pg.push([rest.slice(0, cap), false]); rest = rest.slice(cap); }
+    const pg = []; let rest = rows.slice(); while (true) { const k = pg.length, capL = k === 0 ? 6 : 14, cap = k === 0 ? 8 : 16; if (rest.length <= capL) { pg.push([rest, true]); break; } pg.push([rest.slice(0, cap), false]); rest = rest.slice(cap); }
     let o = 0; pg.forEach(([r, last], i) => { r._o = o; o += r.length; out.push([attPage(e, L, img, r, i + 1, last, names, url), base + (pg.length > 1 ? '-' + (i + 1) : '') + '.png']); });
     const F = []; for (const [c, name] of out) { const blob = await new Promise(ok => c.toBlob(ok, 'image/png')), jpg = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92)); if (!blob) throw new Error('blob'); F.push({ blob, jpg, name, w: c.width, h: c.height }); }
     return F;
