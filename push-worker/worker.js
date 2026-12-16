@@ -210,10 +210,7 @@ async function pushStats(env) {
   const lg = await env.SUBS.list({ prefix: 'lg:', limit: 200 });
   const log = lg.keys.map(k => k.metadata).filter(m => m && m.at > Date.now() - LOG_TTL * 1000);
   // v62: الأجهزة «النشطة» = ظهر جهازها خلال 30 يوم (نبضة /hello) أو اشتركت خلال 30 يوم؛ الباقي ما يُحسب
-  const DL = (await devList(env)).filter(m => m.pu === 'g' && Date.now() - m.l < ACT * DAY), am = Date.now() - ACT * DAY;
-  const live = new Set(DL.filter(m => m.s).map(m => 's:' + m.s)), lp = new Set(DL.filter(m => m.p).map(m => m.p)), hello = DL.length > 0;
-  // قبل ما توصل أول نبضة من الأجهزة نعرض العدد الكامل كما كان، عشان الرقم ما ينهار يوم النشر
-  const good = keys.filter(k => !((k.metadata || {}).bad > 0)), active = !hello ? good.length : good.filter(k => { const mm = k.metadata || {}; return live.has(k.name) || pidsOf(mm).some(q => lp.has(q)) || mm.admin === true || (typeof mm.at === 'number' && mm.at > am); }).length;
+  const good = keys.filter(k => !((k.metadata || {}).bad > 0)), active = good.length;   // v69: جهاز مفعّل = اشتراك سليم؛ ينزل بعد أول إرسال يفشل له
   return { ok: true, now: Date.now(), devices: active, bad: keys.length - good.length, all: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
 }
 
@@ -317,7 +314,7 @@ const VT = { req: ['req', 'وصل طلب جديد', 'فيه طلب جديد با
    h = خريطة بت لآخر 400 يوم (البت 0 = يوم آخر ظهور)، فالزيارات اليومية والأسبوعية والشهرية والسنوية تنحسب من القائمة بدون أي عدّاد مشترك،
    وكل جهاز يكتب مفتاحه هو بس (مرة في اليوم كحد أعلى)، فما فيه سباق كتابة يضيّع رقم. ما فيه أسماء ولا IP.
    المفتاح ينتهي تلقائياً بعد 60 يوماً من آخر ظهور (حذف)، ومن غاب 30 يوماً ما يُحسب «نشطاً». */
-const HB = 400, HBY = 50, DAY = 864e5, RYD = 3 * 3600e3, DV_TTL = 60 * 86400, ACT = 30, PU = { granted: 'g', on: 'g', denied: 'd', default: 'f', off: 'f', na: 'n', no: 'n', ios: 'n' };   // يقبل قيم Notification.permission وقيم JNDPush.status()
+const HB = 400, HBY = 50, DAY = 864e5, RYD = 3 * 3600e3, DV_TTL = 3 * 365 * 86400, ACT = 30, PU = { granted: 'g', on: 'g', denied: 'd', default: 'f', off: 'f', na: 'n', no: 'n', ios: 'n' };   // يقبل قيم Notification.permission وقيم JNDPush.status()
 const dayN = t => Math.floor((t + RYD) / DAY);
 function bmShift(b64, k) {
   const o = new Uint8Array(HBY); if (!b64 || k >= HB) return o; let a; try { a = ub64(b64); } catch (e) { return o; }
@@ -350,28 +347,32 @@ async function devList(env) {
 let ST = null;
 async function stats(env) {
   if (ST && Date.now() - ST.at < 20e3) return ST.v;
-  const now = Date.now(), td = dayN(now), D = await devList(env), daily = new Array(HB).fill(0), P = {}, seenS = new Set(), seenP = new Set(), linkS = new Set();
+  const now = Date.now(), td = dayN(now), D = await devList(env), daily = new Array(HB).fill(0), P = {}, linkS = new Set();
   const win = [[0, 1], [1, 2], [0, 7], [7, 14], [0, 30], [30, 60], [0, 365]], uq = win.map(() => 0);
-  let act = 0, sa = 0, pu = 0, dsub = 0;
+  // الاشتراكات الموجودة (المحذوف منها 404/410 = حُذف التطبيق أو أُلغي الإذن)
+  const SK = new Map(); { let cursor, n = 0; do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) SK.set(x.name, x.metadata || {}); cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50); }
+  let act = 0, sa = 0, pu = 0;
+  // v69: «فعّل» و«ثبّت» و«فعّل التنبيهات» تبقى محسوبة للشخص دائماً، ولا تسقط بمرور الأيام؛ تُلغى فقط إذا انحذف اشتراك الجهاز (حذف التطبيق أو إلغاء الإذن)
   for (const m of D) {
     const off = td - dayN(m.l), h = bmShift(m.h, 0), live = off < ACT;
     for (let i = 0; i < HB - off; i++) if (bmHas(h, i)) daily[i + off]++;
     win.forEach(([a, z], j) => { for (let d = Math.max(a, off); d < z && d - off < HB; d++) if (bmHas(h, d - off)) { uq[j]++; break; } });
-    if (!live) continue;
-    act++; if (m.sa) sa++; if (m.pu === 'g') { pu++; if (m.s) seenS.add('s:' + m.s); if (m.p) seenP.add(m.p); if (m.s && m.p) linkS.add('s:' + m.s); }
+    const gone = m.pu === 'g' && !!m.s && !SK.has('s:' + m.s), msa = gone ? 0 : m.sa, mpu = m.pu === 'g' && !gone;
+    if (live) { act++; if (msa) sa++; if (mpu) pu++; }
+    if (mpu && m.s && m.p) linkS.add('s:' + m.s);
     if (m.p) { const o = P[m.p] || (P[m.p] = { p: m.p, f: m.f, l: m.l, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.d++;
-      [30, 90, 365].forEach((w, j) => { for (let d = off; d < w && d - off < HB; d++) if (bmHas(h, d - off)) o.v[j]++; }); o.f = Math.min(o.f, m.f); o.l = Math.max(o.l, m.l); if (m.sa) o.sa = 1; if (m.pu === 'g') o.pu = 1; }
+      [30, 90, 365].forEach((w, j) => { for (let d = off; d < w && d - off < HB; d++) if (bmHas(h, d - off)) o.v[j]++; }); o.f = Math.min(o.f, m.f); o.l = Math.max(o.l, m.l); if (msa) o.sa = 1; if (mpu) o.pu = 1; }
   }
-  // اشتراكات الإشعارات: النشط = جهازه ظهر خلال 30 يوم، أو اشترك خلال 30 يوم
-  let subs = 0, subsLive = 0, unk = 0, cursor, n = 0;
-  do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) { subs++; const mm = x.metadata || {}; if (seenS.has(x.name) || pidsOf(mm).some(q => seenP.has(q)) || (typeof mm.at === 'number' && now - mm.at < ACT * DAY)) { subsLive++; if (!pidsOf(mm).length && !linkS.has(x.name)) unk++;
-      // v68: اشتراك حيّ = صاحبه (أو أصحابه) «مفعّل التنبيهات» حتى لو نبضة الجهاز انرسلت قبل التفعيل
-      for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; if (mm.sa === true) o.sa = 1; } } } cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50);
+  // اشتراكات الإشعارات: كل اشتراك سليم (ما فشل إرساله) يحسب لصاحبه دائماً
+  let subs = 0, subsLive = 0, unk = 0;
+  for (const [name, mm] of SK) { subs++; if ((mm.bad | 0) > 0) continue; subsLive++; if (!pidsOf(mm).length && !linkS.has(name)) unk++;
+    for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; if (mm.sa === true) o.sa = 1; } }
   const v = { ok: true, now, today: td, act, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }
 // Cron: حذف اشتراكات الإشعارات الميتة (ما ظهر جهازها 60 يوم). مهلة 60 يوم من تشغيل /hello عشان الاشتراكات القديمة ما تنحذف قبل ما ترسل أجهزتها نبضة
 async function prune(env) {
+  return { ok: true, n: 0, why: 'kept' };   // v69: ما نحذف اشتراكاً سليماً بسبب طول الغياب؛ الميت ينحذف وقت الإرسال (404/410) ويتتبّعه health
   const h0 = +(await env.SUBS.get('cfg:hello0')) || 0, now = Date.now(); if (!h0 || now - h0 < 60 * DAY) return { ok: true, n: 0, why: 'grace' };
   const DL = await devList(env), live = new Set(DL.filter(m => m.s).map(m => 's:' + m.s)), lp = new Set(DL.filter(m => m.p && m.pu === 'g').map(m => m.p)); let n = 0, cursor, pg = 0;
   do { const l = await env.SUBS.list({ prefix: 's:', cursor });
