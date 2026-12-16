@@ -5184,6 +5184,48 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const suggestions = () => chips([['أين باركودي؟', 'وين باركودي'], ['المناسبات القادمة'], ['لحظات الأسرة'], ['كم عدد الأسرة؟'], [g('فعّل الإشعارات', 'فعّلي الإشعارات'), 'تفعيل الإشعارات'], ['رفع اقتراح', 'ابي ارفع اقتراح']]);
     const who = n => n === S.me ? g('أنت', 'أنتِ') : n.gender === 'female' ? 'هي' : 'هو';
 
+    // ───── قرابة السائل: الأعمام والعمات وأبناء العم وأبناء الإخوان والجد (من الشجرة، جهة الأب) ─────
+    let lastKin = null;
+    const sNm = n => n.parent ? `${esc(n.name)} بن ${esc(n.parent.name)}` : esc(n.name);
+    function kinSet(key) {
+      const me = S.me; if (!me) return null; const f = fe(), gp = me.parent && me.parent.parent, ggp = gp && gp.parent;
+      const unc = gp ? kidsOf(gp).filter(k => k !== me.parent) : [], cousAll = unc.flatMap(u => kidsOf(u));
+      switch (key) {
+        case 'uncM': return { t: g('أعمامك', 'أعمامكِ'), one: 'عم', a: unc.filter(x => x.gender !== 'female'), none: g('ما لك أعمام مسجلين في الشجرة.', 'ما لكِ أعمام مسجلون في الشجرة.') };
+        case 'uncF': return { t: g('عماتك', 'عماتكِ'), one: 'عمة', fem: 1, a: unc.filter(x => x.gender === 'female'), none: g('ما لك عمات مسجلات في الشجرة.', 'ما لكِ عمات مسجلات في الشجرة.') };
+        case 'cous': { const a = f ? cousAll.filter(x => x.gender === 'female') : cousAll; return { t: f ? 'بنات عمكِ' : 'أبناء عمك', one: f ? 'بنت عم' : 'ابن عم', fem: f, a, none: 'ما لقيت لهم أحداً مسجلاً في الشجرة.' }; }
+        case 'cousF': return { t: g('بنات عمك', 'بنات عمكِ'), one: 'بنت عم', fem: 1, a: cousAll.filter(x => x.gender === 'female'), none: 'ما لقيت بنات عم مسجلات في الشجرة.' };
+        case 'cousM': return f ? kinSet('cousF') : { t: 'أبناء عمك الذكور', one: 'ابن عم', a: cousAll.filter(x => x.gender !== 'female'), none: 'ما لقيت أبناء عم مسجلين في الشجرة.' };
+        case 'uncFa': return { t: g('أعمام أبيك', 'أعمام أبيكِ'), one: 'عم للأب', a: ggp ? kidsOf(ggp).filter(k => k !== gp) : [], none: 'ما لقيت لأبيك أعمام مسجلين في الشجرة.' };
+        case 'nephew': { const a = sibsOf(me).flatMap(x => kidsOf(x)); return { t: g('أبناء إخوانك', 'أبناء إخوانكِ'), one: 'ابن أخ', a: f ? a.filter(x => x.gender === 'female') : a, none: 'ما لقيت أبناء إخوة مسجلين في الشجرة.' }; }
+        case 'gp': return { t: g('جدك', 'جدكِ'), one: 'جد', a: gp ? [gp] : [], none: 'ما لقيت جدك في الشجرة.' };
+      }
+      return null;
+    }
+    function kinAnswer(key, all) {
+      const o = kinSet(key); if (!o) return false; const n = o.a.length; lastKin = key;
+      if (!n) { add('b', o.none); return true; }
+      const cap = all ? 60 : 12, shown = o.a.slice(0, cap), rest = n - shown.length;
+      const head = n === 1 ? `${o.t}: ${o.fem ? 'واحدة' : 'واحد'} فقط` : `${o.t}: ${ar(n)}`;
+      add('b', `<h4>${head}</h4>`);
+      chips(shown.map(x => [x.name + (x.parent ? (x.gender === 'female' ? ' بنت ' : ' بن ') + x.parent.name : ''), 'id:' + x.id]));
+      if (rest > 0) chips([[`عرض الباقي (${ar(rest)})`, 'kin:' + key + ':all']]);
+      return true;
+    }
+    function kin(z) {
+      if (!S.me) return false;
+      if (lastKin && /(اسما|اسمائ|من هم|من هن|منهم|مين هم|اعرفهم|اعرفهن|عطني|اعطني|ابي اسم|وريني|قائمه)/.test(z) && !/(عم|اعمام|اخو|جد|ابناء|بنات|اولاد)/.test(z)) { return kinAnswer(lastKin, true); }
+      const sg = /(^| )(اعمام|عمومي|اعمامي|عمي|عمومه|عمه|عم)( |$)/.test(z), cs = /(ابناء|اولاد|عيال|بنات|ذريه|اطفال)\s+(?:ال)?(عمومي|اعمامي|عمي|اعمام|عمومه|عمه)/.exec(z);
+      if (/(اخوان|اخوه|اخوة|اخوات) (ابوي|ابي|والدي)/.test(z)) return kinAnswer('uncM', true);
+      if (/(اعمام|عم|عمومه) (ابوي|ابي|والدي|الوالد|ابويي)/.test(z)) return kinAnswer('uncFa', true);
+      if (/(ابناء|اولاد|عيال|بنات|ذريه) (اخواني|اخوي|اخوتي|اخواتي|اختي)/.test(z)) return kinAnswer('nephew', true);
+      if (cs) return kinAnswer(/بنات/.test(cs[1]) ? 'cousF' : 'cous', false);
+      if (/(^| )(عماتي|عمتي|عمات|عمه|عمتك|عمه)( |$)/.test(z)) return kinAnswer('uncF', true);
+      if (/(^| )(جدي|جدنا|جد)( |$)/.test(z) && !/جد[ةه]/.test(z)) return kinAnswer('gp', true);
+      if (sg) return kinAnswer('uncM', true);
+      return false;
+    }
+
     // ───── البحث عن فرد بالاسم (يتحمل الهمزات والتاء المربوطة و«ال») ─────
     function people(tokens) {
       const best = []; let bs2 = -1;
@@ -5272,6 +5314,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (/شكرا|مشكور|مشكوره|يعطيك العافيه|جزاك|الله يحفظك/.test(z)) { add('b', 'العفو، أنا بالخدمة دائماً.'); return true; }
       if (/مساعده|وش تقدر|ايش تقدر|ماذا تقدر|كيف استخدمك|help/.test(z)) { add('b', `أجاوبك عن أي فرد من الأسرة وذريته وقرابتك به، وعن المناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة. ${g('جرّب', 'جرّبي')} أحد هذه:`); suggestions(); return true; }
       if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم|ذريه (ال)?(جنيدلي|اسره|عائله)/.test(z)) { count(); return true; }
+      if (kin(z)) return true;
       // أسئلة عن النفس: ذريتي، إخواني، أبوي...
       const me = /(^| )(ذريتي|ابنائي|اولادي|احفادي|اخواني|اخوتي|اخواتي|ابوي|والدي|عمري|مواليدي)( |$)/.exec(z);
       if (me && S.me) { const k = { ذريتي: 'desc', ابنائي: 'kids', اولادي: 'kids', احفادي: 'desc', اخواني: 'sibs', اخوتي: 'sibs', اخواتي: 'sibs', ابوي: 'father', والدي: 'father', عمري: 'birth', مواليدي: 'birth' }[me[2]]; personCard(S.me, k); return true; }
@@ -5317,6 +5360,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (b.dataset.p) { const id = b.dataset.p; close(); setTimeout(() => go('p-' + id), 60); return; }
       if (b.dataset.ev) { const id = b.dataset.ev; close(); setTimeout(() => go('ev-' + id), 60); return; }
       if (b.dataset.q) {
+        const km = /^kin:(\w+):all$/.exec(b.dataset.q); if (km) { kinAnswer(km[1], true); return; }
         const q = b.dataset.q, m = /^id:(?:(kids|rel|where|father|sibs|birth):)?(.+)$/.exec(q);
         if (m) { const n = S.byId[m[2]]; if (n) { add('u', esc(b.textContent)); personCard(n, m[1] || 'desc'); } return; }
         ask(q);
