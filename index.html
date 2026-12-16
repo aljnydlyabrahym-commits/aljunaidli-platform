@@ -5164,16 +5164,18 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (/^(السلام|سلام|هلا|مرحبا|اهلا|يا هلا|صباح|مساء)/.test(z) && z.split(' ').length < 4) { add('b', `${gw('أهلين', 'أهلين')} ${esc(first())}، ${gw('تفضّل', 'تفضّلي')} اسألني.`); return true; }
       if (/شكرا|مشكور|يعطيك العافيه|جزاك|الله يحفظك/.test(z)) { add('b', gw('العفو، أنا بالخدمة دائماً.', 'العفو، أنا بالخدمة دائماً.')); return true; }
       if (/مساعده|وش تقدر|ايش تقدر|ماذا تقدر|كيف استخدمك|help/.test(z)) { add('b', 'أجاوبك عن أي فرد من الأسرة وذريته وقرابتك به، وعن المناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة. جرّب أحد هذه:'); suggestions(); return true; }
-      if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم/.test(z)) { count(); return true; }
+      if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم|ذريه (ال)?(جنيدلي|اسره|عائله)/.test(z)) { count(); return true; }
       const tk = nameTokens(q);
       if (tk.length) { const c = find(tk); if (c.length) { pickPerson(c, askKind(z), q); return true; } }
       if (/مناسب|زواج|عرس|حضور|فعاليه|حفل|عقد قران/.test(z)) { events(); return true; }
       for (const [rx, k] of NAVK) if (rx.test(z)) { sayNav(k); return true; }
       return false;
     }
+    const AIM = new Map();   // نفس السؤال في نفس الجلسة ما نعيده للذكاء، لا نصرف من الحصة المشتركة
     async function ai(q) {
-      const t = add('b', '<span class="dl-dots"><i></i><i></i><i></i></span>');
-      let r = null; try { const x = await fetch(W + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) }); r = await x.json(); } catch (e) { }
+      if (!/[\u0621-\u064A]{3,}/.test(q)) { add('b', 'ما فهمت قصدك. اكتب سؤالك بكلمات، أو اختر من هنا:'); suggestions(); return; }
+      const t = add('b', '<span class="dl-dots"><i></i><i></i><i></i></span>'), mk = nz(q);
+      let r = AIM.get(mk) || null; if (!r) try { const x = await fetch(W + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) }); r = await x.json(); if (r && r.ok) AIM.set(mk, r); } catch (e) { }
       t.remove();
       if (!r || r.fail || r.error) { add('b', 'ما قدرت أفهم سؤالك الحين. جرّب تصيغه بشكل ثاني، أو اختر من هنا:'); suggestions(); return; }
       if (r.closed) { aiOn = false; stAt = Date.now(); head(); add('b', 'الفهم الذكي استنفد حصته لليوم ويفتح بكرة بإذن الله. وبقية الخدمات تشتغل: أجاوبك عن أي فرد وعن المناسبات وأوديك لأي صفحة. جرّب صياغة أبسط، أو اختر من هنا:'); suggestions(); return; }
