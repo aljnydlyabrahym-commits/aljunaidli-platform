@@ -549,12 +549,16 @@ async function ppSelfDel(env, b) {
 // لكل موديل سقف يومي أقل من حده المجاني عند قوقل (٣٠٠ مقابل نحو ٥٠٠)، والموديلان مستقلان: المجموع ٦٠٠ سؤال ذكي في اليوم. كل سؤال ذكي يكلف كتابة وحدة في KV (حد الخطة المجانية ١٠٠٠ كتابة يومياً، واستهلاكنا المعتاد أقل من ١٠٠). إذا رفضت قوقل موديلاً نقفله ونكمل بالثاني، وإذا امتلآ نقفل الذكاء للجميع حتى الغد.
 const ASK_CAP = 300, ASK_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
 const ASK_TO = ['qr', 'moments', 'mine', 'weddings', 'news', 'me', 'tree', 'branches', 'generations', 'report', 'about', 'notif', 'suggest', 'greet'];
+const ASK_TOPICS = ['tree', 'search', 'colors', 'profile', 'cards', 'cardtypes', 'events', 'rsvp', 'news', 'push', 'install', 'requests', 'suggest', 'stats', 'moments', 'qr', 'font', 'rename', 'branchgen', 'about'];
+const ASK_KINS = ['uncM', 'uncF', 'cous', 'cousF', 'cousM', 'uncFa', 'nephew', 'gp', 'rank', 'gen', 'dead', 'same'];
 const ASK_SYS = `أنت «اسأل المنصة»، مساعد منصة أسرة الجنيدلي. مهمتك فهم سؤال قريب من الأسرة وإرجاع JSON فقط.
 الصفحات والخدمات: qr = باركود الشخص الخاص (في ملفي)، moments = لحظات الأسرة (صور وذكريات)، mine = طلباتي، weddings = المناسبات وتأكيد الحضور، news = أخبار الأسرة، me = ملفي، tree = شجرة العائلة، branches = ترتيب الفروع، generations = الأجيال، report = تقرير الأسرة بالأرقام، about = عن المنصة، notif = تفعيل الإشعارات، suggest = رفع اقتراح أو ملاحظة أو مشكلة، greet = تصميم بطاقة تهنئة.
 act: person = السؤال عن فرد من الأسرة (ضع اسمه كما كتبه في name، وفي ask واحدة من: desc ذريته، kids أبناؤه، rel قرابته بي، where مكانه) | events = المناسبات القادمة | count = كم عدد أفراد الأسرة | nav = يريد صفحة أو خدمة (ضع to) | howto = سؤال عن طريقة الاستخدام (أجب في say) | chat = كلام عام أو شكر | none = ما فهمته.
 say: ردّ قصير جداً (جملة أو جملتان) بلهجة سعودية دافئة محترمة، بلا إيموجي، ولا تخترع معلومات عن أشخاص أو أرقام. إذا طلب خدمة فاذكرها فقط، والمنصة تعرض له الزر.
-إذا لم ينطبق ask أو to فاكتب none. أخرج JSON: {"act":"...","name":"","ask":"none","to":"none","say":""}`;
-const ASK_SCHEMA = { type: 'OBJECT', properties: { act: { type: 'STRING', enum: ['person', 'events', 'count', 'nav', 'howto', 'chat', 'none'] }, name: { type: 'STRING' }, ask: { type: 'STRING', enum: ['none', 'desc', 'kids', 'rel', 'where'] }, to: { type: 'STRING', enum: ['none', ...ASK_TO] }, say: { type: 'STRING' } }, required: ['act'] };
+howto = سؤال عن طريقة استخدام ميزة أو شرحها: اكتب في topic واحدة من: tree الشجرة، search البحث عن فرد، colors الألوان والرموز، profile ملفي وهوية الأسرة، cards كتابة بطاقات الأسرة ومشاركتها، cardtypes أنواع البطاقات، events المناسبات، rsvp تأكيد الحضور، news الأخبار والجرس، push تفعيل الإشعارات، install تثبيت المنصة على الجوال، requests طلباتي وردود الإدارة، suggest الاقتراح والتصحيح وإضافة اسم، stats الإحصائيات والنسب، moments لحظات الأسرة، qr الباركود، font حجم الخط، rename تغيير الاسم، branchgen الفرق بين الفرع والجيل، about عن المنصة.
+kin = سؤال عن قرابة السائل نفسه: اكتب في kin واحدة من: uncM أعمامي، uncF عماتي، cous أبناء أو بنات أعمامي، cousF بنات عمي، cousM رجال أو أبناء عمي الذكور، uncFa أعمام أبي، nephew أبناء إخواني، gp جدي، rank ترتيبي بين إخواني، gen جيلي، dead المتوفون، same من يشاركني اسمي.
+إذا لم ينطبق ask أو to أو topic أو kin فاكتب none. أخرج JSON: {"act":"...","name":"","ask":"none","to":"none","say":""}`;
+const ASK_SCHEMA = { type: 'OBJECT', properties: { act: { type: 'STRING', enum: ['person', 'events', 'count', 'nav', 'howto', 'kin', 'chat', 'none'] }, topic: { type: 'STRING', enum: ['none', ...ASK_TOPICS] }, kin: { type: 'STRING', enum: ['none', ...ASK_KINS] }, name: { type: 'STRING' }, ask: { type: 'STRING', enum: ['none', 'desc', 'kids', 'rel', 'where'] }, to: { type: 'STRING', enum: ['none', ...ASK_TO] }, say: { type: 'STRING' } }, required: ['act'] };
 const askDay = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const askMem = new Map();
 async function askCounts(env) { const d = askDay(); return Promise.all(ASK_MODELS.map(async m => parseInt(await env.SUBS.get('ask:' + d + ':' + m)) || 0)); }
@@ -581,8 +585,8 @@ async function askHandle(req, env, ip, b) {
     if (r.status === 429) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); cnt[i] = ASK_CAP; continue; }   // قوقل رفضت هذا الموديل: نقفله لبقية اليوم ونجرب الثاني
     if (!r.ok) continue;
     let o; try { const j = await r.json(); o = JSON.parse(j.candidates[0].content.parts.map(x => x.text || '').join('')); } catch (e) { continue; }
-    const a = ['person', 'events', 'count', 'nav', 'howto', 'chat', 'none'].includes(o.act) ? o.act : 'none';
-    const out = { act: a, name: String(o.name || '').slice(0, 80), ask: ['desc', 'kids', 'rel', 'where'].includes(o.ask) ? o.ask : '', to: ASK_TO.includes(o.to) ? o.to : '', say: String(o.say || '').slice(0, 300) };
+    const a = ['person', 'events', 'count', 'nav', 'howto', 'kin', 'chat', 'none'].includes(o.act) ? o.act : 'none';
+    const out = { act: a, name: String(o.name || '').slice(0, 80), ask: ['desc', 'kids', 'rel', 'where'].includes(o.ask) ? o.ask : '', to: ASK_TO.includes(o.to) ? o.to : '', topic: ASK_TOPICS.includes(o.topic) ? o.topic : '', kin: ASK_KINS.includes(o.kin) ? o.kin : '', say: String(o.say || '').slice(0, 300) };
     askMem.set(mk, out); if (askMem.size > 300) askMem.clear();
     return { ok: true, left: cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0), r: out };
   }
