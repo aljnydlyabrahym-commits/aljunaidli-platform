@@ -352,12 +352,12 @@ async function stats(env) {
   // الاشتراكات الموجودة (المحذوف منها 404/410 = حُذف التطبيق أو أُلغي الإذن)
   const SK = new Map(); { let cursor, n = 0; do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) SK.set(x.name, x.metadata || {}); cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50); }
   let act = 0, sa = 0, pu = 0;
-  // v69: «فعّل» و«ثبّت» و«فعّل التنبيهات» تبقى محسوبة للشخص دائماً، ولا تسقط بمرور الأيام؛ تُلغى فقط إذا انحذف اشتراك الجهاز (حذف التطبيق أو إلغاء الإذن)
+  // v69: «فعّل» و«ثبّت» و«فعّل التنبيهات» تبقى محسوبة للشخص دائماً، ولا تسقط بمرور الأيام؛ التنبيهات فقط تُلغى إذا انحذف اشتراك الجهاز (إلغاء الإذن أو حذف التطبيق)
   for (const m of D) {
     const off = td - dayN(m.l), h = bmShift(m.h, 0), live = off < ACT;
     for (let i = 0; i < HB - off; i++) if (bmHas(h, i)) daily[i + off]++;
     win.forEach(([a, z], j) => { for (let d = Math.max(a, off); d < z && d - off < HB; d++) if (bmHas(h, d - off)) { uq[j]++; break; } });
-    const gone = m.pu === 'g' && !!m.s && !SK.has('s:' + m.s), msa = gone ? 0 : m.sa, mpu = m.pu === 'g' && !gone;
+    const gone = m.pu === 'g' && !!m.s && !SK.has('s:' + m.s), msa = m.sa, mpu = m.pu === 'g' && !gone;   // اشتراك محذوف = ألغى التنبيهات (أو حذف التطبيق): تسقط «التنبيهات» فقط، و«التثبيت» يبقى لأن إلغاء التنبيهات لا يعني حذف التطبيق
     if (live) { act++; if (msa) sa++; if (mpu) pu++; }
     if (mpu && m.s && m.p) linkS.add('s:' + m.s);
     if (m.p) { const o = P[m.p] || (P[m.p] = { p: m.p, f: m.f, l: m.l, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.d++;
