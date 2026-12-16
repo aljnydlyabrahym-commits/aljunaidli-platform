@@ -5139,7 +5139,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         add('b', `${fm ? 'أبناؤها' : 'أبناؤه'} (${ar(ks.length)}): اضغط أي اسم تشوف بطاقته.`); chips(ks.slice(0, 24).map(k => [k.name, 'id:' + k.id, k.id])); return;
       }
       if (!ks.length) { add('b w', head + `<div class="sb" style="margin:0">ما سُجّل ${fm ? 'لها' : 'له'} أبناء في الشجرة.</div>` + relT + open); return; }
-      add('b w', head + `<div class="dl-kp"><div><b style="color:#2D6369">${ar(ks.length)}</b><span>أبناء</span></div><div><b style="color:#B8893A">${ar(grand)}</b><span>أحفاد</span></div><div><b style="color:#A4566C">${ar(all)}</b><span>إجمالي الذرية</span></div></div>` + (dau ? `<div class="sb" style="margin:8px 0 0">منهم ${ar(sons)} ${sons === 1 ? 'ولد' : 'أولاد'} و${ar(dau)} ${dau === 1 ? 'بنت' : 'بنات'}</div>` : '') + relT + open);
+      add('b w', head + `<div class="dl-kp"><div><b style="color:#2D6369">${ar(ks.length)}</b><span>أبناء</span></div><div><b style="color:#B8893A">${ar(grand)}</b><span>أحفاد</span></div><div><b style="color:#A4566C">${ar(all)}</b><span>إجمالي الذرية</span></div></div>` + (dau ? `<div class="sb" style="margin:8px 0 0">منهم ${[sons ? ar(sons) + ' ' + (sons === 1 ? 'ولد' : 'أولاد') : '', ar(dau) + ' ' + (dau === 1 ? 'بنت' : 'بنات')].filter(Boolean).join(' و')}</div>` : '') + relT + open);
       chips([[fm ? 'أبناؤها' : 'أبناؤه', 'id:kids:' + n.id, n.id], ...(rel ? [['قرابتي ' + (fm ? 'بها' : 'به'), 'id:rel:' + n.id, n.id]] : [])]);
     }
     function pickPerson(c, ask, raw) {
