@@ -396,7 +396,7 @@ window.JNDAdmin = function (J) {
         <b>${esc(x.title || rsSub(x) || x.pname || '')}</b>${x.bd && x.bd.y ? `<small>تاريخ الميلاد: ${esc(bFmt(x.bd.y, x.bd.m, x.bd.d))}</small>` : ''}<small>من: ${esc(x.by || '')} · ${esc(rsWhen(x))}</small>${x.status === 'no' && x.why ? `<p class="rq-why-t">السبب: ${esc(x.why)}</p>` : ''}</article>`;
     if (AD.ib === 'hist' && !nH) AD.ib = '';
     const last = H[0] ? rsWhen(H[0]) : '';
-    el.innerHTML = `<div class="adp-h"><h2>بانتظارك <i class="v79new">جديد ٦٨</i></h2>${tot ? `<small>${nCount(tot, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])} · الأحدث أول</small>` : ''}</div>
+    el.innerHTML = `<div class="adp-h"><h2>بانتظارك</h2>${tot ? `<small>${nCount(tot, ['أمر واحد', 'أمران', 'أمور', 'أمراً'])} · الأحدث أول</small>` : ''}</div>
       ${ppCards()}${L.length ? L.map(([x, s]) => sd(() => rq2(x, s))).join('') : tot ? '' : `<div class="ad-zero"><i>${sv('check')}</i><b>ما فيه شي بانتظارك</b><small>أول ما يوصل طلب أو اقتراح يطلع هنا</small></div>`}
       ${nH ? `<button type="button" class="adr" data-ib="hist" aria-expanded="${AD.ib === 'hist'}">${sv('clock')}<span><b>السابقة</b><small>${nCount(nH, ['قرار واحد', 'قراران', 'قرارات', 'قراراً'])}${last ? ' · آخرها ' + esc(last) : ''}</small></span>${CHV}</button>${AD.ib === 'hist' ? `<div class="ib-prev">${hfHtml()}</div>` : ''}` : ''}
       ${(() => { const al = adAlerts(P), n = (al.match(/class="al /g) || []).length, bad = (al.match(/class="al bad/g) || []).length;
@@ -671,12 +671,12 @@ window.JNDAdmin = function (J) {
       <div class="as-grp"><h4>وش يشوف الزوار</h4>
         ${SECS.map(([k2, t, d]) => `<label class="as-sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-sec="${k2}" ${S.site.hide[k2] ? '' : 'checked'}><i></i></label>`).join('')}
         <p class="as-note">القسم المطفي يختفي عن الزوار، وأنت تشوفه.</p></div>
-      <div class="as-grp"><h4>ميزات الأسرة <i class="v79new">جديد ٦٨</i></h4>
+      <div class="as-grp"><h4>ميزات الأسرة</h4>
         <label class="as-sw"><span><b>التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك${S.site.rx ? '' : ' · مطفأ الحين'}</small></span><input type="checkbox" data-rxon2 ${S.site.rx ? 'checked' : ''}><i></i></label>
         ${S.site.rx ? rxSwHtml() : ''}
         <label class="as-sw"><span><b>تاريخ الميلاد (هجري)</b><small>مسجّل: ${ar(k)} من ${ar(a.length)} · ${ar(f)} بتاريخ كامل · ${pb ? nCount(pb, ['طلب واحد', 'طلبين', 'طلبات', 'طلباً']) + ' بانتظارك' : 'ما فيه طلبات'}</small></span><input type="checkbox" data-birth ${S.site.birthOn ? 'checked' : ''}><i></i></label>
         <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p>
-        <p class="as-note"><b>باركود الفرد</b> <i class="v79new">جديد ٦٨</i> يظهر في بطاقة الهوية فقط، ويفتح المنصة على مكان صاحبه في الشجرة، ومن يضاف جديداً يظهر له باركوده فوراً. في وسط كل باركود بالمنصة شعار الجنيدلي الصغير.</p>
+        <p class="as-note"><b>باركود الفرد</b> يظهر في بطاقة الهوية فقط، ويفتح المنصة على مكان صاحبه في الشجرة، ومن يضاف جديداً يظهر له باركوده فوراً. في وسط كل باركود بالمنصة شعار الجنيدلي الصغير.</p>
       </div>`;
   }
   /* ── v60: صحة المنصة. المشاكل التقنية ترتفع تلقائياً من أجهزة الأسرة (مجهولة) للخادم junaidli-push، والمشرف يقراها هنا ── */
@@ -738,7 +738,7 @@ window.JNDAdmin = function (J) {
   }
   function hlHead() {
     const st = hlState(), lv = st ? st.lv : 'ld';
-    return `<div class="atl-h"><span class="atl-ic hl-ic ${lv}">${sv('shield')}</span><span><b>صحة المنصة <em class="v79new">جديد ٦٨</em></b><small>${st ? esc(st.sub) : 'نتأكد من أجهزة الأسرة…'}</small></span><span class="hl-pill ${lv}"><i></i>${st ? esc(st.t) : '…'}</span></div>`;
+    return `<div class="atl-h"><span class="atl-ic hl-ic ${lv}">${sv('shield')}</span><span><b>صحة المنصة</b><small>${st ? esc(st.sub) : 'نتأكد من أجهزة الأسرة…'}</small></span><span class="hl-pill ${lv}"><i></i>${st ? esc(st.t) : '…'}</span></div>`;
   }
   function hlPaint() { const b = $('#hl-box'); if (!b) return; b.innerHTML = hlHead() + `<div class="hl-b">${hlHtml()}</div>`; }
   async function hlLoad(force) {
@@ -1063,7 +1063,7 @@ window.JNDAdmin = function (J) {
   }
   // v68: تبويب «التقارير»: الإحصائيات والتفاعل وتقارير النشر والتقرير الشهري (كانت تحت «الأدوات»)
   function adRepTab() {
-    return `<div class="adp-h"><h2>التقارير <i class="v79new">جديد ٦٨</i></h2><small>الإحصائيات والتفاعل والنشر</small></div>
+    return `<div class="adp-h"><h2>التقارير</h2><small>الإحصائيات والتفاعل والنشر</small></div>
       ${fg('st', vi('chart'), 'الإحصائيات', STS.d ? '…' : 'الانتشار والزيارات وتواريخ الميلاد', '<div id="st-box"></div>', false, true)}
       ${fg('rx', sv('heart'), 'التفاعل', 'قلوب اللحظات · الحضور · الأخبار', '<div id="rx-box"></div>', false)}
       ${fg('np', sv('share'), 'تقارير النشر', 'تقرير لكل فرع، وتقرير عام للأسرة', '<div id="np-box"></div>', false, '٦٨')}
@@ -1694,7 +1694,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const FG = (() => { try { return JSON.parse(sessionStorage.getItem('jnd-fg') || '{}') || {}; } catch (e) { return {}; } })();
   const fgOpen = (k, d) => typeof FG[k] === 'boolean' ? FG[k] : d;
   const fg = (k, ic, t, sum, body, d, isNew) => { const o = fgOpen(k, d);
-    return `<section class="adf v79f" id="fg-${k}"><button type="button" class="adr" data-fg="${k}" aria-expanded="${o}" aria-controls="fgb-${k}">${ic}<span><b>${t}${isNew ? [].concat(isNew === true ? '٦٢' : isNew).map(v => `<i class="v79new">جديد ${v}</i>`).join('') : ''}</b><small data-fgs="${k}">${sum}</small></span>${FCHV}</button><div class="adx" id="fgb-${k}"${o ? '' : ' hidden'}>${body}</div></section>`; };
+    return `<section class="adf v79f" id="fg-${k}"><button type="button" class="adr" data-fg="${k}" aria-expanded="${o}" aria-controls="fgb-${k}">${ic}<span><b>${t}</b><small data-fgs="${k}">${sum}</small></span>${FCHV}</button><div class="adx" id="fgb-${k}"${o ? '' : ' hidden'}>${body}</div></section>`; };
   function fgSet(k, o) {
     const b = $(`#admin [data-fg="${k}"]`), x = $('#fgb-' + k); if (!b || !x) return;
     b.setAttribute('aria-expanded', String(o)); x.hidden = !o; FG[k] = o; try { sessionStorage.setItem('jnd-fg', JSON.stringify(FG)); } catch (e) { }
@@ -1937,7 +1937,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         <p class="v62sub2">${esc(W.label)}${W.sub ? ' · ' + W.sub : ''}</p></div>
       <div class="v62card"><div class="v62h"><b>${vi('list')}ما يدخل التقرير</b></div><div class="v62sws">
         ${sw('num', 'الأرقام العامة', 'الأعضاء والتفعيل والإضافات', vi('bars'))}${sw('vis', 'الزيارات', 'رسم يومي للفترة', vi('chart'))}${sw('push', 'التنبيهات', 'عدد ما أُرسل من تنبيهات', sv('bell'))}${sw('bd', 'الأسماء المضافة', 'عدد فقط، بلا أسماء', sv('plus'))}</div></div>
-      <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i><i class="v79new">جديد ٦٨</i>', 'فعّله للمعاينة، وطفّه متى ما بغيت', vi('bars'))}</div>
+      <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i>', 'فعّله للمعاينة، وطفّه متى ما بغيت', vi('bars'))}</div>
         <div class="v62rk"${RP.rank ? '' : ' hidden'}><p class="v62lb">مقياس الترتيب</p>${segB('rby', [['eng', 'التفاعل'], ['vis', 'الزيارات'], ['act', 'نسبة التفعيل'], ['all', 'الكل معاً']], RP.by, 'مقياس الترتيب').replace(/data-st=/g, 'data-rps=')}
           ${RP.by === 'all' ? '' : `<div class="v62fair"><label class="v62sw">${vi('scale')}<span><b>الترتيب العادل</b><small>تُحسب النسبة داخل كل فرع لا العدد الخام، فلا يُظلم الفرع الصغير أمام الكبير.</small></span><input type="checkbox" role="switch" data-rp="fair"${RP.fair ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`}
           <p class="v62note">${sv('info')}<span>${RP.by === 'all' ? 'يعرض الفروع بالمقاييس الثلاثة معاً: التفعيل والزيارات والتفاعل. النسب داخل كل فرع، والمؤشر العام من ١٠٠ هو متوسط قرب الفرع من الأعلى في كل مقياس.' : 'يظهر في التقرير اسم الفرع فقط، بلا أسماء أفراد، مع عبارة تشجيعية ودّية.'}</span></p></div></div>
@@ -2280,7 +2280,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const row = o => `<tr${br && o.id === NPR.br ? ' class="hl"' : ''}><td><b>${IN(o.rk)}</b> ${esc(o.nm)}<small>${IN(o.n)} ${o.n <= 10 && o.n > 2 ? 'أفراد' : 'فرداً'}</small></td>${[o.a, o.s, o.u].map(v => `<td>${IN(npPc(v, o.n))}٪<small>${IN(v)}</small></td>`).join('')}</tr>`;
     // v68: صفحة «أبرز المتفاعلين»: أسماء الأكثر تفاعلاً (قلوب وحضور وتبريك) حسب العدد اللي تحدده. للفرع: من الفرع بس. إذا التفاعل ضعيف تطلع الأسماء الموجودة بس
     const tl = pOff ? null : npTopList(pr ? curP : br ? cur : null, NPR.topN), tcnt = tl ? tl.length : 0;
-    const topCard = `<div class="v82cd"><label class="v82tg"><span class="v82ic">${nvi('bars')}</span><span><b>أبرز المتفاعلين <i class="v79new">جديد ٦٨</i></b><small>${NPR.top ? (tl ? (tcnt ? 'صفحة فيها ' + npCnt(tcnt, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']) + ' من أكثر الناس دخولاً وتفاعلاً' : 'ما فيه تفاعل للحين، فما راح تنضاف الصفحة') : 'التفاعل مطفأ أو ما انحمّل للحين') : 'صفحة بأسماء الأكثر تفاعلاً مع المنصة'}</small></span><input type="checkbox" role="switch" id="np-top"${NPR.top ? ' checked' : ''}><i aria-hidden="true"></i></label>
+    const topCard = `<div class="v82cd"><label class="v82tg"><span class="v82ic">${nvi('bars')}</span><span><b>أبرز المتفاعلين</b><small>${NPR.top ? (tl ? (tcnt ? 'صفحة فيها ' + npCnt(tcnt, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']) + ' من أكثر الناس دخولاً وتفاعلاً' : 'ما فيه تفاعل للحين، فما راح تنضاف الصفحة') : 'التفاعل مطفأ أو ما انحمّل للحين') : 'صفحة بأسماء الأكثر تفاعلاً مع المنصة'}</small></span><input type="checkbox" role="switch" id="np-top"${NPR.top ? ' checked' : ''}><i aria-hidden="true"></i></label>
       ${NPR.top ? `<label class="v82sel"><span class="vh">كم اسم</span><select id="np-topn" aria-label="عدد الأسماء">${[3, 5, 10].map(v => `<option value="${v}"${v === NPR.topN ? ' selected' : ''}>أعلى ${IN(v)}</option>`).join('')}</select></label>
         <div class="v82pr"><p class="v62lb">فترة التفاعل</p>${segB('npper', [['all', 'الكل'], ['w', 'الأسبوع'], ['m', 'الشهر'], ['y', 'السنة']], NPR.per, 'فترة التفاعل').replace(/data-st=/g, 'data-npp=')}
         ${NPR.per !== 'all' ? `<label class="v62br"><span>${NPR.per === 'w' ? 'الأسبوع' : NPR.per === 'm' ? 'الشهر' : 'السنة'}</span><select id="np-pk" aria-label="اختر الفترة">${npPkOpts().map(([v, t]) => `<option value="${v}"${v === NPR.pk ? ' selected' : ''}>${t}</option>`).join('')}</select></label><p class="v62sub2">${esc((npWinMs() || {}).label || '')}${npWinMs() && npWinMs().vk < 0 ? ' · القلوب والردود تُحسب كاملة، والدخول ما يُحسب لفترة سابقة' : ''}</p>` : ''}</div>` : ''}
@@ -2713,7 +2713,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       ${EV.length ? EV.map(e => { const L = E[X.id(e.id)], y = L.filter(x => x[1] !== 'n'), no = L.filter(x => x[1] === 'n'), all = y.reduce((a, x) => a + X.rsvN(x[1]), 0), mx = Math.max(y.length, no.length);
         return `<div class="rxa-ev"><p class="rxa-h" style="margin-top:10px;font-size:13.5px">${esc(evTitle(e))}</p>${rxBar('ev', 'حاضر', y.length, mx)}${rxBar('no', 'معتذر', no.length, mx)}
           <p class="rxa-n">الإجمالي بالمرافقين ${esc(ar(all))}</p>
-          <div class="v68att"><button type="button" class="abtn line" data-attv="${esc(e.id)}">${sv('eye')}معاينة الصورة</button><button type="button" class="abtn gold" data-atts="${esc(e.id)}">${sv('share')}شارك PDF</button><span class="v79new">جديد ٦٨</span></div>
+          <div class="v68att"><button type="button" class="abtn line" data-attv="${esc(e.id)}">${sv('eye')}معاينة الصورة</button><button type="button" class="abtn gold" data-atts="${esc(e.id)}">${sv('share')}شارك PDF</button></div>
           <details><summary>${sv('users')}الأسماء (${esc(ar(L.length))})${rxLock}</summary><ul>${y.sort((a, b) => X.rsvN(b[1]) - X.rsvN(a[1])).map(([w, v]) => `<li><span>${esc(rxName(w))}</span><em>${X.rsvN(v) > 1 ? '+' + esc(ar(X.rsvN(v) - 1)) : esc(ar(0)) + '+'}</em></li>`).join('')}${no.map(([w]) => `<li><span>${esc(rxName(w))}</span><em class="no">معتذر</em></li>`).join('')}</ul></details></div>`; }).join('')
         : '<p class="rxa-n">ما فيه ردود حضور على المناسبات القادمة.</p>'}
       <h4 class="rxa-h">${sv('news')}الأخبار</h4>
