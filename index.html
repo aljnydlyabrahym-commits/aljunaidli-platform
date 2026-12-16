@@ -5261,6 +5261,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (ask === 'rel') { add('b', `${esc(lin(n))}: ${rel ? (fm ? 'قرابتها بك' : 'قرابته بك') + ' <b>' + esc(rel.t) + '</b>' : (S.me === n ? g('هذا أنت.', 'هذه أنتِ.') : 'ما قدرت أحدد القرابة.')}${open}`); return; }
       if (ask === 'father') { add('b', n.parent ? `${fm ? 'والدها' : 'والده'}: <b>${esc(lin(n.parent))}</b>` : 'ما سُجّل له أب في الشجرة.'); if (n.parent) chips([[n.parent.name, 'id:' + n.parent.id]]); return; }
       if (ask === 'sibs') { if (!sibs.length) { add('b', `ما سُجّل ${fm ? 'لها' : 'له'} إخوة في الشجرة.`); return; } add('b', `${fm ? 'إخوتها' : 'إخوته'} (${ar(sibs.length)}): ${g('اضغط', 'اضغطي')} أي اسم ${g('تشوف', 'تشوفين')} بطاقته.`); chips(sibs.slice(0, 24).map(k => [k.name, 'id:' + k.id])); return; }
+      const hideB = n.gender === 'female' && n !== S.me;   // ميلاد النساء ما يظهر في المساعد إلا لصاحبتها
+      if (ask === 'birth' && hideB) { add('b', 'ما أعرض تاريخ ميلاد النساء في المنصة، حفظاً لخصوصيتهن.'); return; }
       if (ask === 'birth') { add('b', n.birth ? `${fm ? 'مواليدها' : 'مواليده'}: <b>${esc(n.birth)}هـ</b>${n.dead && n.dy ? ` · ${fm ? 'توفيت' : 'توفي'} ${esc(n.dy)}هـ` : ''}` : `ما سُجّل ${fm ? 'لها' : 'له'} تاريخ ميلاد في الشجرة.`); return; }
       if (ask === 'kids') {
         if (fm) { add('b', 'الذرية تُسجَّل في الشجرة على خط الأب.' + open); return; }
@@ -5271,7 +5273,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         : `<div class="dl-kp"><div><b style="color:#2D6369">${ar(ks.length)}</b><span>أبناء</span></div><div><b style="color:#B8893A">${ar(grand)}</b><span>أحفاد</span></div><div><b style="color:#A4566C">${ar(all)}</b><span>إجمالي الذرية</span></div></div>`;
       const dn = !fm && dau ? `<div class="sb" style="margin:7px 0 0">منهم ${[sons ? ar(sons) + ' ' + (sons === 1 ? 'ولد' : 'أولاد') : '', ar(dau) + ' ' + (dau === 1 ? 'بنت' : 'بنات')].filter(Boolean).join(' و')}</div>` : '';
       const nobody = !fm && !ks.length ? `<div class="sb" style="margin:7px 0 0">ما سُجّل له أبناء في الشجرة.</div>` : '';
-      const bt = n.birth ? `<div class="dl-ln"><i>${I.clk}</i><span>${fm ? 'مواليدها' : 'مواليده'}: ${esc(n.birth)}هـ</span></div>` : '';
+      const bt = n.birth && !hideB ? `<div class="dl-ln"><i>${I.clk}</i><span>${fm ? 'مواليدها' : 'مواليده'}: ${esc(n.birth)}هـ</span></div>` : '';
       add('b w', head + kp + dn + nobody + relT + bt + wed + open);
       if (chp.length) chips(chp);
     }
