@@ -38,6 +38,11 @@
     if(d.body.classList.contains('gated')&&a&&a!==d.body)return false;
     return Date.now()-last>=T.idle;
   }
+  /* عند رجوع التطبيق من الخلفية (جوال): نفحص إذا فيه نسخة جديدة. الـservice worker يقارن ويبلّغ الصفحة */
+  function poke(){try{fetch('index.html',{cache:'no-cache'}).catch(function(){});if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){})}).catch(function(){})}catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')poke()});
+  addEventListener('pageshow',function(e){if(e.persisted)poke()});
+  setInterval(function(){if(document.visibilityState==='visible')poke()},600000);
   function loopOk(){var h=(ls('jnd-aur')||[]).filter(function(t){return Date.now()-t<36e5});return h.length<T.max&&(!h.length||Date.now()-h[h.length-1]>T.gap)}
   function go(){
     var h=(ls('jnd-aur')||[]).filter(function(t){return Date.now()-t<36e5});h.push(Date.now());ls('jnd-aur',h);
