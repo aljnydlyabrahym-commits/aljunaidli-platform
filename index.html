@@ -4163,10 +4163,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     return m;
   }
   function ccClose() { const m = $('#ccm'); if (m) m.classList.remove('open'); if (CC.url) { try { URL.revokeObjectURL(CC.url); } catch (e) { } CC.url = null; } CC.blob = null; }
-  function ccOpen() {
+  function ccOpen(occ) {
     if (!S.me) { toast(gw('حدّد مكانك في الشجرة أول', 'حدّدي مكانكِ في الشجرة أول')); return; }
     CC.who = String(S.me.id); CC.trio = false; CC.baby = ''; CC.babyG = 'm'; CC.lvl = 'بكالوريوس'; CC.major = ''; CC.hadiths = ['a', 'b']; CC.eid = 'fitr'; CC.relMode = 'auto'; CC.relPick = ''; CC.dir = true; CC.hdOpen = false; CC.xn = ''; CC.xg = 'f'; CC.eidTo = 'all'; CC.admin = false;
-    ccModal().classList.add('open'); ccTheme(ccG(S.me)); ccStepOcc(); ccLoad().catch(() => { });   // نحمّل المحرك بالخلفية وقت ما يختار
+    ccModal().classList.add('open'); ccTheme(ccG(S.me)); if (typeof occ === 'string' && CC_TILE[occ]) { CC.occ = occ; ccStepForm(); } else ccStepOcc(); ccLoad().catch(() => { });   // نحمّل المحرك بالخلفية وقت ما يختار
   }
   const CC_TILE = {
     birth: { ac: '#A94A6D', tn: '#FBEFF3', s: 'بارك الله لك في الموهوب' }, wed: { ac: '#B8893A', tn: '#FBF4E4', s: 'بارك الله لك وبارك عليك' }, grad: { ac: '#2D6369', tn: '#E8F4F0', s: 'وفّقك الله وسدّد خطاك' },
@@ -5191,6 +5191,16 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const who = n => n === S.me ? g('أنت', 'أنتِ') : n.gender === 'female' ? 'هي' : 'هو';
 
 
+
+    // ───── أي بطاقة (مولود، زواج، تخرج...): يوديك مباشرة لها ─────
+    const CARD_OCC = [[/(مولود|مواليد|ولاده|مولوده|مولودي)/, 'birth', 'بطاقة المولود'], [/(زواج|عرس|ملكه|عقد قران|قران|زفاف|عريس|عروس)/, 'wed', 'بطاقة الزواج'], [/(تخرج|نجاح|شهاده|دبلوم|بكالوريوس)/, 'grad', 'بطاقة التخرج'], [/(ختمه|ختم القران|حفظ القران|قران)/, 'quran', 'بطاقة القرآن'], [/(حج|عمره|الحج)/, 'hajj', 'بطاقة الحج'], [/(شفاء|سلامه|مريض|عمليه|طهور)/, 'shifa', 'بطاقة الشفاء'], [/(عيد|رمضان|فطر|اضحي)/, 'eid', 'بطاقة العيد']];
+    function cardGo(z) {
+      if (!/(بطاقه|بطاقات|كرت|تهنئه|مبروك)/.test(z) || /(كيف|وش اسوي)\s*(اسجل|اضيف)/.test(z)) return false;
+      const hit = CARD_OCC.find(c => c[0].test(z)), k = hit ? hit[1] : '', nm = hit ? hit[2] : 'بطاقات الأسرة';
+      if (k === 'eid' && grActive()) { add('b', `أفتح لك ${nm}…`); setTimeout(() => { close(); setTimeout(() => { try { greetOpen(); } catch (e) { go('me'); } }, 60); }, 450); return true; }
+      add('b', `${g('أفتح لك', 'أفتح لكِ')} ${nm}…`);
+      setTimeout(() => { close(); setTimeout(() => { try { ccOpen(k); } catch (e) { go('me'); } }, 60); }, 450); return true;
+    }
     // ───── خصوصية وأسئلة المنصة وأسئلة عامة من الشجرة ─────
     const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
     const ORDF = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة'];
@@ -5388,6 +5398,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (/مساعده|وش تقدر|ايش تقدر|ماذا تقدر|كيف استخدمك|help/.test(z)) { add('b', `أجاوبك عن أي فرد من الأسرة وذريته وقرابتك به، وعن المناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة. ${g('جرّب', 'جرّبي')} أحد هذه:`); suggestions(); return true; }
       if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم|ذريه (ال)?(جنيدلي|اسره|عائله)/.test(z)) { count(); return true; }
       if (priv(z)) return true;
+      if (cardGo(z)) return true;
       if (kin(z)) return true;
       if (more(z)) return true;
       // أسئلة عن النفس: ذريتي، إخواني، أبوي...
