@@ -31,7 +31,10 @@ self.addEventListener('fetch', e => {
     const upd = fetch(key, { cache: 'no-cache' }).then(async res => {
       if (!res.ok) return null;
       const old = await c.match(key), changed = old && tag(old) && tag(res) && tag(old) !== tag(res);
-      await c.put(key, res.clone()); if (changed) notify(); return res;
+      await c.put(key, res.clone());
+      // v61: نسخة جديدة: نحدّث ملفات السكربت المحفوظة (الإدارة والبطاقات والإكسل) قبل الإبلاغ، عشان الصفحة الجديدة ما تشتغل بسكربت قديم بعد الإعادة التلقائية
+      if (changed) { try { const ks = await c.keys(); await Promise.all(ks.filter(k => /\/assets\/[^/]+\.js$/.test(new URL(k.url).pathname)).map(k => fetch(new Request(k.url, { cache: 'reload' })).then(r => r.ok ? c.put(k, r) : 0).catch(() => 0))); } catch (x) { } notify(); }
+      return res;
     }).catch(() => null);
     if (hit) { e.waitUntil(upd); return hit; }
     const res = await upd; return res || new Response('ما فيه اتصال', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
