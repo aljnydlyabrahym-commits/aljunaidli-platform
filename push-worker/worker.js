@@ -546,7 +546,8 @@ async function ppSelfDel(env, b) {
 // ───────── دليل الأسرة: مساعد ذكي بحصة يومية مشتركة ─────────
 // الذكاء يفهم صياغة السؤال فقط ويرجّع نية جاهزة، والمنصة تجاوب من بياناتها. ما نرسل له أي اسم من الشجرة.
 // إذا انتهت حصة اليوم (بتوقيت الرياض) يقفل الذكاء للجميع ويفتح بكرة، وبقية المساعد يشتغل عادي.
-const ASK_CAP = 240, ASK_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+// لكل موديل سقف يومي أقل من حده المجاني عند قوقل (٤٠٠ مقابل نحو ٥٠٠)، والموديلان مستقلان: المجموع ٨٠٠ سؤال ذكي في اليوم. إذا رفضت قوقل موديلاً نقفله ونكمل بالثاني، وإذا امتلآ نقفل الذكاء للجميع حتى الغد.
+const ASK_CAP = 400, ASK_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
 const ASK_TO = ['qr', 'moments', 'mine', 'weddings', 'news', 'me', 'tree', 'branches', 'generations', 'report', 'about', 'notif', 'suggest', 'greet'];
 const ASK_SYS = `أنت «دليل»، مساعد منصة أسرة الجنيدلي. مهمتك فهم سؤال قريب من الأسرة وإرجاع JSON فقط.
 الصفحات والخدمات: qr = باركود الشخص الخاص (في ملفي)، moments = لحظات الأسرة (صور وذكريات)، mine = طلباتي، weddings = المناسبات وتأكيد الحضور، news = أخبار الأسرة، me = ملفي، tree = شجرة العائلة، branches = ترتيب الفروع، generations = الأجيال، report = تقرير الأسرة بالأرقام، about = عن المنصة، notif = تفعيل الإشعارات، suggest = رفع اقتراح أو ملاحظة أو مشكلة، greet = تصميم بطاقة تهنئة.
@@ -556,31 +557,35 @@ say: ردّ قصير جداً (جملة أو جملتان) بلهجة سعودي
 const ASK_SCHEMA = { type: 'OBJECT', properties: { act: { type: 'STRING', enum: ['person', 'events', 'count', 'nav', 'howto', 'chat', 'none'] }, name: { type: 'STRING' }, ask: { type: 'STRING', enum: ['none', 'desc', 'kids', 'rel', 'where'] }, to: { type: 'STRING', enum: ['none', ...ASK_TO] }, say: { type: 'STRING' } }, required: ['act'] };
 const askDay = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const askMem = new Map();
-async function askLeft(env) { const n = parseInt(await env.SUBS.get('ask:' + askDay())) || 0; return Math.max(0, ASK_CAP - n); }
+async function askCounts(env) { const d = askDay(); return Promise.all(ASK_MODELS.map(async m => parseInt(await env.SUBS.get('ask:' + d + ':' + m)) || 0)); }
+async function askLeft(env) { return (await askCounts(env)).reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); }
 async function askHandle(req, env, ip, b) {
   const q = String(b.q || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (q.length < 2) return { error: 'bad' };
   if (!env.GEMINI_API_KEY) return { closed: true, off: true };
-  const key = 'ask:' + askDay(), n = parseInt(await env.SUBS.get(key)) || 0;
-  if (n >= ASK_CAP) return { closed: true };
-  const mk = askDay() + '|' + q; if (askMem.has(mk)) return { ok: true, left: ASK_CAP - n, r: askMem.get(mk) };
+  const day = askDay(), cnt = await askCounts(env);
+  if (cnt.every(n => n >= ASK_CAP)) return { closed: true };
+  const mk = day + '|' + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
   if (limited('a' + ip, 40, 3600e3)) return { error: 'rate' };
-  await env.SUBS.put(key, String(n + 1), { expirationTtl: 172800 });
   let last = 0;
-  for (const m of ASK_MODELS) {
+  for (let i = 0; i < ASK_MODELS.length; i++) {
+    if (cnt[i] >= ASK_CAP) continue;
+    const m = ASK_MODELS[i], key = 'ask:' + day + ':' + m;
+    await env.SUBS.put(key, String(cnt[i] + 1), { expirationTtl: 172800 }); cnt[i]++;
     let r; try {
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: q }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700, responseMimeType: 'application/json', responseSchema: ASK_SCHEMA } }) });
     } catch (e) { last = 0; continue; }
     last = r.status;
-    if (r.status === 429) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); return { closed: true }; }   // سقف قوقل نفسه: نقفل بقية اليوم
+    if (r.status === 429) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); cnt[i] = ASK_CAP; continue; }   // قوقل رفضت هذا الموديل: نقفله لبقية اليوم ونجرب الثاني
     if (!r.ok) continue;
     let o; try { const j = await r.json(); o = JSON.parse(j.candidates[0].content.parts.map(x => x.text || '').join('')); } catch (e) { continue; }
     const a = ['person', 'events', 'count', 'nav', 'howto', 'chat', 'none'].includes(o.act) ? o.act : 'none';
     const out = { act: a, name: String(o.name || '').slice(0, 80), ask: ['desc', 'kids', 'rel', 'where'].includes(o.ask) ? o.ask : '', to: ASK_TO.includes(o.to) ? o.to : '', say: String(o.say || '').slice(0, 300) };
     askMem.set(mk, out); if (askMem.size > 300) askMem.clear();
-    return { ok: true, left: Math.max(0, ASK_CAP - n - 1), r: out };
+    return { ok: true, left: cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0), r: out };
   }
+  if (cnt.every(n => n >= ASK_CAP)) return { closed: true };
   return { fail: true, st: last };
 }
 async function handle(req, env, ctx) {

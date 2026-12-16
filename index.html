@@ -1838,9 +1838,6 @@ html,body{overflow-x:hidden}
 .dl-fab svg{width:21px;height:21px;color:#E2C483}
 .dl-fab:active{transform:scale(.97)}
 body.gated .dl-fab,body[data-view="admin"] .dl-fab,body[data-view="poster"] .dl-fab,body.dl-open .dl-fab{display:none}
-.dl-tip{position:fixed;z-index:31;right:14px;bottom:calc(var(--bnav,68px) + 66px + env(safe-area-inset-bottom));background:#1C4448;color:#fff;border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.7;max-width:220px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.dl-tip:after{content:"";position:absolute;bottom:-6px;right:28px;border:6px solid transparent;border-top-color:#1C4448;border-bottom:0}
-body.gated .dl-tip,body[data-view="admin"] .dl-tip,body.dl-open .dl-tip{display:none}
 .dl{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .dl[hidden]{display:none}
 .dl-bd{position:absolute;inset:0;background:rgba(29,42,41,.5)}
@@ -1884,11 +1881,10 @@ body.gated .dl-tip,body[data-view="admin"] .dl-tip,body.dl-open .dl-tip{display:
 .dl-in input{flex:1;border:0;outline:0;background:transparent;font:14px inherit;font-family:inherit;padding:6px 8px;color:#1C4448;min-width:0}
 .dl-in button{width:38px;height:38px;border-radius:50%;border:0;background:#2D6369;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 .dl-in button svg{width:18px;height:18px}
-@media (min-width:861px){.dl{align-items:flex-end;justify-content:flex-start;padding:0 22px 22px}.dl-bd{background:transparent}.dl-sh{border-radius:22px;max-width:400px;height:min(640px,82dvh);box-shadow:0 14px 50px rgba(0,0,0,.3)}.dl-fab{bottom:22px;right:22px}.dl-tip{bottom:76px;right:22px}}
+@media (min-width:861px){.dl{align-items:flex-end;justify-content:flex-start;padding:0 22px 22px}.dl-bd{background:transparent}.dl-sh{border-radius:22px;max-width:400px;height:min(640px,82dvh);box-shadow:0 14px 50px rgba(0,0,0,.3)}.dl-fab{bottom:22px;right:22px}}
 @media (prefers-reduced-motion:reduce){.dl-dots i{animation:none}}
 </style>
 <button type="button" id="dl-fab" class="dl-fab" aria-label="اسأل دليل الأسرة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg>اسأل دليل</button>
-<div id="dl-tip" class="dl-tip" hidden>اسألني عن أي فرد من الأسرة، أو المناسبات، أو أين تجد أي شيء</div>
 <div id="dl" class="dl" role="dialog" aria-modal="true" aria-labelledby="dl-t" hidden>
   <div class="dl-bd" id="dl-bd"></div>
   <section class="dl-sh">
@@ -3412,7 +3408,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     hand: '<path d="M12 21c-4 0-7-3-7-7V8a1.5 1.5 0 0 1 3 0v4M8 8V5a1.5 1.5 0 0 1 3 0v6M11 5V4a1.5 1.5 0 0 1 3 0v7M14 6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-5 7"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
     tree: '<path d="M12 21v-6M12 15l-5-4M12 15l5-4M12 11V3M7 11H4M20 11h-3"/><circle cx="12" cy="3" r="1"/>', news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>' };
-  const WN_GO = [['moments', 'لحظات الأسرة'], ['weddings', 'المناسبات'], ['news', 'الأخبار'], ['me', 'ملفي'], ['home', 'الرئيسية'], ['tree', 'الشجرة'], ['mine', 'طلباتي'], ['generations', 'الأجيال'], ['branches', 'الفروع'], ['report', 'التقرير'], ['about', 'عن المنصة']];
+  const WN_GO = [['moments', 'لحظات الأسرة'], ['weddings', 'المناسبات'], ['news', 'الأخبار'], ['me', 'ملفي'], ['home', 'الرئيسية'], ['tree', 'الشجرة'], ['mine', 'طلباتي'], ['generations', 'الأجيال'], ['branches', 'الفروع'], ['report', 'التقرير'], ['about', 'عن المنصة'], ['dl', 'دليل الأسرة']];
   const wnSv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${WN_IC[k] || WN_IC.spark}</svg>`;
   const wnStr = (s, n) => typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, n) : '';
   // تنظيف البند: أي شي من السحابة غير موثوق، فنقبل القيم المعروفة بس
@@ -5066,6 +5062,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const f = momGF();
     if (view === 'tree') coachTry('jnd-co-tree', 'tree', () => { const nd = coachMid(); return nd ? [{ el: nd, x: f ? 'اضغطي أي اسم وتطلع لكِ بطاقته' : 'اضغط أي اسم وتطلع لك بطاقته' },
       { el: () => { const b = $('#t-me'); return b && !b.hidden ? b : null; }, x: f ? '«اسمي» يوديكِ لمكانكِ في الشجرة' : '«اسمي» يوديك لمكانك في الشجرة' }] : null; });
+    if (view === 'home') coachTry('jnd-co-dl', 'home', () => { const b = $('#dl-fab'); return b && getComputedStyle(b).display !== 'none' ? [{ el: b, x: f ? 'جديد: «دليل» يجاوبكِ عن أي فرد من الأسرة وذريته، وعن المناسبات، ويوديكِ مباشرة لأي مكان' : 'جديد: «دليل» يجاوبك عن أي فرد من الأسرة وذريته، وعن المناسبات، ويوديك مباشرة لأي مكان' }] : null; });
     if (view === 'me') coachTry('jnd-co-me', 'me', () => { const b = $('#mepg [data-cc]'); return b ? [{ el: b, x: f ? 'من هنا تسوين بطاقة تهنئة لقريبكِ' : 'من هنا تسوي بطاقة تهنئة لقريبك' }] : null; });
     if (view === 'me') coachTry('jnd-co-qr', 'me', () => { const b = $('#mp-qr'); return b ? [{ el: b, x: f ? 'هنا باركودكِ، أي قريب يمسحه ويوصل لمكانكِ' : 'هنا باركودك، أي قريب يمسحه ويوصل لمكانك' }] : null; });
   }
@@ -5196,9 +5193,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     function head() { const s = $('#dl-st'); if (!s) return; s.className = aiOn === false ? 'off' : ''; s.querySelector('span').textContent = aiOn === false ? 'الفهم الذكي يفتح بكرة، والخدمات تعمل' : 'مساعدك في منصة أسرة الجنيدلي'; }
     async function status() { if (Date.now() - stAt < 3e5) return; stAt = Date.now(); try { const x = await fetch(W + '/ask'); const r = await x.json(); aiOn = !!r.on; } catch (e) { } head(); }
     function open() {
-      const m = $('#dl'); if (!m) return; m.hidden = false; document.body.classList.add('dl-open'); const t = $('#dl-tip'); if (t) t.hidden = true;
+      const m = $('#dl'); if (!m) return; m.hidden = false; document.body.classList.add('dl-open');
       if (!box.children.length) { add('b', `يا هلا ${esc(first())}. أنا دليل. أجاوبك عن أي فرد من الأسرة وذريته، والمناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة.`); suggestions(); }
-      status(); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { } }, 120); try { localStorage.setItem('jnd-dl-hint', '1'); } catch (e) { }
+      status(); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { } }, 120);
     }
     function close() { const m = $('#dl'); if (m) m.hidden = true; document.body.classList.remove('dl-open'); }
     function act(b) {
@@ -5216,8 +5213,6 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       $('#dl-f').onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); };
       box.onclick = e => { const b = e.target.closest('button'); if (b) act(b); };
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dl').hidden) close(); });
-      let seen = 0; try { seen = localStorage.getItem('jnd-dl-hint'); } catch (e) { }
-      if (!seen) setTimeout(() => { const t = $('#dl-tip'); if (t && !document.body.classList.contains('gated') && S.view === 'home' && !$$('.modal.open').length) { t.hidden = false; setTimeout(() => { t.hidden = true; try { localStorage.setItem('jnd-dl-hint', '1'); } catch (e) { } }, 9000); t.onclick = () => { t.hidden = true; open(); }; } }, 7000);
     }
     return { init, open, ask, nz, people, nameTokens };
   })();
@@ -5241,6 +5236,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     // v61.1: روابط التنبيهات: كل تنبيه يفتح مكانه (المناسبات، طلباتي، اللحظات)
     if (view === 'events') { view = 'weddings'; try { history.replaceState(null, '', '#weddings'); } catch (e) { } }
     // إشعار «باركودك»: الزائر الجديد يسجّل اسمه الرباعي أول، وبعدها تنفتح شاشة باركوده مباشرة
+    if (view === 'dl') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { const go = () => window.JNDDL && JNDDL.open(); if (document.body.classList.contains('gated')) window.__gateGo = go; else go(); }, 700); }
     if (view === 'qr') { try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { const go = () => { if (S.me) qrShow(S.me); }; if (document.body.classList.contains('gated')) window.__gateGo = go; else go(); }, 700); }
     if (view === 'mine' || view === 'moments') { const k = view; try { history.replaceState(null, '', '#home'); } catch (e) { } view = 'home'; setTimeout(() => { const go = () => { if (k === 'mine') { if (S.me) openMine(); } else if ((MOM.L = momList()).length) momOpen(); }; if (document.body.classList.contains('gated')) window.__gateGo = go; else go(); }, 700); }   // الزائر الجديد: يسجّل اسمه الرباعي أول، وبعدها ننقله مباشرة للحظات
     if (!['home', 'news', 'me', 'tree', 'weddings', 'poster', 'branches', 'generations', 'report', 'about', 'admin'].includes(view) || (view === 'admin' && !isAdmin()) || hidden(view)) view = 'home';
