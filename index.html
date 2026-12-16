@@ -1950,11 +1950,11 @@ body.dlf .dl-c:active{background:#A4566C;color:#fff}
 @media (min-width:861px){.dl{align-items:flex-end;justify-content:flex-start;padding:0 22px 22px}.dl-bd{background:transparent}.dl-sh{border-radius:22px;max-width:400px;height:min(640px,82dvh);box-shadow:0 14px 50px rgba(0,0,0,.3)}.dl-fab{bottom:22px;right:22px}}
 @media (prefers-reduced-motion:reduce){.dl-dots i{animation:none}}
 </style>
-<button type="button" id="dl-fab" class="dl-fab" aria-label="اسأل دليل الأسرة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg>اسأل دليل</button>
+<button type="button" id="dl-fab" class="dl-fab" aria-label="اسأل المنصة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg><span id="dl-fl">اسأل المنصة</span></button>
 <div id="dl" class="dl" role="dialog" aria-modal="true" aria-labelledby="dl-t" hidden>
   <div class="dl-bd" id="dl-bd"></div>
   <section class="dl-sh">
-    <header class="dl-hd"><span class="dl-lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg></span><div><b id="dl-t">دليل الأسرة</b><small id="dl-st"><i></i><span>مساعدك في منصة أسرة الجنيدلي</span></small></div><button type="button" class="dl-x" id="dl-x" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
+    <header class="dl-hd"><span class="dl-lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg></span><div><b id="dl-t">اسأل المنصة</b><small id="dl-st"><i></i><span>مساعدك في منصة أسرة الجنيدلي</span></small></div><button type="button" class="dl-x" id="dl-x" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
     <div class="dl-bx" id="dl-bx" aria-live="polite"></div>
     <form class="dl-in" id="dl-f" autocomplete="off"><input id="dl-q" maxlength="200" placeholder="اكتب سؤالك" enterkeyhint="send" aria-label="اكتب سؤالك"><button type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2.2-7.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></form>
   </section>
@@ -3148,7 +3148,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const meF = () => { try { return ((S.me || gateNode() || {}).gender === 'female'); } catch (e) { return false; } };
   const gw = (m, f, n) => ((n === undefined ? meF() : !!(n && (n === 'f' || n.gender === 'female'))) ? f : m);
   window.JNDgw = (m, f) => gw(m, f);
-  function gApply() { const f = meF(); document.body.classList.toggle('dlf', !!f); $$('[data-gf]').forEach(e => { const ph = 'placeholder' in e && e.tagName !== 'BUTTON'; if (e.dataset.gm == null) e.dataset.gm = ph ? e.placeholder : e.textContent; const v = f ? e.dataset.gf : e.dataset.gm; if (ph) e.placeholder = v; else e.textContent = v; }); }
+  function gApply() { const f = meF(); document.body.classList.toggle('dlf', !!f); { const l = document.getElementById('dl-fl'); if (l) l.textContent = f ? 'اسألي المنصة' : 'اسأل المنصة'; const h = document.getElementById('dl-t'); if (h) h.textContent = f ? 'اسألي المنصة' : 'اسأل المنصة'; } $$('[data-gf]').forEach(e => { const ph = 'placeholder' in e && e.tagName !== 'BUTTON'; if (e.dataset.gm == null) e.dataset.gm = ph ? e.placeholder : e.textContent; const v = f ? e.dataset.gf : e.dataset.gm; if (ph) e.placeholder = v; else e.textContent = v; }); }
   function gateOk() { if (isAdmin()) return true; const n = gateNode(); return !!(n && n.link === 'مؤكد' && chain(n).length >= 4); }
   window.JNDgateOk = () => { try { return gateOk(); } catch (e) { return false; } };
   const gateBy = () => { const n = gateNode(); return n ? quad(n) : (isAdmin() ? 'مشرف' : ''); };
@@ -5128,11 +5128,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const f = momGF();
     if (view === 'tree') coachTry('jnd-co-tree', 'tree', () => { const nd = coachMid(); return nd ? [{ el: nd, x: f ? 'اضغطي أي اسم وتطلع لكِ بطاقته' : 'اضغط أي اسم وتطلع لك بطاقته' },
       { el: () => { const b = $('#t-me'); return b && !b.hidden ? b : null; }, x: f ? '«اسمي» يوديكِ لمكانكِ في الشجرة' : '«اسمي» يوديك لمكانك في الشجرة' }] : null; });
-    if (view === 'home') coachTry('jnd-co-dl', 'home', () => { const b = $('#dl-fab'); return b && getComputedStyle(b).display !== 'none' ? [{ el: b, x: f ? 'جديد: «دليل» يجاوبكِ عن أي فرد من الأسرة وذريته، وعن المناسبات، ويوديكِ مباشرة لأي مكان' : 'جديد: «دليل» يجاوبك عن أي فرد من الأسرة وذريته، وعن المناسبات، ويوديك مباشرة لأي مكان' }] : null; });
+    if (view === 'home') coachTry('jnd-co-dl', 'home', () => { const b = $('#dl-fab'); return b && getComputedStyle(b).display !== 'none' ? [{ el: b, x: f ? 'جديد: «اسأل المنصة» تجاوبكِ عن أي فرد من الأسرة وذريته، وعن المناسبات، وتوديكِ مباشرة لأي مكان' : 'جديد: «اسأل المنصة» تجاوبك عن أي فرد من الأسرة وذريته، وعن المناسبات، وتوديك مباشرة لأي مكان' }] : null; });
     if (view === 'me') coachTry('jnd-co-me', 'me', () => { const b = $('#mepg [data-cc]'); return b ? [{ el: b, x: f ? 'من هنا تسوين بطاقة تهنئة لقريبكِ' : 'من هنا تسوي بطاقة تهنئة لقريبك' }] : null; });
     if (view === 'me') coachTry('jnd-co-qr', 'me', () => { const b = $('#mp-qr'); return b ? [{ el: b, x: f ? 'هنا باركودكِ، أي قريب يمسحه ويوصل لمكانكِ' : 'هنا باركودك، أي قريب يمسحه ويوصل لمكانك' }] : null; });
   }
-  /* ───────── دليل الأسرة: مساعد بالأسئلة. الأفراد والمناسبات والأماكن تُحسب من بيانات المنصة، والذكاء (حصة يومية مشتركة) يفهم الصياغة فقط ───────── */
+  /* ───────── اسأل المنصة: مساعد بالأسئلة. الأفراد والمناسبات والأماكن تُحسب من بيانات المنصة، والذكاء (حصة يومية مشتركة) يفهم الصياغة فقط ───────── */
   const DL = (() => {
     const W = 'https://junaidli-push.aljunaidli.workers.dev';
     const I = {
@@ -5307,8 +5307,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     function head() { const s = $('#dl-st'); if (!s) return; s.className = aiOn === false ? 'off' : ''; s.querySelector('span').textContent = aiOn === false ? 'الفهم الذكي يفتح بكرة، والخدمات تعمل' : 'مساعدك في منصة أسرة الجنيدلي'; }
     async function status() { if (Date.now() - stAt < 3e5) return; stAt = Date.now(); try { const x = await fetch(W + '/ask'); const r = await x.json(); aiOn = !!r.on; } catch (e) { } head(); }
     function open() {
-      const m = $('#dl'); if (!m) return; document.body.classList.toggle('dlf', !!(S.me && S.me.gender === 'female')); m.hidden = false; document.body.classList.add('dl-open');
-      if (!box.children.length) { add('b', `يا هلا ${esc(first())}. أنا دليل. أجاوبك عن أي فرد من الأسرة وذريته، والمناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة.`); suggestions(); }
+      const m = $('#dl'); if (!m) return; { const ff = !!(S.me && S.me.gender === 'female'); document.body.classList.toggle('dlf', ff); const l = document.getElementById('dl-fl'); if (l) l.textContent = ff ? 'اسألي المنصة' : 'اسأل المنصة'; const h = document.getElementById('dl-t'); if (h) h.textContent = ff ? 'اسألي المنصة' : 'اسأل المنصة'; } m.hidden = false; document.body.classList.add('dl-open');
+      if (!box.children.length) { add('b', `يا هلا ${esc(first())}. اسألني عن أي فرد من الأسرة وذريته، والمناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة.`); suggestions(); }
       status(); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { } }, 120);
     }
     function close() { const m = $('#dl'); if (m) m.hidden = true; document.body.classList.remove('dl-open'); }
