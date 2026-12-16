@@ -542,6 +542,47 @@ async function ppSelfDel(env, b) {
   for (const k of ['pq:', 'pp:']) { const r = await env.SUBS.getWithMetadata(k + pid, 'arrayBuffer'); if (r && r.value && (r.metadata || {}).sk === h) { await env.SUBS.delete(k + pid); n++; if (k === 'pp:') { const I = await ppIdx(env); delete I[pid]; await env.SUBS.put('pp:idx', JSON.stringify(I)); } } }
   return { ok: true, n };
 }
+
+// ───────── دليل الأسرة: مساعد ذكي بحصة يومية مشتركة ─────────
+// الذكاء يفهم صياغة السؤال فقط ويرجّع نية جاهزة، والمنصة تجاوب من بياناتها. ما نرسل له أي اسم من الشجرة.
+// إذا انتهت حصة اليوم (بتوقيت الرياض) يقفل الذكاء للجميع ويفتح بكرة، وبقية المساعد يشتغل عادي.
+const ASK_CAP = 240, ASK_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+const ASK_TO = ['qr', 'moments', 'mine', 'weddings', 'news', 'me', 'tree', 'branches', 'generations', 'report', 'about', 'notif', 'suggest', 'greet'];
+const ASK_SYS = `أنت «دليل»، مساعد منصة أسرة الجنيدلي. مهمتك فهم سؤال قريب من الأسرة وإرجاع JSON فقط.
+الصفحات والخدمات: qr = باركود الشخص الخاص (في ملفي)، moments = لحظات الأسرة (صور وذكريات)، mine = طلباتي، weddings = المناسبات وتأكيد الحضور، news = أخبار الأسرة، me = ملفي، tree = شجرة العائلة، branches = ترتيب الفروع، generations = الأجيال، report = تقرير الأسرة بالأرقام، about = عن المنصة، notif = تفعيل الإشعارات، suggest = رفع اقتراح أو ملاحظة أو مشكلة، greet = تصميم بطاقة تهنئة.
+act: person = السؤال عن فرد من الأسرة (ضع اسمه كما كتبه في name، وفي ask واحدة من: desc ذريته، kids أبناؤه، rel قرابته بي، where مكانه) | events = المناسبات القادمة | count = كم عدد أفراد الأسرة | nav = يريد صفحة أو خدمة (ضع to) | howto = سؤال عن طريقة الاستخدام (أجب في say) | chat = كلام عام أو شكر | none = ما فهمته.
+say: ردّ قصير جداً (جملة أو جملتان) بلهجة سعودية دافئة محترمة، بلا إيموجي، ولا تخترع معلومات عن أشخاص أو أرقام. إذا طلب خدمة فاذكرها فقط، والمنصة تعرض له الزر.
+إذا لم ينطبق ask أو to فاكتب none. أخرج JSON: {"act":"...","name":"","ask":"none","to":"none","say":""}`;
+const ASK_SCHEMA = { type: 'OBJECT', properties: { act: { type: 'STRING', enum: ['person', 'events', 'count', 'nav', 'howto', 'chat', 'none'] }, name: { type: 'STRING' }, ask: { type: 'STRING', enum: ['none', 'desc', 'kids', 'rel', 'where'] }, to: { type: 'STRING', enum: ['none', ...ASK_TO] }, say: { type: 'STRING' } }, required: ['act'] };
+const askDay = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const askMem = new Map();
+async function askLeft(env) { const n = parseInt(await env.SUBS.get('ask:' + askDay())) || 0; return Math.max(0, ASK_CAP - n); }
+async function askHandle(req, env, ip, b) {
+  const q = String(b.q || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (q.length < 2) return { error: 'bad' };
+  if (!env.GEMINI_API_KEY) return { closed: true, off: true };
+  const key = 'ask:' + askDay(), n = parseInt(await env.SUBS.get(key)) || 0;
+  if (n >= ASK_CAP) return { closed: true };
+  const mk = askDay() + '|' + q; if (askMem.has(mk)) return { ok: true, left: ASK_CAP - n, r: askMem.get(mk) };
+  if (limited('a' + ip, 40, 3600e3)) return { error: 'rate' };
+  await env.SUBS.put(key, String(n + 1), { expirationTtl: 172800 });
+  let last = 0;
+  for (const m of ASK_MODELS) {
+    let r; try {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: q }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700, responseMimeType: 'application/json', responseSchema: ASK_SCHEMA } }) });
+    } catch (e) { last = 0; continue; }
+    last = r.status;
+    if (r.status === 429) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); return { closed: true }; }   // سقف قوقل نفسه: نقفل بقية اليوم
+    if (!r.ok) continue;
+    let o; try { const j = await r.json(); o = JSON.parse(j.candidates[0].content.parts.map(x => x.text || '').join('')); } catch (e) { continue; }
+    const a = ['person', 'events', 'count', 'nav', 'howto', 'chat', 'none'].includes(o.act) ? o.act : 'none';
+    const out = { act: a, name: String(o.name || '').slice(0, 80), ask: ['desc', 'kids', 'rel', 'where'].includes(o.ask) ? o.ask : '', to: ASK_TO.includes(o.to) ? o.to : '', say: String(o.say || '').slice(0, 300) };
+    askMem.set(mk, out); if (askMem.size > 300) askMem.clear();
+    return { ok: true, left: Math.max(0, ASK_CAP - n - 1), r: out };
+  }
+  return { fail: true, st: last };
+}
 async function handle(req, env, ctx) {
   const u = new URL(req.url), ip = req.headers.get('CF-Connecting-IP') || 'x';
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -592,6 +633,7 @@ async function handle(req, env, ctx) {
     let b; try { const t = await req.text(); if (t.length > 120000) return json(req, { error: 'big' }, 413); b = JSON.parse(t); } catch (e) { return json(req, { error: 'json' }, 400); }
     const r = await ppReq(env, b); return json(req, r, r.error ? 400 : 200);
   }
+  if (u.pathname === '/ask' && req.method === 'GET') { if (!cors(req)['Access-Control-Allow-Origin']) return json(req, { error: 'origin' }, 403); const l = env.GEMINI_API_KEY ? await askLeft(env) : 0; return json(req, { on: l > 0, left: l }); }
   if (req.method !== 'POST') return json(req, { ok: true, name: 'junaidli-push' });
   if (u.pathname === '/fanout') {
     if (!env.FANOUT_KEY || req.headers.get('X-Fanout') !== env.FANOUT_KEY) return json(req, { error: 'forbidden' }, 403);
@@ -599,6 +641,8 @@ async function handle(req, env, ctx) {
   }
   if (!cors(req)['Access-Control-Allow-Origin'] && u.pathname !== '/notify') return json(req, { error: 'origin' }, 403);
   let b; try { const t = await req.text(); if (t.length > 4096) return json(req, { error: 'big' }, 413); b = JSON.parse(t || '{}'); } catch (e) { return json(req, { error: 'json' }, 400); }
+
+  if (u.pathname === '/ask') { const r = await askHandle(req, env, ip, b); return json(req, r, r.error === 'rate' ? 429 : 200); }
 
   if (u.pathname === '/subscribe') {
     if (limited('s' + ip, 10, 60e3)) return json(req, { error: 'rate' }, 429);

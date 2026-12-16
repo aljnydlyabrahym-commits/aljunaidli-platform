@@ -1833,6 +1833,70 @@ html,body{overflow-x:hidden}
 <div id="invm" class="modal" role="dialog" aria-modal="true" aria-labelledby="inv-t">
   <div class="inv-box"><div class="inv-top"><b id="inv-t"></b><button type="button" class="x" data-close aria-label="إغلاق">×</button></div><img id="inv-img" alt="بطاقة الدعوة"></div>
 </div>
+<style>
+.dl-fab{position:fixed;z-index:31;right:14px;bottom:calc(var(--bnav,68px) + 14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:#2D6369;color:#fff;border:1.5px solid #C9A45C;border-radius:30px;padding:10px 15px 10px 13px;font:600 14px/1 inherit;font-family:inherit;box-shadow:0 8px 20px rgba(28,68,72,.35);cursor:pointer}
+.dl-fab svg{width:21px;height:21px;color:#E2C483}
+.dl-fab:active{transform:scale(.97)}
+body.gated .dl-fab,body[data-view="admin"] .dl-fab,body[data-view="poster"] .dl-fab,body.dl-open .dl-fab{display:none}
+.dl-tip{position:fixed;z-index:31;right:14px;bottom:calc(var(--bnav,68px) + 66px + env(safe-area-inset-bottom));background:#1C4448;color:#fff;border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.7;max-width:220px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.dl-tip:after{content:"";position:absolute;bottom:-6px;right:28px;border:6px solid transparent;border-top-color:#1C4448;border-bottom:0}
+body.gated .dl-tip,body[data-view="admin"] .dl-tip,body.dl-open .dl-tip{display:none}
+.dl{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.dl[hidden]{display:none}
+.dl-bd{position:absolute;inset:0;background:rgba(29,42,41,.5)}
+.dl-sh{position:relative;width:100%;max-width:460px;height:min(86dvh,680px);background:#F7F1E3;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.dl-hd{background:#2D6369;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:11px}
+.dl-lg{width:40px;height:40px;border-radius:13px;background:#1C4448;border:1.5px solid #C9A45C;display:grid;place-items:center;flex:none}
+.dl-lg svg{width:22px;height:22px;color:#E2C483}
+.dl-hd b{display:block;font-family:Amiri,serif;font-size:21px;color:#E2C483;line-height:1.2}
+.dl-hd small{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.9}
+.dl-hd small i{width:8px;height:8px;border-radius:50%;background:#7BC48C;display:inline-block}
+.dl-hd small.off i{background:#C9A45C}
+.dl-x{margin-inline-start:auto;width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
+.dl-x svg{width:18px;height:18px}
+.dl-bx{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.dl-m{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.75;word-break:break-word}
+.dl-m.b{background:#fff;border:1px solid #E3D7B8;align-self:flex-start;border-top-right-radius:4px;color:#1C4448}
+.dl-m.u{background:#2D6369;color:#fff;align-self:flex-end;border-top-left-radius:4px}
+.dl-m.w{width:92%;max-width:92%}
+.dl-m h4{font-size:15px;margin:0 0 2px;color:#1C4448}
+.dl-m .sb{font-size:12px;color:#7A6A45;margin-bottom:9px}
+.dl-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dl-kp div{border-radius:12px;padding:8px 4px;text-align:center;background:#F7F1E3}
+.dl-kp b{display:block;font-size:22px;font-weight:700;line-height:1.3}
+.dl-kp span{font-size:11px;color:#6b6b5a}
+.dl-go{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:9px 12px;border:0;border-radius:12px;background:#2D6369;color:#fff;font:600 13.5px inherit;font-family:inherit;cursor:pointer;text-align:start}
+.dl-go.g{background:#C9A45C;color:#1C4448}
+.dl-go svg{width:18px;height:18px;flex:none}
+.dl-go svg:last-child{margin-inline-start:auto;width:15px;height:15px}
+.dl-ev{padding:7px 0;border-bottom:1px dashed #E3D7B8;font-size:13px;line-height:1.7}
+.dl-ev:last-of-type{border:0}
+.dl-ev b{display:block;color:#1C4448}
+.dl-ev span{color:#7A6A45}
+.dl-ch{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start}
+.dl-c{border:1.5px solid #2D6369;color:#2D6369;background:#fff;border-radius:20px;padding:6px 12px;font:500 13px inherit;font-family:inherit;cursor:pointer}
+.dl-c:active{background:#2D6369;color:#fff}
+.dl-dots{display:flex;gap:5px;padding:4px 2px}
+.dl-dots i{width:7px;height:7px;border-radius:50%;background:#C9A45C;animation:dlb 1s infinite}
+.dl-dots i:nth-child(2){animation-delay:.15s}.dl-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dlb{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.dl-in{display:flex;align-items:center;gap:8px;margin:8px 12px calc(12px + env(safe-area-inset-bottom));background:#fff;border:1.5px solid #D8CBA6;border-radius:26px;padding:6px 6px 6px 8px}
+.dl-in input{flex:1;border:0;outline:0;background:transparent;font:14px inherit;font-family:inherit;padding:6px 8px;color:#1C4448;min-width:0}
+.dl-in button{width:38px;height:38px;border-radius:50%;border:0;background:#2D6369;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.dl-in button svg{width:18px;height:18px}
+@media (min-width:861px){.dl{align-items:flex-end;justify-content:flex-start;padding:0 22px 22px}.dl-bd{background:transparent}.dl-sh{border-radius:22px;max-width:400px;height:min(640px,82dvh);box-shadow:0 14px 50px rgba(0,0,0,.3)}.dl-fab{bottom:22px;right:22px}.dl-tip{bottom:76px;right:22px}}
+@media (prefers-reduced-motion:reduce){.dl-dots i{animation:none}}
+</style>
+<button type="button" id="dl-fab" class="dl-fab" aria-label="اسأل دليل الأسرة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg>اسأل دليل</button>
+<div id="dl-tip" class="dl-tip" hidden>اسألني عن أي فرد من الأسرة، أو المناسبات، أو أين تجد أي شيء</div>
+<div id="dl" class="dl" role="dialog" aria-modal="true" aria-labelledby="dl-t" hidden>
+  <div class="dl-bd" id="dl-bd"></div>
+  <section class="dl-sh">
+    <header class="dl-hd"><span class="dl-lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></svg></span><div><b id="dl-t">دليل الأسرة</b><small id="dl-st"><i></i><span>مساعدك في منصة أسرة الجنيدلي</span></small></div><button type="button" class="dl-x" id="dl-x" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
+    <div class="dl-bx" id="dl-bx" aria-live="polite"></div>
+    <form class="dl-in" id="dl-f" autocomplete="off"><input id="dl-q" maxlength="200" placeholder="اكتب سؤالك" enterkeyhint="send" aria-label="اكتب سؤالك"><button type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2.2-7.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></form>
+  </section>
+</div>
 <nav class="bnav" aria-label="التنقل">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>
   <a href="#tree"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span>الشجرة</span></a>
@@ -5005,6 +5069,159 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (view === 'me') coachTry('jnd-co-me', 'me', () => { const b = $('#mepg [data-cc]'); return b ? [{ el: b, x: f ? 'من هنا تسوين بطاقة تهنئة لقريبكِ' : 'من هنا تسوي بطاقة تهنئة لقريبك' }] : null; });
     if (view === 'me') coachTry('jnd-co-qr', 'me', () => { const b = $('#mp-qr'); return b ? [{ el: b, x: f ? 'هنا باركودكِ، أي قريب يمسحه ويوصل لمكانكِ' : 'هنا باركودك، أي قريب يمسحه ويوصل لمكانك' }] : null; });
   }
+  /* ───────── دليل الأسرة: مساعد بالأسئلة. الأفراد والمناسبات والأماكن تُحسب من بيانات المنصة، والذكاء (حصة يومية مشتركة) يفهم الصياغة فقط ───────── */
+  const DL = (() => {
+    const W = 'https://junaidli-push.aljunaidli.workers.dev', IC = { go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>', tree: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/><path d="M12 7.2V12M12 12H5.5v4.8M12 12h6.5v4.8"/></g></svg>' };
+    const nz = s => String(s == null ? '' : s).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064Aa-z0-9\s]/gi, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    const bs = w => w.length > 3 ? w.replace(/^ال/, '') : w;
+    const STOP = new Set(('كم عدد ذريه ذريته ذرياته ذريتها ابناء ابناءه ابناءها اولاد اولاده اولادها احفاد احفاده بنات بناته ولد ابن بن بنت ابو ام وش ايش شو هو هي من مين وين متى اين قرابتي قرابه يقرب لي به عنه عنها معلومات معلومه عن ابي ابغي ابغا اريد ودي اعرف عطني اعطني قل قولي هل في فيه ما هذا هذه ذكر تعرف يا دليل الاسم اسم حقي حقتي حق افتح اشوف ودني وديني خذني الاسره العائله الجنيدلي المنصه ممكن لو سمحت الله يعطيك العافيه و ف ب ل القادمه قادمه القادم قادم قريبه قريب الجايه جايه جاي اخر الاخيره كل').split(' ').map(nz));
+    [...STOP].forEach(w => STOP.add(bs(w)));
+    const NAVRX = /باركود|^qr$|لحظ|ذكريات|البوم|طلباتي|اخبار|خبر|شجره|فروع|فرع|اجيال|تقرير|احصاء|ارقام|ملفي|اشعار|تنبيه|اقتراح|ملاحظه|شكوي|مشكله|بطاقه|تهنئه|مناسب|زواج|عرس|حضور|فعاليه/;
+    const NAV = {
+      qr: ['باركودك الخاص في «ملفي»، وهذا زر يفتحه مباشرة.', 'افتح باركودي', () => go('qr')],
+      moments: ['«لحظات الأسرة» فيها صور وذكريات الأسرة.', 'افتح لحظات الأسرة', () => go('moments')],
+      mine: ['«طلباتي» فيها كل ما رفعته ومتابعة حالته.', 'افتح طلباتي', () => go('mine')],
+      weddings: ['المناسبات وتأكيد الحضور في صفحة المناسبات.', 'افتح المناسبات', () => go('weddings')],
+      news: ['أخبار الأسرة وتهانيها في صفحة الأخبار.', 'افتح الأخبار', () => go('news')],
+      me: ['بياناتك وباركودك وطلباتك في «ملفي».', 'افتح ملفي', () => go('me')],
+      tree: ['شجرة العائلة، تبحث فيها عن أي اسم وتفتح بطاقته.', 'افتح الشجرة', () => go('tree')],
+      branches: ['ترتيب الفروع بالأرقام في صفحة الفروع.', 'افتح الفروع', () => go('branches')],
+      generations: ['كل جيل في بطاقة، من الجد الأول إلى أحدث جيل.', 'افتح الأجيال', () => go('generations')],
+      report: ['تقرير الأسرة بالأرقام في صفحة التقرير.', 'افتح التقرير', () => go('report')],
+      about: ['عن المنصة وقصتها.', 'افتح «عن المنصة»', () => go('about')],
+      notif: [() => gw('تفعيل الإشعارات يوصلك كل جديد في الأسرة. اضغط الزر وسمح للمتصفح.', 'تفعيل الإشعارات يوصلكِ كل جديد في الأسرة. اضغطي الزر وسمحي للمتصفح.'), 'فعّل الإشعارات', () => pushCmd()],
+      suggest: ['تقدر ترفع اقتراحاً أو ملاحظة أو مشكلة، ويوصل للإدارة.', 'ارفع اقتراحاً', () => openSug()],
+      greet: ['صمّم بطاقة تهنئة باسم قريبك وأرسلها له.', 'صمّم بطاقة تهنئة', () => greetOpen()]
+    };
+    const NAVK = [[/باركود|^qr$/, 'qr'], [/لحظ|ذكريات|البوم/, 'moments'], [/طلباتي|طلبي|اقتراحاتي/, 'mine'], [/اخبار|خبر/, 'news'], [/اجيال|جيل/, 'generations'], [/فروع|ترتيب الفرو/, 'branches'], [/تقرير|احصا|ارقام/, 'report'], [/اشعار|تنبيه/, 'notif'], [/اقتراح|ملاحظه|شكوي|مشكله/, 'suggest'], [/بطاقه|تهنئه/, 'greet'], [/ملفي|بياناتي|معلوماتي/, 'me'], [/عن المنصه|قصه المنصه/, 'about'], [/شجره/, 'tree']];
+    let box, inp, hist = 0, aiOn = null, stAt = 0, busy = false;
+    const f = () => !!(S.me && S.me.gender === 'female');
+    const first = () => { const n = S.me && String(S.me.name || '').trim().split(/\s+/)[0]; return n || ''; };
+    const scr = () => { box.scrollTop = box.scrollHeight; };
+    const add = (cls, html) => { const d = document.createElement('div'); d.className = 'dl-m ' + cls; d.innerHTML = html; box.appendChild(d); scr(); return d; };
+    const chips = (arr, wide) => { const d = document.createElement('div'); d.className = 'dl-ch'; d.innerHTML = arr.map(c => `<button type="button" class="dl-c" data-q="${esc(c[1] || c[0])}"${c[2] ? ` data-id="${esc(c[2])}"` : ''}>${esc(c[0])}</button>`).join(''); box.appendChild(d); scr(); };
+    const goBtn = (k, cls) => { const n = NAV[k]; return `<button type="button" class="dl-go ${cls || ''}" data-nav="${k}"><span>${esc(n[1])}</span>${IC.go}</button>`; };
+    const sayNav = (k, say) => { const n = NAV[k], t = typeof n[0] === 'function' ? n[0]() : n[0]; add('b', `${esc(say || t)}${goBtn(k)}`); };
+    const lin = n => String(lineage(n, 3)).replace(/\s*…\s*$/, '');
+    const dsc = n => { let c = 0; (function w(m) { m.kids.forEach(k => { if (k.pending) return; c++; w(k); }); })(n); return c; };
+    const kidsOf = n => n.kids.filter(k => !k.pending);
+    const kind = n => { let a = n; while (a) { if (isBig(a)) return a; a = a.parent; } return null; };
+    const rip = n => n.dead ? (n.gender === 'female' ? ' رحمها الله' : ' رحمه الله') : '';
+    const suggestions = () => chips([[gw('أين باركودي؟', 'أين باركودي؟'), 'وين باركودي'], ['المناسبات القادمة'], ['لحظات الأسرة'], ['كم عدد الأسرة؟'], [gw('فعّل الإشعارات', 'فعّلي الإشعارات'), 'تفعيل الإشعارات'], ['رفع اقتراح', 'ابي ارفع اقتراح']]);
+
+    // ───── البحث عن فرد بالاسم (يتحمل الهمزات والتاء المربوطة و«ال») ─────
+    function people(tokens) {
+      const best = []; let bs2 = -1;
+      for (const n of S.all) {
+        if (n.pending || n === S.root) continue;
+        const nm = nz(n.name).split(' ').map(bs).join(''); if (!nm) continue;
+        let used = 0, acc = ''; for (let j = 0; j < Math.min(3, tokens.length); j++) { acc += tokens[j]; if (acc === nm) { used = j + 1; break; } }
+        if (!used) continue;
+        const rest = tokens.slice(used); let sc = 0, a = n.parent, ai = 0;
+        const anc = []; while (a) { anc.push(nz(a.name).split(' ').map(bs)); a = a.parent; }
+        for (const t of rest) { let hit = false; while (ai < anc.length) { if (anc[ai].join('') === t || anc[ai].includes(t)) { hit = true; ai++; break; } ai++; } if (hit) sc++; }
+        const miss = rest.length - sc, score = sc * 10 - miss * 4;
+        if (score > bs2) { bs2 = score; best.length = 0; } if (score === bs2) best.push({ n, sc, miss });
+      }
+      return best.filter(x => x.miss === 0 || best.every(y => y.miss > 0)).map(x => x.n);
+    }
+    function find(tk) { let c = people(tk); if (!c.length) { const t2 = tk.map(w => w.length > 3 && /^[بلو]/.test(w) ? w.slice(1) : w); if (t2.join() !== tk.join()) c = people(t2); } return c; }
+    function nameTokens(q) { return nz(q).split(' ').map(bs).filter(w => w && !STOP.has(w) && !STOP.has(nz(w)) && !NAVRX.test(w) && !/^\d+$/.test(w)); }
+    function askKind(z) { return /ابناء|اولاد|بنات|عياله|يتكون/.test(z) ? 'kids' : /قرابه|يقرب|ايش اكون|اكون له|اكون لها/.test(z) ? 'rel' : /وين|اين|موقع|مكان/.test(z) ? 'where' : 'desc'; }
+
+    function personCard(n, ask) {
+      const ks = kidsOf(n), sons = ks.filter(k => k.gender !== 'female').length, dau = ks.length - sons, grand = ks.reduce((s, k) => s + kidsOf(k).length, 0), all = dsc(n), br = kind(n), fm = n.gender === 'female';
+      const rel = S.me && S.me !== n ? relation(S.me, n) : null, relT = rel && rel.t ? `<div class="sb" style="margin:0 0 8px">${fm ? 'قرابتها بك' : 'قرابته بك'}: <b>${esc(rel.t)}</b></div>` : '';
+      const sub = `${br && br !== n ? 'فرع ' + esc(br.name) + ' · ' : ''}الجيل ${ar(n.depth + 1)}${rip(n) ? ' ·' + rip(n) : ''}`;
+      const head = `<h4>${esc(lin(n))}</h4><div class="sb">${sub}</div>`;
+      const open = `<button type="button" class="dl-go" data-p="${n.id}">${IC.tree}<span>افتح في الشجرة</span>${IC.go}</button>`;
+      if (ask === 'where') { add('b w', head + open); return; }
+      if (ask === 'rel') { add('b', `${esc(lin(n))}: ${rel ? (fm ? 'قرابتها بك' : 'قرابته بك') + ' <b>' + esc(rel.t) + '</b>' : (S.me === n ? 'هذا أنت' : 'ما قدرت أحدد القرابة')}.${open}`); return; }
+      if (ask === 'kids') {
+        if (!ks.length) { add('b', `${esc(lin(n))}: ما سُجّل له أبناء في الشجرة.${open}`); return; }
+        add('b', `${fm ? 'أبناؤها' : 'أبناؤه'} (${ar(ks.length)}): اضغط أي اسم تشوف بطاقته.`); chips(ks.slice(0, 24).map(k => [k.name, 'id:' + k.id, k.id])); return;
+      }
+      if (!ks.length) { add('b w', head + `<div class="sb" style="margin:0">ما سُجّل ${fm ? 'لها' : 'له'} أبناء في الشجرة.</div>` + relT + open); return; }
+      add('b w', head + `<div class="dl-kp"><div><b style="color:#2D6369">${ar(ks.length)}</b><span>أبناء</span></div><div><b style="color:#B8893A">${ar(grand)}</b><span>أحفاد</span></div><div><b style="color:#A4566C">${ar(all)}</b><span>إجمالي الذرية</span></div></div>` + (dau ? `<div class="sb" style="margin:8px 0 0">منهم ${ar(sons)} ${sons === 1 ? 'ولد' : 'أولاد'} و${ar(dau)} ${dau === 1 ? 'بنت' : 'بنات'}</div>` : '') + relT + open);
+      chips([[fm ? 'أبناؤها' : 'أبناؤه', 'id:kids:' + n.id, n.id], ...(rel ? [['قرابتي ' + (fm ? 'بها' : 'به'), 'id:rel:' + n.id, n.id]] : [])]);
+    }
+    function pickPerson(c, ask, raw) {
+      if (!c.length) { add('b', 'ما لقيت هذا الاسم في الشجرة. جرّب تكتبه مع اسم أبيه، مثال: «إبراهيم فيصل».'); suggestions(); return; }
+      if (c.length === 1) { personCard(c[0], ask); return; }
+      if (c.length > 6) { add('b', `فيه ${ar(c.length)} بهذا الاسم. ${gw('اكتب', 'اكتبي')} اسم أبيه معه عشان أحدد لك الصحيح.`); return; }
+      add('b', 'فيه أكثر من اسم يشبهه، أيّهم تقصد؟'); chips(c.map(n => [lin(n), 'id:' + (ask === 'desc' ? '' : ask + ':') + n.id, n.id]));
+    }
+    function events() {
+      const up = upcoming().slice(0, 4);
+      if (!up.length) { add('b', 'ما فيه مناسبات قادمة مسجّلة الحين.' + goBtn('weddings')); return; }
+      add('b w', `<h4>المناسبات القادمة</h4>` + up.map(e => `<div class="dl-ev"><b>${esc(e.title || 'مناسبة')}</b><span>${esc(daysWord(daysTo(e.date)))}${e.subtitle ? ' · ' + esc(e.subtitle) : ''}</span></div>`).join('') + goBtn('weddings', 'g'));
+    }
+    function count() {
+      const a = S.all.filter(n => !n.pending), w = a.filter(n => n.gender === 'female').length, g = Math.max(...a.map(n => n.depth)) + 1;
+      add('b w', `<h4>الأسرة في أرقام</h4><div class="dl-kp"><div><b style="color:#2D6369">${ar(a.length)}</b><span>اسماً في الشجرة</span></div><div><b style="color:#B8893A">${ar(a.length - w)}</b><span>رجالاً</span></div><div><b style="color:#A4566C">${ar(w)}</b><span>بنات</span></div></div><div class="sb" style="margin:8px 0 0">على ${ar(g)} أجيال.</div>${goBtn('report')}`);
+    }
+
+    // ───── الفهم المحلي أولاً، ثم الذكاء إن لزم ─────
+    function local(q) {
+      const z = nz(q); if (!z) return true;
+      if (/^(السلام|سلام|هلا|مرحبا|اهلا|يا هلا|صباح|مساء)/.test(z) && z.split(' ').length < 4) { add('b', `${gw('أهلين', 'أهلين')} ${esc(first())}، ${gw('تفضّل', 'تفضّلي')} اسألني.`); return true; }
+      if (/شكرا|مشكور|يعطيك العافيه|جزاك|الله يحفظك/.test(z)) { add('b', gw('العفو، أنا بالخدمة دائماً.', 'العفو، أنا بالخدمة دائماً.')); return true; }
+      if (/مساعده|وش تقدر|ايش تقدر|ماذا تقدر|كيف استخدمك|help/.test(z)) { add('b', 'أجاوبك عن أي فرد من الأسرة وذريته وقرابتك به، وعن المناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة. جرّب أحد هذه:'); suggestions(); return true; }
+      if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم/.test(z)) { count(); return true; }
+      const tk = nameTokens(q);
+      if (tk.length) { const c = find(tk); if (c.length) { pickPerson(c, askKind(z), q); return true; } }
+      if (/مناسب|زواج|عرس|حضور|فعاليه|حفل|عقد قران/.test(z)) { events(); return true; }
+      for (const [rx, k] of NAVK) if (rx.test(z)) { sayNav(k); return true; }
+      return false;
+    }
+    async function ai(q) {
+      const t = add('b', '<span class="dl-dots"><i></i><i></i><i></i></span>');
+      let r = null; try { const x = await fetch(W + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) }); r = await x.json(); } catch (e) { }
+      t.remove();
+      if (!r || r.fail || r.error) { add('b', 'ما قدرت أفهم سؤالك الحين. جرّب تصيغه بشكل ثاني، أو اختر من هنا:'); suggestions(); return; }
+      if (r.closed) { aiOn = false; stAt = Date.now(); head(); add('b', 'الفهم الذكي استنفد حصته لليوم ويفتح بكرة بإذن الله. وبقية الخدمات تشتغل: أجاوبك عن أي فرد وعن المناسبات وأوديك لأي صفحة. جرّب صياغة أبسط، أو اختر من هنا:'); suggestions(); return; }
+      aiOn = true; head();
+      const o = r.r || {}; hist++;
+      if (o.act === 'person') { const c = find(nameTokens(o.name || q)); pickPerson(c, o.ask || askKind(nz(q)), q); return; }
+      if (o.act === 'events') { events(); return; }
+      if (o.act === 'count') { count(); return; }
+      if (o.act === 'nav' && NAV[o.to]) { sayNav(o.to, o.say); return; }
+      add('b', esc(o.say || 'ما فهمت قصدك تماماً. اختر من هنا:')); if (o.act === 'none' || !o.say) suggestions();
+    }
+    async function ask(q) {
+      q = String(q || '').trim(); if (!q || busy) return; busy = true;
+      add('u', esc(q)); try { if (!local(q)) await ai(q); } catch (e) { add('b', 'صار خلل بسيط، جرّب مرة ثانية.'); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
+      busy = false;
+    }
+    function head() { const s = $('#dl-st'); if (!s) return; s.className = aiOn === false ? 'off' : ''; s.querySelector('span').textContent = aiOn === false ? 'الفهم الذكي يفتح بكرة، والخدمات تعمل' : 'مساعدك في منصة أسرة الجنيدلي'; }
+    async function status() { if (Date.now() - stAt < 3e5) return; stAt = Date.now(); try { const x = await fetch(W + '/ask'); const r = await x.json(); aiOn = !!r.on; } catch (e) { } head(); }
+    function open() {
+      const m = $('#dl'); if (!m) return; m.hidden = false; document.body.classList.add('dl-open'); const t = $('#dl-tip'); if (t) t.hidden = true;
+      if (!box.children.length) { add('b', `يا هلا ${esc(first())}. أنا دليل. أجاوبك عن أي فرد من الأسرة وذريته، والمناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة.`); suggestions(); }
+      status(); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { } }, 120); try { localStorage.setItem('jnd-dl-hint', '1'); } catch (e) { }
+    }
+    function close() { const m = $('#dl'); if (m) m.hidden = true; document.body.classList.remove('dl-open'); }
+    function act(b) {
+      if (b.dataset.nav) { const k = b.dataset.nav; close(); setTimeout(() => NAV[k][2](), 60); return; }
+      if (b.dataset.p) { const id = b.dataset.p; close(); setTimeout(() => go('p-' + id), 60); return; }
+      if (b.dataset.q) {
+        const q = b.dataset.q; const m = /^id:(?:(kids|rel|where):)?(.+)$/.exec(q);
+        if (m) { const n = S.byId[m[2]]; if (n) { add('u', esc(b.textContent)); personCard(n, m[1] || 'desc'); } return; }
+        ask(q);
+      }
+    }
+    function init() {
+      box = $('#dl-bx'); inp = $('#dl-q'); if (!box) return;
+      $('#dl-fab').onclick = open; $('#dl-x').onclick = close; $('#dl-bd').onclick = close;
+      $('#dl-f').onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); };
+      box.onclick = e => { const b = e.target.closest('button'); if (b) act(b); };
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dl').hidden) close(); });
+      let seen = 0; try { seen = localStorage.getItem('jnd-dl-hint'); } catch (e) { }
+      if (!seen) setTimeout(() => { const t = $('#dl-tip'); if (t && !document.body.classList.contains('gated') && S.view === 'home' && !$$('.modal.open').length) { t.hidden = false; setTimeout(() => { t.hidden = true; try { localStorage.setItem('jnd-dl-hint', '1'); } catch (e) { } }, 9000); t.onclick = () => { t.hidden = true; open(); }; } }, 7000);
+    }
+    return { init, open, ask, nz, people, nameTokens };
+  })();
+  window.JNDDL = DL; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => DL.init()); else DL.init();
   function go(view, n) { if (location.hash !== '#' + view) location.hash = view; else show(view); if (n) setTimeout(() => select(n), 30); }
   function show(view) {
     // v64: تنبيه «الجديد في منصتك» يفتح البطاقة
