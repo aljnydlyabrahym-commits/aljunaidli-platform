@@ -565,7 +565,8 @@ async function askHandle(req, env, ip, b) {
   if (!env.GEMINI_API_KEY) return { closed: true, off: true };
   const day = askDay(), cnt = await askCounts(env);
   if (cnt.every(n => n >= ASK_CAP)) return { closed: true };
-  const mk = day + '|' + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
+  const gd = b.g === 'f' ? 'f' : 'm', qq = (gd === 'f' ? '[السائلة امرأة، خاطبها بصيغة المؤنث] ' : '[السائل رجل، خاطبه بصيغة المذكر] ') + q;
+  const mk = day + '|' + gd + '|' + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
   if (limited('a' + ip, 40, 3600e3)) return { error: 'rate' };
   let last = 0;
   for (let i = 0; i < ASK_MODELS.length; i++) {
@@ -574,7 +575,7 @@ async function askHandle(req, env, ip, b) {
     await env.SUBS.put(key, String(cnt[i] + 1), { expirationTtl: 172800 }); cnt[i]++;
     let r; try {
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: q }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700, responseMimeType: 'application/json', responseSchema: ASK_SCHEMA } }) });
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: qq }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700, responseMimeType: 'application/json', responseSchema: ASK_SCHEMA } }) });
     } catch (e) { last = 0; continue; }
     last = r.status;
     if (r.status === 429) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); cnt[i] = ASK_CAP; continue; }   // قوقل رفضت هذا الموديل: نقفله لبقية اليوم ونجرب الثاني
