@@ -5549,7 +5549,25 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       return st + '\n\nقرابات السائل:\n' + rel.map(r => r.join(': ')).join('\n') + '\n\nالشجرة (id|الاسم|id الأب|الجنس|وفاة|سنة الميلاد|عدد الأبناء المباشرين|عدد الذرية الكلي):\n' + rows.join('\n');
     }
     let AIIDS = [];
-    const idChips = from => { const part = AIIDS.slice(from, from + 12), rest = AIIDS.length - from - part.length; chips(part.map(n => [`${n.name}${n.parent ? ' بن ' + n.parent.name : ''}`, 'id:' + n.id]).concat(rest > 0 ? [[`المزيد (${ar(rest)})`, 'ids:more:' + (from + 12)]] : [])); };
+    // v70: اسم الشخص مع نسبه، ونزيد الأجداد لين يصير كل اسم في القائمة مختلفاً عن غيره
+    const lab1 = (n, k) => { let t = n.name, p = n.parent, i = 0; while (p && i < k) { t += (i === 0 && n.gender === 'female' ? ' بنت ' : ' بن ') + p.name; p = p.parent; i++; } return t; };
+    const labels = L => { for (let k = 1; k <= 5; k++) { const a = L.map(n => lab1(n, k)); if (new Set(a).size === a.length || k === 5) return a; } };
+    const idChips = from => { const LB = labels(AIIDS), part = AIIDS.slice(from, from + 12), rest = AIIDS.length - from - part.length; chips(part.map((n, i) => [LB[from + i], 'id:' + n.id]).concat(rest > 0 ? [[`المزيد (${ar(rest)})`, 'ids:more:' + (from + 12)]] : [])); };
+    // v70: تدقيق جواب الذكاء على الشجرة: كل «فلان بن فلان» يُطابق شجرة الأسرة، وإلا ما نعرضه كما هو
+    let PIDX = null;
+    const pidx = () => { if (!PIDX) { PIDX = new Map(); S.all.forEach(n => { if (n.pending || !n.parent) return; const k = nz(n.name) + '|' + nz(n.parent.name); (PIDX.get(k) || PIDX.set(k, []).get(k)).push(n); }); } return PIDX; };
+    const auditSay = (say, idl) => {
+      const IDS = new Set((idl || []).map(n => String(n.id)));
+      const tk = nz(say).replace(/[^\u0621-\u064A\s]/g, ' ').split(/\s+/).filter(Boolean), CN = w => w === 'بن' || w === 'بنت' || w === 'ابن', ix = pidx(), heads = [], bad = [];
+      for (let i = 1; i < tk.length - 1; i++) { if (!CN(tk[i])) continue;
+        const dw = w => w.length > 3 && w[0] === 'و' ? w.slice(1) : null, Ls = [tk[i - 1], dw(tk[i - 1]), i >= 2 && !CN(tk[i - 2]) ? tk[i - 2] + ' ' + tk[i - 1] : null, i >= 2 && !CN(tk[i - 2]) ? tk[i - 2] + ' ' + dw(tk[i - 1]) : null].filter(Boolean), Rs = [tk[i + 1], i + 2 < tk.length && !CN(tk[i + 2]) ? tk[i + 1] + ' ' + tk[i + 2] : null].filter(Boolean);
+        let hit = null; for (const l of Ls) for (const r of Rs) { const m = ix.get(l + '|' + r); if (m && !hit) hit = { m, l }; }
+        const isHead = i < 2 || !CN(tk[i - 2]);
+        if (hit) { if (isHead) { const pk = hit.m.filter(n => IDS.has(String(n.id))); heads.push(...(pk.length ? pk : hit.m)); } } else bad.push(tk[i - 1] + ' ' + tk[i] + ' ' + tk[i + 1]); }
+      const seen = new Set(), V = heads.filter(n => !seen.has(n.id) && seen.add(n.id));
+      const nm = /[0-9٠-٩]+/.exec(say), N = nm ? +String(nm[0]).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)) : 0;
+      return { bad, V, pairs: heads.length + bad.length, cnt: N >= 2 && N <= 60 && heads.length + bad.length >= 2 && V.length && N !== V.length ? N : 0 };
+    };
     function aiRender(o, q) {
       const say = String(o.say || '').trim();
       const ids = (o.ids || []).map(i => S.byId[i]).filter(Boolean);
@@ -5559,8 +5577,14 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (o.act === 'cards') { add('b', esc(say || g('تفضّل، أفتح لك بطاقات الأسرة.', 'تفضّلي، أفتح لكِ بطاقات الأسرة.'))); chips([['بطاقات الأسرة', 'go:cards']]); return true; }
       if (o.act === 'nav' && NAV[o.to]) { sayNav(o.to, say || undefined); return true; }
       if (o.act === 'answer' && say) {
+        const au = auditSay(say, ids);
+        if (au.pairs && (au.bad.length || au.cnt)) {   // الجواب فيه اسم ما يطابق الشجرة أو عدد ما يطابق القائمة: نعرض اللي في الشجرة فقط
+          if (au.V.length) { add('b', esc(g('هذا اللي وجدته في الشجرة بحسب سؤالك', 'هذا اللي وجدته في الشجرة بحسب سؤالكِ')) + ` (${ar(au.V.length)}):`); AIIDS = au.V; idChips(0); }
+          else { add('b', g('ما قدرت أتأكد من الجواب من بيانات الشجرة. ابحث بالاسم الكامل أو اختر من هنا:', 'ما قدرت أتأكد من الجواب من بيانات الشجرة. ابحثي بالاسم الكامل أو اختاري من هنا:')); suggestions(); }
+          HIST.push({ q, a: '' }); if (HIST.length > 6) HIST.shift(); return true;
+        }
         add('b', esc(say).replace(/\n+/g, '<br>'));
-        if (ids.length) { AIIDS = ids; idChips(0); }
+        const vids = au.pairs && au.V.length ? au.V : ids; if (vids.length) { AIIDS = vids; idChips(0); }
         if (o.to && NAV[o.to]) box.appendChild((() => { const d = document.createElement('div'); d.className = 'dl-m b'; d.innerHTML = goBtn(o.to); return d; })());
         HIST.push({ q, a: say }); if (HIST.length > 6) HIST.shift(); return true;
       }
