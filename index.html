@@ -1098,7 +1098,8 @@ body:not([data-view="tree"]):not([data-view="poster"]) .hdr-search{display:none}
 .pl-rg b{margin-top:8px;font-size:13px;color:#fff;font-weight:700}.pl-rg small{font-size:11.5px;color:#CFE0DA;margin-top:2px}
 .pl-me{margin-top:12px;font-size:12.5px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.16);border:1px solid rgba(227,201,142,.22)}
 .pl-me.ok{color:#F1E0B8;font-weight:700;justify-content:center}.pl-me.ok::before{content:'✓';width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#D9BC7E,#A7864B);display:inline-grid;place-items:center;font-size:12px;color:#fff;margin-inline-end:8px}
-.pl-go{border:0;background:linear-gradient(135deg,#F1E0B8,#D9BC7E);color:#173A3E;border-radius:11px;padding:7px 14px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
+.pl-steps{display:flex;align-items:center;gap:8px;margin-top:12px}.pl-st{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#CFE0DA}.pl-st i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:rgba(255,255,255,.14);color:#fff;flex:none}.pl-st i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.pl-st.ac{background:rgba(227,201,142,.16);border-color:rgba(227,201,142,.5);color:#fff;font-weight:700}.pl-st.ac i{background:linear-gradient(135deg,#F1E0B8,#C9A45C);color:#173A3E}.pl-st.dn{color:#F1E0B8}.pl-st.dn i{background:linear-gradient(135deg,#D9BC7E,#A7864B)}.pl-ar{width:14px;height:2px;background:rgba(227,201,142,.5);flex:none}
+.pl-me span{flex:1;line-height:1.7}.pl-go{border:0;background:linear-gradient(135deg,#F1E0B8,#D9BC7E);color:#173A3E;border-radius:11px;padding:7px 14px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
 .hx-stats{display:grid;grid-template-columns:repeat(5,1fr);border-radius:18px;background:rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
 .hx-stats div{text-align:center;padding:11px 2px;position:relative}
 .hx-stats div+div::before{content:'';position:absolute;right:0;top:25%;bottom:25%;width:1px;background:rgba(255,255,255,.12)}
@@ -3494,8 +3495,12 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function pulseHtml(j) {
     if (!j || !j.ok || !(j.p >= 10)) return '';
     const f = !!(S.me && S.me.gender === 'female'), p = j.p, pc = n => Math.max(0, Math.min(100, Math.round(n * 100 / p))), a = pc(j.sa), b = pc(j.pu), d = pulseDev();
-    const me = d.ins && d.pu ? `<div class="pl-me ok">${gw('أنت ثبّتّ المنصة وفعّلت الإشعارات، جزاك الله خيراً', 'أنتِ ثبّتِّ المنصة وفعّلتِ الإشعارات، جزاكِ الله خيراً')}</div>`
-      : `<div class="pl-me">${d.ins ? gw('باقي لك خطوة: فعّل الإشعارات', 'باقي لكِ خطوة: فعّلي الإشعارات') : d.pu ? gw('باقي لك خطوة: ثبّت المنصة', 'باقي لكِ خطوة: ثبّتي المنصة') : gw('باقي لك خطوتان: ثبّت المنصة وفعّل الإشعارات', 'باقي لكِ خطوتان: ثبّتي المنصة وفعّلي الإشعارات')}${d.pu ? '' : `<button type="button" class="pl-go" id="pl-go">${gw('فعّل الإشعارات', 'فعّلي الإشعارات')}</button>`}</div>`;
+    const ck = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+    const st = (n, t, done, act) => `<div class="pl-st${done ? ' dn' : act ? ' ac' : ''}"><i>${done ? ck : n}</i><span>${t}</span></div>`;
+    const need = !d.ins ? 'ins' : !d.pu ? 'pu' : '';
+    const me = !need ? `<div class="pl-me ok">${gw('أنت ثبّتّ المنصة وفعّلت الإشعارات، جزاك الله خيراً', 'أنتِ ثبّتِّ المنصة وفعّلتِ الإشعارات، جزاكِ الله خيراً')}</div>`
+      : `<div class="pl-steps">${st('١', gw('ثبّت المنصة', 'ثبّتي المنصة'), d.ins, need === 'ins')}<b class="pl-ar"></b>${st('٢', gw('فعّل الإشعارات', 'فعّلي الإشعارات'), d.pu, need === 'pu')}</div>
+      <div class="pl-me"><span>${need === 'ins' ? (d.pu ? gw('باقي لك خطوة واحدة: ثبّت المنصة على جوالك وافتحها بضغطة.', 'باقي لكِ خطوة واحدة: ثبّتي المنصة على جوالكِ وافتحيها بضغطة.') : gw('ابدأ بتثبيت المنصة على جوالك، ثم فعّل الإشعارات لتصلك المناسبات والأخبار.', 'ابدئي بتثبيت المنصة على جوالكِ، ثم فعّلي الإشعارات لتصلكِ المناسبات والأخبار.')) : gw('المنصة مثبّتة، باقي لك تفعيل الإشعارات لتصلك المناسبات والأخبار أول بأول.', 'المنصة مثبّتة، باقي لكِ تفعيل الإشعارات لتصلكِ المناسبات والأخبار أول بأول.')}</span><button type="button" class="pl-go" id="${need === 'ins' ? 'pl-ins' : 'pl-go'}">${need === 'ins' ? gw('ثبّت المنصة', 'ثبّتي المنصة') : gw('فعّل الإشعارات', 'فعّلي الإشعارات')}</button></div>`;
     const ring = (n, cls, lbl, cnt) => { const C = 2 * Math.PI * 40; return `<div class="pl-rg"><div class="pl-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="40"/><circle class="v ${cls}" cx="50" cy="50" r="40" style="--c:0" data-c="${(C * n / 100).toFixed(1)}"/></svg><em>${n}<i>٪</i></em></div><b>${lbl}</b><small>${cnt}</small></div>`; };
     return `<div class="pl-h"><b>أسرتنا على المنصة</b><small>من ${p} دخلوا بأسمائهم</small></div>
       <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="pl-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1E0B8"/><stop offset="1" stop-color="#C9A45C"/></linearGradient><linearGradient id="pl-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE8DF"/><stop offset="1" stop-color="#6FB8AC"/></linearGradient></defs></svg>
@@ -3507,12 +3512,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     setTimeout(pulseLoad, 600); setTimeout(pulseAnim, 700); const h = pulseHtml(j);
     return `<section class="pl-card${S.me && S.me.gender === 'female' ? ' girl' : ''}" id="hx-pulse"${h ? '' : ' hidden'}>${h}</section>`;
   }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pl-go,#pl-ins'); if (!b) return; try { if (b.id === 'pl-ins') window.jndInstall(); else pushCmd(); } catch (er) { } });
   function pulseAnim() { document.querySelectorAll('#hx-pulse .pl-ring .v').forEach(c => { c.style.setProperty('--c', c.dataset.c); }); }
   function pulseLoad() {
     if (!pulseOn() || PULSE.busy || (PULSE.v && Date.now() - PULSE.at < 3e5)) return; PULSE.busy = true;
     fetch('https://junaidli-push.aljunaidli.workers.dev/pulse').then(r => r.json()).then(j => {
       if (j && j.ok) { PULSE.v = j; PULSE.at = Date.now(); try { localStorage.setItem('jnd-pulse', JSON.stringify(j)); } catch (e) { } }
-      const el = document.getElementById('hx-pulse'); if (el) { const h = pulseHtml(PULSE.v); el.innerHTML = h; el.hidden = !h; setTimeout(pulseAnim, 80); const g = document.getElementById('pl-go'); if (g) g.onclick = () => { try { pushCmd(); } catch (e) { } }; }
+      const el = document.getElementById('hx-pulse'); if (el) { const h = pulseHtml(PULSE.v); el.innerHTML = h; el.hidden = !h; setTimeout(pulseAnim, 80); }
     }).catch(() => { }).then(() => { PULSE.busy = false; });
   }
   function grBanner() {
@@ -7084,7 +7090,7 @@ JNDCloud.start({
   el.querySelector('.ins-x').onclick=function(){hide();mark()};
   el.querySelector('.ins-go').onclick=function(){hide();mark();if(dp){dp.prompt();dp=null}else how.classList.add('on')};
   var gx=function(e){try{if(!(window.JNDgf&&window.JNDgf())||e.dataset.gx)return;e.dataset.gx='1';var P=[['اضغط ','اضغطي '],['اختر ','اختاري '],['ثبّت المنصة','ثبّتي المنصة'],['جوالك','جوالكِ'],['تطبيقاتك','تطبيقاتكِ'],['وتفتحها','وتفتحينها'],['أضفها لشاشتك','أضيفيها لشاشتكِ'],['وافتحها','وافتحيها']];var w=document.createTreeWalker(e,4),n;while((n=w.nextNode()))P.forEach(function(q){n.nodeValue=n.nodeValue.split(q[0]).join(q[1])})}catch(x){}};
-  window.showInstallHow=function(){gx(how);how.classList.add('on')};window.showInstall=function(){gx(el);el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){hide();mark()},14000)};
+  window.showInstallHow=function(){gx(how);how.classList.add('on')};window.jndInstall=function(){if(dp){dp.prompt();dp=null}else window.showInstallHow()};window.showInstall=function(){gx(el);el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){hide();mark()},14000)};
   function busy(){var g=document.getElementById('guidem');return document.body.classList.contains('gated')||window.__afterGate||(g&&g.classList.contains('open'))||!!document.querySelector('#pv-card.on')}
   function arm(d){if(!mob||standalone||seen())return;setTimeout(function wait(){if(seen()||standalone)return;if(busy()){setTimeout(wait,1000);return}setTimeout(function(){if(seen())return;if(busy())wait();else window.showInstall()},2500)},d)}
   arm(6000);
