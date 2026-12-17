@@ -2,10 +2,12 @@
 // v58: ملفات الإدارة (admin-67.js) وقارئ الإكسل (xl-58.js) والبطاقات (cc-60.js) مستثناة من SHELL عن قصد: الزائر ما يحمّل الأولين أبد، والثالث يتحمّل لما يفتح البطاقات،
 // وتنحفظ في الكاش أول ما تنطلب (مسار /assets/ تحت). رقم الكاش الجديد يمسح كاش 57 كامل عند التفعيل
 // v62c: الصور الكبيرة (البرواز، الدعوات، صورة المشاركة) خرجت من التثبيت الأول: تنحفظ أول ما تنطلب (مسار /assets/ تحت)، فالتثبيت أخف بـ 740KB تقريباً
-const V = 'jnd-v67', SHELL = ['./', 'index.html', 'manifest.webmanifest', 'assets/logo-61.png', 'assets/icon-192.png', 'assets/apple-touch-icon.png'];
+const V = 'jnd-v68', SHELL = ['./', 'index.html', 'manifest.webmanifest', 'assets/logo-61.png', 'assets/icon-192.png', 'assets/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const tag = r => r && (r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length'));
+// v67: الصفحة تسأل عن رقم الإصدار لتعرف إن كان أحدث منها (رقم V لازم يطابق T.build في index.html)
+self.addEventListener('message', e => { if (e.data && e.data.jndAsk && e.ports && e.ports[0]) e.ports[0].postMessage({ v: V }); });
 function notify() { self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ jndUpdate: 1 }))); }
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
