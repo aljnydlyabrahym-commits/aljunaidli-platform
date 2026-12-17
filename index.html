@@ -5357,13 +5357,15 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       chips(sh.map(x => [x.name + (x.parent ? (x.gender === 'female' ? ' بنت ' : ' بن ') + x.parent.name : ''), 'id:' + x.id]));
       if (D.length > sh.length) chips([[`عرض الباقي (${ar(D.length - sh.length)})`, 'more:dead:all']]); return true;
     }
-    function sameName(all) {
-      const me = S.me, fn = bs(nz(me.name).split(' ')[0]);
-      const L = S.all.filter(n => !n.pending && n !== S.root && n !== me && bs(nz(n.name).split(' ')[0]) === fn);
-      if (!L.length) { add('b', 'ما فيه أحد يشاركك اسمك الأول في الشجرة.'); return true; }
-      const cap = all ? 60 : 12, sh = L.slice(0, cap);
-      add('b', `<h4>يشاركك اسم «${esc(me.name.split(' ')[0])}»: ${ar(L.length)}</h4>`);
-      chips(sh.map(x => [x.name + (x.parent ? (x.gender === 'female' ? ' بنت ' : ' بن ') + x.parent.name : ''), 'id:' + x.id]));
+    let LASTP = null, SAMET = null;   // v70: آخر فرد سُئل عنه، عشان «له إخوان؟» و«فيه أحد نفس اسمه؟» تنحل من الشجرة مو من الذكاء
+    function sameName(all, tgt) {
+      const t = tgt || SAMET || S.me, mine = t === S.me; if (tgt) SAMET = tgt; else if (!all) SAMET = null;
+      const fn = bs(nz(t.name).split(' ')[0]);
+      const L = S.all.filter(n => !n.pending && n !== S.root && n !== t && bs(nz(n.name).split(' ')[0]) === fn);
+      if (!L.length) { add('b', mine ? 'ما فيه أحد يشاركك اسمك الأول في الشجرة.' : `ما فيه أحد ${t.gender === 'female' ? 'يشاركها' : 'يشاركه'} اسم «${esc(t.name.split(' ')[0])}» الأول في الشجرة.`); return true; }
+      const cap = all ? 60 : 12, sh = L.slice(0, cap), LB = labels(sh);
+      add('b', mine ? `<h4>يشاركك اسم «${esc(t.name.split(' ')[0])}»: ${ar(L.length)}</h4>` : `<h4>يحملون اسم «${esc(t.name.split(' ')[0])}» غير ${esc(lin(t))}: ${ar(L.length)}</h4>`);
+      chips(sh.map((x, i) => [LB[i], 'id:' + x.id]));
       if (L.length > sh.length) chips([[`عرض الباقي (${ar(L.length - sh.length)})`, 'more:same:all']]); return true;
     }
     // ───── قرابة السائل: الأعمام والعمات وأبناء العم وأبناء الإخوان والجد (من الشجرة، جهة الأب) ─────
@@ -5447,6 +5449,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
 
     // ───── بطاقة الفرد ─────
     function personCard(n, ask) {
+      LASTP = n; SAMET = null;
       const fm = n.gender === 'female', ks = kidsOf(n), sons = ks.filter(k => k.gender !== 'female').length, dau = ks.length - sons, grand = ks.reduce((s, k) => s + kidsOf(k).length, 0), all = dsc(n), br = kind(n), sibs = sibsOf(n), w = weddingFor(n);
       const rel = S.me && S.me !== n ? relation(S.me, n) : null, relT = rel && rel.t ? `<div class="dl-ln"><i>${I.user}</i><span>${fm ? 'قرابتها بك' : 'قرابته بك'}: <b>${esc(rel.t)}</b></span></div>` : '';
       const head = `<h4>${esc(n.name)}${n.nick ? ` <small>(${esc(n.nick)})</small>` : ''}</h4><div class="sb">${esc(lin(n))}</div><div class="sb" style="margin-top:-6px">${br && br !== n ? 'فرع ' + esc(br.name) + ' · ' : ''}الجيل ${ar(n.depth + 1)}${n.dead ? ` · ${rip(n)}${n.dy ? ` (${fm ? 'توفيت' : 'توفي'} ${esc(n.dy)}هـ)` : ''}` : ''}</div>`;
@@ -5522,6 +5525,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (me && S.me) { const k = { ذريتي: 'desc', ابنائي: 'kids', اولادي: 'kids', احفادي: 'desc', اخواني: 'sibs', اخوتي: 'sibs', اخواتي: 'sibs', ابوي: 'father', والدي: 'father', عمري: 'birth', مواليدي: 'birth' }[me[2]]; personCard(S.me, k); return true; }
       const q2 = q.replace(/كم\s+عمر(ه|ها)?/g, ' عمره ').replace(/متى\s+(ولد|ولدت)/g, ' مواليد '), tk = nameTokens(q2);
       if (tk.length) { const c = find(tk); if (c.length) { pickPerson(c, askKind(nz(q2))); return true; } }
+      if (LASTP) {   // سؤال متابعة عن آخر فرد: «له إخوان؟» «ابناؤه» «فيه احد نفس اسمه؟»
+        if (/(نفس|بنفس|يشبه|يشارك(ه|ها)?|يحمل|يحملون) ?(اسمه|اسمها|اسم(ه|ها)|الاسم)|(فيه|في|يوجد) (احد|واحد|شخص|اشخاص)? ?(ثاني )?(نفس|بنفس) ?اسم/.test(z)) { return sameName(false, LASTP); }
+        if (/(^| )(له|لها|عنده|عندها) (اخوان|اخوه|اخوات|اخت|ابناء|اولاد|بنات|ولد|ابن|ذريه|اب|والد)|(^| )(اخوانه|اخوته|اخواته|اخوانها|اخواتها|ابناءه|ابناوه|اولاده|ابوه|ابوها|والده|والدها|ذريته|ذريتها|مواليده|مواليدها|عمره|عمرها)( |$)/.test(z)) { personCard(LASTP, askKind(z)); return true; }
+      }
       if (/مناسب|زواج|عرس|حضور|فعاليه|حفل|عقد قران|اجتماع|لقاء/.test(z)) { events(z); return true; }
       for (const [rx, k] of NAVK) if (rx.test(z)) { sayNav(k); return true; }
       return false;
