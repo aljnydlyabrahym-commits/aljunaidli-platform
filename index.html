@@ -5332,7 +5332,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     }
     function kin(z) {
       if (!S.me) return false;
-      if (lastKin && /(اسما|اسمائ|من هم|من هن|منهم|مين هم|اعرفهم|اعرفهن|عطني|اعطني|ابي اسم|وريني|قايمه|قائمه|و?وينهم|و?وين هم|و?وين الاسماء)/.test(z) && !/(عم|اعمام|اخو|جد|ابناء|بنات|اولاد)/.test(z)) { return kinAnswer(lastKin, true); }
+      if (lastKin && z.split(' ').length <= 4 && /(اسما|اسمائ|من هم|من هن|منهم|مين هم|اعرفهم|اعرفهن|عطني|اعطني|ابي اسم|وريني|قايمه|قائمه|و?وينهم|و?وين هم|و?وين الاسماء)/.test(z) && !/(عم|اعمام|اخو|جد|ابناء|بنات|اولاد)/.test(z)) { return kinAnswer(lastKin, true); }
       const sg = /(^| )(اعمام|عمومي|عمومتي|عمومتنا|اعمامي|عمي|عمومه|عمه|عم)( |$)/.test(z), cs = /(ابناء|اولاد|عيال|بنات|رجال|ذكور|ذريه|اطفال)\s+(?:ال)?(عمومي|عمومتي|عمومتنا|اعمامي|عمي|اعمام|عمومه|عمه)/.exec(z);
       if (/(اخوان|اخوه|اخوة|اخوات|اخو) (جدي|جدنا|جد ابوي|جد ابي)/.test(z)) return kinAnswer('uncFa', true);
       if (lastKin === 'gp' && /(^| )(اخوانه|اخوته|اخوه|اخوان|اخواته)( |$)/.test(z) && !/(ابوي|ابي|والدي|اخواني|اخوتي)/.test(z)) return kinAnswer('uncFa', true);
@@ -5452,7 +5452,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     }
     // ───── القارئ: ملخص الشجرة وقرابات السائل يروح للذكاء ليجاوب من بيانات الأسرة ─────
     const HIST = [];
-    const FUP = /(كلهم|كلهن|اسمائهم|اسمائهن|اعرضهم|عرضهم|اعرضهن|عرضهن|منهم|منهن|غيرهم|غيرهن|باقيهم|الباقي|ماوصل|ما وصل|وبعدين|وهم|وهن|هم كلهم)/;   // متابعة تعتمد على كلام سابق: الذكاء يفهمها، لا القواعد
+    const FORCE = /((عيال|ابناء|اولاد|ذريه)\s+(ابوي|ابي|والدي|جدي))|بالنسبه ل|((ليش|لماذا|ليه).*(ما ظهر|مو ظاهر|مو موجود|ما لقيت|ما يطلع|ما وصل|مافي|ما جاني|ما وصلني))|كم عمر المنصه|مين.*(صمم|سوى|عمل)\s*المنصه/;
+    function toAI(q) {   // أسئلة طويلة أو معتمدة على السياق: الذكاء أدق من القواعد المحلية
+      if (aiOn === false) return false; const z = nz(q);
+      if (/(قرابتي|صلتي|نسبتي)/.test(z)) { try { if (find(nameTokens(q)).length === 1) return false; } catch (e) { } }
+      return FORCE.test(z) || z.split(' ').length > 6 || (HIST.length > 0 && FUP.test(z));
+    }
+    const FUP = /(قرابته|قرابتها|قرابتهم|عمره|عمرها|وهل|وهو|وهي|ابوه|ابوها|اولاده|عياله|بينا|كلهم|كلهن|اسمائهم|اسمائهن|اعرضهم|عرضهم|اعرضهن|عرضهن|منهم|منهن|غيرهم|غيرهن|باقيهم|الباقي|ماوصل|ما وصل|وبعدين|وهم|وهن|هم كلهم)/;   // متابعة تعتمد على كلام سابق: الذكاء يفهمها، لا القواعد
     function ctxPack() {
       const me = S.me; if (!me) return '';
       const all = Object.values(S.byId || {}).filter(n => n && !n.pending).slice(0, 1500);
@@ -5471,8 +5477,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     function aiRender(o, q) {
       const say = String(o.say || '').trim();
       const ids = (o.ids || []).map(i => S.byId[i]).filter(Boolean);
-      if (o.act === 'events') { events(q); return true; }
-      if (o.act === 'howto' && o.topic && KB[o.topic]) { showKB(o.topic); return true; }
+      if (say && (o.act === 'events' || o.act === 'howto' || o.act === 'nav')) HIST.push({ q, a: say });
+      if (o.act === 'events') { if (say) add('b', esc(say).replace(/\n+/g, '<br>')); events(q); return true; }
+      if (o.act === 'howto' && o.topic && KB[o.topic]) { if (say) { add('b', esc(say).replace(/\n+/g, '<br>')); chips([['الشرح الكامل', 'kb:' + o.topic]]); } else showKB(o.topic); return true; }
       if (o.act === 'cards') { add('b', esc(say || g('تفضّل، أفتح لك بطاقات الأسرة.', 'تفضّلي، أفتح لكِ بطاقات الأسرة.'))); chips([['بطاقات الأسرة', 'go:cards']]); return true; }
       if (o.act === 'nav' && NAV[o.to]) { sayNav(o.to, say || undefined); return true; }
       if (o.act === 'answer' && say) {
@@ -5511,7 +5518,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     }
     async function ask(q) {
       q = String(q || '').trim(); if (!q || busy) return; busy = true;
-      add('u', esc(q)); try { if (!(HIST.length && aiOn !== false && FUP.test(nz(q))) && local(q)) { const lb = [...box.querySelectorAll('.dl-m.b')].pop(); HIST.push({ q, a: lb ? lb.textContent.slice(0, 300) : '' }); if (HIST.length > 6) HIST.shift(); } else await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
+      add('u', esc(q)); try { if (!toAI(q) && local(q)) { const lb = [...box.querySelectorAll('.dl-m.b')].pop(); HIST.push({ q, a: lb ? lb.textContent.slice(0, 300) : '' }); if (HIST.length > 6) HIST.shift(); } else await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
       busy = false;
     }
     function head() { const s = $('#dl-st'); if (!s) return; s.className = aiOn === false ? 'off' : ''; s.querySelector('span').textContent = aiOn === false ? 'الفهم الذكي يفتح بكرة، والخدمات تعمل' : 'مساعدك في منصة أسرة الجنيدلي'; }
