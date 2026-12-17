@@ -780,7 +780,7 @@ window.JNDAdmin = function (J) {
   const pi = p => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
   const PI = { phone: pi('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'), send: pi('<path d="M21 3L10 14"/><path d="M21 3l-6.5 18-3.5-7-7-3.5z"/>'),
     sl: pi('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), ok: pi('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), list: pi('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>') };
-  const PN = { d: null, at: 0, busy: false, err: '', tp: 'rem', p: { name: '', occ: '', txt: '', f: false }, ed: null, extra: null, ph: true, bl: true, conf: false, sending: '', msg: '', bad: false };
+  const PN = { d: null, sent: null, at: 0, busy: false, err: '', tp: 'rem', p: { name: '', occ: '', txt: '', f: false }, ed: null, extra: null, ph: true, bl: true, conf: false, sending: '', msg: '', bad: false };
   const pnAPI = () => (window.JNDPush ? JNDPush.API : 'https://junaidli-push.aljunaidli.workers.dev');
   async function pnReq(path, body) {
     const t = window.JNDCloud && JNDCloud.idTok ? await JNDCloud.idTok() : null; if (!t) throw new Error('nologin');
@@ -795,6 +795,8 @@ window.JNDAdmin = function (J) {
     catch (e) { PN.err = String(e && e.message) === 'nologin' ? 'سجّل دخول المشرف عشان تشوف الإشعارات' : 'ما قدرت أوصل لخادم الإشعارات'; }
     PN.busy = false; if (S.view === 'admin' && AD.tab === 'push') pnPaint();
   }
+  // v69: قائمة KV تتأخر حتى دقيقة بعد الإرسال، فنحفظ نتيجة آخر إرسال محلياً ونعيد جلب الأرقام بعد 70 ثانية
+  const pnNote = r => { if (r && r.total) { PN.sent = { ok: r.ok | 0, at: Date.now() }; clearTimeout(PN.rt); PN.rt = setTimeout(() => pnLoad(true), 70e3); } };
   const pnFill = (s, v) => s.replace(/\{([^}]+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
   function pnTime(t) {
     const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return '';
@@ -825,9 +827,9 @@ window.JNDAdmin = function (J) {
   }
   const pnWhen = at => { const d = new Date(at), day = sd(() => nDate(ymd(d))) || '', h = d.getHours(), tm = ar((h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0')) + ' ' + (h < 12 ? 'ص' : 'م'); return [day, tm].filter(Boolean).join(' · '); };
   function pnTopHtml() {
-    const D = PN.d, c = D && D.cfg, L = D && D.last ? (() => { const a0 = D.last; let ok = 0; (D.log || [a0]).forEach(m => { if (m && m.s === a0.s && Math.abs((m.at | 0) - (a0.at | 0)) < 180000) ok += m.ok | 0; }); return Object.assign({}, a0, { ok }); })() : null;   // v68: «وصلهم آخر إشعار» يجمع كل دفعة الإرسال (رجال ونساء وأجهزة غير معروفة)، مو آخر سطر فقط
+    const D = PN.d, c = D && D.cfg, L = D && D.last ? (() => { const a0 = D.last; let ok = 0; (D.log || [a0]).forEach(m => { if (m && m.s === a0.s && Math.abs((m.at | 0) - (a0.at | 0)) < 180000) ok += m.ok | 0; }); return Object.assign({}, a0, { ok }); })() : null, L2 = PN.sent && (!L || PN.sent.at > (L.at | 0) + 5000) ? { ok: PN.sent.ok, at: PN.sent.at } : L;   // v68: «وصلهم آخر إشعار» يجمع كل دفعة الإرسال (رجال ونساء وأجهزة غير معروفة)، مو آخر سطر فقط
     const tile = (v, t) => `<div><dd>${v}</dd><dt>${t}</dt></div>`;
-    const stats = `<dl class="pn-st" aria-label="أرقام الإشعارات" aria-busy="${!D}">${tile(D ? esc(ar(D.devices)) : '…', 'جهاز مفعّل')}${tile(D ? (L ? esc(ar(L.ok)) : '—') : '…', 'وصلهم آخر إشعار')}${tile(D ? '+' + esc(ar(D.fresh)) : '…', 'هذا الأسبوع')}</dl>`;
+    const stats = `<dl class="pn-st" aria-label="أرقام الإشعارات" aria-busy="${!D}">${tile(D ? esc(ar(D.devices)) : '…', 'جهاز مفعّل')}${tile(D ? (L2 ? esc(ar(L2.ok)) : '—') : '…', 'وصلهم آخر إشعار')}${tile(D ? '+' + esc(ar(D.fresh)) : '…', 'هذا الأسبوع')}</dl>`;
     if (!D) return stats + (PN.err ? `<p class="hl-msg">${sv('alert')}${esc(PN.err)} <button type="button" class="hl-retry" data-pn="re">جرّب مرة ثانية</button></p>` : `<p class="hl-msg hl-ld"><i></i>نجيب أرقام الإشعارات…</p>`);
     const kOn = PN_KINDS.filter(k => c.on[k[0]]).length, akOn = k => typeof c.on[k] === 'boolean' ? c.on[k] : k !== 'digest', aOn = PN_AK.filter(k => akOn(k[0])).length, KW = ['نوع واحد مفعّل', 'نوعان مفعّلان', 'أنواع مفعّلة', 'نوعاً مفعّلاً'];
     const mine = fg('pa', sv('bell'), 'وش يوصلني', nCount(aOn, KW) + ' من ' + ar(PN_AK.length), `<section class="atl pn-sec"><div class="atl-h"></div><ul class="pn-ks pn-ka">${PN_AK.map(([k, ic, t, s]) => `<li><label class="pn-k"><span class="pn-ki">${sv(ic)}</span><span class="pn-kt"><b>${t}</b><small>${s}</small></span><input type="checkbox" role="switch" data-pnk="${k}"${akOn(k) ? ' checked' : ''}><i class="pn-sw" aria-hidden="true"></i></label></li>`).join('')}</ul></section>`, false, true);
@@ -930,7 +932,7 @@ window.JNDAdmin = function (J) {
         else { PN.bad = true; PN.msg = 'ما وصل لأجهزتك، جرّب مرة ثانية.'; }
       } else {
         if (PN.bl) { await pnBell(d); bell = true; }
-        if (PN.ph) { const r = await pnReq('/notify', { kind: 'custom', title: d.t, body: d.b, url, to: 'all' });
+        if (PN.ph) { const r = await pnReq('/notify', { kind: 'custom', title: d.t, body: d.b, url, to: 'all' }); pnNote(r);
           PN.msg = (r.total ? `وصل لـ${ar(r.ok | 0)} من ${ar(r.total)} ${r.total > 10 ? 'جهازاً' : r.total > 2 ? 'أجهزة' : r.total === 2 ? 'جهازين' : 'جهاز'}` : 'ما فيه أجهزة مفعّلة للحين') + (bell ? '، ونزل في جرس المنصة.' : '.'); }
         else PN.msg = 'نزل في جرس المنصة للكل.';
         logIt('الإشعارات', 'إشعار للأسرة: ' + d.t);
@@ -2854,7 +2856,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     WA.L = items.map(x => Object.assign({}, x)); logIt('الجديد في المنصة', 'إرسال ' + wnBn(items.length) + ' للأسرة'); WA.bad = false; WA.msg = 'نزلت البطاقة في المنصة للأسرة.';
     if (WA.push) { WA.busy = true; wnPaint(true);
       const mk = k => c[k] ? { title: WN_PUSH[k][0], body: WN_PUSH[k][1] } : null;
-      try { const r = await pnReq('/notify', { kind: 'wn', to: 'all', url: './#wn', v, m: mk('m'), f: mk('f'), a: mk('a') });
+      try { const r = await pnReq('/notify', { kind: 'wn', to: 'all', url: './#wn', v, m: mk('m'), f: mk('f'), a: mk('a') }); pnNote(r);
         WA.msg = 'نزلت البطاقة في المنصة، ' + (r.total ? `ووصل الإشعار لـ${ar(r.ok | 0)} من ${ar(r.total)} ${r.total > 10 ? 'جهازاً' : r.total > 2 ? 'أجهزة' : r.total === 2 ? 'جهازين' : 'جهاز'}.` : 'وما فيه أجهزة مفعّلة للإشعار للحين.');
       } catch (e) { WA.bad = true; WA.msg = 'نزلت البطاقة في المنصة، بس إشعار الجوال ما انرسل. تأكد من النت.'; }
       WA.busy = false; }
