@@ -5334,6 +5334,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (!S.me) return false;
       if (lastKin && /(اسما|اسمائ|من هم|من هن|منهم|مين هم|اعرفهم|اعرفهن|عطني|اعطني|ابي اسم|وريني|قايمه|قائمه|و?وينهم|و?وين هم|و?وين الاسماء)/.test(z) && !/(عم|اعمام|اخو|جد|ابناء|بنات|اولاد)/.test(z)) { return kinAnswer(lastKin, true); }
       const sg = /(^| )(اعمام|عمومي|عمومتي|عمومتنا|اعمامي|عمي|عمومه|عمه|عم)( |$)/.test(z), cs = /(ابناء|اولاد|عيال|بنات|رجال|ذكور|ذريه|اطفال)\s+(?:ال)?(عمومي|عمومتي|عمومتنا|اعمامي|عمي|اعمام|عمومه|عمه)/.exec(z);
+      if (/(اخوان|اخوه|اخوة|اخوات|اخو) (جدي|جدنا|جد ابوي|جد ابي)/.test(z)) return kinAnswer('uncFa', true);
+      if (lastKin === 'gp' && /(^| )(اخوانه|اخوته|اخوه|اخوان|اخواته)( |$)/.test(z) && !/(ابوي|ابي|والدي|اخواني|اخوتي)/.test(z)) return kinAnswer('uncFa', true);
       if (/(اخوان|اخوه|اخوة|اخوات) (ابوي|ابي|والدي)/.test(z)) return kinAnswer('uncM', true);
       if (/(اعمام|عم|عمومه) (ابوي|ابي|والدي|الوالد|ابويي)/.test(z)) return kinAnswer('uncFa', true);
       { const nm = /(ابناء|اولاد|عيال|بنات|رجال|ذكور|ذريه) (اخواني|اخوي|اخوتي|اخواتي|اختي)/.exec(z); if (nm) { if (/بنات/.test(nm[1])) return kinAnswer('nephF', true); if (/(رجال|ذكور)/.test(nm[1])) return kinAnswer('nephM', true); return fe() ? kinAnswer('nephew', true) : askGender('neph', 'أبناء إخوانك'); } }
