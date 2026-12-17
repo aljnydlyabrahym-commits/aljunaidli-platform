@@ -1098,7 +1098,7 @@ body:not([data-view="tree"]):not([data-view="poster"]) .hdr-search{display:none}
 .pl-rg b{margin-top:8px;font-size:13px;color:#fff;font-weight:700}.pl-rg small{font-size:11.5px;color:#CFE0DA;margin-top:2px}
 .pl-me{margin-top:12px;font-size:12.5px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.16);border:1px solid rgba(227,201,142,.22)}
 .pl-me.ok{color:#F1E0B8;font-weight:700;justify-content:center}.pl-me.ok::before{content:'✓';width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#D9BC7E,#A7864B);display:inline-grid;place-items:center;font-size:12px;color:#fff;margin-inline-end:8px}
-.pl-steps{display:flex;align-items:center;gap:8px;margin-top:12px}.pl-st{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#CFE0DA}.pl-st i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:rgba(255,255,255,.14);color:#fff;flex:none}.pl-st i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.pl-st.ac{background:rgba(227,201,142,.16);border-color:rgba(227,201,142,.5);color:#fff;font-weight:700}.pl-st.ac i{background:linear-gradient(135deg,#F1E0B8,#C9A45C);color:#173A3E}.pl-st.dn{color:#F1E0B8}.pl-st.dn i{background:linear-gradient(135deg,#D9BC7E,#A7864B)}.pl-ar{width:14px;height:2px;background:rgba(227,201,142,.5);flex:none}
+.pl-fl{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border-radius:14px;font-size:13px;font-weight:700;color:#173A3E;background:linear-gradient(135deg,#F1E0B8,#D9BC7E);animation:plfl .5s cubic-bezier(.2,.9,.3,1.3) both}.pl-fl svg{width:18px;height:18px;fill:none;stroke:#173A3E;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}@keyframes plfl{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}.pl-steps{display:flex;align-items:center;gap:8px;margin-top:12px}.pl-st{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#CFE0DA}.pl-st i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:rgba(255,255,255,.14);color:#fff;flex:none}.pl-st i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.pl-st.ac{background:rgba(227,201,142,.16);border-color:rgba(227,201,142,.5);color:#fff;font-weight:700}.pl-st.ac i{background:linear-gradient(135deg,#F1E0B8,#C9A45C);color:#173A3E}.pl-st.dn{color:#F1E0B8}.pl-st.dn i{background:linear-gradient(135deg,#D9BC7E,#A7864B)}.pl-ar{width:14px;height:2px;background:rgba(227,201,142,.5);flex:none}
 .pl-me span{flex:1;line-height:1.7}.pl-go{border:0;background:linear-gradient(135deg,#F1E0B8,#D9BC7E);color:#173A3E;border-radius:11px;padding:7px 14px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
 .hx-stats{display:grid;grid-template-columns:repeat(5,1fr);border-radius:18px;background:rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
 .hx-stats div{text-align:center;padding:11px 2px;position:relative}
@@ -3489,14 +3489,17 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function grActive() { const g = grList().slice(-1)[0]; if (!g || g.off || !GR[g.k]) return null; const d = (Date.now() - new Date(g.at)) / 864e5; return d >= -0.01 && d <= GR[g.k].days ? g : null; }
   const markSeen = ids => { try { const s0 = seenN(); localStorage.setItem('jnd-seen', JSON.stringify([...new Set(s0.concat(ids))].slice(-300))); } catch (e) { } bellBadge(); };
   // ───── v67: «أسرتنا على المنصة»، عدّاد التثبيت والإشعارات (أرقام مجمّعة بلا أسماء، والمشرف يفتحه ويقفله) ─────
-  const PULSE = { v: null, at: 0, busy: false };
+  const PULSE = { v: null, at: 0, busy: false, bonus: { sa: 0, pu: 0 }, flash: null };
   const pulseOn = () => !!(S.site && S.site.pulse);
   const pulseDev = () => { let ins = false, pu = false; try { ins = !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone || localStorage.getItem('jnd-installed') === '1'); } catch (e) { } try { pu = typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch (e) { } return { ins, pu }; };
   function pulseHtml(j) {
     if (!j || !j.ok || !(j.p >= 10)) return '';
+    { const bn = PULSE.bonus; if (bn.sa || bn.pu) j = Object.assign({}, j, { sa: Math.min(j.p, j.sa + bn.sa), pu: Math.min(j.p, j.pu + bn.pu) }); }
     const f = !!(S.me && S.me.gender === 'female'), p = j.p, pc = n => Math.max(0, Math.min(100, Math.round(n * 100 / p))), a = pc(j.sa), b = pc(j.pu), d = pulseDev();
     const ck = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
     const st = (n, t, done, act) => `<div class="pl-st${done ? ' dn' : act ? ' ac' : ''}"><i>${done ? ck : n}</i><span>${t}</span></div>`;
+    try { localStorage.setItem('jnd-pulse-st', JSON.stringify(d)); } catch (e) { }
+    const fk = PULSE.flash && Date.now() - PULSE.flash.t < 7000 ? PULSE.flash.k : '', fl = fk ? `<div class="pl-fl">${ck}<span>${fk === 'ins' ? gw('تم! حُسبت معنا ضمن من ثبّتوا المنصة', 'تم! حُسبتِ معنا ضمن من ثبّتوا المنصة') : gw('تم! حُسبت معنا ضمن من فعّلوا الإشعارات', 'تم! حُسبتِ معنا ضمن من فعّلوا الإشعارات')}</span></div>` : '';
     const need = !d.ins ? 'ins' : !d.pu ? 'pu' : '';
     const me = !need ? `<div class="pl-me ok">${gw('أنت ثبّتّ المنصة وفعّلت الإشعارات، جزاك الله خيراً', 'أنتِ ثبّتِّ المنصة وفعّلتِ الإشعارات، جزاكِ الله خيراً')}</div>`
       : `<div class="pl-steps">${st('١', gw('ثبّت المنصة', 'ثبّتي المنصة'), d.ins, need === 'ins')}<b class="pl-ar"></b>${st('٢', gw('فعّل الإشعارات', 'فعّلي الإشعارات'), d.pu, need === 'pu')}</div>
@@ -3504,7 +3507,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const ring = (n, cls, lbl, cnt) => { const C = 2 * Math.PI * 40; return `<div class="pl-rg"><div class="pl-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="40"/><circle class="v ${cls}" cx="50" cy="50" r="40" style="--c:0" data-c="${(C * n / 100).toFixed(1)}"/></svg><em>${n}<i>٪</i></em></div><b>${lbl}</b><small>${cnt}</small></div>`; };
     return `<div class="pl-h"><b>أسرتنا على المنصة</b><small>من ${p} دخلوا بأسمائهم</small></div>
       <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="pl-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1E0B8"/><stop offset="1" stop-color="#C9A45C"/></linearGradient><linearGradient id="pl-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE8DF"/><stop offset="1" stop-color="#6FB8AC"/></linearGradient></defs></svg>
-      <div class="pl-rings">${ring(a, 'a', 'ثبّتوا المنصة', j.sa + ' من ' + p)}${ring(b, 'b', 'فعّلوا الإشعارات', j.pu + ' من ' + p)}</div>${me}`;
+      <div class="pl-rings">${ring(a, 'a', 'ثبّتوا المنصة', j.sa + ' من ' + p)}${ring(b, 'b', 'فعّلوا الإشعارات', j.pu + ' من ' + p)}</div>${fl}${me}`;
   }
   function pulseSlot() {
     if (!pulseOn()) return '';
@@ -3513,12 +3516,20 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     return `<section class="pl-card${S.me && S.me.gender === 'female' ? ' girl' : ''}" id="hx-pulse"${h ? '' : ' hidden'}>${h}</section>`;
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pl-go,#pl-ins'); if (!b) return; try { if (b.id === 'pl-ins') window.jndInstall(); else pushCmd(); } catch (er) { } });
+  function pulseDraw() { const el = document.getElementById('hx-pulse'); if (!el) return; let j = PULSE.v; if (!j) { try { j = JSON.parse(localStorage.getItem('jnd-pulse') || 'null'); } catch (e) { } } const h = pulseHtml(j); el.innerHTML = h; el.hidden = !h; setTimeout(pulseAnim, 60); }
+  /* يلتقط تغيّر حالة الجهاز (ثبّت أو فعّل) فيزيد الرقم فوراً عنده ويظهر له «تم»، ثم يصحّحه السيرفر في التحديث التالي */
+  function pulseNow() {
+    if (!pulseOn()) return; let o = null; try { o = JSON.parse(localStorage.getItem('jnd-pulse-st') || 'null'); } catch (e) { } const d = pulseDev(); if (!o) { try { localStorage.setItem('jnd-pulse-st', JSON.stringify(d)); } catch (e) { } return; }
+    let k = ''; if (d.ins && !o.ins) { PULSE.bonus.sa = 1; k = 'ins'; } if (d.pu && !o.pu) { PULSE.bonus.pu = 1; k = k || 'pu'; }
+    if (!k) return; PULSE.flash = { k, t: Date.now() }; pulseDraw(); setTimeout(pulseDraw, 7200); PULSE.at = 0; setTimeout(pulseLoad, 20000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pulseNow(); }); addEventListener('focus', () => pulseNow()); addEventListener('appinstalled', () => setTimeout(pulseNow, 400));
   function pulseAnim() { document.querySelectorAll('#hx-pulse .pl-ring .v').forEach(c => { c.style.setProperty('--c', c.dataset.c); }); }
   function pulseLoad() {
     if (!pulseOn() || PULSE.busy || (PULSE.v && Date.now() - PULSE.at < 3e5)) return; PULSE.busy = true;
     fetch('https://junaidli-push.aljunaidli.workers.dev/pulse').then(r => r.json()).then(j => {
-      if (j && j.ok) { PULSE.v = j; PULSE.at = Date.now(); try { localStorage.setItem('jnd-pulse', JSON.stringify(j)); } catch (e) { } }
-      const el = document.getElementById('hx-pulse'); if (el) { const h = pulseHtml(PULSE.v); el.innerHTML = h; el.hidden = !h; setTimeout(pulseAnim, 80); }
+      if (j && j.ok) { if (PULSE.v && (j.sa !== PULSE.v.sa || j.pu !== PULSE.v.pu)) PULSE.bonus = { sa: 0, pu: 0 }; PULSE.v = j; PULSE.at = Date.now(); try { localStorage.setItem('jnd-pulse', JSON.stringify(j)); } catch (e) { } }
+      pulseDraw();
     }).catch(() => { }).then(() => { PULSE.busy = false; });
   }
   function grBanner() {
@@ -4850,7 +4861,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     if (st === 'denied') { toast(f ? 'التنبيهات مرفوضة في المتصفح، فعّليها من إعدادات الموقع' : 'التنبيهات مرفوضة في المتصفح، فعّلها من إعدادات الموقع'); return; }
     if (st === 'no') { toast('جهازك ما يدعم التنبيهات'); return; }
     if (st === 'on') { await JNDPush.disable().catch(() => { }); toast('وقّفنا التنبيهات'); return; }
-    try { await JNDPush.enable(S.me ? S.me.id : null, S.me ? { nm: String(S.me.name || '').trim() + (S.me.parent ? (f ? ' بنت ' : ' بن ') + String(S.me.parent.name || '').trim() : ''), f } : null); toast(f ? 'أبشري، فعّلنا التنبيهات' : 'أبشر، فعّلنا التنبيهات'); }
+    try { await JNDPush.enable(S.me ? S.me.id : null, S.me ? { nm: String(S.me.name || '').trim() + (S.me.parent ? (f ? ' بنت ' : ' بن ') + String(S.me.parent.name || '').trim() : ''), f } : null); try { pulseNow(); } catch (e) { } toast(f ? 'أبشري، فعّلنا التنبيهات' : 'أبشر، فعّلنا التنبيهات'); }
     catch (e) { const m = String(e && e.message); if (m !== 'dismissed') toast(m === 'denied' ? 'ما تم السماح بالتنبيهات' : gw('ما تفعّلت التنبيهات، جرّب مرة ثانية', 'ما تفعّلت التنبيهات، جرّبي مرة ثانية')); try { window.JNDERR && JNDERR.add('push', m, 'enable'); } catch (x) { } }
   }
   // يرسل تنبيه لصاحب الطلب بعد القرار (موافقة أو رفض). صامت لو فشل
