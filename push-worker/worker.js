@@ -352,14 +352,14 @@ async function stats(env) {
   const win = [[0, 1], [1, 2], [0, 7], [7, 14], [0, 30], [30, 60], [0, 365]], uq = win.map(() => 0);
   // الاشتراكات الموجودة (المحذوف منها 404/410 = حُذف التطبيق أو أُلغي الإذن)
   const SK = new Map(); { let cursor, n = 0; do { const l = await env.SUBS.list({ prefix: 's:', cursor }); for (const x of l.keys) SK.set(x.name, x.metadata || {}); cursor = l.list_complete ? null : l.cursor; } while (cursor && ++n < 50); }
-  let act = 0, sa = 0, pu = 0;
+  let act = 0, act30 = 0, sa = 0, pu = 0;
   // v69: «فعّل» و«ثبّت» و«فعّل التنبيهات» تبقى محسوبة للشخص دائماً، ولا تسقط بمرور الأيام؛ التنبيهات فقط تُلغى إذا انحذف اشتراك الجهاز (إلغاء الإذن أو حذف التطبيق)
   for (const m of D) {
     const off = td - dayN(m.l), h = bmShift(m.h, 0), live = off < ACT;
     for (let i = 0; i < HB - off; i++) if (bmHas(h, i)) daily[i + off]++;
     win.forEach(([a, z], j) => { for (let d = Math.max(a, off); d < z && d - off < HB; d++) if (bmHas(h, d - off)) { uq[j]++; break; } });
     const gone = m.pu === 'g' && !!m.s && !SK.has('s:' + m.s), msa = m.sa, mpu = m.pu === 'g' && !gone;   // اشتراك محذوف = ألغى التنبيهات (أو حذف التطبيق): تسقط «التنبيهات» فقط، و«التثبيت» يبقى لأن إلغاء التنبيهات لا يعني حذف التطبيق
-    if (live) { act++; if (msa) sa++; if (mpu) pu++; }
+    act++; if (live) act30++; if (msa) sa++; if (mpu) pu++;   // v69: الأجهزة المسجّلة مفتوحة بلا نافذة أيام (الجهاز يبقى محسوباً مهما غاب)، و«نشط ٣٠ يوماً» رقم منفصل للمعلومة فقط
     if (mpu && m.s && m.p) linkS.add('s:' + m.s);
     if (m.p) { const o = P[m.p] || (P[m.p] = { p: m.p, f: m.f, l: m.l, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.d++;
       [30, 90, 365].forEach((w, j) => { for (let d = off; d < w && d - off < HB; d++) if (bmHas(h, d - off)) o.v[j]++; }); o.f = Math.min(o.f, m.f); o.l = Math.max(o.l, m.l); if (msa) o.sa = 1; if (mpu) o.pu = 1; }
@@ -368,7 +368,7 @@ async function stats(env) {
   let subs = 0, subsLive = 0, unk = 0;
   for (const [name, mm] of SK) { subs++; if ((mm.bad | 0) > 0) continue; subsLive++; if (!pidsOf(mm).length && !linkS.has(name)) unk++;
     for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; if (mm.sa === true) o.sa = 1; } }
-  const v = { ok: true, now, today: td, act, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
+  const v = { ok: true, now, today: td, act, act30, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }
 // Cron: حذف اشتراكات الإشعارات الميتة (ما ظهر جهازها 60 يوم). مهلة 60 يوم من تشغيل /hello عشان الاشتراكات القديمة ما تنحذف قبل ما ترسل أجهزتها نبضة
