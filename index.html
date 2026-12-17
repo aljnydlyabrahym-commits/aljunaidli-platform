@@ -5460,8 +5460,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const rel = [['السائل', `${tag(me)}، ${me.gender === 'female' ? 'امرأة' : 'رجل'}`], ['أب السائل', me.parent ? tag(me.parent) : 'غير مسجل'], ['جد السائل', gp ? tag(gp) : 'غير مسجل'], ['جد أبي السائل', ggp ? tag(ggp) : 'غير مسجل'],
         ['إخوة وأخوات السائل', ls(sibsOf(me))], ['أبناء السائل', ls(kidsOf(me))], ['عدد ذرية السائل الكلي', String(dsc(me))]];
       [['uncM', 'أعمام السائل'], ['uncF', 'عمات السائل'], ['cousAll', 'أبناء وبنات أعمام السائل'], ['nephAll', 'أبناء وبنات إخوة السائل'], ['uncFa', 'إخوان جد السائل (أعمام أبيه)']].forEach(([k, t]) => { const o = kinSet(k); if (o) rel.push([t, ls(o.a)]); });
-      const rows = all.map(n => [n.id, n.name, n.parent ? n.parent.id : '', n.gender === 'female' ? 'f' : 'm', n.dead ? 1 : 0, (n.gender === 'female' && n !== me) ? '' : (parseInt(String(n.birth || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)), 10) || ''), kidsOf(n).length].join('|'));
-      return 'قرابات السائل:\n' + rel.map(r => r.join(': ')).join('\n') + '\n\nالشجرة (id|الاسم|id الأب|الجنس|وفاة|سنة الميلاد|عدد الأبناء المباشرين):\n' + rows.join('\n');
+      const rows = all.map(n => [n.id, n.name, n.parent ? n.parent.id : '', n.gender === 'female' ? 'f' : 'm', n.dead ? 1 : 0, (n.gender === 'female' && n !== me) ? '' : (parseInt(String(n.birth || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)), 10) || ''), kidsOf(n).length, dsc(n)].join('|'));
+      const fq = {}; all.forEach(n => { const w = String(n.name || '').trim().split(/\s+/)[0]; if (w) fq[w] = (fq[w] || 0) + 1; });
+      const st = `إحصاء الأسرة الجاهز: الإجمالي ${all.length}، الرجال ${all.filter(n => n.gender !== 'female').length}، النساء ${all.filter(n => n.gender === 'female').length}، المتوفون ${all.filter(n => n.dead).length}\nتكرار الأسماء الجاهز: ` + Object.entries(fq).filter(e => e[1] > 1).sort((x, y) => y[1] - x[1]).slice(0, 25).map(e => e[0] + '=' + e[1]).join('، ');
+      return st + '\n\nقرابات السائل:\n' + rel.map(r => r.join(': ')).join('\n') + '\n\nالشجرة (id|الاسم|id الأب|الجنس|وفاة|سنة الميلاد|عدد الأبناء المباشرين|عدد الذرية الكلي):\n' + rows.join('\n');
     }
     function aiRender(o, q) {
       const say = String(o.say || '').trim();

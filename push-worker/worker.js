@@ -547,7 +547,7 @@ async function ppSelfDel(env, b) {
 // الذكاء يفهم صياغة السؤال فقط ويرجّع نية جاهزة، والمنصة تجاوب من بياناتها. ما نرسل له أي اسم من الشجرة.
 // إذا انتهت حصة اليوم (بتوقيت الرياض) يقفل الذكاء للجميع ويفتح بكرة، وبقية المساعد يشتغل عادي.
 // لكل موديل سقف يومي أقل من حده المجاني عند قوقل (٣٠٠ مقابل نحو ٥٠٠)، والموديلان مستقلان: المجموع ٦٠٠ سؤال ذكي في اليوم. كل سؤال ذكي يكلف كتابة وحدة في KV (حد الخطة المجانية ١٠٠٠ كتابة يومياً، واستهلاكنا المعتاد أقل من ١٠٠). إذا رفضت قوقل موديلاً نقفله ونكمل بالثاني، وإذا امتلآ نقفل الذكاء للجميع حتى الغد.
-const ASK_CAP = 300, ASK_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+const ASK_CAP = 300, ASK_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 const ASK_TO = ['qr', 'moments', 'mine', 'weddings', 'news', 'me', 'tree', 'branches', 'generations', 'report', 'about', 'notif', 'suggest', 'greet'];
 const ASK_TOPICS = ['tree', 'search', 'colors', 'profile', 'cards', 'cardtypes', 'events', 'rsvp', 'news', 'push', 'install', 'requests', 'suggest', 'stats', 'moments', 'qr', 'font', 'rename', 'branchgen', 'about'];
 const ASK_KINS = ['uncM', 'uncF', 'cous', 'cousF', 'cousM', 'uncFa', 'nephew', 'gp', 'rank', 'gen', 'dead', 'same'];
@@ -564,10 +564,12 @@ const ASK_SYS_CHAT = `أنت «اسأل المنصة»، مساعد منصة أ�
 القواعد:
 0) ممنوع ذكر أي اسم أو نسب أو تاريخ أو رقم عن الأسرة غير موجود حرفياً في البيانات المرفقة، حتى لو ظننته صحيحاً. سلسلة النسب تُؤخذ بصعود حقل «id الأب» وتتوقف عند آخر مسجل.
 1) البيانات المرفقة هي مصدرك الوحيد. إذا لم تجد الجواب فيها قل ذلك بوضوح ولا تخترع اسماً ولا رقماً ولا تاريخاً.
-2) قسم «قرابات السائل» محسوبة بدقة من الشجرة، اعتمد عليها حرفياً في أي سؤال عن قرابة السائل (أعمامي، أبناء عمي، إخواني، جدي، إخوان جدي، عمومة أبوي...). إخوان الجد هم أعمام الأب. للأسئلة عن شخص آخر استخدم قسم الشجرة (id|الاسم|id الأب|الجنس|وفاة|سنة الميلاد|عدد الأبناء المباشرين)، وذرية الشخص هم من أبوهم هو.
+2) قسم «قرابات السائل» محسوبة بدقة من الشجرة، اعتمد عليها حرفياً في أي سؤال عن قرابة السائل (أعمامي، أبناء عمي، إخواني، جدي، إخوان جدي، عمومة أبوي...). إخوان الجد هم أعمام الأب. للأسئلة عن شخص آخر استخدم قسم الشجرة (id|الاسم|id الأب|الجنس|وفاة|سنة الميلاد|عدد الأبناء المباشرين|عدد الذرية الكلي)، وذرية الشخص هم من أبوهم هو.
 3) الأسئلة المتتابعة: اعتمد على المحادثة السابقة. «اخوانه» أو «وينهم» تعود لآخر شخص أو مجموعة ذُكرت.
 4) الأسرة تحسب النسب من جهة الأب فقط. لا تذكر جوالات ولا عناوين ولا وظائف ولا أقارب الأم، واعتذر بلطف إن سُئلت عنها.
 4.5) الأرقام: لا تحسب من عندك. خذ العدد من عمود «عدد الأبناء المباشرين» أو من قسم القرابات، وإذا ذكرت أسماء فعدد الأسماء يجب أن يطابق الرقم الذي تقوله تماماً. «الذرية» تشمل الأبناء وأبناءهم وكل من تحتهم، فاحسبها من الشجرة بعناية وبيّن عدد الأبناء المباشرين والكلي إن سُئلت.
+4.55) العدّ: لا تعدّ بنفسك أعداداً كبيرة. استخدم «إحصاء الأسرة الجاهز» و«تكرار الأسماء الجاهز» وعمودي عدد الأبناء المباشرين وعدد الذرية الكلي. وإن لم يوجد رقم جاهز لسؤال العدّ فاعتذر بلطف وقدّم ما تستطيع بدقة.
+4.56) الحالة الاجتماعية: الشجرة لا تسجل الزواج ولا الزوجات. لا تجزم بأن أحداً متزوج أو غير متزوج؛ قل إن الحالة الاجتماعية غير مسجلة، واذكر فقط الأبناء المسجلين إن وُجدوا.
 4.6) لا تبدأ كل جواب باسم السائل أو بكلمة «يا». ابدأ بالجواب نفسه، واذكر الاسم نادراً. ولا تقل «يا ابن العم» ولا ألقاباً.
 5) ضع في ids أرقام الأشخاص الذين ذكرتهم في الجواب (حتى 12) لتظهر أزرار تفتح بطاقاتهم.
 6) أسلوب الجواب: لهجة سعودية دافئة محترمة، بلا إيموجي ولا نجوم ولا تنسيق ماركداون، وجمل قصيرة مرتبة. ابدأ بالجواب مباشرة (الرقم أو الاسم) ثم التفصيل بسطور قصيرة. خاطب السائل بصيغة جنسه.
@@ -594,17 +596,23 @@ async function askHandle(req, env, ip, b) {
   let hs = ''; if (chat && Array.isArray(b.h)) hs = b.h.slice(-4).map(x => 'السائل: ' + String(x && x.q || '').slice(0, 160) + '\nالمساعد: ' + String(x && x.a || '').slice(0, 300)).join('\n');
   const mk = day + '|' + gd + '|' + (chat ? String(b.me || '').slice(0, 40) + '|' + hs.length + '|' : '') + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
   if (limited('a' + ip, 40, 3600e3)) return { error: 'rate' };
-  let last = 0;
-  for (let i = 0; i < ASK_MODELS.length; i++) {
+  let last = 0; const sts = [];
+  for (let r2 = 0; r2 < 2; r2++) for (let i = 0; i < ASK_MODELS.length; i++) {
     if (cnt[i] >= ASK_CAP) continue;
     const m = ASK_MODELS[i], key = 'ask:' + day + ':' + m;
+    if (await env.SUBS.get('askcool:' + m)) { sts.push(m.slice(7, 14) + ':cool'); continue; }
     await env.SUBS.put(key, String(cnt[i] + 1), { expirationTtl: 172800 }); cnt[i]++;
     let r; try {
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: chat ? ASK_SYS_CHAT : ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: chat ? cx + (hs ? '\n\nالمحادثة السابقة:\n' + hs : '') + '\n\nسؤال الآن: ' + qq : qq }] }], generationConfig: { temperature: chat ? 0.1 : 0.2, maxOutputTokens: chat ? 1000 : 700, responseMimeType: 'application/json', responseSchema: chat ? ASK_CHAT_SCHEMA : ASK_SCHEMA } }) });
     } catch (e) { last = 0; continue; }
-    last = r.status;
-    if (r.status === 429) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); cnt[i] = ASK_CAP; continue; }   // قوقل رفضت هذا الموديل: نقفله لبقية اليوم ونجرب الثاني
+    last = r.status; sts.push(m.slice(7, 14) + ':' + r.status);
+    if (!r.ok && r.status !== 429) { try { sts.push(String((await r.clone().text()).slice(0, 110))); } catch (e) { } try { await env.SUBS.put(key, String(Math.max(0, cnt[i] - 1)), { expirationTtl: 172800 }); cnt[i]--; } catch (e) { } }
+    if (r.status === 429) {   // تجاوز الدقيقة يبرّد الموديل دقيقة فقط، وتجاوز اليوم يقفله لبقية اليوم
+      let tx = ''; try { tx = await r.text(); } catch (e) { }
+      if (/PerDay|per day|daily/i.test(tx)) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); cnt[i] = ASK_CAP; }
+      else { try { await env.SUBS.put('askcool:' + m, '1', { expirationTtl: 60 }); await env.SUBS.put(key, String(Math.max(0, cnt[i] - 1)), { expirationTtl: 172800 }); cnt[i]--; } catch (e) { } }
+      continue; }   // قوقل رفضت هذا الموديل: نقفله لبقية اليوم ونجرب الثاني
     if (!r.ok) continue;
     let o; try { const j = await r.json(); o = JSON.parse(j.candidates[0].content.parts.map(x => x.text || '').join('')); } catch (e) { continue; }
     if (chat) { const co = { act: ['answer', 'events', 'nav', 'howto', 'cards', 'none'].includes(o.act) ? o.act : 'none', say: String(o.say || '').slice(0, 900), ids: (Array.isArray(o.ids) ? o.ids : []).map(x => String(x).slice(0, 40)).slice(0, 12), to: ASK_TO.includes(o.to) ? o.to : '', topic: ASK_TOPICS.includes(o.topic) ? o.topic : '' };
@@ -615,7 +623,7 @@ async function askHandle(req, env, ip, b) {
     return { ok: true, left: cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0), r: out };
   }
   if (cnt.every(n => n >= ASK_CAP)) return { closed: true };
-  return { fail: true, st: last };
+  return { fail: true, st: last, sts };
 }
 async function handle(req, env, ctx) {
   const u = new URL(req.url), ip = req.headers.get('CF-Connecting-IP') || 'x';
