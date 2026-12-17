@@ -559,6 +559,19 @@ howto = سؤال عن طريقة استخدام ميزة أو شرحها: اكت
 kin = سؤال عن قرابة السائل نفسه: اكتب في kin واحدة من: uncM أعمامي، uncF عماتي، cous أبناء أو بنات أعمامي، cousF بنات عمي، cousM رجال أو أبناء عمي الذكور، uncFa أعمام أبي، nephew أبناء إخواني، gp جدي، rank ترتيبي بين إخواني، gen جيلي، dead المتوفون، same من يشاركني اسمي.
 إذا لم ينطبق ask أو to أو topic أو kin فاكتب none. أخرج JSON: {"act":"...","name":"","ask":"none","to":"none","say":""}`;
 const ASK_SCHEMA = { type: 'OBJECT', properties: { act: { type: 'STRING', enum: ['person', 'events', 'count', 'nav', 'howto', 'kin', 'chat', 'none'] }, topic: { type: 'STRING', enum: ['none', ...ASK_TOPICS] }, kin: { type: 'STRING', enum: ['none', ...ASK_KINS] }, name: { type: 'STRING' }, ask: { type: 'STRING', enum: ['none', 'desc', 'kids', 'rel', 'where'] }, to: { type: 'STRING', enum: ['none', ...ASK_TO] }, say: { type: 'STRING' } }, required: ['act'] };
+// وضع «القارئ»: الجوال يرسل ملخص الشجرة وقرابات السائل، والذكاء يجاوب من هذه البيانات فقط (بدون تخمين)
+const ASK_SYS_CHAT = `أنت «اسأل المنصة»، مساعد منصة أسرة الجنيدلي. تجاوب قريباً من الأسرة بالاعتماد على بيانات الأسرة المرفقة فقط.
+القواعد:
+1) البيانات المرفقة هي مصدرك الوحيد. إذا لم تجد الجواب فيها قل ذلك بوضوح ولا تخترع اسماً ولا رقماً ولا تاريخاً.
+2) قسم «قرابات السائل» محسوبة بدقة من الشجرة، اعتمد عليها حرفياً في أي سؤال عن قرابة السائل (أعمامي، أبناء عمي، إخواني، جدي، إخوان جدي، عمومة أبوي...). إخوان الجد هم أعمام الأب. للأسئلة عن شخص آخر استخدم قسم الشجرة (id|الاسم|id الأب|الجنس|وفاة|سنة الميلاد)، وذرية الشخص هم من أبوهم هو.
+3) الأسئلة المتتابعة: اعتمد على المحادثة السابقة. «اخوانه» أو «وينهم» تعود لآخر شخص أو مجموعة ذُكرت.
+4) الأسرة تحسب النسب من جهة الأب فقط. لا تذكر جوالات ولا عناوين ولا وظائف ولا أقارب الأم، واعتذر بلطف إن سُئلت عنها.
+5) ضع في ids أرقام الأشخاص الذين ذكرتهم في الجواب (حتى 12) لتظهر أزرار تفتح بطاقاتهم.
+6) أسلوب الجواب: لهجة سعودية دافئة محترمة، بلا إيموجي ولا نجوم ولا تنسيق ماركداون، وجمل قصيرة مرتبة. ابدأ بالجواب مباشرة (الرقم أو الاسم) ثم التفصيل بسطور قصيرة. خاطب السائل بصيغة جنسه.
+7) act: answer = جواب من البيانات | events = يسأل عن المناسبات القادمة أو الحضور | nav = يريد صفحة (to) | howto = يسأل كيف يستخدم ميزة (topic) | cards = يريد تصميم بطاقة | none = خارج نطاق الأسرة والمنصة (اعتذر باختصار في say).
+الصفحات (to): qr باركودي، moments لحظات الأسرة، mine طلباتي، weddings المناسبات وتأكيد الحضور، news الأخبار، me ملفي، tree الشجرة، branches الفروع، generations الأجيال، report التقرير، about عن المنصة، notif الإشعارات، suggest رفع اقتراح.
+أخرج JSON فقط.`;
+const ASK_CHAT_SCHEMA = { type: 'OBJECT', properties: { act: { type: 'STRING', enum: ['answer', 'events', 'nav', 'howto', 'cards', 'none'] }, say: { type: 'STRING' }, ids: { type: 'ARRAY', items: { type: 'STRING' } }, to: { type: 'STRING', enum: ['none', ...ASK_TO] }, topic: { type: 'STRING', enum: ['none', ...ASK_TOPICS] } }, required: ['act', 'say'] };
 const askDay = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const askMem = new Map();
 async function askCounts(env) { const d = askDay(); return Promise.all(ASK_MODELS.map(async m => parseInt(await env.SUBS.get('ask:' + d + ':' + m)) || 0)); }
@@ -570,7 +583,9 @@ async function askHandle(req, env, ip, b) {
   const day = askDay(), cnt = await askCounts(env);
   if (cnt.every(n => n >= ASK_CAP)) return { closed: true };
   const gd = b.g === 'f' ? 'f' : 'm', qq = (gd === 'f' ? '[السائلة امرأة، خاطبها بصيغة المؤنث] ' : '[السائل رجل، خاطبه بصيغة المذكر] ') + q;
-  const mk = day + '|' + gd + '|' + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
+  const chat = typeof b.c === 'string' && b.c.length > 20 && b.c.length < 90000, cx = chat ? b.c : '';
+  let hs = ''; if (chat && Array.isArray(b.h)) hs = b.h.slice(-4).map(x => 'السائل: ' + String(x && x.q || '').slice(0, 160) + '\nالمساعد: ' + String(x && x.a || '').slice(0, 300)).join('\n');
+  const mk = day + '|' + gd + '|' + (chat ? String(b.me || '').slice(0, 40) + '|' + hs.length + '|' : '') + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
   if (limited('a' + ip, 40, 3600e3)) return { error: 'rate' };
   let last = 0;
   for (let i = 0; i < ASK_MODELS.length; i++) {
@@ -579,12 +594,14 @@ async function askHandle(req, env, ip, b) {
     await env.SUBS.put(key, String(cnt[i] + 1), { expirationTtl: 172800 }); cnt[i]++;
     let r; try {
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: qq }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700, responseMimeType: 'application/json', responseSchema: ASK_SCHEMA } }) });
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: chat ? ASK_SYS_CHAT : ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: chat ? cx + (hs ? '\n\nالمحادثة السابقة:\n' + hs : '') + '\n\nسؤال الآن: ' + qq : qq }] }], generationConfig: { temperature: chat ? 0.1 : 0.2, maxOutputTokens: chat ? 1000 : 700, responseMimeType: 'application/json', responseSchema: chat ? ASK_CHAT_SCHEMA : ASK_SCHEMA } }) });
     } catch (e) { last = 0; continue; }
     last = r.status;
     if (r.status === 429) { await env.SUBS.put(key, String(ASK_CAP), { expirationTtl: 172800 }); cnt[i] = ASK_CAP; continue; }   // قوقل رفضت هذا الموديل: نقفله لبقية اليوم ونجرب الثاني
     if (!r.ok) continue;
     let o; try { const j = await r.json(); o = JSON.parse(j.candidates[0].content.parts.map(x => x.text || '').join('')); } catch (e) { continue; }
+    if (chat) { const co = { act: ['answer', 'events', 'nav', 'howto', 'cards', 'none'].includes(o.act) ? o.act : 'none', say: String(o.say || '').slice(0, 900), ids: (Array.isArray(o.ids) ? o.ids : []).map(x => String(x).slice(0, 40)).slice(0, 12), to: ASK_TO.includes(o.to) ? o.to : '', topic: ASK_TOPICS.includes(o.topic) ? o.topic : '' };
+      askMem.set(mk, co); if (askMem.size > 300) askMem.clear(); return { ok: true, left: cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0), r: co }; }
     const a = ['person', 'events', 'count', 'nav', 'howto', 'kin', 'chat', 'none'].includes(o.act) ? o.act : 'none';
     const out = { act: a, name: String(o.name || '').slice(0, 80), ask: ['desc', 'kids', 'rel', 'where'].includes(o.ask) ? o.ask : '', to: ASK_TO.includes(o.to) ? o.to : '', topic: ASK_TOPICS.includes(o.topic) ? o.topic : '', kin: ASK_KINS.includes(o.kin) ? o.kin : '', say: String(o.say || '').slice(0, 300) };
     askMem.set(mk, out); if (askMem.size > 300) askMem.clear();
@@ -650,7 +667,7 @@ async function handle(req, env, ctx) {
     const b = await req.json(); return json(req, await deliver(env, (b.ids || []).slice(0, BATCH), b.msg));
   }
   if (!cors(req)['Access-Control-Allow-Origin'] && u.pathname !== '/notify') return json(req, { error: 'origin' }, 403);
-  let b; try { const t = await req.text(); if (t.length > 4096) return json(req, { error: 'big' }, 413); b = JSON.parse(t || '{}'); } catch (e) { return json(req, { error: 'json' }, 400); }
+  let b; try { const t = await req.text(); if (t.length > (u.pathname === '/ask' ? 100000 : 4096)) return json(req, { error: 'big' }, 413); b = JSON.parse(t || '{}'); } catch (e) { return json(req, { error: 'json' }, 400); }
 
   if (u.pathname === '/ask') { const r = await askHandle(req, env, ip, b); return json(req, r, r.error === 'rate' ? 429 : 200); }
 

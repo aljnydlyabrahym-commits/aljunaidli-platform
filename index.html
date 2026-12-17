@@ -5450,18 +5450,47 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       for (const [rx, k] of NAVK) if (rx.test(z)) { sayNav(k); return true; }
       return false;
     }
+    // ───── القارئ: ملخص الشجرة وقرابات السائل يروح للذكاء ليجاوب من بيانات الأسرة ─────
+    const HIST = [];
+    function ctxPack() {
+      const me = S.me; if (!me) return '';
+      const all = Object.values(S.byId || {}).filter(n => n && !n.pending).slice(0, 1500);
+      const tag = n => `${n.name}#${n.id}`, ls = a => a.length ? a.map(tag).join('، ') : 'لا أحد';
+      const gp = me.parent && me.parent.parent, ggp = gp && gp.parent;
+      const rel = [['السائل', `${tag(me)}، ${me.gender === 'female' ? 'امرأة' : 'رجل'}`], ['أب السائل', me.parent ? tag(me.parent) : 'غير مسجل'], ['جد السائل', gp ? tag(gp) : 'غير مسجل'], ['جد أبي السائل', ggp ? tag(ggp) : 'غير مسجل'],
+        ['إخوة وأخوات السائل', ls(sibsOf(me))], ['أبناء السائل', ls(kidsOf(me))], ['عدد ذرية السائل الكلي', String(dsc(me))]];
+      [['uncM', 'أعمام السائل'], ['uncF', 'عمات السائل'], ['cousAll', 'أبناء وبنات أعمام السائل'], ['nephAll', 'أبناء وبنات إخوة السائل'], ['uncFa', 'إخوان جد السائل (أعمام أبيه)']].forEach(([k, t]) => { const o = kinSet(k); if (o) rel.push([t, ls(o.a)]); });
+      const rows = all.map(n => [n.id, n.name, n.parent ? n.parent.id : '', n.gender === 'female' ? 'f' : 'm', n.dead ? 1 : 0, (n.gender === 'female' && n !== me) ? '' : (parseInt(String(n.birth || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)), 10) || '')].join('|'));
+      return 'قرابات السائل:\n' + rel.map(r => r.join(': ')).join('\n') + '\n\nالشجرة (id|الاسم|id الأب|الجنس|وفاة|سنة الميلاد):\n' + rows.join('\n');
+    }
+    function aiRender(o, q) {
+      const say = String(o.say || '').trim();
+      const ids = (o.ids || []).map(i => S.byId[i]).filter(Boolean);
+      if (o.act === 'events') { events(q); return true; }
+      if (o.act === 'howto' && o.topic && KB[o.topic]) { showKB(o.topic); return true; }
+      if (o.act === 'cards') { add('b', esc(say || g('تفضّل، أفتح لك بطاقات الأسرة.', 'تفضّلي، أفتح لكِ بطاقات الأسرة.'))); chips([['بطاقات الأسرة', 'go:cards']]); return true; }
+      if (o.act === 'nav' && NAV[o.to]) { sayNav(o.to, say || undefined); return true; }
+      if (o.act === 'answer' && say) {
+        add('b', esc(say).replace(/\n+/g, '<br>'));
+        if (ids.length) chips(ids.map(n => [`${n.name}${n.parent ? ' بن ' + n.parent.name : ''}`, 'id:' + n.id]));
+        if (o.to && NAV[o.to]) box.appendChild((() => { const d = document.createElement('div'); d.className = 'dl-m b'; d.innerHTML = goBtn(o.to); return d; })());
+        HIST.push({ q, a: say }); if (HIST.length > 6) HIST.shift(); return true;
+      }
+      return false;
+    }
     const AIM = new Map();   // نفس السؤال في نفس الجلسة ما نعيده للذكاء، لا نصرف من الحصة المشتركة
     async function ai(q) {
       if (!/[\u0621-\u064A]{3,}/.test(q)) { add('b', `ما فهمت قصدك. ${g('اكتب', 'اكتبي')} سؤالك بكلمات، أو ${g('اختر', 'اختاري')} من هنا:`); suggestions(); return; }
       const t = add('b', '<span class="dl-dots"><i></i><i></i><i></i></span>'), mk = nz(q);
       let r = AIM.get(mk) || null; if (!r) try {
-        const x = await fetch(W + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, g: fe() ? 'f' : 'm' }) }); r = await x.json(); if (r && r.ok) AIM.set(mk, r);
+        const x = await fetch(W + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, g: fe() ? 'f' : 'm', me: S.me ? S.me.id : '', c: ctxPack(), h: HIST.slice(-4) }) }); r = await x.json(); if (r && r.ok && !(r.r && r.r.ids)) AIM.set(mk, r);
       } catch (e) { }
       t.remove();
       if (!r || r.fail || r.error) { add('b', `ما قدرت أفهم سؤالك الحين. ${g('جرّب', 'جرّبي')} تصيغه بشكل ثاني، أو ${g('اختر', 'اختاري')} من هنا:`); suggestions(); return; }
       if (r.closed) { aiOn = false; stAt = Date.now(); head(); add('b', `الفهم الذكي استنفد حصته لليوم ويفتح بكرة بإذن الله. وبقية الخدمات تشتغل: أجاوبك عن أي فرد وعن المناسبات وأوديك لأي صفحة. ${g('جرّب', 'جرّبي')} صياغة أبسط، أو ${g('اختر', 'اختاري')} من هنا:`); suggestions(); return; }
       aiOn = true; head();
       const o = r.r || {};
+      if (o.ids && aiRender(o, q)) return;
       if (o.act === 'person') { pickPerson(find(nameTokens(o.name || q)), o.ask || askKind(nz(q))); return; }
       if (o.act === 'events') { events(q); return; }
       if (o.act === 'count') { count(); return; }
@@ -5477,7 +5506,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     }
     async function ask(q) {
       q = String(q || '').trim(); if (!q || busy) return; busy = true;
-      add('u', esc(q)); try { if (!local(q)) await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
+      add('u', esc(q)); try { if (local(q)) { const lb = [...box.querySelectorAll('.dl-m.b')].pop(); HIST.push({ q, a: lb ? lb.textContent.slice(0, 300) : '' }); if (HIST.length > 6) HIST.shift(); } else await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
       busy = false;
     }
     function head() { const s = $('#dl-st'); if (!s) return; s.className = aiOn === false ? 'off' : ''; s.querySelector('span').textContent = aiOn === false ? 'الفهم الذكي يفتح بكرة، والخدمات تعمل' : 'مساعدك في منصة أسرة الجنيدلي'; }
