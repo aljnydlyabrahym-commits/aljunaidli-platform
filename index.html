@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:69},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:70},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -5525,6 +5525,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (me && S.me) { const k = { ذريتي: 'desc', ابنائي: 'kids', اولادي: 'kids', احفادي: 'desc', اخواني: 'sibs', اخوتي: 'sibs', اخواتي: 'sibs', ابوي: 'father', والدي: 'father', عمري: 'birth', مواليدي: 'birth' }[me[2]]; personCard(S.me, k); return true; }
       const q2 = q.replace(/كم\s+عمر(ه|ها)?/g, ' عمره ').replace(/متى\s+(ولد|ولدت)/g, ' مواليد '), tk = nameTokens(q2);
       if (tk.length) { const c = find(tk); if (c.length) { pickPerson(c, askKind(nz(q2))); return true; } }
+      if (LASTP && S.byId[LASTP.id] !== LASTP) LASTP = null;   // الفرد انحذف أو تغيّر: ما نجيب عنه من نسخة قديمة
       if (LASTP) {   // سؤال متابعة عن آخر فرد: «له إخوان؟» «ابناؤه» «فيه احد نفس اسمه؟»
         if (/(نفس|بنفس|يشبه|يشارك(ه|ها)?|يحمل|يحملون) ?(اسمه|اسمها|اسم(ه|ها)|الاسم)|(فيه|في|يوجد) (احد|واحد|شخص|اشخاص)? ?(ثاني )?(نفس|بنفس) ?اسم/.test(z)) { return sameName(false, LASTP); }
         if (/(^| )(له|لها|عنده|عندها) (اخوان|اخوه|اخوات|اخت|ابناء|اولاد|بنات|ولد|ابن|ذريه|اب|والد)|(^| )(اخوانه|اخوته|اخواته|اخوانها|اخواتها|ابناءه|ابناوه|اولاده|ابوه|ابوها|والده|والدها|ذريته|ذريتها|مواليده|مواليدها|عمره|عمرها)( |$)/.test(z)) { personCard(LASTP, askKind(z)); return true; }
@@ -5561,8 +5562,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const labels = L => { for (let k = 1; k <= 5; k++) { const a = L.map(n => lab1(n, k)); if (new Set(a).size === a.length || k === 5) return a; } };
     const idChips = from => { const LB = labels(AIIDS), part = AIIDS.slice(from, from + 12), rest = AIIDS.length - from - part.length; chips(part.map((n, i) => [LB[from + i], 'id:' + n.id]).concat(rest > 0 ? [[`المزيد (${ar(rest)})`, 'ids:more:' + (from + 12)]] : [])); };
     // v70: تدقيق جواب الذكاء على الشجرة: كل «فلان بن فلان» يُطابق شجرة الأسرة، وإلا ما نعرضه كما هو
-    let PIDX = null;
-    const pidx = () => { if (!PIDX) { PIDX = new Map(); S.all.forEach(n => { if (n.pending || !n.parent) return; const k = nz(n.name) + '|' + nz(n.parent.name); (PIDX.get(k) || PIDX.set(k, []).get(k)).push(n); }); } return PIDX; };
+    // نبنيه من الشجرة الحالية في كل مرة (بدون كاش)، فأي إضافة أو حذف يظهر في التدقيق فوراً
+    const pidx = () => { const M = new Map(); S.all.forEach(n => { if (n.pending || !n.parent) return; const k = nz(n.name) + '|' + nz(n.parent.name); (M.get(k) || M.set(k, []).get(k)).push(n); }); return M; };
     const auditSay = (say, idl) => {
       const IDS = new Set((idl || []).map(n => String(n.id)));
       const tk = nz(say).replace(/[^\u0621-\u064A\s]/g, ' ').split(/\s+/).filter(Boolean), CN = w => w === 'بن' || w === 'بنت' || w === 'ابن', ix = pidx(), heads = [], bad = [];
