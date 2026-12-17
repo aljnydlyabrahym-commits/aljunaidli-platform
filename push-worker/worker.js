@@ -594,7 +594,7 @@ async function askHandle(req, env, ip, b) {
   const gd = b.g === 'f' ? 'f' : 'm', qq = (gd === 'f' ? '[السائلة امرأة، خاطبها بصيغة المؤنث] ' : '[السائل رجل، خاطبه بصيغة المذكر] ') + q;
   const chat = typeof b.c === 'string' && b.c.length > 20 && b.c.length < 90000, cx = chat ? b.c : '';
   let hs = ''; if (chat && Array.isArray(b.h)) hs = b.h.slice(-4).map(x => 'السائل: ' + String(x && x.q || '').slice(0, 160) + '\nالمساعد: ' + String(x && x.a || '').slice(0, 300)).join('\n');
-  const mk = day + '|' + gd + '|' + (chat ? String(b.me || '').slice(0, 40) + '|' + hs.length + '|' : '') + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
+  const mk = day + '|' + gd + '|' + (chat ? String(b.me || '').slice(0, 40) + '|' + hs.length + '|' + cx.length + ':' + (() => { let h = 5381; for (let i = 0; i < cx.length; i++) h = ((h << 5) + h + cx.charCodeAt(i)) | 0; return h; })() + '|' : '') + q, left0 = cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0); if (askMem.has(mk)) return { ok: true, left: left0, r: askMem.get(mk) };
   if (limited('a' + ip, 40, 3600e3)) return { error: 'rate' };
   let last = 0; const sts = [];
   for (let r2 = 0; r2 < 2; r2++) for (let i = 0; i < ASK_MODELS.length; i++) {
