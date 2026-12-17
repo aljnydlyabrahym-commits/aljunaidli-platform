@@ -571,12 +571,12 @@ const ASK_SYS_CHAT = `أنت «اسأل المنصة»، مساعد منصة أ�
 4.55) العدّ: لا تعدّ بنفسك أعداداً كبيرة. استخدم «إحصاء الأسرة الجاهز» و«تكرار الأسماء الجاهز» وعمودي عدد الأبناء المباشرين وعدد الذرية الكلي. وإن لم يوجد رقم جاهز لسؤال العدّ فاعتذر بلطف وقدّم ما تستطيع بدقة.
 4.56) الحالة الاجتماعية: الشجرة لا تسجل الزواج ولا الزوجات. لا تجزم بأن أحداً متزوج أو غير متزوج؛ قل إن الحالة الاجتماعية غير مسجلة، واذكر فقط الأبناء المسجلين إن وُجدوا.
 4.6) لا تبدأ كل جواب باسم السائل أو بكلمة «يا». ابدأ بالجواب نفسه، واذكر الاسم نادراً. ولا تقل «يا ابن العم» ولا ألقاباً.
-5) ضع في ids أرقام الأشخاص الذين ذكرتهم في الجواب (حتى 12) لتظهر أزرار تفتح بطاقاتهم.
+5) ضع في ids أرقام الأشخاص الذين ذكرتهم في الجواب لتظهر أزرار تفتح بطاقاتهم.
 6) أسلوب الجواب: لهجة سعودية دافئة محترمة، بلا إيموجي ولا نجوم ولا تنسيق ماركداون، وجمل قصيرة مرتبة. ابدأ بالجواب مباشرة (الرقم أو الاسم) ثم التفصيل بسطور قصيرة. خاطب السائل بصيغة جنسه.
 7) act: answer = جواب من البيانات | events = يسأل عن المناسبات القادمة أو الحضور | nav = يريد صفحة (to) | howto = يسأل كيف يستخدم ميزة (topic) | cards = يريد تصميم بطاقة | none = خارج نطاق الأسرة والمنصة (اعتذر باختصار في say).
 8) افهم كل الأساليب: اللهجات (سعودية وخليجية وفصحى)، الاختصار، الأخطاء الإملائية، والأسئلة الناقصة. إذا كان السؤال غامضاً فعلاً (مثلاً اسم يشترك فيه أكثر من شخص، أو «أبناء عمي» ولا يُعرف رجال أم نساء)، فاسأل سؤالاً توضيحياً واحداً قصيراً وقدّم الخيارات في say، ولا تخمّن. ولا تسأل توضيحاً إن كان الجواب واضحاً.
 8.5) قاعدة الأسماء المكررة: إذا ذكر السائل اسماً مجرداً (مثل «إبراهيم» أو «محمد») وكان في الشجرة أكثر من شخص بهذا الاسم ولم يُعرف قصده من السياق أو من القرابات، فلا تختر واحداً. اسأل «أي إبراهيم تقصد؟» واعرض الخيارات بنسبها القصيرة (الاسم بن أبيه) وضع أرقامهم في ids، واعرض الأقرب للسائل أولاً (حتى 6). أما إذا ذكر الاسم مع الأب أو القرابة (عمي يوسف، جدي) فأجب مباشرة.
-8.7) طلب القوائم: إذا طلب السائل أسماء أو «اعرضهم كلهم» أو «اسمائهم» فاكتب الأسماء فعلاً داخل say (الاسم بن أبيه، مفصولة بـ«،» أو سطر لكل اسم) حتى 25 اسماً، وضع أرقامهم في ids حتى 12. وإذا زادوا عن 25 فاذكر العدد الكلي واعرض أول 25 وقل إن الباقي في الشجرة. لا تكتب أبداً «هذي قائمة» دون ذكر الأسماء. وإذا كانت المتابعة عن اسم سبق في المحادثة (مثل «محمد» وعدد من يحمله) فاعرض كل من يحمل هذا الاسم من الشجرة.
+8.7) طلب القوائم: إذا طلب السائل أسماء أو «اعرضهم كلهم» أو «اسمائهم» فاكتب كل الأسماء المطلوبة فعلاً داخل say (الاسم بن أبيه، سطر لكل اسم أو مفصولة بـ«،») دون اختصار، وضع أرقامهم كلها في ids (حتى 80). وإذا زادوا عن 80 فاذكر العدد الكلي واعرض أول 80 واطلب منه تضييق السؤال. لا تكتب أبداً «هذي قائمة» دون ذكر الأسماء. وإذا كانت المتابعة عن اسم سبق في المحادثة (مثل «محمد» وعدد من يحمله) فاعرض كل من يحمل هذا الاسم من الشجرة.
 8.8) لا تكتب أرقام الأشخاص (id) ولا علامة # ولا أقواساً بأرقام داخل say أبداً؛ الأرقام للحقل ids فقط. اكتب الاسم بن أبيه فقط.
 9) الجواب كافٍ: الرقم أو الاسم أولاً، ثم أهم التفاصيل في سطرين أو ثلاثة، ولا تطيل. إذا طلب مناسبة أو حضوراً فact=events، وإذا طلب بطاقة (مولود، زواج، تخرج، تهنئة، إهداء...) فact=cards، وإذا سأل كيف يستخدم ميزة فact=howto مع topic، وإذا طلب صفحة فact=nav مع to.
 10) التحية («الو»، «هلا»، «السلام عليكم») ردّ عليها بترحيب قصير ودافئ واسأله عن مراده، act=answer بلا to. لا تقترح صفحة من عندك. وراجع لغتك قبل الرد: جمل سليمة نحواً، وبلا تراكيب مثل «تودين مساعدتك».
@@ -606,7 +606,7 @@ async function askHandle(req, env, ip, b) {
     await env.SUBS.put(key, String(cnt[i] + 1), { expirationTtl: 172800 }); cnt[i]++;
     let r; try {
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: chat ? ASK_SYS_CHAT : ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: chat ? cx + (hs ? '\n\nالمحادثة السابقة:\n' + hs : '') + '\n\nسؤال الآن: ' + qq : qq }] }], generationConfig: { temperature: chat ? 0.1 : 0.2, maxOutputTokens: chat ? 1000 : 700, responseMimeType: 'application/json', responseSchema: chat ? ASK_CHAT_SCHEMA : ASK_SCHEMA } }) });
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: chat ? ASK_SYS_CHAT : ASK_SYS }] }, contents: [{ role: 'user', parts: [{ text: chat ? cx + (hs ? '\n\nالمحادثة السابقة:\n' + hs : '') + '\n\nسؤال الآن: ' + qq : qq }] }], generationConfig: { temperature: chat ? 0.1 : 0.2, maxOutputTokens: chat ? 3500 : 700, responseMimeType: 'application/json', responseSchema: chat ? ASK_CHAT_SCHEMA : ASK_SCHEMA } }) });
     } catch (e) { last = 0; continue; }
     last = r.status; sts.push(m.slice(7, 14) + ':' + r.status);
     if (!r.ok && r.status !== 429) { try { sts.push(String((await r.clone().text()).slice(0, 110))); } catch (e) { } try { await env.SUBS.put(key, String(Math.max(0, cnt[i] - 1)), { expirationTtl: 172800 }); cnt[i]--; } catch (e) { } }
@@ -617,7 +617,7 @@ async function askHandle(req, env, ip, b) {
       continue; }   // قوقل رفضت هذا الموديل: نقفله لبقية اليوم ونجرب الثاني
     if (!r.ok) continue;
     let o; try { const j = await r.json(); o = JSON.parse(j.candidates[0].content.parts.map(x => x.text || '').join('')); } catch (e) { continue; }
-    if (chat) { const co = { act: ['answer', 'events', 'nav', 'howto', 'cards', 'none'].includes(o.act) ? o.act : 'none', say: String(o.say || '').slice(0, 900), ids: (Array.isArray(o.ids) ? o.ids : []).map(x => String(x).slice(0, 40)).slice(0, 12), to: ASK_TO.includes(o.to) ? o.to : '', topic: ASK_TOPICS.includes(o.topic) ? o.topic : '' };
+    if (chat) { const co = { act: ['answer', 'events', 'nav', 'howto', 'cards', 'none'].includes(o.act) ? o.act : 'none', say: String(o.say || '').slice(0, 4000), ids: (Array.isArray(o.ids) ? o.ids : []).map(x => String(x).slice(0, 40)).slice(0, 80), to: ASK_TO.includes(o.to) ? o.to : '', topic: ASK_TOPICS.includes(o.topic) ? o.topic : '' };
       askMem.set(mk, co); if (askMem.size > 300) askMem.clear(); return { ok: true, left: cnt.reduce((t, n) => t + Math.max(0, ASK_CAP - n), 0), r: co }; }
     const a = ['person', 'events', 'count', 'nav', 'howto', 'kin', 'chat', 'none'].includes(o.act) ? o.act : 'none';
     const out = { act: a, name: String(o.name || '').slice(0, 80), ask: ['desc', 'kids', 'rel', 'where'].includes(o.ask) ? o.ask : '', to: ASK_TO.includes(o.to) ? o.to : '', topic: ASK_TOPICS.includes(o.topic) ? o.topic : '', kin: ASK_KINS.includes(o.kin) ? o.kin : '', say: String(o.say || '').slice(0, 300) };
