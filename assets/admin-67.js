@@ -674,6 +674,7 @@ window.JNDAdmin = function (J) {
       <div class="as-grp"><h4>ميزات الأسرة</h4>
         <label class="as-sw"><span><b>التفاعل للأسرة</b><small>القلوب وتأكيد الحضور والتبريك${S.site.rx ? '' : ' · مطفأ الحين'}</small></span><input type="checkbox" data-rxon2 ${S.site.rx ? 'checked' : ''}><i></i></label>
         ${S.site.rx ? rxSwHtml() : ''}
+        <label class="as-sw"><span><b>عدّاد «أسرتنا على المنصة»</b><small>نسبة من ثبّت المنصة وفعّل الإشعارات، في الرئيسية بلا أسماء${S.site.pulse ? '' : ' · مخفي الحين'}</small></span><input type="checkbox" data-pulse ${S.site.pulse ? 'checked' : ''}><i></i></label>
         <label class="as-sw"><span><b>تاريخ الميلاد (هجري)</b><small>مسجّل: ${ar(k)} من ${ar(a.length)} · ${ar(f)} بتاريخ كامل · ${pb ? nCount(pb, ['طلب واحد', 'طلبين', 'طلبات', 'طلباً']) + ' بانتظارك' : 'ما فيه طلبات'}</small></span><input type="checkbox" data-birth ${S.site.birthOn ? 'checked' : ''}><i></i></label>
         <p class="as-note">«تاريخ الميلاد» لما تفتحه يظهر في «ملفي» لكل واحد يسجّل تاريخه، والأب يسجّل لأبنائه.</p>
         <p class="as-note"><b>باركود الفرد</b> يظهر في بطاقة الهوية فقط، ويفتح المنصة على مكان صاحبه في الشجرة، ومن يضاف جديداً يظهر له باركوده فوراً. في وسط كل باركود بالمنصة شعار الجنيدلي الصغير.</p>
@@ -1001,6 +1002,7 @@ window.JNDAdmin = function (J) {
     on('#as-reset', 'onclick', () => { S.site = Object.assign({}, S.site, { name: SITE0.name, welcome: SITE0.welcome, lineage: SITE0.lineage }); saveSite('رجوع النصوص للافتراضي'); adminRender(); });
     $$('#admin [data-rxon2]').forEach(c => c.onchange = () => rxSetOn(c));
     $$('#admin [data-rxsw]').forEach(c => c.onchange = () => rxSubSet(c));
+    $$('#admin [data-pulse]').forEach(c => c.onchange = () => { S.site.pulse = c.checked; saveSite(c.checked ? 'إظهار عدّاد الأسرة' : 'إخفاء عدّاد الأسرة'); });
     $$('#admin [data-birth]').forEach(c => c.onchange = () => { S.site.birthOn = c.checked; saveSite(c.checked ? 'فتح تسجيل تاريخ الميلاد' : 'قفل تسجيل تاريخ الميلاد'); if (S.view === 'me') meRender(); });
     $$('#admin [data-sec]').forEach(c => c.onchange = () => { S.site.hide[c.dataset.sec] = !c.checked; saveSite((c.checked ? 'إظهار قسم ' : 'إخفاء قسم ') + (SECS.find(x => x[0] === c.dataset.sec) || [])[1]); });
     on('#bk-dl', 'onclick', bkDownload);

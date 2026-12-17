@@ -1081,6 +1081,7 @@ body:not([data-view="tree"]):not([data-view="poster"]) .hdr-search{display:none}
 .hx-t p{margin:0;font-size:12.5px;color:#CFE0DA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hx-av{width:78px;height:78px;flex-shrink:0;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,#FFFEFA,#F1E6CC);box-shadow:0 0 0 4px rgba(201,168,102,.55),0 0 0 12px rgba(255,255,255,.05),0 12px 24px rgba(0,0,0,.25)}
 .hx-av span{font-family:var(--display);font-size:36px;color:var(--g-dark)}
+.pl-card{margin:14px 16px 0;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#fff,#F3EBD3);border:1px solid #E2C483;box-shadow:0 8px 22px rgba(28,68,72,.08)}.pl-card[hidden]{display:none}.pl-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.pl-h b{color:#1C4448;font-size:15px}.pl-h small{color:#8a7a52;font-size:11.5px}.pl-r{display:flex;justify-content:space-between;font-size:12.5px;color:#5b5b4c}.pl-r em{font-style:normal;color:#2D6369;font-weight:700}.pl-bar{height:9px;border-radius:6px;background:#EADFC2;overflow:hidden;margin:5px 0 10px}.pl-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2D6369,#5C9A93)}.pl-n{display:flex;gap:8px}.pl-n div{flex:1;background:#F7F1E3;border-radius:10px;padding:7px;text-align:center;font-size:11.5px;color:#1C4448}.pl-n b{display:block;font-size:16px}.pl-me{margin-top:10px;font-size:12.5px;color:#1C4448;display:flex;align-items:center;justify-content:space-between;gap:8px}.pl-me.ok{color:#2D6369;font-weight:700}.pl-go{border:0;background:#2D6369;color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:700}body.dlf .pl-card{border-color:#E7C4CF}body.dlf .pl-bar i{background:linear-gradient(90deg,#A4566C,#C98396)}body.dlf .pl-r em,body.dlf .pl-me.ok{color:#A4566C}body.dlf .pl-go{background:#A4566C}
 .hx-stats{display:grid;grid-template-columns:repeat(5,1fr);border-radius:18px;background:rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
 .hx-stats div{text-align:center;padding:11px 2px;position:relative}
 .hx-stats div+div::before{content:'';position:absolute;right:0;top:25%;bottom:25%;width:1px;background:rgba(255,255,255,.12)}
@@ -3469,6 +3470,33 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const grList = () => { try { const v = JSON.parse(localStorage.getItem('jnd-greet') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   function grActive() { const g = grList().slice(-1)[0]; if (!g || g.off || !GR[g.k]) return null; const d = (Date.now() - new Date(g.at)) / 864e5; return d >= -0.01 && d <= GR[g.k].days ? g : null; }
   const markSeen = ids => { try { const s0 = seenN(); localStorage.setItem('jnd-seen', JSON.stringify([...new Set(s0.concat(ids))].slice(-300))); } catch (e) { } bellBadge(); };
+  // ───── v67: «أسرتنا على المنصة»، عدّاد التثبيت والإشعارات (أرقام مجمّعة بلا أسماء، والمشرف يفتحه ويقفله) ─────
+  const PULSE = { v: null, at: 0, busy: false };
+  const pulseOn = () => !!(S.site && S.site.pulse);
+  const pulseDev = () => { let ins = false, pu = false; try { ins = !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone || localStorage.getItem('jnd-installed') === '1'); } catch (e) { } try { pu = typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch (e) { } return { ins, pu }; };
+  function pulseHtml(j) {
+    if (!j || !j.ok || !(j.p >= 10)) return '';
+    const f = !!(S.me && S.me.gender === 'female'), p = j.p, pc = n => Math.max(0, Math.min(100, Math.round(n * 100 / p))), a = pc(j.sa), b = pc(j.pu), d = pulseDev();
+    const me = d.ins && d.pu ? `<div class="pl-me ok">${gw('أنت ثبّتّ المنصة وفعّلت الإشعارات، جزاك الله خيراً', 'أنتِ ثبّتِّ المنصة وفعّلتِ الإشعارات، جزاكِ الله خيراً')}</div>`
+      : `<div class="pl-me">${d.ins ? gw('باقي لك خطوة: فعّل الإشعارات', 'باقي لكِ خطوة: فعّلي الإشعارات') : d.pu ? gw('باقي لك خطوة: ثبّت المنصة', 'باقي لكِ خطوة: ثبّتي المنصة') : gw('باقي لك خطوتان: ثبّت المنصة وفعّل الإشعارات', 'باقي لكِ خطوتان: ثبّتي المنصة وفعّلي الإشعارات')}${d.pu ? '' : `<button type="button" class="pl-go" id="pl-go">${gw('فعّل الإشعارات', 'فعّلي الإشعارات')}</button>`}</div>`;
+    return `<div class="pl-h"><b>أسرتنا على المنصة</b><small>من ${ar(p)} دخلوا بأسمائهم</small></div>
+      <div class="pl-r"><span>ثبّتوا المنصة</span><em>${ar(a)}٪</em></div><div class="pl-bar"><i style="width:${a}%"></i></div>
+      <div class="pl-r"><span>فعّلوا الإشعارات</span><em>${ar(b)}٪</em></div><div class="pl-bar"><i style="width:${b}%"></i></div>
+      <div class="pl-n"><div><b>${ar(j.sa)}</b>ثبّتوا</div><div><b>${ar(j.pu)}</b>فعّلوا</div></div>${me}`;
+  }
+  function pulseSlot() {
+    if (!pulseOn()) return '';
+    let j = PULSE.v; if (!j) { try { j = JSON.parse(localStorage.getItem('jnd-pulse') || 'null'); } catch (e) { } }
+    setTimeout(pulseLoad, 600); const h = pulseHtml(j);
+    return `<section class="pl-card" id="hx-pulse"${h ? '' : ' hidden'}>${h}</section>`;
+  }
+  function pulseLoad() {
+    if (!pulseOn() || PULSE.busy || (PULSE.v && Date.now() - PULSE.at < 3e5)) return; PULSE.busy = true;
+    fetch('https://junaidli-push.aljunaidli.workers.dev/pulse').then(r => r.json()).then(j => {
+      if (j && j.ok) { PULSE.v = j; PULSE.at = Date.now(); try { localStorage.setItem('jnd-pulse', JSON.stringify(j)); } catch (e) { } }
+      const el = document.getElementById('hx-pulse'); if (el) { const h = pulseHtml(PULSE.v); el.innerHTML = h; el.hidden = !h; const g = document.getElementById('pl-go'); if (g) g.onclick = () => { try { pushCmd(); } catch (e) { } }; }
+    }).catch(() => { }).then(() => { PULSE.busy = false; });
+  }
   function grBanner() {
     const g = grActive(); if (!g) return ''; const me = S.me, f = me && me.gender === 'female';
     return `<button class="gr-bn" data-greet type="button"><span class="gr-ic">${sv('mail')}</span><div><small>${GR[g.k].t} من أسرة الجنيدلي</small><b>${me ? `كل عام وأنت${f ? 'ِ' : ''} بخير يا ${esc(me.name)}` : 'كل عام وأنتم بخير'}</b><em>بطاقتك بمناسبة ${GR[g.k].occ} جاهزة، ${f ? 'اضغطي وشاركيها' : 'اضغط وشاركها'}</em></div><i>${ARW}</i></button>`;
@@ -4395,6 +4423,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       </section>
 
       ${grBanner()}
+      ${pulseSlot()}
       ${nx ? nx2HTML(nx, d) : ''}
 
       <div class="hs-h"><h2>استكشف الأسرة</h2><span></span></div>

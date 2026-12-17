@@ -345,6 +345,7 @@ async function devList(env) {
 }
 // للمشرف: الأشخاص (بالرقم فقط) والزيارات بالأيام والفترات والأجهزة. الأسماء تنربط في جهاز المشرف
 let ST = null;
+let PULSE = null;
 async function stats(env) {
   if (ST && Date.now() - ST.at < 20e3) return ST.v;
   const now = Date.now(), td = dayN(now), D = await devList(env), daily = new Array(HB).fill(0), P = {}, linkS = new Set();
@@ -663,6 +664,13 @@ async function handle(req, env, ctx) {
     if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
     if (!await verifyAdmin(env, req)) return json(req, { error: 'auth' }, 401);
     return json(req, await pushStats(env));
+  }
+  // v67: نبض الأسرة العام: ثلاثة أرقام مجمّعة فقط (بلا أسماء) لعدّاد الرئيسية، مخزّنة 10 دقائق
+  if (u.pathname === '/pulse' && req.method === 'GET') {
+    if (!cors(req)['Access-Control-Allow-Origin']) return json(req, { error: 'origin' }, 403);
+    if (limited('g' + ip, 40, 60e3)) return json(req, { error: 'rate' }, 429);
+    if (!PULSE || Date.now() - PULSE.at > 600e3) { const st = await stats(env), P = st.people || []; PULSE = { at: Date.now(), v: { ok: true, p: P.length, sa: P.filter(x => x.sa).length, pu: P.filter(x => x.pu).length } }; }
+    return json(req, PULSE.v);
   }
   if (u.pathname === '/admin/stats' && req.method === 'GET') {
     if (limited('g' + ip, 30, 60e3)) return json(req, { error: 'rate' }, 429);
