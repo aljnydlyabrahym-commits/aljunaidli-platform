@@ -5579,16 +5579,18 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const z = nz(q), rep = UNCL.includes(z); UNCL.push(z); if (UNCL.length > 4) UNCL.shift();
       let c = []; try { const tk = nameTokens(q); if (tk.length) c = find(tk); } catch (e) { }
       if (!c.length) { try { const SK = /^(بخصوص|شنو|وش|ايش|الوضع|اخبار|اخباره|عن|ابي|ابغى|اريد|ممكن|لو|سمحت|تكفى|عمره|عمرها|ذريته|قرابته|مواليده|كم|من|هو|هي)$/; for (const w of z.split(' ')) { if (w.length < 3 || SK.test(w)) continue; const f = find([w]); if (f.length && f.length <= 6) { c = f; break; } } } catch (e) { } }
-      if (c.length === 1) { const n = c[0];
-        add('b', `وصلني الاسم «${esc(lin(n))}» لكن ما اتضح لي وش ${g('تبي', 'تبين')} تعرف عنه. ${g('اختر', 'اختاري')} من هنا:`);
-        chips([['ذريته', 'id:kids:' + n.id], ['قرابتي به', 'id:rel:' + n.id], ['أبوه وإخوانه', 'id:father:' + n.id], ['مواليده وعمره', 'id:birth:' + n.id]]); return; }
+      if (c.length === 1) { intentAsk(c[0], 'ما اتضح لي وش تبي تعرف عن'); return; }
       if (c.length > 1 && c.length <= 6) { pickPerson(c, askKind(z)); return; }
       if (!c.length && /عمر|ذريه|ابناء|اولاد|اخوان|اخوه|اخوات|قرابه|مواليد|ميلاد|ابو|جد/.test(z)) {
         add('b', `${g('أبشر', 'أبشري')}، بس عن أي شخص تسأل؟ ${g('اكتب', 'اكتبي')} اسمه مع اسم أبيه، مثل «إبراهيم فيصل»، وأجاوبك مباشرة.`); return; }
       if (rep) { add('b', `يبدو إن صياغتي ما وصلت لجوابك، وأبغى أجيبك بدقة. ${g('اكتب', 'اكتبي')} اسم الشخص مع اسم أبيه، وقل لي وش تبي منه: ذريته، قرابتك به، عمره، أو مكانه في الشجرة.`); suggestions(); return; }
       add('b', msg); suggestions();
     }
-    const UNCL = [];
+    const UNCL = []; let FOCUS = null;
+    function intentAsk(n, lead) {
+      add('b', `${lead || 'وصلني الاسم'} «${esc(lin(n))}». وش ${g('تقصد', 'تقصدين')} بسؤالك؟ ${g('اختر', 'اختاري')} الأقرب، وإذا شيء ثاني ${g('اختر', 'اختاري')} «شيء ثاني» وأجاوبك:`);
+      chips([['العمر والمواليد', 'id:birth:' + n.id], ['ذريته', 'id:kids:' + n.id], ['قرابتي به', 'id:rel:' + n.id], ['أبوه وإخوانه', 'id:father:' + n.id], ['مكانه في الشجرة', 'id:where:' + n.id], ['شيء ثاني', 'else:' + n.id]]);
+    }
     // v71: «وش قرابتهم لي؟» تشرح قرابة كل واحد من آخر قائمة بالترتيب، الأقرب أولاً
     const relAllQ = z => z.split(' ').length <= 9 && /(قرابتهم|قرابتهن|قرابه كل واحد|قرابه كل وحده|وش يكونون|وش يكونوا|كيف يقربون|كيف يقربوني|نسبتهم|صلتهم|اشرح.*قرابه|عرفني.*قرابه|وضح.*قرابه)/.test(z);
     function relAll() {
@@ -5685,7 +5687,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       aiOn = true; head();
       const o = r.r || {};
       if (o.ids && aiRender(o, q)) return;
-      if (o.act === 'person') { pickPerson(find(nameTokens(o.name || q)), o.ask || askKind(nz(q))); return; }
+      if (o.act === 'person') { const pc = find(nameTokens(o.name || q)), zq = nz(q);
+        if (pc.length === 1 && askKind(zq) === 'desc' && !/ذريه|احفاد|حفيد|ذريتي/.test(zq) && zq.split(' ').length >= 3) { intentAsk(pc[0], 'تقصد'); return; }
+        pickPerson(pc, o.ask || askKind(zq)); return; }
       if (o.act === 'events') { events(q); return; }
       if (o.act === 'count') { count(); return; }
       if (o.act === 'nav' && NAV[o.to]) { sayNav(o.to, o.say); return; }
@@ -5701,7 +5705,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     async function ask(q) {
       q = String(q || '').trim(); if (!q || busy) return; busy = true;
       { const zq = nz(q); if (!closeQ(zq) && !relAllQ(zq) && !nameCntQ(zq)) LASTSET = null; }
-      add('u', esc(q)); try { if (!toAI(q) && local(q)) { const lb = [...box.querySelectorAll('.dl-m.b')].pop(); HIST.push({ q, a: lb ? lb.textContent.slice(0, 300) : '' }); if (HIST.length > 6) HIST.shift(); } else await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
+      add('u', esc(q)); if (FOCUS) { const fn = FOCUS; FOCUS = null; if (S.byId[fn.id] === fn) { const zf = nz(q), kf = askKind(zf); try { if (kf !== 'desc' || /ذريه|احفاد|حفيد/.test(zf)) personCard(fn, kf); else await ai(q + ' (أقصد ' + lin(fn) + ')'); } catch (e) { add('b', 'صار خلل بسيط، أعد المحاولة.'); } busy = false; return; } }
+      try { if (!toAI(q) && local(q)) { const lb = [...box.querySelectorAll('.dl-m.b')].pop(); HIST.push({ q, a: lb ? lb.textContent.slice(0, 300) : '' }); if (HIST.length > 6) HIST.shift(); } else await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
       busy = false;
     }
     function head() { const s = $('#dl-st'); if (!s) return; s.className = aiOn === false ? 'off' : ''; s.querySelector('span').textContent = aiOn === false ? 'الفهم الذكي يفتح بكرة، والخدمات تعمل' : 'مساعدك في منصة أسرة الجنيدلي'; }
@@ -5722,6 +5727,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         { const im = /^ids:more:(\d+)$/.exec(b.dataset.q); if (im) { b.remove(); idChips(+im[1]); return; } }
         if (b.dataset.q === 'go:cards') { close(); setTimeout(() => { try { ccOpen(); } catch (e) { go('me'); } }, 60); return; }
         if (b.dataset.q === 'more:dead:all') { deadList(true); return; } if (b.dataset.q === 'more:same:all') { sameName(true); return; }
+        { const em = /^else:(.+)$/.exec(b.dataset.q); if (em) { const n = S.byId[em[1]]; if (n) { add('u', 'شيء ثاني'); FOCUS = n; add('b', `تمام، ${g('اكتب', 'اكتبي')} لي وش تبي تعرف عن «${esc(lin(n))}» بكلماتك وأجاوبك.`); try { inp.focus({ preventScroll: true }); } catch (e) { } } return; } }
         const q = b.dataset.q, m = /^id:(?:(kids|rel|where|father|sibs|birth):)?(.+)$/.exec(q);
         if (m) { const n = S.byId[m[2]]; if (n) { add('u', esc(b.textContent)); personCard(n, m[1] || 'desc'); } return; }
         ask(q);
