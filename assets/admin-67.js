@@ -1989,10 +1989,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const NCN = { eye: '#2D6369', act: '#3E8E5E', user: '#B8893A', bell: '#A4566C' };
   function momRow(x, R, X, Y, W, H, sc) {
     if (!RP.mom || RP.br || (!R.momP && !R.momV)) return 0;
-    const cells = []; const cnt = (n, o) => n === 1 ? o[0] : n === 2 ? o[1] : n <= 10 ? o[2] : o[3]; if (R.momP) cells.push([AI(R.momP), cnt(R.momP, ['لحظة نُشرت للأسرة', 'لحظتان نُشرتا للأسرة', 'لحظات نُشرت للأسرة', 'لحظة نُشرت للأسرة']), 'act']); if (R.momV) cells.push([AI(R.momV), cnt(R.momV, ['مشاهدة لهذه اللحظات', 'مشاهدتان لهذه اللحظات', 'مشاهدات لهذه اللحظات', 'مشاهدة لهذه اللحظات']), 'eye']);
+    const cells = []; const cnt = (n, o) => n === 1 ? o[0] : n === 2 ? o[1] : n <= 10 ? o[2] : o[3]; if (R.momP) cells.push([AI(R.momP), cnt(R.momP, ['لحظة نُشرت للأسرة', 'لحظتان نُشرتا للأسرة', 'لحظات نُشرت للأسرة', 'لحظة نُشرت للأسرة']), 'frame']); if (R.momV) cells.push([AI(R.momV), cnt(R.momV, ['مشاهدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة']), 'group']);
     rr(x, '#F3E6C4', X, Y, W, H, 24 * sc); const w = W / cells.length;
     cells.forEach(([v, t, ik], i) => { const cx = X + W - i * w - w / 2; if (i) { x.fillStyle = 'rgba(184,137,58,.45)'; x.fillRect(X + W - i * w - 1, Y + H * .22, 2, H * .56); }
-      nic(x, ik, cx + w * .38, Y + H / 2, 32 * sc, '#B8893A'); tx(x, v, cx + w * .245, Y + H / 2 + 14 * sc, fitF(x, v, w * .15, 700, 46 * sc, 'd'), RC.teal, 'center'); tx(x, t, cx - w * .08, Y + H / 2 + 7 * sc, FNT(700, 20 * sc), RC.ink, 'center'); });
+      nic(x, ik, cx + w * .385, Y + H / 2, 36 * sc, '#8A6420'); tx(x, v, cx + w * .245, Y + H / 2 + 16 * sc, fitF(x, v, w * .17, 700, 52 * sc, 'd'), RC.teal, 'center'); tx(x, t, cx - w * .1, Y + H / 2 + 8 * sc, FNT(700, 24 * sc), RC.ink, 'center'); });
     return 1;
   }
   function numCards(x, R, X, Y, W, H, sc) {
@@ -2093,7 +2093,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, ttl, W / 2, 390, fitF(x, ttl, W - 160, 700, 118, 'd'), '#FFFEFA', 'center');
       tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W / 2, 462, FNT(500, 32), '#D6E4DF', 'center');
       let y = 520; if (numCards(x, R, M, y, W - 2 * M, 196, 1)) y += 196;
-      if (momRow(x, R, M, y + 32, W - 2 * M, 88, 1)) y += 120;
+      if (momRow(x, R, M, y + 36, W - 2 * M, 104, 1)) y += 114;
       y += 90;
       if (RP.vis && R.series.length > 1 && !(showRank && RP.by === 'all')) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); chart(x, R.series, M, y + 60, W - 2 * M, 200); y += 330; }   // «الكل معاً» يعرض الزيارات لكل فرع، فنخلي المساحة للجدول
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], M, y, W - 2 * M, 1); y += 40; if (ALL) y += board(x, R.B, M, y, W - 2 * M, 1, H - 250 - 110 - y) + 56; else { y += podium(x, R.B, M + 60, y, W - 2 * M - 120, 1); y += 10; const h = rankRows(x, R.B, M, y, W - 2 * M, 1); y += h + 56; }
@@ -2102,7 +2102,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     } else {
       x.save(); x.beginPath(); x.rect(0, 0, W, 300); x.clip(); cover(x, W, 300); x.restore();
       seal(x, img, 150, 140, 62); tx(x, kick, W - M, 80, FNT(600, 26), RC.gold2); tx(x, ttl, W - M, 178, fitF(x, ttl, W - 340, 700, 92, 'd'), '#FFFEFA'); tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W - M, 232, FNT(500, 27), '#D6E4DF');
-      let y = 270; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150; if (!showRank && momRow(x, R, 56, y + 20, W - 112, 70, .8)) y += 90; y += 80;
+      let y = 270; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150; if (!showRank && momRow(x, R, 56, y + 20, W - 112, 80, .8)) y += 100; y += 80;
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; if (ALL) y += board(x, R.B, 56, y + 6, W - 112, .72, H - 160 - 24 - y - 6) + 30; else { y += podium(x, R.B, 200, y, W - 400, .72); const h = rankRows(x, R.B, 56, y + 6, W - 112, .72); y += h + 40; } }
       else if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', 56, y, W - 112, .8); chart(x, R.series, 56, y + 60, W - 112, 260); }
       footer(x, img, W, H - 160, 160, .8);
@@ -2336,7 +2336,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   /* ── الرسم ── */
   const NC = { deep: '#1C4448', teal: '#2D6369', teal3: '#4E8A8F', gold: '#C9A45C', gold2: '#E2C483', brn: '#8E7038', ivory: '#F7F1E3', paper: '#FFFCF4', ink: '#1D2A29', mut: '#5E6B67', mut2: '#4C5E5B', line: '#F0E9DA', track: '#E9E0CC' };
   const NCOL = [NC.teal, '#B8893A', NC.teal3];
-  const NPI = { eye: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'], act: ['M12 3a9 9 0 1 0 9 9', 'M8 12l3 3 9-9'], inst: ['M9 2.5h6a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3z', 'M12 7v7M9 11l3 3 3-3M10 18.5h4'],
+  const NPI = { frame: ['M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M3 16l5-5 4 4 3-3 6 6', 'M15.5 9.5h.01'], group: ['M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M3 19c0-3 2.7-5 6-5s6 2 6 5', 'M16 5.2a3 3 0 0 1 0 5.6', 'M18 14.2c1.8.6 3 2.2 3 4.8'], eye: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'], act: ['M12 3a9 9 0 1 0 9 9', 'M8 12l3 3 9-9'], inst: ['M9 2.5h6a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3z', 'M12 7v7M9 11l3 3 3-3M10 18.5h4'],
     bell: ['M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z', 'M10 20a2 2 0 0 0 4 0'], link: ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
     user: ['M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0z', 'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'], up: ['M4 17l6-6 4 4 6-7', 'M15 8h5v5'], flag: ['M5 21V4M5 4h11l-2 4 2 4H5'], chev: ['M15 6l-6 6 6 6'] };
   function nic(x, k, cx, cy, s, c, lw) { x.save(); x.translate(cx - s / 2, cy - s / 2); x.scale(s / 24, s / 24); x.strokeStyle = c; x.lineWidth = lw || 1.8; x.lineCap = 'round'; x.lineJoin = 'round'; NPI[k].forEach(d => x.stroke(new Path2D(d))); x.restore(); }
