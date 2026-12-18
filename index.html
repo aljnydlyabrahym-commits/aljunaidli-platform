@@ -43,7 +43,7 @@
   function askV(){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return;var ch=new MessageChannel();ch.port1.onmessage=function(e){var n=parseInt(String(e.data&&e.data.v).replace(/\D/g,''),10);if(n>T.build&&window.__jndApplyUpdate)window.__jndApplyUpdate()};c.postMessage({jndAsk:1},[ch.port2])}catch(e){}}
   function poke(){try{fetch('index.html',{cache:'no-cache'}).catch(function(){});askV();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().then(askV,askV).catch(function(){})}).catch(function(){})}catch(e){}}
   addEventListener('focus',poke);addEventListener('online',poke);setTimeout(poke,4000);
-  try{var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&window.__jndApplyUpdate)window.__jndApplyUpdate()})}catch(e){}
+  try{var had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)askV()})}catch(e){}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')poke()});
   addEventListener('pageshow',function(e){if(e.persisted)poke()});
   setInterval(function(){if(document.visibilityState==='visible')poke()},600000);
@@ -57,7 +57,7 @@
   function btn(){
     if(document.getElementById('jnd-upd'))return;var b=document.createElement('button');b.id='jnd-upd';b.type='button';b.textContent='فيه تحديث جديد للمنصة — اضغط للتحديث';
     b.style.cssText='position:fixed;z-index:99998;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));padding:12px 20px;border:0;border-radius:99px;background:#1C4448;color:#fff;font:700 14px/1.4 inherit;font-family:inherit;box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer;max-width:92vw';
-    b.onclick=function(){location.reload()};document.body.appendChild(b);
+    b.onclick=function(){b.textContent='جارٍ التحديث…';var d=0,fin=function(){if(d)return;d=1;location.reload()};try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return fin();var ch=new MessageChannel();ch.port1.onmessage=fin;c.postMessage({jndRefresh:1},[ch.port2]);setTimeout(fin,5000)}catch(e){fin()}};document.body.appendChild(b);
   }
   window.__jndApplyUpdate=function(){
     if(started)return;started=Date.now();
@@ -68,7 +68,7 @@
       timer=setTimeout(tick,1000);
     })();
   };
-  if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.jndUpdate)window.__jndApplyUpdate()})})}
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.jndUpdate)askV()})})}
 })();
 </script>
 
@@ -5517,6 +5517,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم|ذريه (ال)?(جنيدلي|اسره|عائله)/.test(z)) { count(); return true; }
       if (priv(z)) return true;
       if (cardGo(z)) return true;
+      { const nw = nameCntQ(z); if (nw && nameCount(nw)) return true; }
+      if (LASTSET && closeQ(z)) return nearOf();
       if (kin(z)) return true;
       if (more(z)) return true;
       if (howto(z)) return true;
@@ -5535,10 +5537,42 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       return false;
     }
     // ───── القارئ: ملخص الشجرة وقرابات السائل يروح للذكاء ليجاوب من بيانات الأسرة ─────
+    // v71: «كم فيه واحد اسمه إبراهيم» و«فيه أحد منهم يقرب لي» تنحلّان من الشجرة مباشرة (العدد والقرابة بدون ذكاء، فلا يتغيّر الجواب بين مرة ومرة)
+    let LASTSET = null;
+    const NCX = /^(?:.* )?(?:كم|عدد) (?:.* )?(?:اسمه|اسمهم|اسمها|اسمهن|يسمي|يسمون|يحمل اسم|يحملون اسم|باسم|بااسم) (\S+)$/, NCX2 = /^(?:من|مين|وش|ايش|اعرض|اعرضلي|عطني|اعطني|وريني|ابي|ابغي) (?:.* )?(?:اسمه|اسمهم|اللي اسمه|الي اسمه|باسم) (\S+)$/;
+    const nameCntQ = z => {
+      if (z.split(' ').length > 8 || /(عمر|ابناء|اولاد|ذريه|اخو|ابو |ابوه|جد|مواليد|ميلاد)/.test(z)) return null;
+      const m = NCX.exec(z) || NCX2.exec(z); if (!m) return null;
+      const w = m[1]; if (/^(كل|نفس|احد|واحد|اي|ايش|وش)$/.test(w)) return null;
+      return S.all.some(n => !n.pending && n !== S.root && bs(nz(n.name).split(' ')[0]) === bs(w)) ? w : null;
+    };
+    const closeQ = z => z.split(' ').length <= 9 && (/(منهم|منهن|فيهم|فيهن|بينهم|بينهن).*(يقرب|يقربني|قريب|اقرب|يخصني|نسيب)|(يقرب لي|يقربلي|يقرب لك|اقربهم|اقربهن|من اقرب|مين اقرب|من الاقرب|مين الاقرب|اقرب واحد)/.test(z));
+    const byFirstOf = w => S.all.filter(n => !n.pending && n !== S.root && bs(nz(n.name).split(' ')[0]) === bs(w));
+    const closeness = n => { const r = S.me ? relation(S.me, n) : null; return r ? r.a + r.b : 99; };
+    function nameCount(w) {
+      const L = byFirstOf(w).sort((a, b) => closeness(a) - closeness(b)); if (!L.length) return false;
+      AIIDS = L; LASTSET = L.slice(); LASTP = null;
+      add('b', `<h4>في الشجرة ${ar(L.length)} ${L.length === 1 ? 'يحمل' : 'يحملون'} اسم «${esc(L[0].name.split(' ')[0])}»${S.me ? ' (الأقرب لك أولاً)' : ''}</h4>`);
+      idChips(0); return true;
+    }
+    function nearOf() {
+      LASTSET = LASTSET.filter(n => S.byId[n.id] === n);
+      if (!S.me) { add('b', g('افتح اسمك واضغط «هذا أنا» عشان أعرف وش يقرب لك منهم.', 'افتحي اسمكِ واضغطي «هذي أنا» عشان أعرف وش يقرب لكِ منهم.')); return true; }
+      const R = LASTSET.filter(n => n !== S.me).map(n => [n, relation(S.me, n)]).filter(r => r[1]).sort((a, b) => (a[1].a + a[1].b) - (b[1].a + b[1].b) || a[1].a - b[1].a);
+      const near = R.filter(r => r[1].a <= 3 && r[1].b <= 3), far = R.length - near.length;
+      if (!near.length) { add('b', `ما فيه أحد منهم قريب ${g('منك', 'منكِ')} (أعمام أو أبناء عمومة)، قرابتهم ${g('لك', 'لكِ')} من جد أبعد.`); return true; }
+      const LB = labels(near.map(r => r[0]));
+      add('b', `<h4>الأقرب ${g('لك', 'لكِ')} منهم: ${ar(near.length)}</h4>`);
+      chips(near.slice(0, 12).map((r, i) => [LB[i] + ' · ' + r[1].t, 'id:' + r[0].id]));
+      if (near.length > 12) chips([[`المزيد (${ar(near.length - 12)})`, 'ids:more:12']]); AIIDS = near.map(r => r[0]);
+      if (far > 0) add('b', `والباقون (${ar(far)}) قرابتهم ${g('لك', 'لكِ')} أبعد.`);
+      return true;
+    }
     const HIST = [];
     const FORCE = /((عيال|ابناء|اولاد|ذريه)\s+(ابوي|ابي|والدي|جدي))|بالنسبه ل|((ليش|لماذا|ليه).*(ما ظهر|مو ظاهر|مو موجود|ما لقيت|ما يطلع|ما وصل|مافي|ما جاني|ما وصلني))|كم عمر المنصه|مين.*(صمم|سوى|عمل)\s*المنصه/;
     function toAI(q) {   // أسئلة طويلة أو معتمدة على السياق: الذكاء أدق من القواعد المحلية
       if (aiOn === false) return false; const z = nz(q);
+      if (nameCntQ(z) || (LASTSET && closeQ(z))) return false;
       if (/(قرابتي|صلتي|نسبتي)/.test(z)) { try { if (find(nameTokens(q)).length === 1) return false; } catch (e) { } }
       return FORCE.test(z) || z.split(' ').length > 6 || (HIST.length > 0 && FUP.test(z));
     }
@@ -5626,6 +5660,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     }
     async function ask(q) {
       q = String(q || '').trim(); if (!q || busy) return; busy = true;
+      { const zq = nz(q); if (!closeQ(zq) && !nameCntQ(zq)) LASTSET = null; }
       add('u', esc(q)); try { if (!toAI(q) && local(q)) { const lb = [...box.querySelectorAll('.dl-m.b')].pop(); HIST.push({ q, a: lb ? lb.textContent.slice(0, 300) : '' }); if (HIST.length > 6) HIST.shift(); } else await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
       busy = false;
     }
