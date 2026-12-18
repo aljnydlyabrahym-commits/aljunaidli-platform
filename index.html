@@ -5571,13 +5571,24 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     // v71: أخطاء إملائية: نقترح الاسم الأقرب في الشجرة ونسأل «تقصد؟» بدل التخمين
     const lev = (a, b, lim) => { if (Math.abs(a.length - b.length) > lim) return lim + 1; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; let mn = i; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (c[j] < mn) mn = c[j]; } if (mn > lim) return lim + 1; p = c; } return p[b.length]; };
     const vocab = () => { const M = new Map(); S.all.forEach(n => { if (n.pending) return; const f = nz(n.name).split(' ')[0], w = bs(f); if (w.length >= 3 && !M.has(w)) M.set(w, n.name.split(' ')[0]); }); return M; };
-    const fuzzy = q => { const V = vocab(), out = []; nz(q).split(' ').forEach(w => { const b = bs(w); if (b.length < 4 || V.has(b) || /^(اسمه|اسمهم|اسمها|اسمهن|عندنا|يسمي|فيه|شخص|واحد|كلهم|عددهم|عدد|اعرض|اعرضلي|قرابتهم|قرابتي|اسماء|الاسماء|اسم|اللي|الي|منهم|عطني|اعطني|وريني|الاسره|الشجره|المنصه|ابناء|اولاد|اخوان|بنات|رجال)$/.test(b)) return; const lim = b.length >= 7 ? 2 : 1; let best = null, bd = 9; V.forEach((d, v) => { if (Math.abs(v.length - b.length) > lim) return; const e = lev(v, b, lim); if (e <= lim && e < bd) { bd = e; best = [w, d]; } }); if (best) out.push(best); }); return out; };
+    const fuzzy = q => { const V = vocab(), out = []; nz(q).split(' ').forEach(w => { const b = bs(w); if (b.length < 4 || V.has(b) || /^(عمره|عمرها|عمرهم|بخصوص|شنو|وش|ايش|الوضع|اخباره|اخبار|ذريته|ذريتها|قرابته|قرابتها|مواليده|اسمه|اسمهم|اسمها|اسمهن|عندنا|يسمي|فيه|شخص|واحد|كلهم|عددهم|عدد|اعرض|اعرضلي|قرابتهم|قرابتي|اسماء|الاسماء|اسم|اللي|الي|منهم|عطني|اعطني|وريني|الاسره|الشجره|المنصه|ابناء|اولاد|اخوان|بنات|رجال)$/.test(b)) return; const lim = b.length >= 7 ? 2 : 1; let best = null, bd = 9; V.forEach((d, v) => { if (Math.abs(v.length - b.length) > lim) return; const e = lev(v, b, lim); if (e <= lim && e < bd) { bd = e; best = [w, d]; } }); if (best) out.push(best); }); return out; };
     function clarify(q, msg) {
       const fz = fuzzy(q);
       if (fz.length) { const [w, d] = fz[0], q2 = String(q).split(/\s+/).map(t => nz(t) === w ? d : t).join(' ');
         add('b', `${g('تقصد', 'تقصدين')} «${esc(d)}» بدل «${esc(w)}»؟ إذا هذا قصدك ${g('اضغط', 'اضغطي')} هنا، وإلا ${g('اكتب', 'اكتبي')} سؤالك بصيغة ثانية.`); chips([[`نعم، ${d}`, q2]]); return; }
+      const z = nz(q), rep = UNCL.includes(z); UNCL.push(z); if (UNCL.length > 4) UNCL.shift();
+      let c = []; try { const tk = nameTokens(q); if (tk.length) c = find(tk); } catch (e) { }
+      if (!c.length) { try { const SK = /^(بخصوص|شنو|وش|ايش|الوضع|اخبار|اخباره|عن|ابي|ابغى|اريد|ممكن|لو|سمحت|تكفى|عمره|عمرها|ذريته|قرابته|مواليده|كم|من|هو|هي)$/; for (const w of z.split(' ')) { if (w.length < 3 || SK.test(w)) continue; const f = find([w]); if (f.length && f.length <= 6) { c = f; break; } } } catch (e) { } }
+      if (c.length === 1) { const n = c[0];
+        add('b', `وصلني الاسم «${esc(lin(n))}» لكن ما اتضح لي وش ${g('تبي', 'تبين')} تعرف عنه. ${g('اختر', 'اختاري')} من هنا:`);
+        chips([['ذريته', 'id:kids:' + n.id], ['قرابتي به', 'id:rel:' + n.id], ['أبوه وإخوانه', 'id:father:' + n.id], ['مواليده وعمره', 'id:birth:' + n.id]]); return; }
+      if (c.length > 1 && c.length <= 6) { pickPerson(c, askKind(z)); return; }
+      if (!c.length && /عمر|ذريه|ابناء|اولاد|اخوان|اخوه|اخوات|قرابه|مواليد|ميلاد|ابو|جد/.test(z)) {
+        add('b', `${g('أبشر', 'أبشري')}، بس عن أي شخص تسأل؟ ${g('اكتب', 'اكتبي')} اسمه مع اسم أبيه، مثل «إبراهيم فيصل»، وأجاوبك مباشرة.`); return; }
+      if (rep) { add('b', `يبدو إن صياغتي ما وصلت لجوابك، وأبغى أجيبك بدقة. ${g('اكتب', 'اكتبي')} اسم الشخص مع اسم أبيه، وقل لي وش تبي منه: ذريته، قرابتك به، عمره، أو مكانه في الشجرة.`); suggestions(); return; }
       add('b', msg); suggestions();
     }
+    const UNCL = [];
     // v71: «وش قرابتهم لي؟» تشرح قرابة كل واحد من آخر قائمة بالترتيب، الأقرب أولاً
     const relAllQ = z => z.split(' ').length <= 9 && /(قرابتهم|قرابتهن|قرابه كل واحد|قرابه كل وحده|وش يكونون|وش يكونوا|كيف يقربون|كيف يقربوني|نسبتهم|صلتهم|اشرح.*قرابه|عرفني.*قرابه|وضح.*قرابه)/.test(z);
     function relAll() {
