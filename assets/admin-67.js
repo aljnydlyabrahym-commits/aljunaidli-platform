@@ -1916,8 +1916,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const L = all.filter(inB), D = (d && d.daily) || [];
     const vw = (a, z) => { let s = 0; for (let i = a; i < z && i < D.length; i++) s += D[i] || 0; return s; };
     const vk = RP.per === 'y' ? 2 : RP.per === 'q' ? 1 : 0;
-    let visits, prevV = null;
-    if (!brId) { visits = vw(W.a, W.z); if (W.z + W.days <= D.length) prevV = vw(W.z, W.z + W.days); }
+    let visits;
+    if (!brId) { visits = vw(W.a, W.z); }
     else visits = L.reduce((s, n) => { const o = P.get(String(n.id)); return s + (o && o.v ? o.v[vk] : 0); }, 0);
     const t0 = W.start.getTime() - 3 * 3600e3, t1 = W.end.getTime() + 21 * 3600e3;
     const actL = L.filter(n => { const o = P.get(String(n.id)); return o && o.l >= t0; }), fresh = actL.filter(n => P.get(String(n.id)).f >= t0).length;
@@ -1936,7 +1936,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     if (RP.by === 'all') { const m = k => Math.max(1e-9, ...B0.map(o => o[k])), ma = m('a'), mv = m('v'), me = m('e'); B0.forEach(o => { o.ix = Math.round((o.a / ma + o.v / mv + o.e / me) / 3 * 100); }); B0.sort((a, b) => b.ix - a.ix || b.a - a.a); }
     else B0.sort((a, b) => b.val - a.val);
     const B = B0.slice(0, 6);
-    return { W, L, visits, prevV, act: actL.length, fresh, added, pushN, momP, momV, series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
+    return { W, L, visits, act: actL.length, fresh, added, pushN, momP, momV, series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
   }
   const rpValT = v => RP.fair ? (RP.by === 'vis' ? AI(Math.round(v * 10) / 10) + ' لكل فرد' : AI(v) + '٪') : AI(v);
   const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل', all: 'التفعيل والزيارات والتفاعل' };
@@ -1986,17 +1986,17 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   // الشعار بحلقته الذهبية الخاصة مباشرة، بدون قرص أبيض حوله: ظل ناعم يرفعه عن الخلفية فقط
   function seal(x, img, cx, cy, r) { const R = r + 6; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1; x.beginPath(); x.arc(cx, cy, R - 1, 0, 7); x.fillStyle = RC.teal2; x.fill(); x.restore();
     if (img) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); x.restore(); } }
-  const NCN = { eye: '#2D6369', act: '#3E8E5E', user: '#B8893A', bell: '#A4566C' };
+  const NCN = { eye: '#2D6369', group: '#2D6369', act: '#3E8E5E', user: '#B8893A', bell: '#A4566C' };
   function momRow(x, R, X, Y, W, H, sc) {
     if (!RP.mom || RP.br || (!R.momP && !R.momV)) return 0;
-    const cells = []; const cnt = (n, o) => n === 1 ? o[0] : n === 2 ? o[1] : n <= 10 ? o[2] : o[3]; if (R.momP) cells.push([AI(R.momP), cnt(R.momP, ['لحظة نُشرت للأسرة', 'لحظتان نُشرتا للأسرة', 'لحظات نُشرت للأسرة', 'لحظة نُشرت للأسرة']), 'frame']); if (R.momV) cells.push([AI(R.momV), cnt(R.momV, ['مشاهدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة']), 'group']);
+    const cells = []; const cnt = (n, o) => n === 1 ? o[0] : n === 2 ? o[1] : n <= 10 ? o[2] : o[3]; if (R.momP) cells.push([AI(R.momP), cnt(R.momP, ['لحظة نُشرت للأسرة', 'لحظتان نُشرتا للأسرة', 'لحظات نُشرت للأسرة', 'لحظة نُشرت للأسرة']), 'frame']); if (R.momV) cells.push([AI(R.momV), cnt(R.momV, ['مشاهدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة']), 'eye']);
     rr(x, '#F3E6C4', X, Y, W, H, 24 * sc); const w = W / cells.length;
     cells.forEach(([v, t, ik], i) => { const cx = X + W - i * w - w / 2; if (i) { x.fillStyle = 'rgba(184,137,58,.45)'; x.fillRect(X + W - i * w - 1, Y + H * .22, 2, H * .56); }
       nic(x, ik, cx + w * .385, Y + H / 2, 36 * sc, '#8A6420'); tx(x, v, cx + w * .245, Y + H / 2 + 16 * sc, fitF(x, v, w * .17, 700, 52 * sc, 'd'), RC.teal, 'center'); tx(x, t, cx - w * .1, Y + H / 2 + 8 * sc, FNT(700, 24 * sc), RC.ink, 'center'); });
     return 1;
   }
   function numCards(x, R, X, Y, W, H, sc) {
-    const it = []; if (RP.vis || RP.num) it.push(['eye', AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), R.prevV ? (R.visits >= R.prevV ? 'بزيادة ' : 'بنقص ') + AI(Math.abs(Math.round((R.visits - R.prevV) / R.prevV * 100))) + '٪' : '']);
+    const it = []; if (RP.vis || RP.num) it.push(['group', AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), '']);
     if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً', R.fresh ? 'منهم ' + AI(R.fresh) + ' جديداً' : '']);
     if (RP.bd) it.push(['user', AI(R.added), 'اسماً أُضيف للشجرة', '']);
     if (RP.push && R.pushN != null) it.push(['bell', AI(R.pushN), 'تنبيهاً أُرسل', '']);
