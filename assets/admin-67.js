@@ -2102,9 +2102,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, ttl, W / 2, 390, fitF(x, ttl, W - 160, 700, 118, 'd'), '#FFFEFA', 'center');
       tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W / 2, 462, FNT(500, 32), '#D6E4DF', 'center');
       let y = 520; if (numCards(x, R, M, y, W - 2 * M, 196, 1)) y += 196;
-      if (momRow(x, R, M, y + 36, W - 2 * M, 104, 1)) y += 114;
-      y += 90;
-      if (RP.vis && R.series.length > 1 && !(showRank && RP.by === 'all')) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); chart(x, R.series, M, y + 60, W - 2 * M, 200); y += 330; }   // «الكل معاً» يعرض الزيارات لكل فرع، فنخلي المساحة للجدول
+      if (momRow(x, R, M, y + 36, W - 2 * M, 104, 1)) y += showRank ? 104 : 114;
+      y += showRank && RP.mom && R.momP + R.momV > 0 ? 70 : 90;
+      if (RP.vis && R.series.length > 1 && !(showRank && RP.by === 'all')) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); const sh = showRank && R.momP + R.momV > 0 && RP.mom ? 70 : 200; chart(x, R.series, M, y + 60, W - 2 * M, sh); y += sh + 110; }   // «الكل معاً» يعرض الزيارات لكل فرع، فنخلي المساحة للجدول
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], M, y, W - 2 * M, 1); y += 40; if (ALL) y += board(x, R.B, M, y, W - 2 * M, 1, H - 250 - 110 - y) + 56; else { y += podium(x, R.B, M + 60, y, W - 2 * M - 120, 1); y += 10; const h = rankRows(x, R.B, M, y, W - 2 * M, 1); y += h + 56; }
         if (!ALL) tx(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W / 2, y, fitF(x, 'كل الفروع حاضرة، والسباق ودّي. الفرق بينها خطوة، وكل زيارة تقرّب.', W - 2 * M, 600, 28), RC.ink, 'center'); }
       footer(x, img, W, H - 250, 250, 1);
