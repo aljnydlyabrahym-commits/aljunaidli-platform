@@ -5479,8 +5479,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     function pickPerson(c, ask) {
       if (!c.length) { add('b', `ما لقيت هذا الاسم في الشجرة. ${g('جرّب تكتبه', 'جرّبي تكتبينه')} مع اسم أبيه، مثال: «إبراهيم فيصل».`); suggestions(); return; }
       if (c.length === 1) { personCard(c[0], ask); return; }
+      LASTSET = c.slice();
       if (c.length > 6) { add('b', `فيه ${ar(c.length)} بهذا الاسم. ${g('اكتب', 'اكتبي')} اسم أبيه معه عشان أحدد ${g('لك', 'لكِ')} الصحيح.`); return; }
-      add('b', `فيه أكثر من اسم يشبهه، أيّهم ${g('تقصد', 'تقصدين')}؟`); chips(c.map(n => [lin(n), 'id:' + (ask === 'desc' ? '' : ask + ':') + n.id]));
+      add('b', `فيه أكثر من اسم يشبهه، أيّهم ${g('تقصد', 'تقصدين')}؟`); chips(c.map(n => [lin(n) + (n.dead ? ' · ' + rip(n) : ''), 'id:' + (ask === 'desc' ? '' : ask + ':') + n.id]));
     }
 
     // ───── المناسبات: بطاقة كاملة بالتاريخ الهجري والوقت والمكان ─────
@@ -5515,6 +5516,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (/شكرا|مشكور|مشكوره|يعطيك العافيه|جزاك|الله يحفظك/.test(z)) { add('b', 'العفو، أنا بالخدمة دائماً.'); return true; }
       if (/مساعده|وش تقدر|ايش تقدر|ماذا تقدر|كيف استخدمك|help/.test(z)) { add('b', `أجاوبك عن أي فرد من الأسرة وذريته وقرابتك به، وعن المناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة. ${g('جرّب', 'جرّبي')} أحد هذه:`); suggestions(); return true; }
       if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم|ذريه (ال)?(جنيدلي|اسره|عائله)/.test(z)) { count(); return true; }
+      if (LASTP && S.byId[LASTP.id] === LASTP && z.split(' ').length <= 5 && /(^| )(حي|حيه|ميت|ميته|متوفي|متوفيه|متوفى|توفي|توفيت|توفى|عايش|عايشه|يعيش|على قيد الحياه)( |$)/.test(z) && !nameTokens(q).filter(w => !/^(حي|حيه|ميت|ميته|متوفي|متوفيه|متوفى|توفي|توفيت|توفى|عايش|عايشه|يعيش|هو|هي|قيد|الحياه|على)$/.test(w)).length) {
+        const n = LASTP, fm = n.gender === 'female';
+        add('b', n.dead ? `<b>${esc(n.name)}</b> ${fm ? 'متوفاة' : 'متوفى'}، ${rip(n)}${n.dy ? ` (${fm ? 'توفيت' : 'توفي'} ${esc(String(n.dy))})` : ''}.` : `<b>${esc(n.name)}</b> ما سُجّل ${fm ? 'لها' : 'له'} وفاة في الشجرة، يعني ${fm ? 'حيّة' : 'حيّ'} بحسب الشجرة، والله أعلم.`); return true; }
       if (priv(z)) return true;
       if (cardGo(z)) return true;
       { const nw = nameCntQ(z); if (nw && nameCount(nw)) return true; }
@@ -5563,7 +5567,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const R = LASTSET.filter(n => n !== S.me).map(n => [n, relation(S.me, n)]).filter(r => r[1]).sort((a, b) => (a[1].a + a[1].b) - (b[1].a + b[1].b) || a[1].a - b[1].a);
       const near = R.filter(r => r[1].a <= 3 && r[1].b <= 3), far = R.length - near.length;
       if (!near.length) { add('b', `ما فيه أحد منهم قريب ${g('منك', 'منكِ')} (أعمام أو أبناء عمومة)، قرابتهم ${g('لك', 'لكِ')} من جد أبعد.`); return true; }
-      add('b', `<h4>الأقرب ${g('لك', 'لكِ')} منهم: ${ar(near.length)}</h4>`);
+      if (near.length <= 3) add('b', `الأقرب ${g('لك', 'لكِ')} ${near.length === 1 ? 'هو' : 'هم'}: ` + near.map(r => `<b>${esc(lin(r[0]))}</b>${r[0].dead ? ' (' + rip(r[0]) + ')' : ''} — ${fe() ? 'قرابته بكِ' : 'قرابته بك'}: ${esc(r[1].t)}`).join('، ') + '.');
+      else add('b', `<h4>الأقرب ${g('لك', 'لكِ')} منهم: ${ar(near.length)}</h4>`);
       AIIDS = near.map(r => r[0]); AIREL = true; idChips(0);
       if (far > 0) add('b', `والباقون (${ar(far)}) قرابتهم ${g('لك', 'لكِ')} أبعد.`);
       return true;
@@ -5628,7 +5633,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const lab1 = (n, k) => { let t = n.name, p = n.parent, i = 0; while (p && i < k) { t += (i === 0 && n.gender === 'female' ? ' بنت ' : ' بن ') + p.name; p = p.parent; i++; } return t; };
     const labels = L => { for (let k = 1; k <= 5; k++) { const a = L.map(n => lab1(n, k)); if (new Set(a).size === a.length || k === 5) return a; } };
     let AIREL = false;   // v71: قوائم الأسماء تبيّن قرابة كل واحد بالسائل بجانب اسمه
-    const idChips = from => { const LB = labels(AIIDS), part = AIIDS.slice(from, from + 12), rest = AIIDS.length - from - part.length, tg = n => { if (!AIREL || !S.me) return ''; const r = relation(S.me, n); return r ? ' · ' + r.t : ''; }; chips(part.map((n, i) => [LB[from + i] + tg(n), 'id:' + n.id]).concat(rest > 0 ? [[`المزيد (${ar(rest)})`, 'ids:more:' + (from + 12)]] : [])); };
+    const idChips = from => { const LB = labels(AIIDS), part = AIIDS.slice(from, from + 12), rest = AIIDS.length - from - part.length, tg = n => { if (!AIREL || !S.me) return ''; const r = relation(S.me, n); return r ? ' · ' + r.t : ''; }; chips(part.map((n, i) => [LB[from + i] + (n.dead ? ' · ' + rip(n) : '') + tg(n), 'id:' + n.id]).concat(rest > 0 ? [[`المزيد (${ar(rest)})`, 'ids:more:' + (from + 12)]] : [])); };
     // v70: تدقيق جواب الذكاء على الشجرة: كل «فلان بن فلان» يُطابق شجرة الأسرة، وإلا ما نعرضه كما هو
     // نبنيه من الشجرة الحالية في كل مرة (بدون كاش)، فأي إضافة أو حذف يظهر في التدقيق فوراً
     const pidx = () => { const M = new Map(); S.all.forEach(n => { if (n.pending || !n.parent) return; const k = nz(n.name) + '|' + nz(n.parent.name); (M.get(k) || M.set(k, []).get(k)).push(n); }); return M; };
