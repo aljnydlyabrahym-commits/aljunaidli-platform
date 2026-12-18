@@ -2279,7 +2279,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     nsec(x, c0 ? 'من ' + c0.t : 'من أسرة الجنيدلي', npCnt(L.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً']), X, 552, CW, 40);
     const two = (s, mw, wt, sz) => { x.font = FNT(wt, sz, 'd'); if (x.measureText(s).width <= mw) return [s]; const w = s.split(' '); let k = Math.ceil(w.length / 2), best = [w.slice(0, k).join(' '), w.slice(k).join(' ')]; return best; };
     // منصة التتويج: الأول بالوسط وأعلى، والثاني على اليمين، والثالث على اليسار
-    const base = 1090, PD = [[W / 2, 300, ['#E2C483', '#C9A45C']], [W / 2 + 318, 220, ['#4E8A8F', '#2D6369']], [W / 2 - 318, 160, ['#2D6369', '#1C4448']]];
+    const base = 1090, PD = [[W / 2, 300, ['#2D6369', '#1C4448']], [W / 2 + 318, 220, ['#2D6369', '#1C4448']], [W / 2 - 318, 160, ['#2D6369', '#1C4448']]];   // v71: كل المنصة بتدرّج التيل نفسه (كان الأول ذهبياً)
     x.save(); x.strokeStyle = 'rgba(201,164,92,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, base + 14); x.lineTo(X + CW, base + 14); x.stroke(); x.restore();
     L.slice(0, 3).forEach((it, i) => { const [cx, h, g] = PD[i], T = base - h, bw = 296, n = it[0], nm = npQuad(n), ls = two(nm, bw - 8, 700, 34);
       const gr = x.createLinearGradient(0, T, 0, base); gr.addColorStop(0, g[0]); gr.addColorStop(1, g[1]); rr(x, gr, cx - bw / 2, T, bw, h, 26);
@@ -2287,7 +2287,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       x.beginPath(); x.arc(cx, T, 46, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 6; x.strokeStyle = i === 0 ? NC.gold : NC.teal3; x.stroke();
       tx(x, IN(i + 1), cx, T + 16, FNT(700, 46, 'd'), i === 0 ? NC.brn : NC.deep, 'center');
       ls.forEach((l, j) => tx(x, l, cx, T - 70 - (ls.length - 1 - j) * 40, fitF(x, l, bw, 700, 34, 'd'), NC.deep, 'center'));
-      tx(x, ['المركز الأول', 'المركز الثاني', 'المركز الثالث'][i], cx, T + 96, FNT(700, 26), i === 0 ? NC.deep : '#fff', 'center'); });
+      tx(x, ['المركز الأول', 'المركز الثاني', 'المركز الثالث'][i], cx, T + 96, FNT(700, 26), '#fff', 'center'); });
     // باقي الأسماء: قائمة مرتبة
     const rest = L.slice(3), y0 = 1150, RH = rest.length ? Math.min(104, Math.floor((H - 200 - y0 - 24) / rest.length)) : 0;
     rest.forEach((it, k) => { const y = y0 + k * RH, i = k + 3, h = RH - 12, cy = y + h / 2; ncard(x, X, y, CW, h, 22, k % 2 ? '#fff' : '#FBF7EE', 1);
