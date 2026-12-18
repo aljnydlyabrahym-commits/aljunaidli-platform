@@ -1989,10 +1989,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const NCN = { eye: '#2D6369', act: '#3E8E5E', user: '#B8893A', bell: '#A4566C' };
   function momRow(x, R, X, Y, W, H, sc) {
     if (!RP.mom || RP.br || (!R.momP && !R.momV)) return 0;
-    const cells = []; if (R.momP) cells.push([AI(R.momP), R.momP === 1 ? 'لحظة نُشرت' : 'لحظة نُشرت للأسرة', 'act']); if (R.momV) cells.push([AI(R.momV), 'مشاهدة من أهلك', 'eye']);
+    const cells = []; const cnt = (n, o) => n === 1 ? o[0] : n === 2 ? o[1] : n <= 10 ? o[2] : o[3]; if (R.momP) cells.push([AI(R.momP), cnt(R.momP, ['لحظة نُشرت للأسرة', 'لحظتان نُشرتا للأسرة', 'لحظات نُشرت للأسرة', 'لحظة نُشرت للأسرة']), 'act']); if (R.momV) cells.push([AI(R.momV), cnt(R.momV, ['مشاهدة لهذه اللحظات', 'مشاهدتان لهذه اللحظات', 'مشاهدات لهذه اللحظات', 'مشاهدة لهذه اللحظات']), 'eye']);
     rr(x, '#F3E6C4', X, Y, W, H, 24 * sc); const w = W / cells.length;
     cells.forEach(([v, t, ik], i) => { const cx = X + W - i * w - w / 2; if (i) { x.fillStyle = 'rgba(184,137,58,.45)'; x.fillRect(X + W - i * w - 1, Y + H * .22, 2, H * .56); }
-      nic(x, ik, cx + w * .3, Y + H / 2, 34 * sc, '#B8893A'); tx(x, v, cx + w * .1, Y + H / 2 + 14 * sc, fitF(x, v, w * .22, 700, 46 * sc, 'd'), RC.teal, 'center'); tx(x, t, cx - w * .2, Y + H / 2 + 8 * sc, fitF(x, t, w * .36, 700, 22 * sc), RC.ink, 'center'); });
+      nic(x, ik, cx + w * .38, Y + H / 2, 32 * sc, '#B8893A'); tx(x, v, cx + w * .245, Y + H / 2 + 14 * sc, fitF(x, v, w * .15, 700, 46 * sc, 'd'), RC.teal, 'center'); tx(x, t, cx - w * .08, Y + H / 2 + 7 * sc, FNT(700, 20 * sc), RC.ink, 'center'); });
     return 1;
   }
   function numCards(x, R, X, Y, W, H, sc) {
