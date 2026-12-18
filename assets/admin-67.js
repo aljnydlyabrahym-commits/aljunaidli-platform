@@ -1991,8 +1991,17 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     if (!RP.mom || RP.br || (!R.momP && !R.momV)) return 0;
     const cells = []; const cnt = (n, o) => n === 1 ? o[0] : n === 2 ? o[1] : n <= 10 ? o[2] : o[3]; if (R.momP) cells.push([AI(R.momP), cnt(R.momP, ['لحظة نُشرت للأسرة', 'لحظتان نُشرتا للأسرة', 'لحظات نُشرت للأسرة', 'لحظة نُشرت للأسرة']), 'frame']); if (R.momV) cells.push([AI(R.momV), cnt(R.momV, ['مشاهدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة']), 'eye']);
     rr(x, '#F3E6C4', X, Y, W, H, 24 * sc); const w = W / cells.length;
-    cells.forEach(([v, t, ik], i) => { const cx = X + W - i * w - w / 2; if (i) { x.fillStyle = 'rgba(184,137,58,.45)'; x.fillRect(X + W - i * w - 1, Y + H * .22, 2, H * .56); }
-      nic(x, ik, cx + w * .385, Y + H / 2, 36 * sc, '#8A6420'); tx(x, v, cx + w * .245, Y + H / 2 + 16 * sc, fitF(x, v, w * .17, 700, 52 * sc, 'd'), RC.teal, 'center'); tx(x, t, cx - w * .1, Y + H / 2 + 8 * sc, FNT(700, 24 * sc), RC.ink, 'center'); });
+    const cy = Y + H / 2;
+    cells.forEach(([v, t, ik], i) => {
+      if (i) { x.fillStyle = 'rgba(184,137,58,.45)'; x.fillRect(X + W - i * w - 1, Y + H * .22, 2, H * .56); }
+      // المجموعة (أيقونة، رقم، نص) تتوسّط الخلية، والرقم والأيقونة على خط منتصف واحد
+      const vf = fitF(x, v, w * .22, 700, 52 * sc, 'd'), lf = FNT(700, 24 * sc), is = 36 * sc, g1 = 14 * sc, g2 = 16 * sc;
+      x.save(); x.font = vf; const vm = x.measureText(v), vw = vm.width, vb = cy + (vm.actualBoundingBoxAscent - vm.actualBoundingBoxDescent) / 2; x.font = lf; const lw = x.measureText(t).width; x.restore();
+      const G = is + g1 + vw + g2 + lw, R0 = X + W - i * w - w / 2 + G / 2;
+      nic(x, ik, R0 - is / 2, cy, is, '#8A6420');
+      tx(x, v, R0 - is - g1 - vw / 2, vb, vf, RC.teal, 'center');
+      tx(x, t, R0 - is - g1 - vw - g2 - lw / 2, cy + 8 * sc, lf, RC.ink, 'center');
+    });
     return 1;
   }
   function numCards(x, R, X, Y, W, H, sc) {
