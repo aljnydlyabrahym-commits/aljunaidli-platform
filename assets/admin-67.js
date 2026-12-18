@@ -1071,7 +1071,7 @@ window.JNDAdmin = function (J) {
       ${fg('st', vi('chart'), 'الإحصائيات', STS.d ? '…' : 'الانتشار والزيارات وتواريخ الميلاد', '<div id="st-box"></div>', false, true)}
       ${fg('rx', sv('heart'), 'التفاعل', 'قلوب اللحظات · الحضور · الأخبار', '<div id="rx-box"></div>', false)}
       ${fg('np', sv('share'), 'تقارير النشر', 'تقرير لكل فرع، وتقرير عام للأسرة', '<div id="np-box"></div>', false, '٦٨')}
-      ${fg('rp', vi('doc'), 'التقرير الشهري', 'حصاد الشهر · قصة ومربع للواتس', '<div id="rp-box"></div>', false, ['٦٢', '٦٨'])}`;
+      ${fg('rp', vi('doc'), 'حصاد الأسرة', 'أرقام الفترة بصورة للواتساب · قصة أو مربع', '<div id="rp-box"></div>', false, ['٦٢', '٦٨'])}`;
   }
   function adminRender() {
     const box = $('#admin'); if (!box) return; if (!isAdmin()) { box.innerHTML = ''; return; }
@@ -1886,7 +1886,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }, 10e3);
   /* ── التقرير (v77): إعداد ثم صورة قصة 1080×1920 أو مربع 1080×1080. أرقام مجمّعة فقط: لا أسماء أفراد ولا رابط ── */
   const GM = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  const RP0 = () => ({ per: 'm', mo: 0, num: true, vis: true, push: true, bd: true, rank: false, by: 'act', fair: true, br: '', fmt: 'story' });
+  const RP0 = () => ({ per: 'm', mo: 0, num: true, vis: true, push: true, bd: true, mom: true, rank: false, by: 'act', fair: true, br: '', fmt: 'story' });
   const RP = (() => { const o = RP0(); try { const s = JSON.parse(localStorage.getItem('jnd-rp') || '{}'); Object.keys(o).forEach(k => { if (typeof s[k] === typeof o[k]) o[k] = s[k]; }); } catch (e) { } o.mo = 0; return o; })();
   // الفترة: آخر يوم = نهاية الشهر المختار (أو اليوم إذا هو الشهر الحالي)، والطول شهر أو ربع أو سنة
   // v68: الفترة بالتقويم الهجري (أم القرى): شهر هجري كامل، أو آخر ٣ أو ١٢ شهراً هجرياً. إذا تعذّر التقويم نرجع للميلادي
@@ -1922,6 +1922,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const t0 = W.start.getTime() - 3 * 3600e3, t1 = W.end.getTime() + 21 * 3600e3;
     const actL = L.filter(n => { const o = P.get(String(n.id)); return o && o.l >= t0; }), fresh = actL.filter(n => P.get(String(n.id)).f >= t0).length;
     const added = (S.log || []).filter(x => x.action === 'إضافة' && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1).reduce((s, x) => s + String(x.text || '').split(' تحت ')[0].split('، ').filter(Boolean).length, 0);
+    const momP = brId ? 0 : (S.log || []).filter(x => x.action === 'لحظات الأسرة' && String(x.text || '').indexOf('نشر لحظة') === 0 && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1).length;
+    let momV = 0; if (!brId && MOM.vcAt) { try { momList().filter(m => m.k === 'p').forEach(m => { const o = MOM.vc[m.id]; if (o) Object.keys(o).forEach(k => { if (o[k] >= t0 && o[k] < t1) momV++; }); }); } catch (e) { } }
     const pushN = !brId && PN.d && Array.isArray(PN.d.log) ? PN.d.log.filter(x => x.at >= t0 && x.at < t1).length : null;
     const series = []; if (!brId) { if (W.days > 92) { for (let i = W.z - 30; i >= W.a; i -= 30) series.push(vw(Math.max(W.a, i), i + 30)); } else for (let i = W.z - 1; i >= W.a; i--) series.push(D[i] || 0); }
     // ترتيب الفروع: نسبة داخل الفرع (العادل) أو العدد الخام
@@ -1934,7 +1936,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     if (RP.by === 'all') { const m = k => Math.max(1e-9, ...B0.map(o => o[k])), ma = m('a'), mv = m('v'), me = m('e'); B0.forEach(o => { o.ix = Math.round((o.a / ma + o.v / mv + o.e / me) / 3 * 100); }); B0.sort((a, b) => b.ix - a.ix || b.a - a.a); }
     else B0.sort((a, b) => b.val - a.val);
     const B = B0.slice(0, 6);
-    return { W, L, visits, prevV, act: actL.length, fresh, added, pushN, series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
+    return { W, L, visits, prevV, act: actL.length, fresh, added, pushN, momP, momV, series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
   }
   const rpValT = v => RP.fair ? (RP.by === 'vis' ? AI(Math.round(v * 10) / 10) + ' لكل فرد' : AI(v) + '٪') : AI(v);
   const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل', all: 'التفعيل والزيارات والتفاعل' };
@@ -1946,7 +1948,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         <label class="v62br"><span>${RP.per === 'm' ? 'الشهر' : 'ينتهي في'}</span><select id="rp-mo" aria-label="اختر الشهر">${mos.map(([i, t]) => `<option value="${i}"${RP.mo === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         <p class="v62sub2">${esc(W.label)}${W.sub ? ' · ' + W.sub : ''}</p></div>
       <div class="v62card"><div class="v62h"><b>${vi('list')}ما يدخل التقرير</b></div><div class="v62sws">
-        ${sw('num', 'الأرقام العامة', 'الأعضاء والتفعيل والإضافات', vi('bars'))}${sw('vis', 'الزيارات', 'رسم يومي للفترة', vi('chart'))}${sw('push', 'التنبيهات', 'عدد ما أُرسل من تنبيهات', sv('bell'))}${sw('bd', 'الأسماء المضافة', 'عدد فقط، بلا أسماء', sv('plus'))}</div></div>
+        ${sw('num', 'الأرقام العامة', 'الأعضاء والتفعيل والإضافات', vi('bars'))}${sw('vis', 'الزيارات', 'رسم يومي للفترة', vi('chart'))}${sw('push', 'التنبيهات', 'عدد ما أُرسل من تنبيهات', sv('bell'))}${sw('bd', 'الأسماء المضافة', 'عدد فقط، بلا أسماء', sv('plus'))}${sw('mom', 'لحظات الأسرة', 'عدد المنشور والمشاهدات', sv('mom'))}</div></div>
       <div class="v62card v62rank${RP.rank ? ' on' : ''}"><div class="v62sws">${sw('rank', 'ترتيب الفروع <i class="v62off">مطفأ افتراضياً</i>', 'فعّله للمعاينة، وطفّه متى ما بغيت', vi('bars'))}</div>
         <div class="v62rk"${RP.rank ? '' : ' hidden'}><p class="v62lb">مقياس الترتيب</p>${segB('rby', [['eng', 'التفاعل'], ['vis', 'الزيارات'], ['act', 'نسبة التفعيل'], ['all', 'الكل معاً']], RP.by, 'مقياس الترتيب').replace(/data-st=/g, 'data-rps=')}
           ${RP.by === 'all' ? '' : `<div class="v62fair"><label class="v62sw">${vi('scale')}<span><b>الترتيب العادل</b><small>تُحسب النسبة داخل كل فرع لا العدد الخام، فلا يُظلم الفرع الصغير أمام الكبير.</small></span><input type="checkbox" role="switch" data-rp="fair"${RP.fair ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`}
@@ -1985,6 +1987,14 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function seal(x, img, cx, cy, r) { const R = r + 6; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1; x.beginPath(); x.arc(cx, cy, R - 1, 0, 7); x.fillStyle = RC.teal2; x.fill(); x.restore();
     if (img) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); x.restore(); } }
   const NCN = { eye: '#2D6369', act: '#3E8E5E', user: '#B8893A', bell: '#A4566C' };
+  function momRow(x, R, X, Y, W, H, sc) {
+    if (!RP.mom || RP.br || (!R.momP && !R.momV)) return 0;
+    const cells = []; if (R.momP) cells.push([AI(R.momP), R.momP === 1 ? 'لحظة نُشرت' : 'لحظة نُشرت للأسرة', 'act']); if (R.momV) cells.push([AI(R.momV), 'مشاهدة من أهلك', 'eye']);
+    rr(x, '#F3E6C4', X, Y, W, H, 24 * sc); const w = W / cells.length;
+    cells.forEach(([v, t, ik], i) => { const cx = X + W - i * w - w / 2; if (i) { x.fillStyle = 'rgba(184,137,58,.45)'; x.fillRect(X + W - i * w - 1, Y + H * .22, 2, H * .56); }
+      nic(x, ik, cx + w * .3, Y + H / 2, 34 * sc, '#B8893A'); tx(x, v, cx + w * .1, Y + H / 2 + 14 * sc, fitF(x, v, w * .22, 700, 46 * sc, 'd'), RC.teal, 'center'); tx(x, t, cx - w * .2, Y + H / 2 + 8 * sc, fitF(x, t, w * .36, 700, 22 * sc), RC.ink, 'center'); });
+    return 1;
+  }
   function numCards(x, R, X, Y, W, H, sc) {
     const it = []; if (RP.vis || RP.num) it.push(['eye', AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), R.prevV ? (R.visits >= R.prevV ? 'بزيادة ' : 'بنقص ') + AI(Math.abs(Math.round((R.visits - R.prevV) / R.prevV * 100))) + '٪' : '']);
     if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً', R.fresh ? 'منهم ' + AI(R.fresh) + ' جديداً' : '']);
@@ -2083,6 +2093,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       tx(x, ttl, W / 2, 390, fitF(x, ttl, W - 160, 700, 118, 'd'), '#FFFEFA', 'center');
       tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W / 2, 462, FNT(500, 32), '#D6E4DF', 'center');
       let y = 520; if (numCards(x, R, M, y, W - 2 * M, 196, 1)) y += 196;
+      if (momRow(x, R, M, y + 32, W - 2 * M, 88, 1)) y += 120;
       y += 90;
       if (RP.vis && R.series.length > 1 && !(showRank && RP.by === 'all')) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', M, y, W - 2 * M, 1); chart(x, R.series, M, y + 60, W - 2 * M, 200); y += 330; }   // «الكل معاً» يعرض الزيارات لكل فرع، فنخلي المساحة للجدول
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], M, y, W - 2 * M, 1); y += 40; if (ALL) y += board(x, R.B, M, y, W - 2 * M, 1, H - 250 - 110 - y) + 56; else { y += podium(x, R.B, M + 60, y, W - 2 * M - 120, 1); y += 10; const h = rankRows(x, R.B, M, y, W - 2 * M, 1); y += h + 56; }
@@ -2091,7 +2102,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     } else {
       x.save(); x.beginPath(); x.rect(0, 0, W, 300); x.clip(); cover(x, W, 300); x.restore();
       seal(x, img, 150, 140, 62); tx(x, kick, W - M, 80, FNT(600, 26), RC.gold2); tx(x, ttl, W - M, 178, fitF(x, ttl, W - 340, 700, 92, 'd'), '#FFFEFA'); tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W - M, 232, FNT(500, 27), '#D6E4DF');
-      let y = 270; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150; y += 80;
+      let y = 270; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150; if (!showRank && momRow(x, R, 56, y + 20, W - 112, 70, .8)) y += 90; y += 80;
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; if (ALL) y += board(x, R.B, 56, y + 6, W - 112, .72, H - 160 - 24 - y - 6) + 30; else { y += podium(x, R.B, 200, y, W - 400, .72); const h = rankRows(x, R.B, 56, y + 6, W - 112, .72); y += h + 40; } }
       else if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', 56, y, W - 112, .8); chart(x, R.series, 56, y + 60, W - 112, 260); }
       footer(x, img, W, H - 160, 160, .8);
@@ -2099,7 +2110,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     return c;
   }
   async function rpPreview() {
-    rpKeep(); if (!STS.d) await stLoad(true);
+    rpKeep(); if (!STS.d) await stLoad(true); try { await momVcLoad(true); } catch (e) { }
     let c; try { c = await rpDraw(); } catch (e) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const u = URL.createObjectURL(blob), name = 'تقرير-أسرة-الجنيدلي-' + ymd(new Date()) + '.png', ret = document.activeElement;
@@ -2107,7 +2118,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const d = document.createElement('div'); d.className = 'sh'; d.id = 'rp-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'rp-h');
     d.innerHTML = `<div class="sh-c"><div class="sh-grip"></div><div class="sh-h"><h3 id="rp-h">معاينة التقرير</h3><button type="button" class="sh-x" data-x aria-label="إغلاق">${sv('xmark')}</button></div>
       <img class="v62pv${RP.fmt === 'story' ? ' stq' : ''}" src="${u}" alt="معاينة صورة التقرير">
-      <p class="v62note">${sv('lock')}<span>الصورة فيها أرقام مجمّعة وأسماء فروع فقط، بلا أسماء أفراد وبلا رابط.</span></p>
+      <p class="v62note">${sv('lock')}<span>الصورة فيها أرقام مجمّعة وأسماء فروع فقط، بلا أسماء أفراد وبلا رابط، واللحظات أعداد فقط.</span></p>
       <div class="adrow2"><button type="button" class="abtn gold" data-sh="share">${sv('share')}شارك الصورة</button><button type="button" class="abtn line" data-sh="dl">${sv('down')}نزّلها</button></div></div>`;
     const close = () => { d.remove(); URL.revokeObjectURL(u); document.removeEventListener('keydown', kd, true); if (!$('.sh')) document.body.classList.remove('sh-open'); try { ret && ret.isConnected && ret.focus({ preventScroll: true }); } catch (e) { } };
     const kd = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
