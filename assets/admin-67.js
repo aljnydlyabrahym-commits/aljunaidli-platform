@@ -2055,8 +2055,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     M.forEach(([k, t], j) => { const cx = cr - j * cw - cw / 2; tx(x, t, cx, Y + hdr / 2 + 8 * sc, fitF(x, t, cw - 8 * sc, 700, 23 * sc), '#F7F1E3', 'center'); });
     tx(x, 'المؤشر', X + ic / 2, Y + hdr / 2 + 8 * sc, FNT(700, 23 * sc), RC.gold2, 'center');
     R.forEach((o, i) => { const y0 = Y + hdr + i * rh, mid = y0 + rh / 2; if (i) { x.strokeStyle = RC.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + 20 * sc, y0); x.lineTo(rx - 20 * sc, y0); x.stroke(); }
-      const mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0'; x.beginPath(); x.arc(rx - 48 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();
-      tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#3A2D10' : '#8E7038', 'center');
+      let mc = '#EFE6D0'; if (i < 3) { mc = x.createLinearGradient(0, mid - 24 * sc, 0, mid + 24 * sc); mc.addColorStop(0, RC.teal2); mc.addColorStop(1, RC.teal); } x.beginPath(); x.arc(rx - 48 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();   // v71: شارات المراكز بتدرّج التيل نفسه
+      tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#fff' : '#8E7038', 'center');
       tx(x, o.t, nr, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', nr, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
       M.forEach(([k, , f], j) => { const cx = cr - j * cw - cw / 2, t = k === 'v' ? o[k] / mx[k] : o[k] / 100, top = o[k] === mx[k] && o[k] > 0, [c1, c2] = npBarC(t * 100), col = c1, bw = cw * .72, bx = cx - bw / 2, by = mid + 14 * sc;
                 const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), mixc(col, '#1D2A29', .45), 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
@@ -2374,9 +2374,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function nsec(x, t, chip, X, Y, W, sz) { tx(x, t, X + W, Y, FNT(700, sz, 'd'), NC.deep); x.font = FNT(700, sz, 'd'); let e = X + W - x.measureText(t).width - 16;
     if (chip) { const cf = FNT(600, 22); x.font = cf; const cw = x.measureText(chip).width + 32; rr(x, '#F1E4C6', e - cw, Y - 30, cw, 40, 20); tx(x, chip, e - cw / 2, Y - 2, cf, NC.brn, 'center'); e -= cw + 16; }
     x.strokeStyle = '#E2D6B9'; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 20, Y - 10); x.lineTo(e, Y - 10); x.stroke(); }
-  function ngem(x, cx, cy, d, rk) { const r = d / 2, C = rk === 1 ? [NC.gold2, NC.gold] : rk === 2 ? ['#E4E7E6', '#A9B1AF'] : rk === 3 ? ['#E7BE98', '#B87C4F'] : ['#F6EBD3', '#E2D6B9'], g = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); g.addColorStop(0, C[0]); g.addColorStop(1, C[1]);
+  function ngem(x, cx, cy, d, rk) { const r = d / 2, C = rk >= 1 && rk <= 3 ? [NC.teal, NC.deep] : ['#F6EBD3', '#E2D6B9'], g = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); g.addColorStop(0, C[0]); g.addColorStop(1, C[1]);
     x.beginPath(); for (let a = 0; a < 6; a++) { const t = a * Math.PI / 3 + Math.PI / 6; x.lineTo(cx + r * Math.cos(t), cy + r * Math.sin(t)); } x.closePath(); x.fillStyle = g; x.fill();
-    tx(x, IN(rk), cx, cy + d * .17, FNT(700, d * .48), NC.deep, 'center'); }
+    tx(x, IN(rk), cx, cy + d * .17, FNT(700, d * .48), rk >= 1 && rk <= 3 ? '#fff' : NC.deep, 'center'); }
   const npBarC = p => p < 40 ? ['#C0533A', '#E07A4F'] : p < 70 ? ['#E08A3C', '#E9B04F'] : ['#2E9E6A', '#5FCB8F'];
   function npRankTxt(rk, n) { return rk === 1 ? (n > 1 ? 'فرعكم في الصدارة، أحسنتم، وحافظوا عليها.' : 'أحسنتم، وكل اسمٍ ينضم يزيدها جمالاً.') : rk <= 3 ? 'فرعكم قريب من الصدارة، وخطوة واحدة تكفي.' : 'كل اسمٍ ينضم يرفع ترتيب فرعكم.'; }
   async function npFonts() { try { await Promise.all(['700 40px "Amiri"', '400 40px "Amiri"', '700 40px "IBM Plex Sans Arabic"', '600 20px "IBM Plex Sans Arabic"', '500 20px "IBM Plex Sans Arabic"', '400 20px "IBM Plex Sans Arabic"'].map(f => document.fonts && document.fonts.load(f))); } catch (e) { } }
@@ -2414,7 +2414,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     [['link', 'افتحوا الرابط', 'أو امسحوا الباركود'], ['user', 'اختاروا أسماءكم', 'من شجرة الأسرة'], ['inst', 'ثبّتوا التطبيق', 'على شاشة الجوال'], ['bell', 'فعّلوا التنبيهات', 'لتصلكم الأخبار']].forEach(([k, t, s], i) => {
       const r = X + CW - i * (sw + GP), cx = r - sw / 2; ncard(x, r - sw, SY, sw, SH, 24, '#fff', 1);
       if (i) nic(x, 'chev', r + GP / 2, SY + 118, 26, NC.gold, 2.2);
-      x.beginPath(); x.arc(cx, SY, 19, 0, 7); x.fillStyle = NC.gold; x.fill(); tx(x, IN(i + 1), cx, SY + 8, FNT(700, 21), NC.deep, 'center');
+      const sg = x.createLinearGradient(0, SY - 19, 0, SY + 19); sg.addColorStop(0, NC.teal); sg.addColorStop(1, NC.deep); x.beginPath(); x.arc(cx, SY, 19, 0, 7); x.fillStyle = sg; x.fill(); tx(x, IN(i + 1), cx, SY + 8, FNT(700, 21), '#fff', 'center');
       x.beginPath(); x.arc(cx, SY + 74, 42, 0, 7); x.fillStyle = '#EAF1EF'; x.fill(); nic(x, k, cx, SY + 74, 40, NC.teal);
       tx(x, t, cx, SY + 160, fitF(x, t, sw - 18, 700, 27), NC.ink, 'center'); tx(x, s, cx, SY + 198, fitF(x, s, sw - 18, 400, 20), NC.mut, 'center'); });
     // بطاقة الباركود: امسحوا وادخلوا
@@ -2500,7 +2500,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     ncard(x, X, Y, W, H, 24, '#fff', 1); const n = B.length, pad = sq ? 6 : 12, rh = (H - 2 * pad) / n, P = sq ? 24 : 28, rkR = sq ? 18 : 22, nmW = sq ? 150 : 190, bh = Math.min(sq ? 9 : 12, Math.max(4, (rh - 20) / 3 - 4)), gap = Math.min(sq ? 4 : 7, bh * .6);
     const xr = X + W - P - 2 * rkR - 18 - nmW - 18, emW = sq ? 50 : 62, xl = X + P + emW + 14, bw = xr - xl;
     B.forEach((o, i) => { const y0 = Y + pad + i * rh, cy = y0 + rh / 2; if (i) { x.fillStyle = NC.line; x.fillRect(X + P, y0, W - 2 * P, 1); }
-      const kx = X + W - P - rkR; x.beginPath(); x.arc(kx, cy, rkR, 0, 7); x.fillStyle = i ? '#F1E4C6' : NC.gold; x.fill(); tx(x, IN(o.rk), kx, cy + rkR * .38, FNT(700, rkR * 1.1), i ? NC.brn : NC.deep, 'center');
+      const kx = X + W - P - rkR; let bc = '#F1E4C6'; if (!i) { bc = x.createLinearGradient(0, cy - rkR, 0, cy + rkR); bc.addColorStop(0, NC.teal); bc.addColorStop(1, NC.deep); } x.beginPath(); x.arc(kx, cy, rkR, 0, 7); x.fillStyle = bc; x.fill(); tx(x, IN(o.rk), kx, cy + rkR * .38, FNT(700, rkR * 1.1), i ? NC.brn : '#fff', 'center');
       tx(x, o.t, kx - rkR - 18, cy + (sq ? 9 : 10), fitF(x, o.t, nmW, 700, sq ? 24 : 29), NC.ink);
       const tot = 3 * bh + 2 * gap; [o.a, o.s, o.u].forEach((v, j) => { const p = npPc(v, o.n), by = cy - tot / 2 + j * (bh + gap); rr(x, '#EFE8D8', xl, by, bw, bh, bh / 2); if (p > 0) rr(x, NCOL[j], xr - Math.max(bh, bw * Math.min(p, 100) / 100), by, Math.max(bh, bw * Math.min(p, 100) / 100), bh, bh / 2);
         tx(x, IN(p) + '٪', X + P, by + bh / 2 + (sq ? 6 : 7), FNT(700, Math.min(sq ? 17 : 21, bh + 10)), NCOL[j], 'left'); }); });
