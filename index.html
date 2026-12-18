@@ -5518,6 +5518,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (priv(z)) return true;
       if (cardGo(z)) return true;
       { const nw = nameCntQ(z); if (nw && nameCount(nw)) return true; }
+      if (LASTSET && relAllQ(z)) return relAll();
       if (LASTSET && closeQ(z)) return nearOf();
       if (kin(z)) return true;
       if (more(z)) return true;
@@ -5541,7 +5542,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     let LASTSET = null;
     const NCX = /^(?:.* )?(?:كم|عدد) (?:.* )?(?:اسمه|اسمهم|اسمها|اسمهن|يسمي|يسمون|يحمل اسم|يحملون اسم|باسم|بااسم) (\S+)$/, NCX2 = /^(?:من|مين|وش|ايش|اعرض|اعرضلي|عطني|اعطني|وريني|ابي|ابغي) (?:.* )?(?:اسمه|اسمهم|اللي اسمه|الي اسمه|باسم) (\S+)$/;
     const nameCntQ = z => {
-      if (z.split(' ').length > 8 || /(عمر|ابناء|اولاد|ذريه|اخو|ابو |ابوه|جد|مواليد|ميلاد)/.test(z)) return null;
+      if (z.split(' ').length > 8 || /(^| )(كم عمر|ابناء|اولاد|ذريه|اخوان|اخوه|اخوات|ابو|ابوه|جد|جده|مواليد|ميلاد)( |$)/.test(z)) return null;
       const m = NCX.exec(z) || NCX2.exec(z); if (!m) return null;
       const w = m[1]; if (/^(كل|نفس|احد|واحد|اي|ايش|وش)$/.test(w)) return null;
       return S.all.some(n => !n.pending && n !== S.root && bs(nz(n.name).split(' ')[0]) === bs(w)) ? w : null;
@@ -5551,8 +5552,9 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const closeness = n => { const r = S.me ? relation(S.me, n) : null; return r ? r.a + r.b : 99; };
     function nameCount(w) {
       const L = byFirstOf(w).sort((a, b) => closeness(a) - closeness(b)); if (!L.length) return false;
-      AIIDS = L; LASTSET = L.slice(); LASTP = null;
-      add('b', `<h4>في الشجرة ${ar(L.length)} ${L.length === 1 ? 'يحمل' : 'يحملون'} اسم «${esc(L[0].name.split(' ')[0])}»${S.me ? ' (الأقرب لك أولاً)' : ''}</h4>`);
+      AIIDS = L; LASTSET = L.slice(); LASTP = null; AIREL = true;
+      const vr = [...new Set(L.map(n => n.name.split(' ')[0]))], base = vr.find(x => bs(nz(x)) === bs(nz(w))) || vr[0], oth = vr.filter(x => x !== base);
+      add('b', `<h4>في الشجرة ${ar(L.length)} ${L.length === 1 ? 'يحمل' : 'يحملون'} اسم «${esc(base)}»${oth.length ? ' (بما فيهم «' + oth.map(esc).join('» و«') + '»)' : ''}${S.me ? ' · الأقرب ' + g('لك', 'لكِ') + ' أولاً' : ''}</h4>`);
       idChips(0); return true;
     }
     function nearOf() {
@@ -5561,18 +5563,36 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const R = LASTSET.filter(n => n !== S.me).map(n => [n, relation(S.me, n)]).filter(r => r[1]).sort((a, b) => (a[1].a + a[1].b) - (b[1].a + b[1].b) || a[1].a - b[1].a);
       const near = R.filter(r => r[1].a <= 3 && r[1].b <= 3), far = R.length - near.length;
       if (!near.length) { add('b', `ما فيه أحد منهم قريب ${g('منك', 'منكِ')} (أعمام أو أبناء عمومة)، قرابتهم ${g('لك', 'لكِ')} من جد أبعد.`); return true; }
-      const LB = labels(near.map(r => r[0]));
       add('b', `<h4>الأقرب ${g('لك', 'لكِ')} منهم: ${ar(near.length)}</h4>`);
-      chips(near.slice(0, 12).map((r, i) => [LB[i] + ' · ' + r[1].t, 'id:' + r[0].id]));
-      if (near.length > 12) chips([[`المزيد (${ar(near.length - 12)})`, 'ids:more:12']]); AIIDS = near.map(r => r[0]);
+      AIIDS = near.map(r => r[0]); AIREL = true; idChips(0);
       if (far > 0) add('b', `والباقون (${ar(far)}) قرابتهم ${g('لك', 'لكِ')} أبعد.`);
       return true;
+    }
+    // v71: أخطاء إملائية: نقترح الاسم الأقرب في الشجرة ونسأل «تقصد؟» بدل التخمين
+    const lev = (a, b, lim) => { if (Math.abs(a.length - b.length) > lim) return lim + 1; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; let mn = i; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (c[j] < mn) mn = c[j]; } if (mn > lim) return lim + 1; p = c; } return p[b.length]; };
+    const vocab = () => { const M = new Map(); S.all.forEach(n => { if (n.pending) return; const f = nz(n.name).split(' ')[0], w = bs(f); if (w.length >= 3 && !M.has(w)) M.set(w, n.name.split(' ')[0]); }); return M; };
+    const fuzzy = q => { const V = vocab(), out = []; nz(q).split(' ').forEach(w => { const b = bs(w); if (b.length < 4 || V.has(b) || /^(اسمه|اسمهم|اسمها|اسمهن|عندنا|يسمي|فيه|شخص|واحد|كلهم|عددهم|عدد|اعرض|اعرضلي|قرابتهم|قرابتي|اسماء|الاسماء|اسم|اللي|الي|منهم|عطني|اعطني|وريني|الاسره|الشجره|المنصه|ابناء|اولاد|اخوان|بنات|رجال)$/.test(b)) return; const lim = b.length >= 7 ? 2 : 1; let best = null, bd = 9; V.forEach((d, v) => { if (Math.abs(v.length - b.length) > lim) return; const e = lev(v, b, lim); if (e <= lim && e < bd) { bd = e; best = [w, d]; } }); if (best) out.push(best); }); return out; };
+    function clarify(q, msg) {
+      const fz = fuzzy(q);
+      if (fz.length) { const [w, d] = fz[0], q2 = String(q).split(/\s+/).map(t => nz(t) === w ? d : t).join(' ');
+        add('b', `${g('تقصد', 'تقصدين')} «${esc(d)}» بدل «${esc(w)}»؟ إذا هذا قصدك ${g('اضغط', 'اضغطي')} هنا، وإلا ${g('اكتب', 'اكتبي')} سؤالك بصيغة ثانية.`); chips([[`نعم، ${d}`, q2]]); return; }
+      add('b', msg); suggestions();
+    }
+    // v71: «وش قرابتهم لي؟» تشرح قرابة كل واحد من آخر قائمة بالترتيب، الأقرب أولاً
+    const relAllQ = z => z.split(' ').length <= 9 && /(قرابتهم|قرابتهن|قرابه كل واحد|قرابه كل وحده|وش يكونون|وش يكونوا|كيف يقربون|كيف يقربوني|نسبتهم|صلتهم|اشرح.*قرابه|عرفني.*قرابه|وضح.*قرابه)/.test(z);
+    function relAll() {
+      LASTSET = LASTSET.filter(n => S.byId[n.id] === n);
+      if (!S.me) { add('b', g('افتح اسمك واضغط «هذا أنا» عشان أبيّن لك قرابتك بكل واحد منهم.', 'افتحي اسمكِ واضغطي «هذي أنا» عشان أبيّن لكِ قرابتكِ بكل واحد منهم.')); return true; }
+      const R = LASTSET.filter(n => n !== S.me).map(n => [n, relation(S.me, n)]).filter(r => r[1]).sort((a, b) => (a[1].a + a[1].b) - (b[1].a + b[1].b) || a[1].a - b[1].a);
+      if (!R.length) { add('b', 'ما لقيت قرابة أبيّنها.'); return true; }
+      add('b', `<h4>قرابتهم ${g('بك', 'بكِ')} من الأقرب إلى الأبعد (${ar(R.length)})</h4>`);
+      AIIDS = R.map(r => r[0]); AIREL = true; idChips(0); return true;
     }
     const HIST = [];
     const FORCE = /((عيال|ابناء|اولاد|ذريه)\s+(ابوي|ابي|والدي|جدي))|بالنسبه ل|((ليش|لماذا|ليه).*(ما ظهر|مو ظاهر|مو موجود|ما لقيت|ما يطلع|ما وصل|مافي|ما جاني|ما وصلني))|كم عمر المنصه|مين.*(صمم|سوى|عمل)\s*المنصه/;
     function toAI(q) {   // أسئلة طويلة أو معتمدة على السياق: الذكاء أدق من القواعد المحلية
       if (aiOn === false) return false; const z = nz(q);
-      if (nameCntQ(z) || (LASTSET && closeQ(z))) return false;
+      if (nameCntQ(z) || (LASTSET && (closeQ(z) || relAllQ(z)))) return false;
       if (/(قرابتي|صلتي|نسبتي)/.test(z)) { try { if (find(nameTokens(q)).length === 1) return false; } catch (e) { } }
       return FORCE.test(z) || z.split(' ').length > 6 || (HIST.length > 0 && FUP.test(z));
     }
@@ -5594,7 +5614,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     // v70: اسم الشخص مع نسبه، ونزيد الأجداد لين يصير كل اسم في القائمة مختلفاً عن غيره
     const lab1 = (n, k) => { let t = n.name, p = n.parent, i = 0; while (p && i < k) { t += (i === 0 && n.gender === 'female' ? ' بنت ' : ' بن ') + p.name; p = p.parent; i++; } return t; };
     const labels = L => { for (let k = 1; k <= 5; k++) { const a = L.map(n => lab1(n, k)); if (new Set(a).size === a.length || k === 5) return a; } };
-    const idChips = from => { const LB = labels(AIIDS), part = AIIDS.slice(from, from + 12), rest = AIIDS.length - from - part.length; chips(part.map((n, i) => [LB[from + i], 'id:' + n.id]).concat(rest > 0 ? [[`المزيد (${ar(rest)})`, 'ids:more:' + (from + 12)]] : [])); };
+    let AIREL = false;   // v71: قوائم الأسماء تبيّن قرابة كل واحد بالسائل بجانب اسمه
+    const idChips = from => { const LB = labels(AIIDS), part = AIIDS.slice(from, from + 12), rest = AIIDS.length - from - part.length, tg = n => { if (!AIREL || !S.me) return ''; const r = relation(S.me, n); return r ? ' · ' + r.t : ''; }; chips(part.map((n, i) => [LB[from + i] + tg(n), 'id:' + n.id]).concat(rest > 0 ? [[`المزيد (${ar(rest)})`, 'ids:more:' + (from + 12)]] : [])); };
     // v70: تدقيق جواب الذكاء على الشجرة: كل «فلان بن فلان» يُطابق شجرة الأسرة، وإلا ما نعرضه كما هو
     // نبنيه من الشجرة الحالية في كل مرة (بدون كاش)، فأي إضافة أو حذف يظهر في التدقيق فوراً
     const pidx = () => { const M = new Map(); S.all.forEach(n => { if (n.pending || !n.parent) return; const k = nz(n.name) + '|' + nz(n.parent.name); (M.get(k) || M.set(k, []).get(k)).push(n); }); return M; };
@@ -5621,12 +5642,20 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (o.act === 'answer' && say) {
         const au = auditSay(say, ids);
         if (au.pairs && (au.bad.length || au.cnt)) {   // الجواب فيه اسم ما يطابق الشجرة أو عدد ما يطابق القائمة: نعرض اللي في الشجرة فقط
-          if (au.V.length) { add('b', esc(g('هذا اللي وجدته في الشجرة بحسب سؤالك', 'هذا اللي وجدته في الشجرة بحسب سؤالكِ')) + ` (${ar(au.V.length)}):`); AIIDS = au.V; idChips(0); }
+          if (au.V.length) { add('b', esc(g('هذا اللي وجدته في الشجرة بحسب سؤالك', 'هذا اللي وجدته في الشجرة بحسب سؤالكِ')) + ` (${ar(au.V.length)}):`); AIIDS = au.V; AIREL = au.V.length > 1; idChips(0); }
           else { add('b', g('ما قدرت أتأكد من الجواب من بيانات الشجرة. ابحث بالاسم الكامل أو اختر من هنا:', 'ما قدرت أتأكد من الجواب من بيانات الشجرة. ابحثي بالاسم الكامل أو اختاري من هنا:')); suggestions(); }
           HIST.push({ q, a: '' }); if (HIST.length > 6) HIST.shift(); return true;
         }
+        const vids = au.pairs && au.V.length ? au.V : ids;
+        const hasNum = /[0-9\u0660-\u0669]/.test(say) || /(^| )(اثنين|اثنان|ثلاثه|اربعه|خمسه|سته|سبعه|ثمانيه|تسعه|عشره|احد عشر|اثنا عشر)( |$)/.test(nz(say));
+        if (hasNum && vids.length > 1) {   // v71: الأرقام ما نأخذها من نص الذكاء: العدد يطلع من القائمة نفسها فيتطابق دائماً
+          const sorted = S.me ? vids.slice().sort((a, b) => closeness(a) - closeness(b)) : vids;
+          add('b', esc(g('هذا اللي وجدته في الشجرة بحسب سؤالك', 'هذا اللي وجدته في الشجرة بحسب سؤالكِ')) + ` (${ar(sorted.length)}):`); AIIDS = sorted; LASTSET = sorted.slice(); AIREL = true; idChips(0);
+          HIST.push({ q, a: '' }); if (HIST.length > 6) HIST.shift(); return true;
+        }
+        if (hasNum && !vids.length && /(كم|عدد)/.test(nz(q)) && /(اسمه|اسمهم|ابناء|اولاد|بنات|اخو|عم|ذريه|رجال|جيل)/.test(nz(q))) { clarify(q, g('ما قدرت أتأكد من الرقم من الشجرة. وضّح لي سؤالك أكثر، مثال: «كم واحد اسمه محمد» أو «كم عدد أبناء فلان بن فلان».', 'ما قدرت أتأكد من الرقم من الشجرة. وضّحي لي سؤالكِ أكثر، مثال: «كم واحد اسمه محمد» أو «كم عدد أبناء فلان بن فلان».')); HIST.push({ q, a: '' }); if (HIST.length > 6) HIST.shift(); return true; }
         add('b', esc(say).replace(/\n+/g, '<br>'));
-        const vids = au.pairs && au.V.length ? au.V : ids; if (vids.length) { AIIDS = vids; idChips(0); }
+        if (vids.length) { AIIDS = vids; AIREL = vids.length > 1; if (vids.length > 1) LASTSET = vids.slice(); idChips(0); }
         if (o.to && NAV[o.to]) box.appendChild((() => { const d = document.createElement('div'); d.className = 'dl-m b'; d.innerHTML = goBtn(o.to); return d; })());
         HIST.push({ q, a: say }); if (HIST.length > 6) HIST.shift(); return true;
       }
@@ -5640,7 +5669,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         const x = await fetch(W + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, g: fe() ? 'f' : 'm', me: S.me ? S.me.id : '', c: ctxPack(), h: HIST.slice(-4) }) }); r = await x.json(); if (r && r.ok && !(r.r && r.r.ids)) AIM.set(mk, r);
       } catch (e) { }
       t.remove();
-      if (!r || r.fail || r.error) { add('b', `ما قدرت أفهم سؤالك الحين. ${g('جرّب', 'جرّبي')} تصيغه بشكل ثاني، أو ${g('اختر', 'اختاري')} من هنا:`); suggestions(); return; }
+      if (!r || r.fail || r.error) { clarify(q, `ما قدرت أفهم سؤالك الحين. ${g('جرّب', 'جرّبي')} تصيغه بشكل ثاني، أو ${g('اختر', 'اختاري')} من هنا:`); return; }
       if (r.closed) { aiOn = false; stAt = Date.now(); head(); add('b', `الفهم الذكي استنفد حصته لليوم ويفتح بكرة بإذن الله. وبقية الخدمات تشتغل: أجاوبك عن أي فرد وعن المناسبات وأوديك لأي صفحة. ${g('جرّب', 'جرّبي')} صياغة أبسط، أو ${g('اختر', 'اختاري')} من هنا:`); suggestions(); return; }
       aiOn = true; head();
       const o = r.r || {};
@@ -5656,11 +5685,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         else if (kk === 'cous' || kk === 'nephew') { if (fe()) kinAnswer(kk, false); else askGender(kk === 'cous' ? 'cous' : 'neph', kk === 'cous' ? 'أبناء عمك' : 'أبناء إخوانك'); return; }
         else if (kinSet(kk)) { kinAnswer(kk, true); return; }
       }
-      add('b', esc(o.say || `ما فهمت قصدك تماماً. ${g('اختر', 'اختاري')} من هنا:`)); if (o.act === 'none' || !o.say) suggestions();
+      if (o.act === 'none' || !o.say) clarify(q, `ما فهمت قصدك تماماً. ${g('وضّح', 'وضّحي')} لي سؤالك أكثر، أو ${g('اختر', 'اختاري')} من هنا:`); else add('b', esc(o.say));
     }
     async function ask(q) {
       q = String(q || '').trim(); if (!q || busy) return; busy = true;
-      { const zq = nz(q); if (!closeQ(zq) && !nameCntQ(zq)) LASTSET = null; }
+      { const zq = nz(q); if (!closeQ(zq) && !relAllQ(zq) && !nameCntQ(zq)) LASTSET = null; }
       add('u', esc(q)); try { if (!toAI(q) && local(q)) { const lb = [...box.querySelectorAll('.dl-m.b')].pop(); HIST.push({ q, a: lb ? lb.textContent.slice(0, 300) : '' }); if (HIST.length > 6) HIST.shift(); } else await ai(q); } catch (e) { add('b', `صار خلل بسيط، ${g('جرّب', 'جرّبي')} مرة ثانية.`); try { window.JNDERR && JNDERR.add('dl', e); } catch (_) { } }
       busy = false;
     }
