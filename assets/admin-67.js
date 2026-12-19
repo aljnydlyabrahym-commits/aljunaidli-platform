@@ -1245,10 +1245,24 @@ window.JNDAdmin = function (J) {
     const v = JSON.stringify(I); if (v.length > MOM_IDX_MAX) throw new Error('full');
     await JNDCloud.momPut('idx', { v }); MOM.idx = I; MOM.at = now; IDB.set('idx', I); momLogo(); return I;
   }
+  // سجل مشاهدات اللحظات المحذوفة/المنتهية: mom/vhist = {v: JSON {d: {يوم: عدد}, a: [معرّفات تمت أرشفتها]}}، عشان التقرير الشهري والسنوي ما ينقص مع مسح اللحظة
+  const MVID = /^m[0-9a-z]{6,40}$/, dkey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  async function momVhRead() { let o = { d: {}, a: [] }; try { const x = await JNDCloud.momGet('vhist'); if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && typeof j.d === 'object') o = { d: j.d || {}, a: Array.isArray(j.a) ? j.a : [] }; } } catch (e) { } return o; }
+  async function momArchive(ids) {   // يحفظ مشاهدات هذي اللحظات في السجل الدائم قبل مسح مستنداتها
+    ids = ids.filter(id => MVID.test(id)); if (!ids.length || !JNDCloud.momViews || !JNDCloud.hasTok()) return true;
+    const H = await momVhRead(), vc = await JNDCloud.momViews(ids); let ch = 0;
+    ids.forEach(id => { if (H.a.includes(id)) return; const o = vc[id]; if (o) Object.keys(o).forEach(k => { if (o[k] > 0) { const dk = dkey(o[k]); H.d[dk] = (H.d[dk] || 0) + 1; } }); H.a.push(id); ch = 1; });
+    if (!ch) return true; H.a = H.a.slice(-600);
+    await JNDCloud.momPut('vhist', { v: JSON.stringify(H) }); return true;
+  }
+  async function momVhLoad() {   // كل مشاهدات اللحظات: الحيّة + المنتهية اللي ما انمسحت + السجل الدائم
+    const L = await JNDCloud.momList(), ids = (L || []).map(x => x.id).filter(x => x.startsWith('v-')).map(x => x.slice(2)).filter(id => MVID.test(id));
+    const vc = ids.length ? await JNDCloud.momViews(ids) : {}, H = await momVhRead(); return { vc, H };
+  }
   async function momDelete(id, btn) {
     const m = momList().find(x => x.id === id); if (!m) { adminRender(); return; } if (btn) btn.disabled = true;
     try {
-      if (m.k === 'p') { if (m.t === 'img') await JNDCloud.momDel(id); await momIdxWrite(I => { I.l = I.l.filter(x => x.id !== id); }); IDB.del('img:' + id); JNDCloud.momDel('v-' + id).catch(() => { }); if (m.t === 'pic' || m.t === 'vid') { momMediaDel(id); MOM.use = null; } }
+      if (m.k === 'p') { if (m.t === 'img') await JNDCloud.momDel(id); await momIdxWrite(I => { I.l = I.l.filter(x => x.id !== id); }); IDB.del('img:' + id); try { await momArchive([id]); } catch (e) { } JNDCloud.momDel('v-' + id).catch(() => { }); if (m.t === 'pic' || m.t === 'vid') { momMediaDel(id); MOM.use = null; } }
       else await momIdxWrite(I => { I.hid[id] = m.exp; });
       logIt('لحظات الأسرة', 'حذف لحظة: ' + momTitle(m)); toast('انحذفت اللحظة');
     } catch (e) { toast('ما انحذفت، جرّب مرة ثانية'); }
@@ -1267,6 +1281,7 @@ window.JNDAdmin = function (J) {
         return !I.l.some(y => y.id === x.id) && now - x.ct > MOM_DAY; }).map(x => x.id); } catch (e) { }
       const staleHid = Object.keys(I.hid).some(k => I.hid[k] < now);
       if (!old.length && !orph.length && !staleHid) return;
+      try { await momArchive(old.concat(orph).filter(x => x.startsWith('v-')).map(x => x.slice(2)).concat(old)); } catch (e) { MOM.swept = 0; return; }   // ما نمسح قبل ما تنحفظ المشاهدات
       for (const id of old.concat(orph)) { try { await JNDCloud.momDel(id); } catch (e) { } IDB.del('img:' + id); }
       if (old.length || staleHid) await momIdxWrite(J => { J.l = J.l.filter(x => x.exp > now); });
       if (old.length) { toast(`انمسحت ${nCount(old.length, ['لحظة منتهية', 'لحظتان منتهيتان', 'لحظات منتهية', 'لحظة منتهية'])}`); logIt('لحظات الأسرة', 'مسح اللحظات المنتهية'); }
@@ -1939,7 +1954,11 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const actL = L.filter(n => { const o = P.get(String(n.id)); return o && o.l >= t0; }), fresh = actL.filter(n => P.get(String(n.id)).f >= t0).length;
     const added = (S.log || []).filter(x => x.action === 'إضافة' && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1).reduce((s, x) => s + String(x.text || '').split(' تحت ')[0].split('، ').filter(Boolean).length, 0);
     const momP = brId ? 0 : (S.log || []).filter(x => x.action === 'لحظات الأسرة' && String(x.text || '').indexOf('نشر لحظة') === 0 && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1).length;
-    let momV = 0; if (!brId && MOM.vcAt) { try { momList().filter(m => m.k === 'p').forEach(m => { const o = MOM.vc[m.id]; if (o) Object.keys(o).forEach(k => { if (o[k] >= t0 && o[k] < t1) momV++; }); }); } catch (e) { } }
+    let momV = 0;
+    if (!brId && MOM.vh) { try { const { vc, H } = MOM.vh, seen = new Set(H.a || []);
+      Object.keys(vc).forEach(id => { if (seen.has(id)) return; Object.keys(vc[id]).forEach(k => { const t = vc[id][k]; if (t >= t0 && t < t1) momV++; }); });
+      const k0 = dkey(t0), k1 = dkey(t1 - 1); Object.keys(H.d || {}).forEach(dk => { if (+dk >= k0 && +dk <= k1) momV += H.d[dk] | 0; }); } catch (e) { } }
+    else if (!brId && MOM.vcAt) { try { momList().filter(m => m.k === 'p').forEach(m => { const o = MOM.vc[m.id]; if (o) Object.keys(o).forEach(k => { if (o[k] >= t0 && o[k] < t1) momV++; }); }); } catch (e) { } }
     const pushN = !brId && PN.d && Array.isArray(PN.d.log) ? PN.d.log.filter(x => x.at >= t0 && x.at < t1).length : null;
     const series = []; if (!brId) { if (W.days > 92) { for (let i = W.z - 30; i >= W.a; i -= 30) series.push(vw(Math.max(W.a, i), i + 30)); } else for (let i = W.z - 1; i >= W.a; i--) series.push(D[i] || 0); }
     // ترتيب الفروع: نسبة داخل الفرع (العادل) أو العدد الخام
@@ -2136,7 +2155,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     return c;
   }
   async function rpPreview() {
-    rpKeep(); if (!STS.d) await stLoad(true); try { await momVcLoad(true); } catch (e) { }
+    rpKeep(); if (!STS.d) await stLoad(true); try { await momVcLoad(true); } catch (e) { } try { MOM.vh = await momVhLoad(); } catch (e) { MOM.vh = null; }
     let c; try { c = await rpDraw(); } catch (e) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const u = URL.createObjectURL(blob), name = 'تقرير-أسرة-الجنيدلي-' + ymd(new Date()) + '.png', ret = document.activeElement;
