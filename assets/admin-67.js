@@ -1949,11 +1949,15 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       word: RP.per === 'y' ? 'العام' : RP.per === 'q' ? 'الربع' : mn, kind: RP.per === 'y' ? 'التقرير السنوي' : RP.per === 'q' ? 'تقرير الربع' : 'التقرير الشهري', sub };
   }
   // كل أرقام التقرير من البيانات الحالية، مع فرع واحد اختياري
+  // v76: أرقام «جمادى الآخرة ١٤٤٨» (١١ نوفمبر – ٩ ديسمبر ٢٠٢٦) كما أعطاها المالك، لأنها ضاعت لما فشل تحميل الإحصائيات. تُطبّق على هذي النافذة فقط، ولا تُجمع مع الحيّ: الزيارات بالأعلى يوماً بيوم، والبقية بالأعلى أو بالقيمة المثبتة (للشهر نفسه فقط)
+  const RPSEED = { a: Math.floor(Date.UTC(2026, 10, 11) / 864e5), z: Math.floor(Date.UTC(2026, 11, 9) / 864e5), vis: 346, act: 63, added: 2, mom: 5, views: 215, push: 4 };
+  const rpSeedDay = dn => { const S0 = RPSEED, n = S0.z - S0.a + 1; if (dn < S0.a || dn > S0.z) return 0; const b = Math.floor(S0.vis / n); return b + (dn - S0.a < S0.vis - b * n ? 1 : 0); };
   function rpData() {
     const W = rpWin(), d = STS.d, all = MEM(), brId = RP.br, P = spPeople();
     const inB = n => { if (!brId) return true; const b = brOf(n); return !!b && String(b.id) === brId; };
     const L = all.filter(inB), D = (d && d.daily) || [];
-    const Dd = i => i < D.length ? D[i] || 0 : (((d && d.vd) || {})[((d && d.today) | 0) - i] | 0), vw = (a, z) => { let s = 0; for (let i = a; i < z && i < 3000; i++) s += Dd(i); return s; };
+    const tdN = Math.floor((Date.now() + 3 * 3600e3) / 864e5), wS = tdN - (W.z - 1), wE = tdN - W.a, sCov = !brId && wS <= RPSEED.a && wE >= RPSEED.z, sExact = sCov && RP.per === 'm' && Math.abs(wS - RPSEED.a) <= 1 && Math.abs(wE - RPSEED.z) <= 1;
+    const Dd0 = i => i < D.length ? D[i] || 0 : (((d && d.vd) || {})[((d && d.today) | 0) - i] | 0), Dd = i => sCov ? Math.max(Dd0(i), rpSeedDay(tdN - i)) : Dd0(i), vw = (a, z) => { let s = 0; for (let i = a; i < z && i < 3000; i++) s += Dd(i); return s; };
     const vk = RP.per === 'y' ? 2 : RP.per === 'q' ? 1 : 0;
     let visits;
     if (!brId) { visits = vw(W.a, W.z); }
@@ -1982,7 +1986,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     if (RP.by === 'all') { const m = k => Math.max(1e-9, ...B0.map(o => o[k])), ma = m('a'), mv = m('v'), me = m('e'); B0.forEach(o => { o.ix = Math.round((o.a / ma + o.v / mv + o.e / me) / 3 * 100); }); B0.sort((a, b) => b.ix - a.ix || b.a - a.a); }
     else B0.sort((a, b) => b.val - a.val);
     const B = B0.slice(0, 6);
-    return { W, L, visits, act: actL.length, fresh, added, pushN, momP, momV, series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
+    const sx = (v, k, ov) => !sExact ? v : ov ? RPSEED[k] : Math.max(v, RPSEED[k]);
+    return { W, L, visits, act: sx(actL.length, 'act'), fresh, added: sx(added, 'added', 1), pushN: pushN == null ? pushN : sx(pushN, 'push', 1), momP: sx(momP, 'mom'), momV: sx(momV, 'views'), series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
   }
   const rpValT = v => RP.fair ? (RP.by === 'vis' ? AI(Math.round(v * 10) / 10) + ' لكل فرد' : AI(v) + '٪') : AI(v);
   const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل', all: 'التفعيل والزيارات والتفاعل' };
@@ -2172,6 +2177,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     if (t0 < now - 30 * 864e5 && (!ldF || t0 < ldF) && !RP.br) N.push(['w', 'التنبيهات قبل بداية العدّاد الدائم', 'عدّاد التنبيهات المرسلة الدائم ' + (ldF ? 'بدأ في ' + esc(dt(ldF)) : 'يبدأ بعد هذا التحديث') + '، وما قبله لم يُحفظ إلا ٣٠ يومًا، فرقم «تنبيهاً أرسل» لهذه الفترة قد يكون ناقصًا.']);
     { const vd = (STS.d && STS.d.vd) || {}, ks = Object.keys(vd).map(Number), td = (STS.d && STS.d.today) | 0, oldest = td - (W.z - 1);
       if (D.length && W.z > D.length && (!ks.length || oldest < Math.min.apply(null, ks))) N.push(['w', 'الفترة أبعد من بداية الأرشيف', 'أرشيف الزيارات اليومي الدائم بدأ قريبًا، فجزء من هذه الفترة قبل بدايته لا يظهر في أرقام الزيارات.']); }
+    if (STS.d && !(STS.d.dev > 0)) N.push(['w', 'سجل الأجهزة رجع فارغاً', 'الخادم ما أرجع أي جهاز، فأرقام الزيارات والتفعيل غير موثوقة. لا تشارك هذا التقرير وأعد المحاولة.']);
+    if (MOM.lsErr) N.push(['w', 'تعذّر تحميل عدّادات الإضافات واللحظات', 'أرقام الأسماء المضافة واللحظات قد تكون غير دقيقة. أعد فتح المعاينة بعد قليل.']);
     if (!RP.br && !MOM.vh) N.push(['w', 'تعذّر تحميل سجل المشاهدات', 'رقم مشاهدات اللحظات قد يكون ناقصًا. أعد فتح المعاينة بعد قليل.']);
     const lsT = LS ? LS.since : 0, oldest = (S.log || []).length >= 200 ? Date.parse((S.log[S.log.length - 1] || {}).at) || 0 : 0;
     if (oldest && oldest > t0 && (!lsT || lsT > t0)) N.push(['w', 'سجل العمليات لا يغطي كل الفترة', 'الأسماء المضافة واللحظات المنشورة قبل ' + esc(dt(Math.min(oldest, lsT || oldest))) + ' محسوبة من آخر ٢٠٠ عملية فقط، وقد تكون ناقصة.']);
@@ -2179,7 +2186,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     return N.map(([k, t, b]) => `<div class="rpn rpn-${k}"><i aria-hidden="true">${k === 'w' ? '!' : 'i'}</i><div><b>${t}</b>${b}</div></div>`).join('');
   }
   async function rpPreview() {
-    rpKeep(); if (!STS.d) await stLoad(true); try { await momVcLoad(true); } catch (e) { } try { MOM.vh = await momVhLoad(); } catch (e) { MOM.vh = null; } try { const x = await JNDCloud.momGet('lstat'); MOM.ls = null; if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && j.d) MOM.ls = { since: j.since || 0, d: j.d }; } } catch (e) { MOM.ls = null; }
+    rpKeep(); if (!STS.d) await stLoad(true); if (!STS.d) { await new Promise(r => setTimeout(r, 1500)); await stLoad(true); }   // محاولة ثانية تلقائية
+    if (!STS.d) { toast(STS.err || 'ما قدرت أجيب الإحصائيات'); toast('ما أعرض التقرير بأرقام ناقصة. أعد المحاولة بعد قليل'); return; }   // v76: الفشل ما يصير أصفاراً
+    MOM.lsErr = false; try { await momVcLoad(true); } catch (e) { } try { MOM.vh = await momVhLoad(); } catch (e) { try { await new Promise(r => setTimeout(r, 1200)); MOM.vh = await momVhLoad(); } catch (e2) { MOM.vh = null; } } try { const x = await JNDCloud.momGet('lstat'); MOM.ls = null; if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && j.d) MOM.ls = { since: j.since || 0, d: j.d }; } } catch (e) { MOM.ls = null; MOM.lsErr = true; }
     let c; try { c = await rpDraw(); } catch (e) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const u = URL.createObjectURL(blob), name = 'تقرير-أسرة-الجنيدلي-' + ymd(new Date()) + '.png', ret = document.activeElement;
