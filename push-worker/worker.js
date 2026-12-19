@@ -815,7 +815,7 @@ export default {
   scheduled: (ev, env, ctx) => { const h = new Date(ev.scheduledTime).getUTCHours();
     ctx.waitUntil(remind(env, ev.scheduledTime).catch(() => null));
     if (h === 3) ctx.waitUntil(mdUsage(env).catch(() => null));
-    if (h === 3) ctx.waitUntil(stats(env).catch(() => null));   // يكتب إجمالي أمس في vd: (سجل دائم) حتى لو ما فتح المشرف لوحته
+    if (h === 5) ctx.waitUntil(stats(env).catch(() => null));   // يكتب إجمالي أمس في vd: (سجل دائم) حتى لو ما فتح المشرف لوحته
     if (h === 5) ctx.waitUntil(prune(env).catch(() => null));
     if (h === 20) ctx.waitUntil(digest(env, ev.scheduledTime).catch(() => null)); }   // v69: الملخص اليومي 23:59 بتوقيت الرياض (20:59 UTC)، يغطي اليوم كاملاً
 };
