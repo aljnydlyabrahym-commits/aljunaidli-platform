@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:80},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:81},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -5545,6 +5545,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (/^(السلام|سلام|هلا|مرحبا|اهلا|يا هلا|صباح|مساء)/.test(z) && z.split(' ').length < 4) { add('b', `أهلين ${esc(first())}، ${g('تفضّل', 'تفضّلي')} ${g('اسألني', 'اسأليني')}.`); return true; }
       if (/شكرا|مشكور|مشكوره|يعطيك العافيه|جزاك|الله يحفظك/.test(z)) { add('b', 'العفو، أنا بالخدمة دائماً.'); return true; }
       if (/مساعده|وش تقدر|ايش تقدر|ماذا تقدر|كيف استخدمك|help/.test(z)) { add('b', `أجاوبك عن أي فرد من الأسرة وذريته وقرابتك به، وعن المناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة. ${g('جرّب', 'جرّبي')} أحد هذه:`); suggestions(); return true; }
+      { const nw0 = nameCntQ(z); if (nw0 && nameCount(nw0)) return true; }   // v81: يسبق عدد الأسرة، فـ«كم اسم إبراهيم» ما يروح لإجمالي الأسرة
       if (/كم (عدد )?(افراد |اشخاص |اسماء )?(الاسره|العائله|الجنيدلي|الاسماء|الافراد)|عدد (افراد |اسماء )?(الاسره|العائله)|كم فرد|كم اسم|ذريه (ال)?(جنيدلي|اسره|عائله)/.test(z)) { count(); return true; }
       if (LASTP && S.byId[LASTP.id] === LASTP && z.split(' ').length <= 5 && /(^| )(حي|حيه|ميت|ميته|متوفي|متوفيه|متوفى|توفي|توفيت|توفى|عايش|عايشه|يعيش|على قيد الحياه)( |$)/.test(z) && !nameTokens(q).filter(w => !/^(حي|حيه|ميت|ميته|متوفي|متوفيه|متوفى|توفي|توفيت|توفى|عايش|عايشه|يعيش|هو|هي|قيد|الحياه|على)$/.test(w)).length) {
         const n = LASTP, fm = n.gender === 'female';
@@ -5577,11 +5578,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     // ───── القارئ: ملخص الشجرة وقرابات السائل يروح للذكاء ليجاوب من بيانات الأسرة ─────
     // v71: «كم فيه واحد اسمه إبراهيم» و«فيه أحد منهم يقرب لي» تنحلّان من الشجرة مباشرة (العدد والقرابة بدون ذكاء، فلا يتغيّر الجواب بين مرة ومرة)
     let LASTSET = null;
-    const NCX = /^(?:.* )?(?:كم|عدد) (?:.* )?(?:اسمه|اسمهم|اسمها|اسمهن|يسمي|يسمون|يحمل اسم|يحملون اسم|باسم|بااسم) (\S+)$/, NCX2 = /^(?:من|مين|وش|ايش|اعرض|اعرضلي|عطني|اعطني|وريني|ابي|ابغي) (?:.* )?(?:اسمه|اسمهم|اللي اسمه|الي اسمه|باسم) (\S+)$/;
+    const NCX = /^(?:.* )?(?:كم|عدد) (?:.* )?(?:اسمه|اسمهم|اسمها|اسمهن|يسمي|يسمون|يحمل اسم|يحملون اسم|باسم|بااسم) (\S+)$/, NCX2 = /^(?:من|مين|وش|ايش|اعرض|اعرضلي|عطني|اعطني|وريني|ابي|ابغي) (?:.* )?(?:اسمه|اسمهم|اللي اسمه|الي اسمه|باسم) (\S+)$/,
+    NCF = '(?: (?:موجود|موجوده|موجودين|موجودات|بالشجره|في الشجره|بالاسره|في الاسره|عندنا|عندكم|فيها|فيه|بالمنصه|في المنصه))*',   // v81: «كم اسم إبراهيم موجود بالشجرة» و«كم عدد اسم إبراهيم»: كلها عدد من يحمل الاسم، مو عدد الأسرة
+    NCX3 = new RegExp('^(?:كم|عدد|كم عدد) (?:(?:عدد )?(?:اسم|الاسم)|اسماء|الاسماء) (\\S+)' + NCF + '$'), NCX4 = new RegExp('^(?:كم|عدد|كم عدد) (\\S+)(?: (?:موجود|موجوده|موجودين|بالشجره|في الشجره|بالاسره|في الاسره|عندنا|عندكم|فيها|فيه|بالمنصه|في المنصه))+$');
     const nameCntQ = z => {
       if (z.split(' ').length > 8 || /(^| )(كم عمر|ابناء|اولاد|ذريه|اخوان|اخوه|اخوات|ابو|ابوه|جد|جده|مواليد|ميلاد)( |$)/.test(z)) return null;
-      const m = NCX.exec(z) || NCX2.exec(z); if (!m) return null;
-      const w = m[1]; if (/^(كل|نفس|احد|واحد|اي|ايش|وش)$/.test(w)) return null;
+      const m = NCX.exec(z) || NCX2.exec(z) || NCX3.exec(z) || NCX4.exec(z); if (!m) return null;
+      const w = m[1]; if (/^(كل|نفس|احد|واحد|اي|ايش|وش|اسم|الاسم|الاسماء|اسماء|موجود|موجوده|الاسره|العائله|الجنيدلي|الافراد|افراد|اشخاص)$/.test(w)) return null;
       return S.all.some(n => !n.pending && n !== S.root && bs(nz(n.name).split(' ')[0]) === bs(w)) ? w : null;
     };
     const closeQ = z => z.split(' ').length <= 9 && (/(منهم|منهن|فيهم|فيهن|بينهم|بينهن).*(يقرب|يقربني|قريب|اقرب|يخصني|نسيب)|(يقرب لي|يقربلي|يقرب لك|اقربهم|اقربهن|من اقرب|مين اقرب|من الاقرب|مين الاقرب|اقرب واحد)/.test(z));
@@ -5701,7 +5704,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         const vids = au.pairs && au.V.length ? au.V : ids;
         const hasNum = /[0-9\u0660-\u0669]/.test(say) || /(^| )(اثنين|اثنان|ثلاثه|اربعه|خمسه|سته|سبعه|ثمانيه|تسعه|عشره|احد عشر|اثنا عشر)( |$)/.test(nz(say));
         if (hasNum && vids.length > 1) {   // v71: الأرقام ما نأخذها من نص الذكاء: العدد يطلع من القائمة نفسها فيتطابق دائماً
-          const sorted = S.me ? vids.slice().sort((a, b) => closeness(a) - closeness(b)) : vids;
+          let vl = vids; { const nm = nz(q).split(' ').find(t => t.length >= 3 && byFirstOf(t).length > 1 && vids.every(n => bs(nz(n.name).split(' ')[0]) === bs(t))); if (nm) vl = byFirstOf(nm); }   // v81: لو كل اللي رجّعه الذكاء يشتركون في الاسم الأول، العدد يطلع من كل أصحاب الاسم في الشجرة (مو مما اختاره الذكاء فيختلف بين مرة ومرة)
+          const sorted = S.me ? vl.slice().sort((a, b) => closeness(a) - closeness(b)) : vl;
           add('b', esc(g('هذا اللي وجدته في الشجرة بحسب سؤالك', 'هذا اللي وجدته في الشجرة بحسب سؤالكِ')) + ` (${ar(sorted.length)}):`); AIIDS = sorted; LASTSET = sorted.slice(); AIREL = true; idChips(0);
           HIST.push({ q, a: '' }); if (HIST.length > 6) HIST.shift(); return true;
         }
