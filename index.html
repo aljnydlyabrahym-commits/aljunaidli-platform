@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:78},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:79},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -2649,7 +2649,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         const maxKids = Math.max(...fathers.map(n => n.kids.length));
         return [
           ['أجيال', maxD + 1, `أكبرها الجيل <em>${ar(peak + 1)}</em> ${biN(byGen[peak].length, ['اسم واحد', 'اسمين', 'أسماء', 'اسماً'])}`],
-          ['فروع كبيرة', bigs.length, `أكبرها <em>${esc(bigs[0].name)}</em> بـ${ar(bigs[0].desc)} من الذرية`],
+          ['فروع كبرى', bigs.length, `أكبرها <em>${esc(bigs[0].name)}</em> بـ${ar(bigs[0].desc)} من الذرية`],
           ['أباً لهم أبناء', fathers.length, `من أصل <em>${ar(N)}</em> اسماً في الشجرة`],
           ['متوسط الأبناء', avg, `وأكبر أسرة <em>${ar(maxKids)}</em> ${nW(maxKids, ['ابن', 'ابنان', 'أبناء', 'ابناً'])}`],
           ['اسماً مختلفاً', names.length, `أكثرها <em>${esc(topNames[0][0])}</em> ${timesN(topNames[0][1])}`],
@@ -2837,7 +2837,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       x.strokeStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(668, 600); x.lineTo(668, 704); x.stroke();
       T('اسماً في شجرة الأسرة', 630, 642, P(700, 36), '#FFFEFA'); T(d.F ? `رجال ${A(d.M)} · بنات ${A(d.F)}` : 'من آل جنيدلي إلى اليوم', 630, 690, P(400, 26), '#CFE0DA');
       // stat cards
-      const cards = [[A(d.gens), 'أجيال'], [A(d.bigs.length), 'فروع كبيرة'], [A(d.fathers), 'أباً لهم أبناء'], [A(d.avg), 'متوسط الأبناء']];
+      const cards = [[A(d.gens), 'أجيال'], [A(d.bigs.length), 'فروع كبرى'], [A(d.fathers), 'أباً لهم أبناء'], [A(d.avg), 'متوسط الأبناء']];
       const cw = 222, gap = 18; cards.forEach(([v, l], i) => { const X = W - 60 - cw - i * (cw + gap), Y = 830; card(X, Y, cw, 176, 28);
         x.fillStyle = GOLD; rr(X + cw / 2 - 24, Y + 18, 48, 6, 3); x.fill();
         T(v, X + cw / 2, Y + 104, P(700, 58), G2, 'center'); T(l, X + cw / 2, Y + 148, P(600, 25), MU, 'center'); });
@@ -2881,9 +2881,10 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         let pw = pill('الفروع الخمسة تضم ' + A(fam) + '% من أسماء الشجرة', cr, Y0 + 326, G2, 'rgba(45,99,105,.1)');
         if (top5.length > 1) pill('يتقدّم على فرع ' + top5[1][0].split(' بن ')[0] + ' بـ' + A(lead[1] - top5[1][1]) + ' ذرية', cr, Y0 + 376, '#8E7038', 'rgba(201,168,102,.2)');
         x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 32, Y0 + 438); x.lineTo(cr, Y0 + 438); x.stroke();
-        top5.forEach(([nm, v], i) => { const RY = Y0 + 462 + i * 74, mid = RY + 33, mc = ['#C9A45C', '#C8CCCB', '#C48A5C'][i] || '#EFE6D0', sh = BSH[Math.min(i, 3)], pc = d.tot ? Math.round(v / d.tot * 100) : 0;
+        top5.forEach(([nm, v], i) => { const RY = Y0 + 462 + i * 74, mid = RY + 33, RKG = [['#2D6369', '#173A3E'], ['#4E8A8F', '#2D6369'], ['#82B3B5', '#4E8A8F']]; let mc = '#EFE6D0', sh = BSH[Math.min(i, 3)], pc = d.tot ? Math.round(v / d.tot * 100) : 0;
           x.fillStyle = i % 2 ? '#fff' : '#FBF7EE'; rr(X + 14, RY, colW - 28, 66, 18); x.fill();
-          x.beginPath(); x.arc(cr - 6, mid, 19, 0, 7); x.fillStyle = mc; x.fill(); T(A(i + 1), cr - 6, mid + 7, P(700, 21), i < 3 ? '#3A2D10' : '#8E7038', 'center');
+          if (i < 3) { mc = x.createLinearGradient(0, mid - 19, 0, mid + 19); mc.addColorStop(0, RKG[i][0]); mc.addColorStop(1, RKG[i][1]); }   // شارات المراكز بتدرّج التيل نفسه كما في تقارير الشهر
+          x.beginPath(); x.arc(cr - 6, mid, 19, 0, 7); x.fillStyle = mc; x.fill(); T(A(i + 1), cr - 6, mid + 7, P(700, 21), i < 3 ? '#fff' : '#8E7038', 'center');
           let t = nm; x.font = P(600, 25); while (x.measureText(t).width > colW - 380 && t.length > 4) t = t.slice(0, -2); if (t !== nm) t += '…';
           T(t, cr - 38, RY + 28, P(600, 25), INK);
           const bx = X + 200, bwid = cr - 38 - bx, fw = Math.max(10, bwid * v / top5[0][1]);
