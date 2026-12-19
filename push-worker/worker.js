@@ -372,7 +372,10 @@ async function stats(env) {
   let subs = 0, subsLive = 0, unk = 0;
   for (const [name, mm] of SK) { subs++; if ((mm.bad | 0) > 0) continue; subsLive++; if (!pidsOf(mm).length && !linkS.has(name)) unk++;
     for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; if (mm.sa === true) o.sa = 1; } }
-  const v = { ok: true, now, today: td, act, act30, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P).map(o => { if (o.bm) { o.b = b64u(o.bm); delete o.bm; } return o; }), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
+  // أرشيف دائم لإجمالي كل يوم مضى (بلا انتهاء): التقارير الأقدم من ٤٠٠ يوم تقرأ منه. نكتب ٢٠ يوماً ناقصاً كحد أقصى في كل مرة (حد طلبات الـWorker)
+  const vd = {}; try { let c3; do { const l = await env.SUBS.list({ prefix: 'vd:', cursor: c3 }); l.keys.forEach(k => { vd[k.name.slice(3)] = (k.metadata || {}).n | 0; }); c3 = l.list_complete ? null : l.cursor; } while (c3);
+    let w = 0; for (let i = HB - 1; i >= 1 && w < 20; i--) { const dk = td - i; if (vd[dk] == null && daily[i] > 0) { await env.SUBS.put('vd:' + dk, '1', { metadata: { n: daily[i] } }); vd[dk] = daily[i]; w++; } } } catch (e) { }
+  const v = { ok: true, now, today: td, act, act30, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P).map(o => { if (o.bm) { o.b = b64u(o.bm); delete o.bm; } return o; }), daily: daily.slice(0, 400), vd, uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }
 // Cron: حذف اشتراكات الإشعارات الميتة (ما ظهر جهازها 60 يوم). مهلة 60 يوم من تشغيل /hello عشان الاشتراكات القديمة ما تنحذف قبل ما ترسل أجهزتها نبضة

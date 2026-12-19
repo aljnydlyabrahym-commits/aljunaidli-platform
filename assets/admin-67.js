@@ -1948,7 +1948,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const W = rpWin(), d = STS.d, all = MEM(), brId = RP.br, P = spPeople();
     const inB = n => { if (!brId) return true; const b = brOf(n); return !!b && String(b.id) === brId; };
     const L = all.filter(inB), D = (d && d.daily) || [];
-    const vw = (a, z) => { let s = 0; for (let i = a; i < z && i < D.length; i++) s += D[i] || 0; return s; };
+    const Dd = i => i < D.length ? D[i] || 0 : (((d && d.vd) || {})[((d && d.today) | 0) - i] | 0), vw = (a, z) => { let s = 0; for (let i = a; i < z && i < 3000; i++) s += Dd(i); return s; };
     const vk = RP.per === 'y' ? 2 : RP.per === 'q' ? 1 : 0;
     let visits;
     if (!brId) { visits = vw(W.a, W.z); }
@@ -1966,7 +1966,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const dN = t => Math.floor((t + 3 * 3600e3) / 864e5), ldF = PN.d && PN.d.ldFrom || 0;
     let pushN = !brId && PN.d && Array.isArray(PN.d.log) ? PN.d.log.filter(x => x.at >= t0 && x.at < t1 && (!ldF || x.at < ldF)).length : null;
     if (pushN != null && PN.d.ld) { const a0 = dN(t0), a1 = dN(t1 - 1); Object.keys(PN.d.ld).forEach(k => { if (+k >= a0 && +k <= a1) pushN += PN.d.ld[k] | 0; }); }
-    const series = []; if (!brId) { if (W.days > 92) { for (let i = W.z - 30; i >= W.a; i -= 30) series.push(vw(Math.max(W.a, i), i + 30)); } else for (let i = W.z - 1; i >= W.a; i--) series.push(D[i] || 0); }
+    const series = []; if (!brId) { if (W.days > 92) { for (let i = W.z - 30; i >= W.a; i -= 30) series.push(vw(Math.max(W.a, i), i + 30)); } else for (let i = W.z - 1; i >= W.a; i--) series.push(Dd(i)); }
     // ترتيب الفروع: نسبة داخل الفرع (العادل) أو العدد الخام
     const B0 = brList().map(o => { const M = all.filter(n => brOf(n) === o.b), pp = M.map(n => P.get(String(n.id))).filter(Boolean), nn = Math.max(1, M.length);
       const raw = RP.by === 'vis' ? pp.reduce((s, x) => { const c = bmC(x.b, W.a, W.z); return s + (c >= 0 ? c : (x.v ? x.v[vk] : 0)); }, 0) : RP.by === 'eng' ? pp.filter(x => x.pu).length : pp.length;
@@ -2164,8 +2164,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function rpNotes() {
     const W = rpWin(), t0 = W.start.getTime() - 3 * 3600e3, now = Date.now(), N = [], dt = t => { try { return new Date(t).toLocaleDateString('ar-SA-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
     const ldF = PN.d && PN.d.ldFrom || 0, LS = MOM.ls, D = (STS.d && STS.d.daily) || [];
-    if (t0 < now - 30 * 864e5 && (!ldF || t0 < ldF) && !RP.br) N.push(['w', 'الفترة أقدم من ٣٠ يومًا', 'سجل التنبيهات المرسلة يُحفظ ٣٠ يومًا، وعدّاده الدائم يبدأ ' + (ldF ? 'من ' + esc(dt(ldF)) : 'بعد هذا التحديث') + '، فرقم «تنبيهاً أرسل» في هذه الفترة غير كامل.']);
-    if (D.length && W.z > D.length) N.push(['w', 'الفترة أبعد من سجل الزيارات', 'الزيارات اليومية تُحفظ ' + ar(D.length) + ' يومًا، فجزء من هذه الفترة لا يظهر في أرقام الزيارات.']);
+    if (t0 < now - 30 * 864e5 && (!ldF || t0 < ldF) && !RP.br) N.push(['w', 'التنبيهات قبل بداية العدّاد الدائم', 'عدّاد التنبيهات المرسلة الدائم ' + (ldF ? 'بدأ في ' + esc(dt(ldF)) : 'يبدأ بعد هذا التحديث') + '، وما قبله لم يُحفظ إلا ٣٠ يومًا، فرقم «تنبيهاً أرسل» لهذه الفترة قد يكون ناقصًا.']);
+    { const vd = (STS.d && STS.d.vd) || {}, ks = Object.keys(vd).map(Number), td = (STS.d && STS.d.today) | 0, oldest = td - (W.z - 1);
+      if (D.length && W.z > D.length && (!ks.length || oldest < Math.min.apply(null, ks))) N.push(['w', 'الفترة أبعد من بداية الأرشيف', 'أرشيف الزيارات اليومي الدائم بدأ قريبًا، فجزء من هذه الفترة قبل بدايته لا يظهر في أرقام الزيارات.']); }
     if (!RP.br && !MOM.vh) N.push(['w', 'تعذّر تحميل سجل المشاهدات', 'رقم مشاهدات اللحظات قد يكون ناقصًا. أعد فتح المعاينة بعد قليل.']);
     const lsT = LS ? LS.since : 0, oldest = (S.log || []).length >= 200 ? Date.parse((S.log[S.log.length - 1] || {}).at) || 0 : 0;
     if (oldest && oldest > t0 && (!lsT || lsT > t0)) N.push(['w', 'سجل العمليات لا يغطي كل الفترة', 'الأسماء المضافة واللحظات المنشورة قبل ' + esc(dt(Math.min(oldest, lsT || oldest))) + ' محسوبة من آخر ٢٠٠ عملية فقط، وقد تكون ناقصة.']);
