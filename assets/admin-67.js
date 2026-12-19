@@ -2053,7 +2053,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   function numCards(x, R, X, Y, W, H, sc) {
     const it = []; if (RP.vis || RP.num) it.push(['group', AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), '']);
-    if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً', R.fresh ? 'منهم ' + AI(R.fresh) + ' جديداً' : '']);
+    if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً', '']);
     if (RP.bd) it.push(['user', AI(R.added), 'اسماً أُضيف للشجرة', '']);
     if (RP.push && R.pushN != null) it.push(['bell', AI(R.pushN), 'تنبيهاً أُرسل', '']);
     if (!it.length) return 0; const g = 18 * sc, w = (W - g * (it.length - 1)) / it.length;
