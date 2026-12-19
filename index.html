@@ -3284,7 +3284,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   const evVisible = () => (S.events || []).filter(e => !e.au || newsVis(e));
   const evSorted = () => evVisible().slice().sort((a, b) => a.date.localeCompare(b.date));
   const upcoming = () => evSorted().filter(e => daysTo(e.date) >= 0);
-  const daysWord = n => n === 0 ? 'اليوم' : n === 1 ? 'غداً' : n === 2 ? 'بعد يومين' : n <= 10 ? `بعد ${ar(n)} أيام` : `بعد ${ar(n)} يوماً`;
+  const daysWord = n => n < 0 ? (n === -1 ? 'أمس' : n === -2 ? 'قبل يومين' : n >= -10 ? `قبل ${ar(-n)} أيام` : `قبل ${ar(-n)} يوماً`) : n === 0 ? 'اليوم' : n === 1 ? 'غداً' : n === 2 ? 'بعد يومين' : n <= 10 ? `بعد ${ar(n)} أيام` : `بعد ${ar(n)} يوماً`;
   function gcal(e) {
     const d = e.date.replace(/-/g, ''), nx = iso(new Date(utc(e.date).getTime() + 864e5)).replace(/-/g, '');
     let dates = `${d}/${nx}`;   // يوم كامل إذا الوقت غير محدد
@@ -5496,7 +5496,16 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <div class="dl-btns"><button type="button" class="dl-go g" data-ev="${esc(e.id)}"><span>افتح المناسبة</span>${I.go}</button>${e.map && /^https?:\/\//.test(e.map) ? `<a class="dl-go" href="${esc(e.map)}" target="_blank" rel="noopener"><span>الخريطة</span>${I.pin}</a>` : ''}</div></div>`;
     }
     function events(z) {
-      const up = upcoming();
+      const up = upcoming(), allE = evSorted(), past = allE.filter(e => daysTo(e.date) < 0).reverse(), zz = nz(z || '');
+      if (/سابق|ماضي|ماضيه|منتهي|منتهيه|قديم|كل |جميع|الموجود|مضت|انتهت/.test(zz) || (!up.length && past.length)) {
+        if (!allE.length) { add('b', 'ما فيه أي مناسبة مسجّلة في المنصة الحين، لا قادمة ولا سابقة.' + goBtn('weddings')); return; }
+        const wantPast = /سابق|ماضي|ماضيه|منتهي|منتهيه|قديم|مضت|انتهت/.test(zz) && !/قادم|جاي|جايه|سواء/.test(zz), wantAll = /كل |جميع|الموجود|سواء/.test(zz) || (!up.length && past.length);
+        let html = `<h4 style="margin-bottom:8px">مناسبات المنصة (${ar(allE.length)})</h4>`;
+        if (!wantPast && up.length) html += `<div class="sb" style="margin:0 0 6px">القادمة (${ar(up.length)})</div>` + up.slice(0, 3).map(e => evCard(e, false)).join('') + (up.length > 3 ? `<div class="sb" style="margin:6px 0">وفيه ${ar(up.length - 3)} قادمة أخرى في «المناسبات».</div>` : '');
+        else if (!wantPast && !up.length) html += `<div class="sb" style="margin:0 0 6px">ما فيه مناسبات قادمة حالياً.</div>`;
+        if ((wantPast || wantAll) && past.length) html += `<div class="sb" style="margin:8px 0 6px">السابقة (${ar(past.length)})${past.length > 3 ? ' — آخر ثلاث' : ''}</div>` + past.slice(0, 3).map(e => evCard(e, false)).join('');
+        else if (wantPast && !past.length) html += `<div class="sb" style="margin:0 0 6px">ما فيه مناسبات سابقة مسجّلة.</div>`;
+        add('b w', html + goBtn('weddings')); return; }
       if (!up.length) { add('b', 'ما فيه مناسبات قادمة مسجّلة الحين.' + goBtn('weddings')); return; }
       const tk = nz(z || '').split(' ').map(bs).filter(w => w.length > 2 && !STOP.has(w) && !NAVRX.test(w) && !/^(ايش|وش|وين|متى|كم|وقت|موعد|مكان|قاعه|يوم|تاريخ)$/.test(w));
       const sc = up.map(e => { const hay = nz([evTitle(e), e.subtitle, e.host, e.venue].join(' ')); return { e, s: tk.filter(w => hay.includes(w)).length }; }).sort((a, b) => b.s - a.s || a.e.date.localeCompare(b.e.date));
@@ -5524,6 +5533,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       { const nw = nameCntQ(z); if (nw && nameCount(nw)) return true; }
       if (LASTSET && relAllQ(z)) return relAll();
       if (LASTSET && closeQ(z)) return nearOf();
+      if (/مناسب|زواج|عرس|حفل/.test(z) && /قادم|سابق|ماضي|ماضيه|الموجود|جميع|كل |القريب|جاي|جايه|منتهي|منتهيه|الاخيره|اخر/.test(z) && !/(ابن|بنت|اخو|عم|خال)/.test(z)) { events(z); return true; }
       if (kin(z)) return true;
       if (more(z)) return true;
       if (howto(z)) return true;
@@ -5611,6 +5621,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     function toAI(q) {   // أسئلة طويلة أو معتمدة على السياق: الذكاء أدق من القواعد المحلية
       if (aiOn === false) return false; const z = nz(q);
       if (nameCntQ(z) || (LASTSET && (closeQ(z) || relAllQ(z)))) return false;
+      if (/مناسب|زواج|عرس|حفل|عقد قران/.test(z) && z.split(' ').length <= 10 && !/(ابن|بنت|اخو|عم|خال)/.test(z)) return false;
       if (/(قرابتي|صلتي|نسبتي)/.test(z)) { try { if (find(nameTokens(q)).length === 1) return false; } catch (e) { } }
       return FORCE.test(z) || z.split(' ').length > 6 || (HIST.length > 0 && FUP.test(z));
     }
