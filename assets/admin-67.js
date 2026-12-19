@@ -794,6 +794,7 @@ window.JNDAdmin = function (J) {
     try { const j = await pnReq('/admin/push'); if (!j || !Array.isArray(j.log) || !j.cfg || !j.cfg.on) throw new Error('bad'); PN.d = j; PN.at = Date.now(); }
     catch (e) { PN.err = String(e && e.message) === 'nologin' ? 'سجّل دخول المشرف عشان تشوف الإشعارات' : 'ما قدرت أوصل لخادم الإشعارات'; }
     PN.busy = false; if (S.view === 'admin' && AD.tab === 'push') pnPaint();
+    if (PN.d) try { stLoad(); } catch (e) { }   // أرقام الأشخاص لسطر «جهاز = شخص»
   }
   // v69: قائمة KV تتأخر حتى دقيقة بعد الإرسال، فنحفظ نتيجة آخر إرسال محلياً ونعيد جلب الأرقام بعد 70 ثانية
   const pnNote = r => { if (r && r.total) { PN.sent = { ok: r.ok | 0, at: Date.now() }; clearTimeout(PN.rt); PN.rt = setTimeout(() => pnLoad(true), 70e3); } };
@@ -826,10 +827,24 @@ window.JNDAdmin = function (J) {
     return { t, b, miss };
   }
   const pnWhen = at => { const d = new Date(at), day = sd(() => nDate(ymd(d))) || '', h = d.getHours(), tm = ar((h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0')) + ' ' + (h < 12 ? 'ص' : 'م'); return [day, tm].filter(Boolean).join(' · '); };
+  // سطر «جهاز = شخص»: يتغير تلقائياً مع أرقام الإشعارات وإحصائيات الأشخاص
+  function pnWho(D) {
+    const T = STS.d; if (!D || !T || !Array.isArray(T.people) || typeof D.devices !== 'number') return '';
+    const dev = D.devices | 0, ppl = T.people.filter(x => x && x.pu).length, unk = Math.max(0, T.unk | 0), diff = dev - ppl;
+    if (!dev && !ppl) return '';
+    const dv = nCount(dev, ['جهاز', 'جهازان', 'أجهزة', 'جهازاً']), pp = nCount(ppl, ['شخص', 'شخصان', 'أشخاص', 'شخصاً']);
+    let t = `${dv} = <b>${pp}</b>`, note = '';
+    if (diff === 0) { }
+    else if (diff > 0) { const un = Math.min(unk, diff), ex = diff - un;
+      if (un) t += ` + <i>${esc(ar(un))} بلا اسم</i>`; if (ex) t += ` + <i>${esc(ar(ex))} ${ex === 1 ? 'جهاز إضافي لشخص موجود' : 'أجهزة إضافية لأشخاص موجودين'}</i>`;
+      if (un) note = 'بلا اسم: جهاز فعّل الإشعارات ولم يختر صاحبه اسمه بعد. الإشعار يصله، لكن لا يُحسب لشخص.'; }
+    else note = 'الأشخاص أكثر من الأجهزة لأن بعض الجوالات يشترك فيها أكثر من شخص.';
+    return `<div class="pn-who">${t}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
+  }
   function pnTopHtml() {
     const D = PN.d, c = D && D.cfg, L = D && D.last ? (() => { const a0 = D.last; let ok = 0; (D.log || [a0]).forEach(m => { if (m && m.s === a0.s && Math.abs((m.at | 0) - (a0.at | 0)) < 180000) ok += m.ok | 0; }); return Object.assign({}, a0, { ok }); })() : null, L2 = PN.sent && (!L || PN.sent.at > (L.at | 0) + 5000) ? { ok: PN.sent.ok, at: PN.sent.at } : L;   // v68: «وصلهم آخر إشعار» يجمع كل دفعة الإرسال (رجال ونساء وأجهزة غير معروفة)، مو آخر سطر فقط
     const tile = (v, t) => `<div><dd>${v}</dd><dt>${t}</dt></div>`;
-    const stats = `<dl class="pn-st" aria-label="أرقام الإشعارات" aria-busy="${!D}">${tile(D ? esc(ar(D.devices)) : '…', 'جهاز مفعّل')}${tile(D ? (L2 ? esc(ar(L2.ok)) : '—') : '…', 'وصلهم آخر إشعار')}${tile(D ? '+' + esc(ar(D.fresh)) : '…', 'هذا الأسبوع')}</dl>`;
+    const stats = `<dl class="pn-st" aria-label="أرقام الإشعارات" aria-busy="${!D}">${tile(D ? esc(ar(D.devices)) : '…', 'جهاز مفعّل')}${tile(D ? (L2 ? esc(ar(L2.ok)) : '—') : '…', 'وصلهم آخر إشعار')}${tile(D ? '+' + esc(ar(D.fresh)) : '…', 'هذا الأسبوع')}</dl>${pnWho(D)}`;
     if (!D) return stats + (PN.err ? `<p class="hl-msg">${sv('alert')}${esc(PN.err)} <button type="button" class="hl-retry" data-pn="re">جرّب مرة ثانية</button></p>` : `<p class="hl-msg hl-ld"><i></i>نجيب أرقام الإشعارات…</p>`);
     const kOn = PN_KINDS.filter(k => c.on[k[0]]).length, akOn = k => typeof c.on[k] === 'boolean' ? c.on[k] : k !== 'digest', aOn = PN_AK.filter(k => akOn(k[0])).length, KW = ['نوع واحد مفعّل', 'نوعان مفعّلان', 'أنواع مفعّلة', 'نوعاً مفعّلاً'];
     const mine = fg('pa', sv('bell'), 'وش يوصلني', nCount(aOn, KW) + ' من ' + ar(PN_AK.length), `<section class="atl pn-sec"><div class="atl-h"></div><ul class="pn-ks pn-ka">${PN_AK.map(([k, ic, t, s]) => `<li><label class="pn-k"><span class="pn-ki">${sv(ic)}</span><span class="pn-kt"><b>${t}</b><small>${s}</small></span><input type="checkbox" role="switch" data-pnk="${k}"${akOn(k) ? ' checked' : ''}><i class="pn-sw" aria-hidden="true"></i></label></li>`).join('')}</ul></section>`, false, true);
@@ -1726,6 +1741,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     try { const j = await pnReq('/admin/stats'); if (!j || !Array.isArray(j.daily) || !Array.isArray(j.people)) throw new Error('bad'); STS.d = j; STS.at = Date.now(); }
     catch (e) { STS.err = String(e && e.message) === 'nologin' ? 'سجّل دخول المشرف عشان تشوف الإحصائيات' : 'ما قدرت أوصل لخادم الإحصائيات'; }
     STS.busy = false; if (S.view === 'admin' && AD.tab === 'rep') { stPaint(); stSum(); if (fgOpen('np', false)) npPaint(); }
+    if (S.view === 'admin' && AD.tab === 'push') try { pnPaint(); } catch (e) { }
   }
   // الأشخاص المفعّلون: رقم الفرد لازم يكون في الشجرة
   function spPeople() { const M = new Map(); ((STS.d && STS.d.people) || []).forEach(o => { const n = S.byId[o.p]; if (n && !n.pending) M.set(String(n.id), Object.assign({ n }, o)); }); return M; }
