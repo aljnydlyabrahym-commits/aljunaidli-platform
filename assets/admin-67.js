@@ -1260,7 +1260,12 @@ window.JNDAdmin = function (J) {
   }
   async function momVhLoad() {   // كل مشاهدات اللحظات: الحيّة + المنتهية اللي ما انمسحت + السجل الدائم
     const L = await JNDCloud.momList(), ids = (L || []).map(x => x.id).filter(x => x.startsWith('v-')).map(x => x.slice(2)).filter(id => MVID.test(id));
-    const vc = ids.length ? await JNDCloud.momViews(ids) : {}; let H = { d: {}, a: [] }; try { H = await momVhRead(); } catch (e) { throw e; } return { vc, H };
+    const vc = ids.length ? await JNDCloud.momViews(ids) : {}; let H = { d: {}, a: [] }; try { H = await momVhRead(); } catch (e) { throw e; }
+    if (!H.a.includes('seed-1') && JNDCloud.hasTok && JNDCloud.hasTok()) {   // إضافة لمرة وحدة: مشاهدات لحظتين انحذفتا قبل الأرشفة (أرقام ذكرها المالك: 40 بداية رجب، و65 بعدها بأسبوع)
+      H.d['20261211'] = (H.d['20261211'] || 0) + 40; H.d['20261215'] = (H.d['20261215'] || 0) + 65; H.a.push('seed-1');
+      try { await JNDCloud.momPut('vhist', { v: JSON.stringify(H) }); } catch (e) { H.d['20261211'] -= 40; H.d['20261215'] -= 65; H.a.pop(); }
+    }
+    return { vc, H };
   }
   async function momDelete(id, btn) {
     const m = momList().find(x => x.id === id); if (!m) { adminRender(); return; } if (btn) btn.disabled = true;
