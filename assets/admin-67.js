@@ -1248,7 +1248,7 @@ window.JNDAdmin = function (J) {
   // سجل مشاهدات اللحظات المحذوفة/المنتهية: mom/vhist = {v: JSON {d: {يوم: عدد}, a: [معرّفات تمت أرشفتها]}}، عشان التقرير الشهري والسنوي ما ينقص مع مسح اللحظة
   const MVID = /^m[0-9a-z]{6,40}$/, dkey = t => { const d = new Date(t + 3 * 3600e3); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };   // توقيت الرياض مثل نوافذ التقرير
   // عدّ أيام زيارة شخص داخل نافذة (a..z بعدد الأيام منذ اليوم) من الخريطة الثنائية اللي يرجعها الخادم؛ -1 = ما فيه خريطة
-  const bmC = (b, a, z) => { if (!b) return -1; let n = 0; try { const s = atob(String(b).replace(/-/g, '+').replace(/_/g, '/')); for (let d = Math.max(0, a); d < z && (d >> 3) < s.length; d++) if ((s.charCodeAt(d >> 3) >> (d & 7)) & 1) n++; } catch (e) { return -1; } return n; };
+  const bmC = (b, a, z) => { if (!b || a >= 400) return -1; let n = 0; try { const s = atob(String(b).replace(/-/g, '+').replace(/_/g, '/')); for (let d = Math.max(0, a); d < z && (d >> 3) < s.length; d++) if ((s.charCodeAt(d >> 3) >> (d & 7)) & 1) n++; } catch (e) { return -1; } return n; };
   async function momVhRead() { let o = { d: {}, a: [] }; const x = await JNDCloud.momGet('vhist');   // الخطأ يطلع للمستدعي (ما نكتب فوق سجل ما قدرنا نقرأه)؛ null = ما فيه سجل بعد
     if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && typeof j.d === 'object') o = { d: j.d || {}, a: Array.isArray(j.a) ? j.a : [] }; } return o; }
   async function momArchive(ids) {   // يحفظ مشاهدات هذي اللحظات في السجل الدائم قبل مسح مستنداتها
