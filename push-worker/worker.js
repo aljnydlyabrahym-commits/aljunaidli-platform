@@ -317,7 +317,7 @@ const VT = { req: ['req', 'وصل طلب جديد', 'فيه طلب جديد با
    h = خريطة بت لآخر 400 يوم (البت 0 = يوم آخر ظهور)، فالزيارات اليومية والأسبوعية والشهرية والسنوية تنحسب من القائمة بدون أي عدّاد مشترك،
    وكل جهاز يكتب مفتاحه هو بس (مرة في اليوم كحد أعلى)، فما فيه سباق كتابة يضيّع رقم. ما فيه أسماء ولا IP.
    المفتاح ينتهي تلقائياً بعد 60 يوماً من آخر ظهور (حذف)، ومن غاب 30 يوماً ما يُحسب «نشطاً». */
-const HB = 400, HBY = 50, DAY = 864e5, RYD = 3 * 3600e3, DV_TTL = 3 * 365 * 86400, ACT = 30, PU = { granted: 'g', on: 'g', denied: 'd', default: 'f', off: 'f', na: 'n', no: 'n', ios: 'n' };   // يقبل قيم Notification.permission وقيم JNDPush.status()
+const HB = 400, HBY = 50, DAY = 864e5, RYD = 3 * 3600e3, DV_TTL = 10 * 365 * 86400, ACT = 30, PU = { granted: 'g', on: 'g', denied: 'd', default: 'f', off: 'f', na: 'n', no: 'n', ios: 'n' };   // يقبل قيم Notification.permission وقيم JNDPush.status()
 const dayN = t => Math.floor((t + RYD) / DAY);
 function bmShift(b64, k) {
   const o = new Uint8Array(HBY); if (!b64 || k >= HB) return o; let a; try { a = ub64(b64); } catch (e) { return o; }
@@ -815,6 +815,7 @@ export default {
   scheduled: (ev, env, ctx) => { const h = new Date(ev.scheduledTime).getUTCHours();
     ctx.waitUntil(remind(env, ev.scheduledTime).catch(() => null));
     if (h === 3) ctx.waitUntil(mdUsage(env).catch(() => null));
+    if (h === 3) ctx.waitUntil(stats(env).catch(() => null));   // يكتب إجمالي أمس في vd: (سجل دائم) حتى لو ما فتح المشرف لوحته
     if (h === 5) ctx.waitUntil(prune(env).catch(() => null));
     if (h === 20) ctx.waitUntil(digest(env, ev.scheduledTime).catch(() => null)); }   // v69: الملخص اليومي 23:59 بتوقيت الرياض (20:59 UTC)، يغطي اليوم كاملاً
 };

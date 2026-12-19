@@ -1255,7 +1255,7 @@ window.JNDAdmin = function (J) {
     ids = ids.filter(id => MVID.test(id)); if (!ids.length) return true; if (!JNDCloud.momViews || !JNDCloud.hasTok()) throw new Error('notok');
     const H = await momVhRead(), vc = await JNDCloud.momViews(ids); let ch = 0;
     ids.forEach(id => { if (H.a.includes(id)) return; const o = vc[id]; if (o) Object.keys(o).forEach(k => { if (o[k] > 0) { const dk = dkey(o[k]); H.d[dk] = (H.d[dk] || 0) + 1; } }); H.a.push(id); ch = 1; });
-    if (!ch) return true; H.a = H.a.slice(-2000);
+    if (!ch) return true; H.a = H.a.filter(x => x === 'seed-1').concat(H.a.filter(x => x !== 'seed-1').slice(-2000));   // علامة seed-1 تبقى دائماً، وإلا انضافت أرقامها مرة ثانية
     await JNDCloud.momPut('vhist', { v: JSON.stringify(H) }); return true;
   }
   async function momVhLoad() {   // كل مشاهدات اللحظات: الحيّة + المنتهية اللي ما انمسحت + السجل الدائم
