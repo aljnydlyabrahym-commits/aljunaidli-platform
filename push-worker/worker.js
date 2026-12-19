@@ -197,6 +197,8 @@ async function pcfgSet(env, b) {
 }
 async function logPush(env, src, title, r, total) {
   const at = Date.now();
+  // عدّاد يومي دائم (بلا انتهاء) لعدد دفعات الإرسال: التقارير الأقدم من ٣٠ يوماً تعتمد عليه
+  try { const dk = 'ld:' + Math.floor((at + 3 * 3600e3) / 864e5), o = await env.SUBS.getWithMetadata(dk), m = (o && o.metadata) || {}; await env.SUBS.put(dk, '1', { metadata: { n: (m.n | 0) + 1, ok: (m.ok | 0) + (r.ok | 0), f: m.f || at } }); } catch (e) { }
   try { await env.SUBS.put('lg:' + (9e15 - at).toString(36) + Math.random().toString(36).slice(2, 5), '1', { expirationTtl: LOG_TTL, metadata: { s: src, t: clip(title, 70), ok: r.ok | 0, n: total | 0, g: r.gone | 0, e: r.err | 0, at } }); } catch (e) { }
 }
 async function pushStats(env) {
@@ -211,7 +213,8 @@ async function pushStats(env) {
   const log = lg.keys.map(k => k.metadata).filter(m => m && m.at > Date.now() - LOG_TTL * 1000);
   // v62: الأجهزة «النشطة» = ظهر جهازها خلال 30 يوم (نبضة /hello) أو اشتركت خلال 30 يوم؛ الباقي ما يُحسب
   const good = keys.filter(k => !((k.metadata || {}).bad > 0)), active = good.length;   // v69: جهاز مفعّل = اشتراك سليم؛ ينزل بعد أول إرسال يفشل له
-  return { ok: true, now: Date.now(), devices: active, bad: keys.length - good.length, all: keys.length, admins: adm, fresh, last: log[0] || null, log, cfg: await pcfg(env) };
+  const ld = {}; let ldFrom = 0; try { let c2; do { const l = await env.SUBS.list({ prefix: 'ld:', cursor: c2 }); l.keys.forEach(k => { const m = k.metadata || {}; ld[k.name.slice(3)] = m.n | 0; if (m.f && (!ldFrom || m.f < ldFrom)) ldFrom = m.f; }); c2 = l.list_complete ? null : l.cursor; } while (c2); } catch (e) { }
+  return { ok: true, now: Date.now(), devices: active, bad: keys.length - good.length, all: keys.length, admins: adm, fresh, last: log[0] || null, log, ld, ldFrom, cfg: await pcfg(env) };
 }
 
 /* ---------- v60: تذكير المناسبات (Cron 05/09/13 UTC، ويرسل بس في الساعة اللي اختارها المشرف) ---------- */
@@ -362,13 +365,14 @@ async function stats(env) {
     act++; if (live) act30++; if (msa) sa++; if (mpu) pu++;   // v69: الأجهزة المسجّلة مفتوحة بلا نافذة أيام (الجهاز يبقى محسوباً مهما غاب)، و«نشط ٣٠ يوماً» رقم منفصل للمعلومة فقط
     if (mpu && m.s && m.p) linkS.add('s:' + m.s);
     if (m.p) { const o = P[m.p] || (P[m.p] = { p: m.p, f: m.f, l: m.l, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.d++;
+      { const pb = o.bm || (o.bm = new Uint8Array(HB >> 3)); for (let i = 0; i < HB - off; i++) if (bmHas(h, i)) { const d2 = i + off; pb[d2 >> 3] |= 1 << (d2 & 7); } }   // أيام الزيارة لكل شخص (منذ كم يوم) لحساب أي نافذة
       [30, 90, 365].forEach((w, j) => { for (let d = off; d < w && d - off < HB; d++) if (bmHas(h, d - off)) o.v[j]++; }); o.f = Math.min(o.f, m.f); o.l = Math.max(o.l, m.l); if (msa) o.sa = 1; if (mpu) o.pu = 1; }
   }
   // اشتراكات الإشعارات: كل اشتراك سليم (ما فشل إرساله) يحسب لصاحبه دائماً
   let subs = 0, subsLive = 0, unk = 0;
   for (const [name, mm] of SK) { subs++; if ((mm.bad | 0) > 0) continue; subsLive++; if (!pidsOf(mm).length && !linkS.has(name)) unk++;
     for (const q of pidsOf(mm)) { const o = P[q] || (P[q] = { p: q, f: mm.at || now, l: mm.at || now, d: 0, sa: 0, pu: 0, v: [0, 0, 0] }); o.pu = 1; if (mm.sa === true) o.sa = 1; } }
-  const v = { ok: true, now, today: td, act, act30, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
+  const v = { ok: true, now, today: td, act, act30, sa, pu: Math.max(pu, subsLive), dev: D.length, subs, subsLive, unk, people: Object.values(P).map(o => { if (o.bm) { o.b = b64u(o.bm); delete o.bm; } return o; }), daily: daily.slice(0, 400), uq: { d: [uq[0], uq[1]], w: [uq[2], uq[3]], m: [uq[4], uq[5]], y: [uq[6], null] }, since: +(await env.SUBS.get('cfg:hello0')) || 0 };
   ST = { at: Date.now(), v }; return v;
 }
 // Cron: حذف اشتراكات الإشعارات الميتة (ما ظهر جهازها 60 يوم). مهلة 60 يوم من تشغيل /hello عشان الاشتراكات القديمة ما تنحذف قبل ما ترسل أجهزتها نبضة

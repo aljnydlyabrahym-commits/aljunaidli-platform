@@ -1247,6 +1247,8 @@ window.JNDAdmin = function (J) {
   }
   // سجل مشاهدات اللحظات المحذوفة/المنتهية: mom/vhist = {v: JSON {d: {يوم: عدد}, a: [معرّفات تمت أرشفتها]}}، عشان التقرير الشهري والسنوي ما ينقص مع مسح اللحظة
   const MVID = /^m[0-9a-z]{6,40}$/, dkey = t => { const d = new Date(t + 3 * 3600e3); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };   // توقيت الرياض مثل نوافذ التقرير
+  // عدّ أيام زيارة شخص داخل نافذة (a..z بعدد الأيام منذ اليوم) من الخريطة الثنائية اللي يرجعها الخادم؛ -1 = ما فيه خريطة
+  const bmC = (b, a, z) => { if (!b) return -1; let n = 0; try { const s = atob(String(b).replace(/-/g, '+').replace(/_/g, '/')); for (let d = Math.max(0, a); d < z && (d >> 3) < s.length; d++) if ((s.charCodeAt(d >> 3) >> (d & 7)) & 1) n++; } catch (e) { return -1; } return n; };
   async function momVhRead() { let o = { d: {}, a: [] }; const x = await JNDCloud.momGet('vhist');   // الخطأ يطلع للمستدعي (ما نكتب فوق سجل ما قدرنا نقرأه)؛ null = ما فيه سجل بعد
     if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && typeof j.d === 'object') o = { d: j.d || {}, a: Array.isArray(j.a) ? j.a : [] }; } return o; }
   async function momArchive(ids) {   // يحفظ مشاهدات هذي اللحظات في السجل الدائم قبل مسح مستنداتها
@@ -1277,7 +1279,7 @@ window.JNDAdmin = function (J) {
       const I = momClean(o), oldM = I.l.filter(x => x.exp <= now), old = oldM.map(x => x.id);
       oldM.forEach(x => { if (x.t === 'pic' || x.t === 'vid') momMediaDel(x.id); });   // v62c: وسائط الـWorker تنحذف مع انتهاء لحظتها
       let orph = []; try { orph = (await JNDCloud.momList()).filter(x => {   // v59: مستندات المشاهدات v-… تنمسح مع لحظتها (والتلقائية بعد 10 أيام)، و vcfg يبقى
-        if (x.id === 'idx' || x.id === 'vcfg' || x.id === 'vhist') return false; const live = id => I.l.some(y => y.id === id && y.exp > now);
+        if (x.id === 'idx' || x.id === 'vcfg' || x.id === 'vhist' || x.id === 'lstat') return false; const live = id => I.l.some(y => y.id === id && y.exp > now);
         if (x.id.startsWith('v-')) { const id = x.id.slice(2); return id.startsWith('m') ? !live(id) && now - x.ct > MOM_DAY : now - x.ct > 10 * MOM_DAY; }
         return !I.l.some(y => y.id === x.id) && now - x.ct > MOM_DAY; }).map(x => x.id); } catch (e) { }
       const staleHid = Object.keys(I.hid).some(k => I.hid[k] < now);
@@ -1950,24 +1952,27 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const vk = RP.per === 'y' ? 2 : RP.per === 'q' ? 1 : 0;
     let visits;
     if (!brId) { visits = vw(W.a, W.z); }
-    else visits = L.reduce((s, n) => { const o = P.get(String(n.id)); return s + (o && o.v ? o.v[vk] : 0); }, 0);
+    else visits = L.reduce((s, n) => { const o = P.get(String(n.id)), c = o ? bmC(o.b, W.a, W.z) : -1; return s + (c >= 0 ? c : (o && o.v ? o.v[vk] : 0)); }, 0);
     const t0 = W.start.getTime() - 3 * 3600e3, t1 = W.end.getTime() + 21 * 3600e3;
-    const actL = L.filter(n => { const o = P.get(String(n.id)); return o && o.l >= t0; }), fresh = actL.filter(n => P.get(String(n.id)).f >= t0).length;
-    const added = (S.log || []).filter(x => x.action === 'إضافة' && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1).reduce((s, x) => s + String(x.text || '').split(' تحت ')[0].split('، ').filter(Boolean).length, 0);
-    const momP = brId ? 0 : (S.log || []).filter(x => x.action === 'لحظات الأسرة' && String(x.text || '').indexOf('نشر لحظة') === 0 && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1).length;
+    const actL = L.filter(n => { const o = P.get(String(n.id)); if (!o) return false; const c = bmC(o.b, W.a, W.z); return c >= 0 ? c > 0 : (o.l >= t0 && o.f < t1); }), fresh = actL.filter(n => { const f = P.get(String(n.id)).f; return f >= t0 && f < t1; }).length;
+    const LS = MOM.ls, lsT = LS ? LS.since : 0, lsSum = i => { let n = 0; if (LS) { const k0 = dkey(t0), k1 = dkey(t1 - 1); Object.keys(LS.d).forEach(k => { if (+k >= k0 && +k <= k1) n += LS.d[k][i] | 0; }); } return n; };
+    const added = lsSum(0) + (S.log || []).filter(x => x.action === 'إضافة' && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1 && (!lsT || Date.parse(x.at) < lsT)).reduce((s, x) => s + String(x.text || '').split(' تحت ')[0].split('، ').filter(Boolean).length, 0);
+    const momP = brId ? 0 : lsSum(1) + (S.log || []).filter(x => x.action === 'لحظات الأسرة' && String(x.text || '').indexOf('نشر لحظة') === 0 && Date.parse(x.at) >= t0 && Date.parse(x.at) < t1 && (!lsT || Date.parse(x.at) < lsT)).length;
     let momV = 0;
     if (!brId && MOM.vh) { try { const { vc, H } = MOM.vh, seen = new Set(H.a || []);
       Object.keys(vc).forEach(id => { if (seen.has(id)) return; Object.keys(vc[id]).forEach(k => { const t = vc[id][k]; if (t >= t0 && t < t1) momV++; }); });
       const k0 = dkey(t0), k1 = dkey(t1 - 1); Object.keys(H.d || {}).forEach(dk => { if (+dk >= k0 && +dk <= k1) momV += H.d[dk] | 0; }); } catch (e) { } }
     else if (!brId && MOM.vcAt) { try { momList().filter(m => m.k === 'p').forEach(m => { const o = MOM.vc[m.id]; if (o) Object.keys(o).forEach(k => { if (o[k] >= t0 && o[k] < t1) momV++; }); }); } catch (e) { } }
-    const pushN = !brId && PN.d && Array.isArray(PN.d.log) ? PN.d.log.filter(x => x.at >= t0 && x.at < t1).length : null;
+    const dN = t => Math.floor((t + 3 * 3600e3) / 864e5), ldF = PN.d && PN.d.ldFrom || 0;
+    let pushN = !brId && PN.d && Array.isArray(PN.d.log) ? PN.d.log.filter(x => x.at >= t0 && x.at < t1 && (!ldF || x.at < ldF)).length : null;
+    if (pushN != null && PN.d.ld) { const a0 = dN(t0), a1 = dN(t1 - 1); Object.keys(PN.d.ld).forEach(k => { if (+k >= a0 && +k <= a1) pushN += PN.d.ld[k] | 0; }); }
     const series = []; if (!brId) { if (W.days > 92) { for (let i = W.z - 30; i >= W.a; i -= 30) series.push(vw(Math.max(W.a, i), i + 30)); } else for (let i = W.z - 1; i >= W.a; i--) series.push(D[i] || 0); }
     // ترتيب الفروع: نسبة داخل الفرع (العادل) أو العدد الخام
     const B0 = brList().map(o => { const M = all.filter(n => brOf(n) === o.b), pp = M.map(n => P.get(String(n.id))).filter(Boolean), nn = Math.max(1, M.length);
-      const raw = RP.by === 'vis' ? pp.reduce((s, x) => s + (x.v ? x.v[vk] : 0), 0) : RP.by === 'eng' ? pp.filter(x => x.pu).length : pp.length;
+      const raw = RP.by === 'vis' ? pp.reduce((s, x) => { const c = bmC(x.b, W.a, W.z); return s + (c >= 0 ? c : (x.v ? x.v[vk] : 0)); }, 0) : RP.by === 'eng' ? pp.filter(x => x.pu).length : pp.length;
       const val = RP.fair ? (RP.by === 'vis' ? raw / nn : Math.round(raw / nn * 100)) : raw;
       // v68: المقاييس الثلاثة معاً (نسبة داخل الفرع): التفعيل، الزيارات لكل فرد، التفاعل
-      return { t: o.t, n: M.length, raw, val, a: Math.round(pp.length / nn * 100), v: Math.round(pp.reduce((s, x) => s + (x.v ? x.v[vk] : 0), 0) / nn * 10) / 10, e: Math.round(pp.filter(x => x.pu).length / nn * 100) }; }).filter(o => o.n >= 3);
+      return { t: o.t, n: M.length, raw, val, a: Math.round(pp.length / nn * 100), v: Math.round(pp.reduce((s, x) => { const c = bmC(x.b, W.a, W.z); return s + (c >= 0 ? c : (x.v ? x.v[vk] : 0)); }, 0) / nn * 10) / 10, e: Math.round(pp.filter(x => x.pu).length / nn * 100) }; }).filter(o => o.n >= 3);
     // «الكل معاً»: المؤشر العام من ١٠٠ = متوسط نسبة الفرع إلى الأعلى في كل مقياس (التعادل يُكسر بالتفعيل)
     if (RP.by === 'all') { const m = k => Math.max(1e-9, ...B0.map(o => o[k])), ma = m('a'), mv = m('v'), me = m('e'); B0.forEach(o => { o.ix = Math.round((o.a / ma + o.v / mv + o.e / me) / 3 * 100); }); B0.sort((a, b) => b.ix - a.ix || b.a - a.a); }
     else B0.sort((a, b) => b.val - a.val);
@@ -2155,14 +2160,27 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     }
     return c;
   }
+  // ملاحظات معاينة التقرير (للمشرف فقط، ما تدخل الصورة المصدّرة)
+  function rpNotes() {
+    const W = rpWin(), t0 = W.start.getTime() - 3 * 3600e3, now = Date.now(), N = [], dt = t => { try { return new Date(t).toLocaleDateString('ar-SA-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+    const ldF = PN.d && PN.d.ldFrom || 0, LS = MOM.ls, D = (STS.d && STS.d.daily) || [];
+    if (t0 < now - 30 * 864e5 && (!ldF || t0 < ldF) && !RP.br) N.push(['w', 'الفترة أقدم من ٣٠ يومًا', 'سجل التنبيهات المرسلة يُحفظ ٣٠ يومًا، وعدّاده الدائم يبدأ ' + (ldF ? 'من ' + esc(dt(ldF)) : 'بعد هذا التحديث') + '، فرقم «تنبيهاً أرسل» في هذه الفترة غير كامل.']);
+    if (D.length && W.z > D.length) N.push(['w', 'الفترة أبعد من سجل الزيارات', 'الزيارات اليومية تُحفظ ' + ar(D.length) + ' يومًا، فجزء من هذه الفترة لا يظهر في أرقام الزيارات.']);
+    if (!RP.br && !MOM.vh) N.push(['w', 'تعذّر تحميل سجل المشاهدات', 'رقم مشاهدات اللحظات قد يكون ناقصًا. أعد فتح المعاينة بعد قليل.']);
+    const lsT = LS ? LS.since : 0, oldest = (S.log || []).length >= 200 ? Date.parse((S.log[S.log.length - 1] || {}).at) || 0 : 0;
+    if (oldest && oldest > t0 && (!lsT || lsT > t0)) N.push(['w', 'سجل العمليات لا يغطي كل الفترة', 'الأسماء المضافة واللحظات المنشورة قبل ' + esc(dt(Math.min(oldest, lsT || oldest))) + ' محسوبة من آخر ٢٠٠ عملية فقط، وقد تكون ناقصة.']);
+    N.push(['i', 'أرقام لحظية', 'عدد من فعّلوا التنبيهات وأجهزتهم يُحسب بوضعه الحالي، وأسماء الفروع ونسبها بوضع الشجرة الحالي.']);
+    return N.map(([k, t, b]) => `<div class="rpn rpn-${k}"><i aria-hidden="true">${k === 'w' ? '!' : 'i'}</i><div><b>${t}</b>${b}</div></div>`).join('');
+  }
   async function rpPreview() {
-    rpKeep(); if (!STS.d) await stLoad(true); try { await momVcLoad(true); } catch (e) { } try { MOM.vh = await momVhLoad(); } catch (e) { MOM.vh = null; }
+    rpKeep(); if (!STS.d) await stLoad(true); try { await momVcLoad(true); } catch (e) { } try { MOM.vh = await momVhLoad(); } catch (e) { MOM.vh = null; } try { const x = await JNDCloud.momGet('lstat'); MOM.ls = null; if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && j.d) MOM.ls = { since: j.since || 0, d: j.d }; } } catch (e) { MOM.ls = null; }
     let c; try { c = await rpDraw(); } catch (e) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) { toast('ما تجهّز التقرير، جرّب مرة ثانية'); return; }
     const u = URL.createObjectURL(blob), name = 'تقرير-أسرة-الجنيدلي-' + ymd(new Date()) + '.png', ret = document.activeElement;
     const old = $('#rp-sh'); if (old) old.remove();
     const d = document.createElement('div'); d.className = 'sh'; d.id = 'rp-sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'rp-h');
     d.innerHTML = `<div class="sh-c"><div class="sh-grip"></div><div class="sh-h"><h3 id="rp-h">معاينة التقرير</h3><button type="button" class="sh-x" data-x aria-label="إغلاق">${sv('xmark')}</button></div>
+      <div class="rpns">${rpNotes()}</div>
       <img class="v62pv${RP.fmt === 'story' ? ' stq' : ''}" src="${u}" alt="معاينة صورة التقرير">
       <p class="v62note">${sv('lock')}<span>الصورة فيها أرقام مجمّعة وأسماء فروع فقط، بلا أسماء أفراد وبلا رابط، واللحظات أعداد فقط.</span></p>
       <div class="adrow2"><button type="button" class="abtn gold" data-sh="share">${sv('share')}شارك الصورة</button><button type="button" class="abtn line" data-sh="dl">${sv('down')}نزّلها</button></div></div>`;
@@ -2306,7 +2324,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     Object.keys(R.p).forEach(k => { const a = k.split('__'); if (a.length === 3 && /^pn?[0-9]{1,20}$/.test(a[2]) && (a[0] === 'h' || a[0] === 'r')) { if (a[0] === 'h' ? !inW(R.p[k]) : (W && !(a[1] in evD && inW(evD[a[1]])))) return; cnt[a[2]] = (cnt[a[2]] || 0) + 1; } });
     Object.values(R.n || {}).forEach(m => Object.keys(m || {}).forEach(w => { if (/^pn?[0-9]{1,20}$/.test(w) && inW(m[w])) cnt[w] = (cnt[w] || 0) + 1; }));
     // الدخول للمنصة: أيام دخل فيها آخر 30 يوم (من نبضة الجهاز)، تُحسب مع التفاعل
-    const vis = {}; ((STS.d && STS.d.people) || []).forEach(o => { const vk = W ? W.vk : 0, dv = o && o.v && vk >= 0 ? o.v[vk] : 0; if (o && o.p != null && dv > 0) vis['p' + o.p] = dv; });
+    const vis = {}; ((STS.d && STS.d.people) || []).forEach(o => { const vk = W ? W.vk : 0, dN2 = t => Math.floor((t + 3 * 3600e3) / 864e5), nw = dN2(Date.now()), bc = o && W ? bmC(o.b, nw - dN2(W.b), nw - dN2(W.a) + 1) : -1, dv = bc >= 0 ? bc : (o && o.v && vk >= 0 ? o.v[vk] : 0); if (o && o.p != null && dv > 0) vis['p' + o.p] = dv; });
     Object.keys(vis).forEach(w => { if (cnt[w] == null) cnt[w] = 0; });
     return Object.entries(cnt).map(([w, c]) => [S.byId[w.slice(1)], c + (vis[w] || 0), vis[w] || 0, c]).filter(([n]) => n && (!c0 || (c0.set ? c0.set.has(String(n.id)) : brOf(n) && String(brOf(n).id) === String(c0.id)))).sort((a, b) => b[1] - a[1] || String(a[0].name).localeCompare(String(b[0].name), 'ar')).slice(0, N);
   }
