@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:79},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:80},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -2658,7 +2658,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     </section>
 
     <section class="r-card rs">
-      ${sec('01', 'نمو الأسرة جيلاً بعد جيل', `عدد الأسماء في كل جيل، رجالاً وبنات. الذروة في الجيل ${ar(peak + 1)}، ثم يقل العدد لأن أحدث الأجيال لم تكتمل في الرسم.`)}
+      ${sec('01', 'نمو الأسرة جيلاً بعد جيل', `عدد الأسماء في كل جيل، رجالاً ونساءً. الذروة في الجيل ${ar(peak + 1)}، ثم يقل العدد لأن أحدث الأجيال لم تكتمل في الرسم.`)}
       <div class="cols">${byGen.map((g, d) => `<div class="col" data-tip="الجيل ${ar(d + 1)} فيه ${nCount(g.length, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])}${hasF ? ` (رجال ${ar(g.length - fByGen[d])} · بنات ${ar(fByGen[d])})` : ''}">
         <b>${ar(g.length)}</b><i class="${d === peak ? 'hl' : ''}" style="height:${Math.max(3, g.length / byGen[peak].length * 100)}%"></i><span>${ar(d + 1)}</span></div>`).join('')}</div>
       <div class="axis-t">الجيل</div>
@@ -2852,7 +2852,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         T(A(v), cx, cy + 14, P(700, 42), INK, 'center');
         T(lb, cx, Y + 210, P(700, 28), INK, 'center'); T((d.rp ? d.rp[i] : Math.round(pct * 100)) + '%', cx, Y + 238, P(600, 20), col, 'center'); });
       // generations chart
-      Y0 = 1540; head('نمو الأسرة جيلاً بعد جيل', 'عدد الأسماء في كل جيل، رجالاً وبنات', Y0);
+      Y0 = 1540; head('نمو الأسرة جيلاً بعد جيل', 'عدد الأسماء في كل جيل، رجالاً ونساءً', Y0);
       const mxg = Math.max(...d.byGen), bw = (W - 120) / d.byGen.length, chH = 200, base = Y0 + 330;
       x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(60, base); x.lineTo(W - 60, base); x.stroke();
       d.byGen.forEach((v, i) => { const X = W - 60 - (i + 1) * bw + 12, w = bw - 24, h = Math.max(8, v / mxg * chH), pk = i === d.peak;
