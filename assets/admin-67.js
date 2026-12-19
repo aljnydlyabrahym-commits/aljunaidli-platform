@@ -1246,23 +1246,24 @@ window.JNDAdmin = function (J) {
     await JNDCloud.momPut('idx', { v }); MOM.idx = I; MOM.at = now; IDB.set('idx', I); momLogo(); return I;
   }
   // سجل مشاهدات اللحظات المحذوفة/المنتهية: mom/vhist = {v: JSON {d: {يوم: عدد}, a: [معرّفات تمت أرشفتها]}}، عشان التقرير الشهري والسنوي ما ينقص مع مسح اللحظة
-  const MVID = /^m[0-9a-z]{6,40}$/, dkey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-  async function momVhRead() { let o = { d: {}, a: [] }; try { const x = await JNDCloud.momGet('vhist'); if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && typeof j.d === 'object') o = { d: j.d || {}, a: Array.isArray(j.a) ? j.a : [] }; } } catch (e) { } return o; }
+  const MVID = /^m[0-9a-z]{6,40}$/, dkey = t => { const d = new Date(t + 3 * 3600e3); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };   // توقيت الرياض مثل نوافذ التقرير
+  async function momVhRead() { let o = { d: {}, a: [] }; const x = await JNDCloud.momGet('vhist');   // الخطأ يطلع للمستدعي (ما نكتب فوق سجل ما قدرنا نقرأه)؛ null = ما فيه سجل بعد
+    if (x && typeof x.v === 'string') { const j = JSON.parse(x.v); if (j && typeof j.d === 'object') o = { d: j.d || {}, a: Array.isArray(j.a) ? j.a : [] }; } return o; }
   async function momArchive(ids) {   // يحفظ مشاهدات هذي اللحظات في السجل الدائم قبل مسح مستنداتها
-    ids = ids.filter(id => MVID.test(id)); if (!ids.length || !JNDCloud.momViews || !JNDCloud.hasTok()) return true;
+    ids = ids.filter(id => MVID.test(id)); if (!ids.length) return true; if (!JNDCloud.momViews || !JNDCloud.hasTok()) throw new Error('notok');
     const H = await momVhRead(), vc = await JNDCloud.momViews(ids); let ch = 0;
     ids.forEach(id => { if (H.a.includes(id)) return; const o = vc[id]; if (o) Object.keys(o).forEach(k => { if (o[k] > 0) { const dk = dkey(o[k]); H.d[dk] = (H.d[dk] || 0) + 1; } }); H.a.push(id); ch = 1; });
-    if (!ch) return true; H.a = H.a.slice(-600);
+    if (!ch) return true; H.a = H.a.slice(-2000);
     await JNDCloud.momPut('vhist', { v: JSON.stringify(H) }); return true;
   }
   async function momVhLoad() {   // كل مشاهدات اللحظات: الحيّة + المنتهية اللي ما انمسحت + السجل الدائم
     const L = await JNDCloud.momList(), ids = (L || []).map(x => x.id).filter(x => x.startsWith('v-')).map(x => x.slice(2)).filter(id => MVID.test(id));
-    const vc = ids.length ? await JNDCloud.momViews(ids) : {}, H = await momVhRead(); return { vc, H };
+    const vc = ids.length ? await JNDCloud.momViews(ids) : {}; let H = { d: {}, a: [] }; try { H = await momVhRead(); } catch (e) { throw e; } return { vc, H };
   }
   async function momDelete(id, btn) {
     const m = momList().find(x => x.id === id); if (!m) { adminRender(); return; } if (btn) btn.disabled = true;
     try {
-      if (m.k === 'p') { if (m.t === 'img') await JNDCloud.momDel(id); await momIdxWrite(I => { I.l = I.l.filter(x => x.id !== id); }); IDB.del('img:' + id); try { await momArchive([id]); } catch (e) { } JNDCloud.momDel('v-' + id).catch(() => { }); if (m.t === 'pic' || m.t === 'vid') { momMediaDel(id); MOM.use = null; } }
+      if (m.k === 'p') { if (m.t === 'img') await JNDCloud.momDel(id); await momIdxWrite(I => { I.l = I.l.filter(x => x.id !== id); }); IDB.del('img:' + id); try { await momArchive([id]); JNDCloud.momDel('v-' + id).catch(() => { }); } catch (e) { toast('انحذفت اللحظة، لكن مشاهداتها ما انحفظت في السجل فتركتها لين تنحفظ'); } if (m.t === 'pic' || m.t === 'vid') { momMediaDel(id); MOM.use = null; } }
       else await momIdxWrite(I => { I.hid[id] = m.exp; });
       logIt('لحظات الأسرة', 'حذف لحظة: ' + momTitle(m)); toast('انحذفت اللحظة');
     } catch (e) { toast('ما انحذفت، جرّب مرة ثانية'); }
@@ -1276,7 +1277,7 @@ window.JNDAdmin = function (J) {
       const I = momClean(o), oldM = I.l.filter(x => x.exp <= now), old = oldM.map(x => x.id);
       oldM.forEach(x => { if (x.t === 'pic' || x.t === 'vid') momMediaDel(x.id); });   // v62c: وسائط الـWorker تنحذف مع انتهاء لحظتها
       let orph = []; try { orph = (await JNDCloud.momList()).filter(x => {   // v59: مستندات المشاهدات v-… تنمسح مع لحظتها (والتلقائية بعد 10 أيام)، و vcfg يبقى
-        if (x.id === 'idx' || x.id === 'vcfg') return false; const live = id => I.l.some(y => y.id === id && y.exp > now);
+        if (x.id === 'idx' || x.id === 'vcfg' || x.id === 'vhist') return false; const live = id => I.l.some(y => y.id === id && y.exp > now);
         if (x.id.startsWith('v-')) { const id = x.id.slice(2); return id.startsWith('m') ? !live(id) && now - x.ct > MOM_DAY : now - x.ct > 10 * MOM_DAY; }
         return !I.l.some(y => y.id === x.id) && now - x.ct > MOM_DAY; }).map(x => x.id); } catch (e) { }
       const staleHid = Object.keys(I.hid).some(k => I.hid[k] < now);

@@ -7007,8 +7007,10 @@ window.JND_CLOUD = { projectId: 'aljunaidli', apiKey: 'AIzaSyAtonrOZaeNOZlQSN3MU
   }
   function momDel(id) { return momAuth().then(function (h) { return fetch(MROOT + '/' + encodeURIComponent(id), { method: 'DELETE', headers: h }).then(function (r) { if (!r.ok && r.status !== 404) throw new Error('http ' + r.status); return true; }); }); }
   function momList() {
-    return momAuth().then(function (h) { return fetch(MROOT + KEYQ + '&pageSize=100&mask.fieldPaths=_', { cache: 'no-store', headers: h }); }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (j) { return ((j && j.documents) || []).map(function (d) { return { id: String(d.name || '').split('/').pop(), ct: Date.parse(d.createTime) || 0 }; }); });
+    return momAuth().then(function (h) {   // v73: كل الصفحات (nextPageToken) عشان ما تضيع مستندات بعد المئة
+      var out = [], pg = function (tok, n) { return fetch(MROOT + KEYQ + '&pageSize=300&mask.fieldPaths=_' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''), { cache: 'no-store', headers: h }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (j) { ((j && j.documents) || []).forEach(function (d) { out.push({ id: String(d.name || '').split('/').pop(), ct: Date.parse(d.createTime) || 0 }); }); return j && j.nextPageToken && n < 20 ? pg(j.nextPageToken, n + 1) : out; }); };
+      return pg('', 0); });
   }
   /* v59: مشاهدات اللحظات mom/v-{id} = {v: {p<معرّف الشخص>: وقت الخادم}, k: آخر معرّف}. الزائر يضيف معرّفه فقط بدون ما يقرأ (القواعد تتحقق) */
   var DOCS = 'https://firestore.googleapis.com/v1/projects/' + C.projectId + '/databases/(default)/documents', DNAME = 'projects/' + C.projectId + '/databases/(default)/documents/mom/v-';
