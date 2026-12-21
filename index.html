@@ -2818,8 +2818,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
       const A = n => String(n);
-      // قالب البنات: يُختار تلقائياً إذا كانت المستخدمة أنثى (أو d.fem للمعاينة)، بنفس ألوان بطاقة الهوية الوردية
-      const FEM = d.fem != null ? !!d.fem : !!(S.me && S.me.gender === 'female');
+      // قالب وردي موقوف بقرار المالك: التقرير بلون واحد للجميع
+      const FEM = false;   // قرار المالك: لون واحد للرجال والنساء (التيل)؛ القالب الوردي موقوف ولا يُختار تلقائياً
       const G1 = FEM ? '#5A1E37' : '#1C4448', G2 = FEM ? '#9C4565' : '#2D6369', G3 = FEM ? '#B4637B' : '#3F7C69', GOLD = '#C9A866', GOLD2 = '#E9D29A', IV = FEM ? '#FFF7F4' : '#FBF7EE', INK = FEM ? '#2E1520' : '#1C2B2A', MU = FEM ? '#7A6068' : '#6E7A75', LINE = FEM ? '#F0DCD8' : '#EADFC6', GD = '#8E7038';
       const BSH = FEM ? ['#5A1E37', '#7F2F4F', '#9C4565', '#C4849B', '#E39CB2'] : ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], RKG = FEM ? [['#9C4565', '#5A1E37'], ['#C4849B', '#9C4565'], ['#E8B4C4', '#C4849B']] : [['#2D6369', '#173A3E'], ['#4E8A8F', '#2D6369'], ['#82B3B5', '#4E8A8F']];
       const LTM = FEM ? { '#CFE0DA': '#F6DDE5', '#DCEBE5': '#F6DDE5' } : {};
