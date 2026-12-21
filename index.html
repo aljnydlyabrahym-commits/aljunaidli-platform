@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:88},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:89},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -7729,6 +7729,10 @@ body.gated{overflow:hidden}
 .gt-in input::placeholder{color:#AEB6B1;font-size:14.5px}
 .gt-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:11px}
 .gt-chips span{display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 6px;border-radius:12px;border:1px dashed #DCCFB0;background:#FBF8F0;font-size:12px;color:#9B8F74;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:all .22s}
+/* v89: تدرج أخضر على ما يكتبه الشخص من أسماء وعلى أسماء نتائج البحث (خلفيات فاتحة فقط؛ لا ذهبي ولا ألوان القوالب) */
+#gt-in,#q,label[for="gt-in"],.dr-m b{background-image:linear-gradient(270deg,#4E8A8F,#1C4448),none!important;-webkit-background-clip:text,border-box!important;background-clip:text,border-box!important;-webkit-text-fill-color:transparent}
+#gt-in::placeholder,#q::placeholder{-webkit-text-fill-color:currentColor}
+
 .gt-chips span.on{border-style:solid;border-color:#2D6369;background:linear-gradient(135deg,#EAF3EF,#DCEBE5);color:#1C4448;font-weight:800;font-size:13.5px}
 .gt-chips.full span.on{border-color:#A7864B;background:linear-gradient(135deg,#FBF3DD,#F3E4B8);color:#6E5524}
 .gt-chips.over span:last-child{border-color:#C0533A;background:#FDF1EC;color:#A4433A}
