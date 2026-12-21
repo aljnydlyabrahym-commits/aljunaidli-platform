@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:86},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:87},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -8602,6 +8602,9 @@ button.br-logo::before{content:'';position:absolute;inset:-6px;border-radius:50%
 /* أسفل العارض: التعليق + المشاهدات + نقاط الانتقال */
 .mv-bot{position:absolute;inset-inline:0;bottom:0;z-index:3;padding:64px 0 env(safe-area-inset-bottom);background:linear-gradient(0deg,rgba(8,20,22,.88) 0%,rgba(8,20,22,.6) 55%,rgba(8,20,22,0) 100%);pointer-events:none;transition:opacity .2s}
 .mv-bot .mv-cap{position:static;padding:0 20px 6px;background:none}
+/* v87: التعليق في أسفل الشاشة تحت أزرار (حوّل/حفظ/المشاهدات) مثل حالة الواتس، بدل ما يرتفع فوقها في وسط الصورة */
+.mv-bot{display:flex;flex-direction:column}
+.mv-bot .mv-row{order:1}.mv-bot .mv-cap{order:2;padding-top:8px}.mv-bot .mv-dots{order:3}
 .mv.hold .mv-bot,.mv.end .mv-bot .mv-cap{opacity:0}
 .mv-seen{padding:0 14px 4px}
 .mv-bot .mv-cap{font-size:15px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
