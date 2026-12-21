@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:89},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:90},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -3242,9 +3242,11 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
   function gateChips() {
     const box = $('#gt-chips'), go = $('#gt-go'); if (!box) return;
     let t = gateTokens($('#gt-in').value); const fam = t.length === 5 && t[4] === 'جنيدلي'; if (fam) t = t.slice(0, 4);
-    const roles = ['الاسم', 'الأب', 'الجد', 'جد الأب'];
+    const roles = ['الاسم', 'الأب', 'الجد', 'جد الأب'], over = t.length > 4;
     [...box.children].forEach((c, i) => { const w = t[i]; c.textContent = w || roles[i]; c.classList.toggle('on', !!w); });
-    box.classList.toggle('full', t.length === 4); box.classList.toggle('over', t.length > 4); go.classList.toggle('ready', t.length === 4);
+    // v90: شريط أحمر أثناء الكتابة لما يزيد على أربعة أسماء أو يكتب «الجنيدلي» (الاسم الناقص أو غير الموجود يُعالج بعد «دخول»)
+    box.classList.toggle('full', t.length === 4 && !fam); box.classList.toggle('over', over || fam); go.classList.toggle('ready', t.length === 4 && !fam);
+    const er = $('#gt-err'); if (er) er.textContent = fam ? 'اكتب أربعة أسماء فقط، بدون «الجنيدلي».' : over ? 'الاسم أطول من اللازم، اكتب أربعة أسماء فقط.' : '';
   }
   function bindGate() {
     const g = $('#gate'); if (!g) return;
@@ -3253,6 +3255,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#gt-form').addEventListener('submit', e => {
       e.preventDefault(); const v = $('#gt-in').value; last = v.trim(); $('#gt-err').textContent = '';
       if (!last) { err('اكتب اسمك الرباعي أول.'); return; }
+      { const tk = gateTokens(last); if (tk.length === 5 && tk[4] === 'جنيدلي') { err('اكتب أربعة أسماء فقط، بدون «الجنيدلي».'); return; } }
       const r = gateFind(last);
       if (r.bad != null) { err(r.bad < 4 ? 'الاسم ناقص — اكتب اسمك واسم أبيك وجدك وجد أبيك.' : 'الاسم أطول من اللازم — اكتب أربعة أسماء فقط.'); return; }
       if (r.ok.length === 1) { gateEnter(r.ok[0]); return; }
@@ -7738,6 +7741,9 @@ body.gated{overflow:hidden}
 .gt-chips.over span:last-child{border-color:#C0533A;background:#FDF1EC;color:#A4433A}
 .gt-hint{margin:10px 2px 0;font-size:12.5px;color:#7A857F;line-height:1.7;text-align:center}
 .gt-err{min-height:20px;margin-top:6px;font-size:13.5px;font-weight:700;color:#B4503A;line-height:1.7;text-align:center}
+/* v90: شريط الخطأ الأحمر */
+.gt-err:not(:empty){display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;border:1px solid #E6B3A8;background:#FBE9E5;color:#9B3A28;font-size:13px}
+.gt-err:not(:empty)::before{content:'';flex:none;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C0533A' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6M12 16.5v.1'/%3E%3C/svg%3E") center/contain no-repeat}
 .gt-go{position:relative;overflow:hidden;width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:10px;padding:17px;border:0;border-radius:18px;font-family:inherit;font-size:17px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2D6369,#1C4448);box-shadow:0 12px 26px rgba(28,68,72,.32);transition:transform .15s,box-shadow .25s,background .35s}
 .gt-go.ready{background:linear-gradient(135deg,#D2B170,#A7864B);box-shadow:0 14px 30px rgba(167,134,75,.45)}
 .gt-go.ready::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:gtShine 2.8s ease-in-out infinite}
