@@ -2640,7 +2640,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       <div class="rc-medal" aria-label="${N} اسم في الشجرة">
         <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" class="m1"/><circle cx="100" cy="100" r="78" class="m2"/>
           ${[...Array(36)].map((_, i) => { const a = i * 10 * Math.PI / 180; return `<circle cx="${100 + 86 * Math.cos(a)}" cy="${100 + 86 * Math.sin(a)}" r="${i % 3 ? 1.2 : 2.2}" class="m3"/>`; }).join('')}</svg>
-        <div><b${String(N).length > 3 ? ' class="n4"' : ''}>${ar(N)}</b><span>اسماً في الشجرة</span>${hasF ? `<small class="rc-g">رجال ${ar(M)} · بنات ${ar(F)}</small>` : ''}</div>
+        <div><b${String(N).length > 3 ? ' class="n4"' : ''}>${ar(N)}</b><span>اسماً في الشجرة</span>${hasF ? `<small class="rc-g">رجال ${ar(M)} · نساء ${ar(F)}</small>` : ''}</div>
       </div>
     </header>
 
@@ -2888,7 +2888,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         T(A(d.N), 780, 424, P(700, 96), GOLD2, 'center');
         x.strokeStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(648, 346); x.lineTo(648, 448); x.stroke();
         T('اسماً في شجرة الأسرة', 616, 378, P(700, 33), '#FFFEFA');
-        if (d.F) { T(`رجال ${A(d.M)} · بنات ${A(d.F)}`, 616, 418, P(500, 25), '#CFE0DA'); split(150, 436, 466, 10); } else T('من آل جنيدلي إلى اليوم', 616, 418, P(400, 25), '#CFE0DA');
+        if (d.F) { T(`رجال ${A(d.M)} · نساء ${A(d.F)}`, 616, 418, P(500, 25), '#CFE0DA'); } else T('من آل جنيدلي إلى اليوم', 616, 418, P(400, 25), '#CFE0DA');
         stats(60, 524, W - 120, 120, 18);
         rolesCard(60, 664, W - 120, 270);
         gensCard(60, 954, W - 120, 270);
@@ -2911,7 +2911,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         if (d.nowH) { x.font = P(500, 24); const tw = x.measureText(d.nowH).width + 44; x.fillStyle = 'rgba(255,255,255,.1)'; rr(pc - tw / 2, 384, tw, 44, 22); x.fill(); T(d.nowH, pc, 414, P(500, 24), '#DCEBE5', 'center'); }
         x.fillStyle = 'rgba(255,255,255,.08)'; rr(PX + 40, 458, PW - 80, 190, 36); x.fill(); x.strokeStyle = 'rgba(233,210,154,.5)'; x.lineWidth = 2; rr(PX + 40, 458, PW - 80, 190, 36); x.stroke();
         T(A(d.N), pc, 568, P(700, 104), GOLD2, 'center'); T('اسماً في شجرة الأسرة', pc, 620, P(700, 30), '#FFFEFA', 'center');
-        if (d.F) { const tm = d.M + d.F || 1; [['رجال', d.M, pc + 120, '#86C2B4'], ['بنات', d.F, pc - 120, '#E7A3B7']].forEach(([l, v, cx, col]) => { T(A(v), cx, 716, P(700, 46), '#FFFEFA', 'center'); T(l + ' · ' + A(Math.round(v / tm * 100)) + '%', cx, 750, P(500, 23), col, 'center'); }); split(PX + 56, 778, PW - 112, 10); }
+        if (d.F) { const tm = d.M + d.F || 1; [['رجال', d.M, pc + 120, '#86C2B4'], ['نساء', d.F, pc - 120, '#E7A3B7']].forEach(([l, v, cx, col]) => { T(A(v), cx, 716, P(700, 46), '#FFFEFA', 'center'); T(l + ' · ' + A(Math.round(v / tm * 100)) + '%', cx, 750, P(500, 23), col, 'center'); }); }
         else T('من آل جنيدلي إلى اليوم', pc, 730, P(500, 26), '#CFE0DA', 'center');
         x.strokeStyle = 'rgba(233,210,154,.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(PX + 56, 826); x.lineTo(PX + PW - 56, 826); x.stroke();
         await qrTile(PX + 54, 846, 130);
