@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:87},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:88},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -2640,7 +2640,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <h1>الأسرة في أرقام</h1>
         <p>من <b>آل جنيدلي</b> تفرّعت الأسرة على <b>${nCount(maxD + 1, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])}</b> و<b>${nCount(bigs.length, ['فرع كبير واحد', 'فرعين كبيرين', 'فروع كبيرة', 'فرعاً كبيراً'])}</b>، أكبرها فرع <b>${esc(bigs[0].name)} بن ${esc(bigs[0].parent.name)}</b> بـ${ar(bigs[0].desc)} من الذرية.
           وأكثر الأسماء حضوراً «<b>${esc(topNames[0][0])}</b>».${hasF ? ` وفي الشجرة <b>${menN(M)}</b> و<b>${girlsN(F)}</b>.` : ''}</p>
-        <div class="r-actions no-print"><div class="gseg r-fmt" data-for="fmt" role="group" aria-label="اتجاه صورة التقرير"><button type="button" data-f="v" class="${RPF === 'v' ? 'on' : ''}">عمودي</button><button type="button" data-f="h" class="${RPF === 'h' ? 'on' : ''}">أفقي</button></div><button class="btn" id="r-img"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>${gw('شارك التقرير', 'شاركي التقرير')}</button><button class="btn line" id="r-copy">${gw('انسخ الملخص', 'انسخي الملخص')}</button></div>
+        <div class="r-actions no-print"><button class="btn" id="r-img"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>${gw('شارك التقرير', 'شاركي التقرير')}</button><button class="btn line" id="r-copy">${gw('انسخ الملخص', 'انسخي الملخص')}</button></div>
       </div>
       <div class="rc-medal" aria-label="${N} اسم في الشجرة">
         <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" class="m1"/><circle cx="100" cy="100" r="78" class="m2"/>
@@ -2719,7 +2719,6 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const summary = `تقرير أسرة الجنيدلي\n• ${nCount(N, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} في ${nCount(maxD + 1, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])}\n• ${nCount(bigs.length, ['فرع كبير واحد', 'فرعان كبيران', 'فروع كبيرة', 'فرعاً كبيراً'])}: ${bigs.map(b => `${b.name} (${b.desc})`).join('، ')}${hasF ? `\n• ${menN(M)} و${girlsN(F)}` : ''}\n• أكبر أسرة: ${families[0].name} بن ${families[0].parent.name} (${nCount(families[0].kids.length, ['ابن واحد', 'ابنان', 'أبناء', 'ابناً'])})\n• المؤكد: ${ar(st[0][1])} من ${ar(N)}`;
     $('#r-copy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(summary) : Promise.reject()).then(() => toast('انتسخ ملخص التقرير'), () => toast(gw('ما انتسخ، جرّب مرة ثانية', 'ما انتسخ، جرّبي مرة ثانية')));
     
-    $$('#report .r-fmt button').forEach(bt => bt.onclick = () => { RPF = bt.dataset.f; $$('#report .r-fmt button').forEach(x => x.classList.toggle('on', x === bt)); });
     $('#r-img').onclick = () => reportImage({ N, gens: maxD + 1, byGen: byGen.map(g => g.length), peak, bigs: bigs.slice(0, 5).map(b => [b.name + ' بن ' + b.parent.name, b.desc]), tot: totalB, fathers: fathers.length, avg, up, nowH, roles, rp: RP, M, F, fByGen }, RPF);
     $$('#report .gseg[data-for=names] button').forEach(bt => bt.onclick = () => { $$('#report .gseg[data-for=names] button').forEach(x => x.classList.toggle('on', x === bt)); const r = namesBlock(bt.dataset.m); $('#rn-sub').textContent = r.sub; $('#rn-body').innerHTML = r.body; });
   }
@@ -2735,7 +2734,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <p class="rp-tip" id="rp-tip">${gw('تقدر بعد تضغط مطوّلاً على الصورة وتختار «حفظ» أو «مشاركة».', 'تقدرين بعد تضغطين مطوّلاً على الصورة وتختارين «حفظ» أو «مشاركة».')}</p></div>`;
       document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); const f = e.target.closest('.rp-seg button'); if (f && RPD && f.dataset.f !== RPF) { m.classList.add('busy'); reportImage(RPD, f.dataset.f).finally(() => m.classList.remove('busy')); } }); }
-    $$('.rp-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.f === RPF)); m.classList.toggle('h', RPF === 'h'); $$('#report .r-fmt button').forEach(b => b.classList.toggle('on', b.dataset.f === RPF));
+    $$('.rp-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.f === RPF)); m.classList.toggle('h', RPF === 'h');
     const url = URL.createObjectURL(blob); const img = $('#rp-img', m); if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); img.src = url; img.dataset.u = url;
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     $('#rp-share', m).hidden = !canShare;
