@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:84},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:85},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -1915,6 +1915,10 @@ body.gated .dl-fab,body[data-view="admin"] .dl-fab,body[data-view="poster"] .dl-
 .dl{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .dl[hidden]{display:none}
 .dl-bd{position:absolute;inset:0;background:rgba(29,42,41,.5)}
+/* v85: مع لوحة المفاتيح تتبع النافذة منطقة الرؤية الفعلية: الترويسة فوق، والرسائل، وحقل الكتابة ملتصق فوق الكيبورد (بدل ما تنزاح الصفحة ويختفي رأس النافذة) */
+body.dl-open{overflow:hidden;overscroll-behavior:none}
+body.dl-kb .dl{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
+body.dl-kb .dl-sh{height:calc(var(--vvh,100dvh) - 8px);max-height:none}
 .dl-sh{position:relative;width:100%;max-width:460px;height:min(86dvh,680px);background:#F7F1E3;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 .dl-hd{background:#2D6369;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:11px}
 .dl-lg{width:40px;height:40px;border-radius:13px;background:#1C4448;border:1.5px solid #C9A45C;display:grid;place-items:center;flex:none}
@@ -5807,12 +5811,21 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     }
     function head() { const s = $('#dl-st'); if (!s) return; s.className = aiOn === false ? 'off' : ''; s.querySelector('span').textContent = aiOn === false ? 'الفهم الذكي يفتح بكرة، والخدمات تعمل' : 'مساعدك في منصة أسرة الجنيدلي'; }
     async function status() { if (Date.now() - stAt < 3e5) return; stAt = Date.now(); try { const x = await fetch(W + '/ask'); const r = await x.json(); aiOn = !!r.on; } catch (e) { } head(); }
+    // v85: تتبّع منطقة الرؤية الفعلية (visualViewport) لما تفتح لوحة المفاتيح
+    let vvOn = false;
+    function syncVV() {
+      const m = $('#dl'), vv = window.visualViewport; if (!m || m.hidden || !vv) return;
+      const kb = window.innerHeight - vv.height > 120;
+      m.style.setProperty('--vvh', Math.round(vv.height) + 'px'); m.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
+      document.body.classList.toggle('dl-kb', kb);
+      if (kb) { try { window.scrollTo(0, 0); } catch (e) { } setTimeout(() => { try { box.scrollTop = box.scrollHeight; } catch (e) { } }, 60); }
+    }
     function open() {
-      const m = $('#dl'); if (!m) return; { const ff = !!(S.me && S.me.gender === 'female'); document.body.classList.toggle('dlf', ff); const l = document.getElementById('dl-fl'); if (l) l.textContent = ff ? 'اسألي المنصة' : 'اسأل المنصة'; const h = document.getElementById('dl-t'); if (h) h.textContent = ff ? 'اسألي المنصة' : 'اسأل المنصة'; } m.hidden = false; document.body.classList.add('dl-open');
+      const m = $('#dl'); if (!m) return; if (!vvOn && window.visualViewport) { vvOn = true; window.visualViewport.addEventListener('resize', syncVV); window.visualViewport.addEventListener('scroll', syncVV); } { const ff = !!(S.me && S.me.gender === 'female'); document.body.classList.toggle('dlf', ff); const l = document.getElementById('dl-fl'); if (l) l.textContent = ff ? 'اسألي المنصة' : 'اسأل المنصة'; const h = document.getElementById('dl-t'); if (h) h.textContent = ff ? 'اسألي المنصة' : 'اسأل المنصة'; } m.hidden = false; document.body.classList.add('dl-open');
       if (!box.children.length) { add('b', `يا هلا ${esc(first())}. اسألني عن أي فرد من الأسرة وذريته، والمناسبات القادمة، وأوديك مباشرة لأي مكان في المنصة.`); suggestions(); }
       status(); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { } }, 120);
     }
-    function close() { const m = $('#dl'); if (m) m.hidden = true; document.body.classList.remove('dl-open'); }
+    function close() { const m = $('#dl'); if (m) { m.hidden = true; m.style.removeProperty('--vvh'); m.style.removeProperty('--vvt'); } document.body.classList.remove('dl-open', 'dl-kb'); }
     function act(b) {
       if (b.dataset.nav) { const k = b.dataset.nav; close(); setTimeout(() => NAV[k][2](), 60); return; }
       if (b.dataset.p) { const id = b.dataset.p; close(); setTimeout(() => go('p-' + id), 60); return; }
