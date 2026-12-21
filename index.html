@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:83},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:84},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -2818,11 +2818,14 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
       const A = n => String(n);
-      const G1 = '#1C4448', G2 = '#2D6369', G3 = '#3F7C69', GOLD = '#C9A866', GOLD2 = '#E9D29A', IV = '#FBF7EE', INK = '#1C2B2A', MU = '#6E7A75', LINE = '#EADFC6', GD = '#8E7038';
-      const BSH = ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], RKG = [['#2D6369', '#173A3E'], ['#4E8A8F', '#2D6369'], ['#82B3B5', '#4E8A8F']];
+      // قالب البنات: يُختار تلقائياً إذا كانت المستخدمة أنثى (أو d.fem للمعاينة)، بنفس ألوان بطاقة الهوية الوردية
+      const FEM = d.fem != null ? !!d.fem : !!(S.me && S.me.gender === 'female');
+      const G1 = FEM ? '#5A1E37' : '#1C4448', G2 = FEM ? '#9C4565' : '#2D6369', G3 = FEM ? '#B4637B' : '#3F7C69', GOLD = '#C9A866', GOLD2 = '#E9D29A', IV = FEM ? '#FFF7F4' : '#FBF7EE', INK = FEM ? '#2E1520' : '#1C2B2A', MU = FEM ? '#7A6068' : '#6E7A75', LINE = FEM ? '#F0DCD8' : '#EADFC6', GD = '#8E7038';
+      const BSH = FEM ? ['#5A1E37', '#7F2F4F', '#9C4565', '#C4849B', '#E39CB2'] : ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], RKG = FEM ? [['#9C4565', '#5A1E37'], ['#C4849B', '#9C4565'], ['#E8B4C4', '#C4849B']] : [['#2D6369', '#173A3E'], ['#4E8A8F', '#2D6369'], ['#82B3B5', '#4E8A8F']];
+      const LTM = FEM ? { '#CFE0DA': '#F6DDE5', '#DCEBE5': '#F6DDE5' } : {};
       const hx = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16)), mixw = (k, t) => '#' + hx(k).map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
       const rr = (X, Y, w, h, r) => rrPath(x, X, Y, w, h, r);
-      const T = (t, X, Y, f, col, al = 'right') => { x.font = f; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y); };
+      const T = (t, X, Y, f, col, al = 'right') => { x.font = f; x.fillStyle = LTM[col] || col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y); };
       const fitT = (t, X, Y, mk, sz, max, col, al, min = 18) => { const f = s => mk(700, s); for (; sz > min; sz -= 2) { x.font = f(sz); if (x.measureText(t).width <= max) break; } T(t, X, Y, f(sz), col, al); return sz; };
       const trunc = (t, f, max) => { x.font = f; if (x.measureText(t).width <= max) return t; while (t.length > 3 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t.trim() + '…'; };
       const card = (X, Y, w, h, r = 30) => { x.save(); x.shadowColor = 'rgba(28,68,72,.08)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#fff'; rr(X, Y, w, h, r); x.fill(); x.restore(); x.strokeStyle = LINE; x.lineWidth = 2; rr(X, Y, w, h, r); x.stroke(); };
@@ -2843,7 +2846,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         cards.forEach(([v, l], i) => { const cx = X + w - (i + 1) * cw - i * gap, m = cx + cw / 2; card(cx, Y, cw, h, 26); x.fillStyle = GOLD; rr(m - 22, Y + 16, 44, 5, 3); x.fill();
           T(v, m, Y + h * .64, P(700, Math.round(h * .42)), G2, 'center'); T(l, m, Y + h * .9, P(600, 24), MU, 'center'); }); };
       const rolesCard = (X, Y, w, h) => { card(X, Y, w, h); ttl('تركيبة الأسرة', 'توزيع الأسماء حسب موقعها في الشجرة', X, Y, w);
-        const RC = { grand: ['جد', G1], father: ['أب', '#A7864B'], son: ['ابن', G3], girl: ['بنت', '#B4637B'], cut: ['لا عقب له', '#9A8B6E'] }, n = d.roles.length, iw = (w - 40) / n, R = V ? 42 : 38, LW = V ? 12 : 11;
+        const RC = { grand: ['جد', G1], father: ['أب', '#A7864B'], son: ['ابن', FEM ? '#9C4565' : G3], girl: ['بنت', FEM ? '#C2557F' : '#B4637B'], cut: ['لا عقب له', '#9A8B6E'] }, n = d.roles.length, iw = (w - 40) / n, R = V ? 42 : 38, LW = V ? 12 : 11;
         d.roles.forEach(([r, v], i) => { const cx = X + w - 20 - iw * (i + .5), cy = Y + 84 + R + 12, pc = d.rp ? d.rp[i] : Math.round(d.N ? v / d.N * 100 : 0), [lb, col] = RC[r] || [r, G2];
           if (i) { x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(cx + iw / 2, cy - R); x.lineTo(cx + iw / 2, cy + R + 56); x.stroke(); }
           x.lineWidth = LW; x.strokeStyle = '#F1EBDD'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
