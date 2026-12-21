@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:81},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:82},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -2295,7 +2295,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const r = { id: 'b' + Date.now() + Math.floor(Math.random() * 99), status: 'pending', kind: 'ميلاد', type: 'birth', pid: n.id, pname: lineage(n, 3), y, m, d,
       by: lineage(S.me, 3), byId: S.me.id, dev: DEV(), self: S.me.id === n.id, title: 'تاريخ ميلاد ' + n.name, at: new Date().toISOString(), ...(await waAuto()) };
     try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast(gw('ما انرسل الطلب، جرّب مرة ثانية', 'ما انرسل الطلب، جرّبي مرة ثانية')); return false; }
-    if (same) { same.status = 'no'; same.sup = 1; } S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req', 'birth');   // v61.1: تنبيه المشرف لطلب تاريخ الميلاد
+    if (same) { same.status = 'no'; same.sup = 1; } S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (window.JNDPush && JNDPush.visitor) JNDPush.visitor('req', 'birth');   // v61.1: تنبيه المشرف لطلب تاريخ الميلاد
     return r;
   }
   function rqBirth(r) {
@@ -2635,7 +2635,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
         <h1>الأسرة في أرقام</h1>
         <p>من <b>آل جنيدلي</b> تفرّعت الأسرة على <b>${nCount(maxD + 1, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])}</b> و<b>${nCount(bigs.length, ['فرع كبير واحد', 'فرعين كبيرين', 'فروع كبيرة', 'فرعاً كبيراً'])}</b>، أكبرها فرع <b>${esc(bigs[0].name)} بن ${esc(bigs[0].parent.name)}</b> بـ${ar(bigs[0].desc)} من الذرية.
           وأكثر الأسماء حضوراً «<b>${esc(topNames[0][0])}</b>».${hasF ? ` وفي الشجرة <b>${menN(M)}</b> و<b>${girlsN(F)}</b>.` : ''}</p>
-        <div class="r-actions no-print"><button class="btn" id="r-img"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>${gw('شارك التقرير', 'شاركي التقرير')}</button><button class="btn line" id="r-copy">${gw('انسخ الملخص', 'انسخي الملخص')}</button></div>
+        <div class="r-actions no-print"><div class="gseg r-fmt" data-for="fmt" role="group" aria-label="اتجاه صورة التقرير"><button type="button" data-f="v" class="${RPF === 'v' ? 'on' : ''}">عمودي</button><button type="button" data-f="h" class="${RPF === 'h' ? 'on' : ''}">أفقي</button></div><button class="btn" id="r-img"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>${gw('شارك التقرير', 'شاركي التقرير')}</button><button class="btn line" id="r-copy">${gw('انسخ الملخص', 'انسخي الملخص')}</button></div>
       </div>
       <div class="rc-medal" aria-label="${N} اسم في الشجرة">
         <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" class="m1"/><circle cx="100" cy="100" r="78" class="m2"/>
@@ -2714,7 +2714,8 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const summary = `تقرير أسرة الجنيدلي\n• ${nCount(N, ['اسم واحد', 'اسمان', 'أسماء', 'اسماً'])} في ${nCount(maxD + 1, ['جيل واحد', 'جيلين', 'أجيال', 'جيلاً'])}\n• ${nCount(bigs.length, ['فرع كبير واحد', 'فرعان كبيران', 'فروع كبيرة', 'فرعاً كبيراً'])}: ${bigs.map(b => `${b.name} (${b.desc})`).join('، ')}${hasF ? `\n• ${menN(M)} و${girlsN(F)}` : ''}\n• أكبر أسرة: ${families[0].name} بن ${families[0].parent.name} (${nCount(families[0].kids.length, ['ابن واحد', 'ابنان', 'أبناء', 'ابناً'])})\n• المؤكد: ${ar(st[0][1])} من ${ar(N)}`;
     $('#r-copy').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(summary) : Promise.reject()).then(() => toast('انتسخ ملخص التقرير'), () => toast(gw('ما انتسخ، جرّب مرة ثانية', 'ما انتسخ، جرّبي مرة ثانية')));
     
-    $('#r-img').onclick = () => reportImage({ N, gens: maxD + 1, byGen: byGen.map(g => g.length), peak, bigs: bigs.slice(0, 5).map(b => [b.name + ' بن ' + b.parent.name, b.desc]), tot: totalB, fathers: fathers.length, avg, up, nowH, roles, rp: RP, M, F, fByGen });
+    $$('#report .r-fmt button').forEach(bt => bt.onclick = () => { RPF = bt.dataset.f; $$('#report .r-fmt button').forEach(x => x.classList.toggle('on', x === bt)); });
+    $('#r-img').onclick = () => reportImage({ N, gens: maxD + 1, byGen: byGen.map(g => g.length), peak, bigs: bigs.slice(0, 5).map(b => [b.name + ' بن ' + b.parent.name, b.desc]), tot: totalB, fathers: fathers.length, avg, up, nowH, roles, rp: RP, M, F, fByGen }, RPF);
     $$('#report .gseg[data-for=names] button').forEach(bt => bt.onclick = () => { $$('#report .gseg[data-for=names] button').forEach(x => x.classList.toggle('on', x === bt)); const r = namesBlock(bt.dataset.m); $('#rn-sub').textContent = r.sub; $('#rn-body').innerHTML = r.body; });
   }
 
@@ -2722,12 +2723,14 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     let m = $('#rpm');
     if (!m) { m = document.createElement('div'); m.id = 'rpm'; m.className = 'modal rpm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
       m.innerHTML = `<div class="rp-c"><div class="rp-h"><b>تقرير الأسرة</b><button class="rp-x" data-close aria-label="إغلاق">×</button></div>
+        <div class="gseg rp-seg" role="group" aria-label="اتجاه الصورة"><button type="button" data-f="v">عمودي</button><button type="button" data-f="h">أفقي</button></div>
         <div class="rp-fr"><img id="rp-img" alt="تقرير أسرة الجنيدلي"></div>
         <button class="rp-b rp-share" id="rp-share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${gw('شارك الصورة', 'شاركي الصورة')}</button>
         <button class="rp-b rp-save" id="rp-save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${gw('احفظ الصورة', 'احفظي الصورة')}</button>
         <p class="rp-tip" id="rp-tip">${gw('تقدر بعد تضغط مطوّلاً على الصورة وتختار «حفظ» أو «مشاركة».', 'تقدرين بعد تضغطين مطوّلاً على الصورة وتختارين «حفظ» أو «مشاركة».')}</p></div>`;
       document.body.appendChild(m);
-      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); }
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); const f = e.target.closest('.rp-seg button'); if (f && RPD && f.dataset.f !== RPF) { m.classList.add('busy'); reportImage(RPD, f.dataset.f).finally(() => m.classList.remove('busy')); } }); }
+    $$('.rp-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.f === RPF)); m.classList.toggle('h', RPF === 'h'); $$('#report .r-fmt button').forEach(b => b.classList.toggle('on', b.dataset.f === RPF));
     const url = URL.createObjectURL(blob); const img = $('#rp-img', m); if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); img.src = url; img.dataset.u = url;
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     $('#rp-share', m).hidden = !canShare;
@@ -2803,109 +2806,127 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('#qrm-save', m).onclick = async () => { const fl = await file(), a = document.createElement('a'); a.href = URL.createObjectURL(fl); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     sh.onclick = async () => { if (!canSh) { $('#qrm-save', m).click(); return; } try { await navigator.share({ files: [await file()] }); } catch (e) { if (!e || e.name !== 'AbortError') toast(gw('ما تمت المشاركة، جرّب «احفظ الصورة»', 'ما تمت المشاركة، جرّبي «احفظي الصورة»')); } };
     m.classList.add('open'); }
-  async function reportImage(d) {
-    const btn = $('#r-img'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
+  /* صورة «الأسرة في أرقام»: تصميمان مستقلان، عمودي 1080×1920 (قصة الجوال) وأفقي 1920×1080 */
+  let RPF = 'v', RPD = null;
+  async function reportImage(d, fmt) {
+    fmt = fmt === 'h' || fmt === 'v' ? fmt : RPF; RPF = fmt; RPD = d;
+    const btn = $('#r-img') || document.createElement('button'); if (btn.dataset.busy) return; btn.dataset.busy = 1; const old = btn.innerHTML; btn.innerHTML = 'جاري التجهيز…';
     try {
       try { await Promise.all([document.fonts.load('700 40px Amiri'), document.fonts.load('600 30px "IBM Plex Sans Arabic"'), document.fonts.load('700 30px "IBM Plex Sans Arabic"'), document.fonts.load('400 30px "IBM Plex Sans Arabic"')]); await document.fonts.ready; } catch (e) { }
-      const W = 1080, H = 3290, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      const V = fmt === 'v', W = V ? 1080 : 1920, H = V ? 1920 : 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       x.direction = 'rtl';
       const D = (w, sz) => `${w} ${sz}px Amiri, serif`;
       const P = (w, sz) => `${w} ${sz}px "IBM Plex Sans Arabic", system-ui, sans-serif`;
       const A = n => String(n);
-      const G1 = '#1C4448', G2 = '#2D6369', G3 = '#3F7C69', GOLD = '#C9A866', GOLD2 = '#E9D29A', IV = '#FBF7EE', INK = '#1C2B2A', MU = '#6E7A75', LINE = '#EADFC6';
+      const G1 = '#1C4448', G2 = '#2D6369', G3 = '#3F7C69', GOLD = '#C9A866', GOLD2 = '#E9D29A', IV = '#FBF7EE', INK = '#1C2B2A', MU = '#6E7A75', LINE = '#EADFC6', GD = '#8E7038';
+      const BSH = ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], RKG = [['#2D6369', '#173A3E'], ['#4E8A8F', '#2D6369'], ['#82B3B5', '#4E8A8F']];
+      const hx = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16)), mixw = (k, t) => '#' + hx(k).map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
       const rr = (X, Y, w, h, r) => rrPath(x, X, Y, w, h, r);
       const T = (t, X, Y, f, col, al = 'right') => { x.font = f; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y); };
+      const fitT = (t, X, Y, mk, sz, max, col, al, min = 18) => { const f = s => mk(700, s); for (; sz > min; sz -= 2) { x.font = f(sz); if (x.measureText(t).width <= max) break; } T(t, X, Y, f(sz), col, al); return sz; };
+      const trunc = (t, f, max) => { x.font = f; if (x.measureText(t).width <= max) return t; while (t.length > 3 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t.trim() + '…'; };
       const card = (X, Y, w, h, r = 30) => { x.save(); x.shadowColor = 'rgba(28,68,72,.08)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#fff'; rr(X, Y, w, h, r); x.fill(); x.restore(); x.strokeStyle = LINE; x.lineWidth = 2; rr(X, Y, w, h, r); x.stroke(); };
-      const head = (t, sub, Y) => { T(t, W - 60, Y, D(700, 46), INK); if (sub) T(sub, W - 60, Y + 42, P(400, 24), MU); x.fillStyle = GOLD; rr(W - 60 - 70, Y + (sub ? 60 : 20), 70, 5, 3); x.fill(); };
-      // background
-      x.fillStyle = IV; x.fillRect(0, 0, W, H);
-      const hg = x.createLinearGradient(0, 0, W, 780); hg.addColorStop(0, G3); hg.addColorStop(.5, G2); hg.addColorStop(1, G1);
-      x.fillStyle = hg; rr(0, -40, W, 820, 70); x.fill();
-      x.save(); rr(0, -40, W, 820, 70); x.clip(); x.globalAlpha = .06; x.strokeStyle = '#fff'; x.lineWidth = 2; for (let i = 0; i < W + 800; i += 34) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i - 400, 780); x.stroke(); } x.restore();
-      x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.moveTo(160, 778); x.lineTo(W - 160, 778); x.stroke();
-      // logo
-      const logo = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = S.cfg.logo || ''; });
-      const sealAt = (cx, cy, R) => { const Q = R + 8; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = R * .4; x.shadowOffsetY = R * .1; x.beginPath(); x.arc(cx, cy, Q - 1, 0, 7); x.fillStyle = G2; x.fill(); x.restore();
+      // عنوان بطاقة: العنوان يمين البطاقة وتحته الخط الذهبي، والشرح إمّا على يسار السطر نفسه أو تحت العنوان
+      const ttl = (t, sub, X, Y, w, below) => { T(t, X + w - 34, Y + 56, D(700, 38), INK); x.fillStyle = GOLD; rr(X + w - 34 - 52, Y + 70, 52, 5, 3); x.fill();
+        if (sub) below ? T(sub, X + w - 34, Y + 108, P(400, 21), MU) : T(sub, X + 34, Y + 54, P(400, 21), MU, 'left'); };
+      const ptn = (X, Y, w, h, r, al) => { x.save(); rr(X, Y, w, h, r); x.clip(); x.globalAlpha = al; x.strokeStyle = '#fff'; x.lineWidth = 2; for (let k = -h; k < w; k += 34) { x.beginPath(); x.moveTo(X + k, Y + h); x.lineTo(X + k + h, Y); x.stroke(); } x.restore(); };
+      const grad = (X, Y, w, h) => { const g = x.createLinearGradient(X + w, Y, X, Y + h); g.addColorStop(0, G3); g.addColorStop(.5, G2); g.addColorStop(1, G1); return g; };
+      const logo = await qrLogo();
+      const seal = (cx, cy, R) => { const Q = R + 8; x.save(); x.shadowColor = 'rgba(0,0,0,.30)'; x.shadowBlur = R * .4; x.shadowOffsetY = R * .1; x.beginPath(); x.arc(cx, cy, Q - 1, 0, 7); x.fillStyle = G2; x.fill(); x.restore();
         if (logo) { x.save(); x.beginPath(); x.arc(cx, cy, Q, 0, 7); x.clip(); x.drawImage(logo, cx - Q, cy - Q, 2 * Q, 2 * Q); x.restore(); } };
-      sealAt(W / 2, 160, 82);
-      T('تقرير أسرة الجنيدلي', W / 2, 314, P(600, 30), GOLD2, 'center');
-      T('الأسرة في أرقام', W / 2, 452, D(700, 92), '#FFFEFA', 'center');
-      if (d.nowH) { x.font = P(500, 26); const tw = x.measureText(d.nowH).width + 44; x.fillStyle = 'rgba(255,255,255,.1)'; rr(W / 2 - tw / 2, 490, tw, 46, 23); x.fill(); T(d.nowH, W / 2, 522, P(500, 26), '#DCEBE5', 'center'); }
-      // hero number
-      x.fillStyle = 'rgba(255,255,255,.08)'; rr(170, 568, 740, 168, 40); x.fill(); x.strokeStyle = 'rgba(233,210,154,.5)'; x.lineWidth = 2; x.stroke();
-      T(A(d.N), 800, 690, P(700, 104), GOLD2, 'center');
-      x.strokeStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(668, 600); x.lineTo(668, 704); x.stroke();
-      T('اسماً في شجرة الأسرة', 630, 642, P(700, 36), '#FFFEFA'); T(d.F ? `رجال ${A(d.M)} · بنات ${A(d.F)}` : 'من آل جنيدلي إلى اليوم', 630, 690, P(400, 26), '#CFE0DA');
-      // stat cards
-      const cards = [[A(d.gens), 'أجيال'], [A(d.bigs.length), 'فروع كبرى'], [A(d.fathers), 'أباً لهم أبناء'], [A(d.avg), 'متوسط الأبناء']];
-      const cw = 222, gap = 18; cards.forEach(([v, l], i) => { const X = W - 60 - cw - i * (cw + gap), Y = 830; card(X, Y, cw, 176, 28);
-        x.fillStyle = GOLD; rr(X + cw / 2 - 24, Y + 18, 48, 6, 3); x.fill();
-        T(v, X + cw / 2, Y + 104, P(700, 58), G2, 'center'); T(l, X + cw / 2, Y + 148, P(600, 25), MU, 'center'); });
-      // roles section
-      let Y0 = 1100; head('تركيبة الأسرة', 'توزيع الأسماء حسب موقعها في الشجرة', Y0);
-      const RC = { grand: ['جد', G1], father: ['أب', '#A7864B'], son: ['ابن', G3], girl: ['بنت', '#B4637B'], cut: ['لا عقب له', '#9A8B6E'] };
-      const nr = d.roles.length, rw = (W - 120 - (nr - 1) * 18) / nr; d.roles.forEach(([r, v], i) => { const X = W - 60 - rw - i * (rw + 18), Y = Y0 + 100, cx = X + rw / 2, cy = Y + 100, R = 62, pct = d.N ? v / d.N : 0, [lb, col] = RC[r] || [r, G2];
-        card(X, Y, rw, 250, 28); if (r === 'cut') { x.save(); x.setLineDash([10, 8]); x.strokeStyle = '#B9A77F'; x.lineWidth = 2.5; rr(X + 8, Y + 8, rw - 16, 234, 22); x.stroke(); x.restore(); }
-        if (window.__numCards) { x.fillStyle = col; rr(X + rw / 2 - 34, Y, 68, 6, 3); x.fill(); T(A(v), cx, Y + 116, P(700, 64), col, 'center'); T(lb, cx, Y + 178, P(700, 28), INK, 'center'); T((d.rp ? d.rp[i] : Math.round(pct * 100)) + '%', cx, Y + 224, P(600, 22), MU, 'center'); return; }
-        x.lineWidth = 14; x.strokeStyle = '#F1EBDD'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
-        x.strokeStyle = col; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.max(.04, pct) * Math.PI * 2); x.stroke(); x.lineCap = 'butt';
-        T(A(v), cx, cy + 14, P(700, 42), INK, 'center');
-        T(lb, cx, Y + 210, P(700, 28), INK, 'center'); T((d.rp ? d.rp[i] : Math.round(pct * 100)) + '%', cx, Y + 238, P(600, 20), col, 'center'); });
-      // generations chart
-      Y0 = 1540; head('نمو الأسرة جيلاً بعد جيل', 'عدد الأسماء في كل جيل، رجالاً ونساءً', Y0);
-      const mxg = Math.max(...d.byGen), bw = (W - 120) / d.byGen.length, chH = 200, base = Y0 + 330;
-      x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(60, base); x.lineTo(W - 60, base); x.stroke();
-      d.byGen.forEach((v, i) => { const X = W - 60 - (i + 1) * bw + 12, w = bw - 24, h = Math.max(8, v / mxg * chH), pk = i === d.peak;
-        const bg = x.createLinearGradient(0, base - h, 0, base); bg.addColorStop(0, pk ? GOLD : G3); bg.addColorStop(1, pk ? '#A7864B' : G1);
-        x.fillStyle = bg; rr(X, base - h, w, h, 12); x.fill();
-                T(A(v), X + w / 2, base - h - 14, P(700, 26), pk ? '#8E7038' : G2, 'center');
-        T(A(i + 1), X + w / 2, base + 38, P(500, 22), MU, 'center'); });
-      T('رقم الجيل ←', W - 60, base + 76, P(400, 20), MU);
-      // two columns
-      Y0 = 2010; const colW = W - 120, BSH = ['#1C4448', '#2D6369', '#3F7C69', '#5E9C86', '#86B9A6'], CH = 864, hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), rgba = (c, a) => 'rgba(' + hx(c).join(',') + ',' + a + ')', mixw = (c, t) => '#' + hx(c).map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
-      const col = (X, title, rows) => { card(X, Y0, colW, CH, 30);
-        const cr = X + colW - 32; T(title, cr, Y0 + 60, D(700, 38), INK); x.fillStyle = GOLD; rr(cr - 56, Y0 + 76, 56, 5, 3); x.fill();
-        const top5 = rows.slice(0, 5), sum5 = top5.reduce((a, r) => a + r[1], 0) || 1, ccx = X + 190, ccy = Y0 + 262, DR = 92, DW = 36;
-        // حلقة نصيب الفروع
-        x.lineWidth = DW; x.lineCap = 'butt'; let a0 = -Math.PI / 2; top5.forEach((r, i) => { const sw = r[1] / sum5 * Math.PI * 2; x.strokeStyle = BSH[i]; x.beginPath(); x.arc(ccx, ccy, DR, a0 + .018, a0 + sw - .018); x.stroke(); a0 += sw; });
-        T(A(sum5), ccx, ccy + 8, P(700, 46), INK, 'center'); T('ذرية', ccx, ccy + 40, P(500, 20), MU, 'center');
-        // أبرز الفروع: الأكبر
-        const lead = top5[0], lpc = d.tot ? Math.round(lead[1] / d.tot * 100) : 0, fam = d.N ? Math.round(sum5 / d.N * 100) : 0;
-        x.fillStyle = '#F3E6C4'; rr(cr - 150, Y0 + 154, 150, 44, 22); x.fill();
-        x.fillStyle = '#B8892F'; x.beginPath(); [[-1, .7], [-1, -.35], [-.5, .1], [0, -.7], [.5, .1], [1, -.35], [1, .7]].forEach(([u, v], q) => { const px = cr - 28 + u * 10, py = Y0 + 176 + v * 10; q ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); x.fill();
-        T('الأكبر ذرية', cr - 48, Y0 + 184, P(700, 22), '#6B4E12');
-        let ln = 'فرع ' + lead[0]; x.font = D(700, 44); let lf = 44; while (x.measureText(ln).width > colW - 440 && lf > 28) { lf -= 2; x.font = D(700, lf); }
-        T(ln, cr, Y0 + 262, D(700, lf), INK);
-        T(A(lpc) + '% من ذرية الفروع الكبرى · ' + A(lead[1]) + ' ذرية', cr, Y0 + 306, P(600, 24), G2);
-        const pill = (txt, px, py, col, bg) => { x.font = P(600, 21); const w = x.measureText(txt).width + 36; x.fillStyle = bg; rr(px - w, py, w, 40, 20); x.fill(); T(txt, px - 18, py + 27, P(600, 21), col); return w; };
-        let pw = pill('الفروع الخمسة تضم ' + A(fam) + '% من أسماء الشجرة', cr, Y0 + 326, G2, 'rgba(45,99,105,.1)');
-        if (top5.length > 1) pill('يتقدّم على فرع ' + top5[1][0].split(' بن ')[0] + ' بـ' + A(lead[1] - top5[1][1]) + ' ذرية', cr, Y0 + 376, '#8E7038', 'rgba(201,168,102,.2)');
-        x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 32, Y0 + 438); x.lineTo(cr, Y0 + 438); x.stroke();
-        top5.forEach(([nm, v], i) => { const RY = Y0 + 462 + i * 74, mid = RY + 33, RKG = [['#2D6369', '#173A3E'], ['#4E8A8F', '#2D6369'], ['#82B3B5', '#4E8A8F']]; let mc = '#EFE6D0', sh = BSH[Math.min(i, 3)], pc = d.tot ? Math.round(v / d.tot * 100) : 0;
-          x.fillStyle = i % 2 ? '#fff' : '#FBF7EE'; rr(X + 14, RY, colW - 28, 66, 18); x.fill();
-          if (i < 3) { mc = x.createLinearGradient(0, mid - 19, 0, mid + 19); mc.addColorStop(0, RKG[i][0]); mc.addColorStop(1, RKG[i][1]); }   // شارات المراكز بتدرّج التيل نفسه كما في تقارير الشهر
-          x.beginPath(); x.arc(cr - 6, mid, 19, 0, 7); x.fillStyle = mc; x.fill(); T(A(i + 1), cr - 6, mid + 7, P(700, 21), i < 3 ? '#fff' : '#8E7038', 'center');
-          let t = nm; x.font = P(600, 25); while (x.measureText(t).width > colW - 380 && t.length > 4) t = t.slice(0, -2); if (t !== nm) t += '…';
-          T(t, cr - 38, RY + 28, P(600, 25), INK);
-          const bx = X + 200, bwid = cr - 38 - bx, fw = Math.max(10, bwid * v / top5[0][1]);
-          x.fillStyle = '#EFE6D0'; rr(bx, RY + 42, bwid, 10, 5); x.fill(); const gr = x.createLinearGradient(bx + bwid, 0, bx + bwid - fw, 0); gr.addColorStop(0, BSH[i]); gr.addColorStop(1, mixw(BSH[i], .4)); x.fillStyle = gr; rr(bx + bwid - fw, RY + 42, fw, 10, 5); x.fill();
-          x.fillStyle = rgba(BSH[Math.min(i, 3)], .12); rr(X + 36, RY + 9, 128, 48, 24); x.fill(); T(A(pc) + '%', X + 100, RY + 33, P(700, 26), sh, 'center'); T(A(v) + ' ذرية', X + 100, RY + 51, P(500, 16), MU, 'center'); }); };
-      col(60, 'أكبر الفروع', d.bigs);
-      // آية صلة الأرحام تختم التقرير (بخط عناوين التقرير نفسه، وتحتها الخط الذهبي المعتمد في العناوين)
-      const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; x.font = D(700, 46); let vf = 46; while (x.measureText(vs).width > W - 160 && vf > 30) { vf -= 2; x.font = D(700, vf); }
-      const vy = Y0 + CH + 96; T(vs, W / 2, vy, D(700, vf), G2, 'center'); T('سورة النساء، الآية ١', W / 2, vy + 46, P(500, 22), '#8E7038', 'center'); x.fillStyle = GOLD; rr(W / 2 - 35, vy + 66, 70, 5, 3); x.fill();
-      // الخاتمة: رمز الدخول إلى المنصة
-      const fy = vy + 104, fh = 210, fg = x.createLinearGradient(60, 0, W - 60, 0); fg.addColorStop(0, G2); fg.addColorStop(1, G1);
-      x.fillStyle = fg; rr(60, fy, W - 120, fh, 32); x.fill();
-      x.save(); rrPath(x, 60, fy, W - 120, fh, 32); x.clip(); x.globalAlpha = .07; x.strokeStyle = '#fff'; x.lineWidth = 2; for (let k = -fh; k < W; k += 34) { x.beginPath(); x.moveTo(60 + k, fy); x.lineTo(60 + k + fh, fy + fh); x.stroke(); } x.restore();
-      x.fillStyle = GOLD; rr(W / 2 - 40, fy, 80, 4, 2); x.fill();
-      const qm = qrM('https://aljunaidli.netlify.app'), QS = 170, qx = 60 + 28, qy = fy + (fh - QS - 20) / 2;
-      x.fillStyle = GOLD2; rr(qx - 2, qy - 2, QS + 24, QS + 24, 24); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 22); x.fill();
-      if (qm) qrDraw(x, qm, qx + 10, qy + 10, QS, { logo: await qrLogo(), c1: G1, c2: G1, ring: GOLD });
-      const tr = W - 60 - 44; T('منصة أسرة الجنيدلي', tr, fy + 84, D(700, 50), '#FFFEFA'); x.fillStyle = GOLD; rr(tr - 56, fy + 104, 56, 4, 2); x.fill();
-      T('امسح الرمز وادخل المنصة', tr, fy + 150, P(600, 28), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, fy + 188, P(400, 22), '#CFE0DA');
+      const split = (X, Y, w, h) => { const tm = d.M + d.F || 1, wm = Math.max(h, w * d.M / tm); x.fillStyle = '#86C2B4'; rr(X + w - wm, Y, wm, h, h / 2); x.fill(); x.fillStyle = '#E7A3B7'; x.save(); rr(X, Y, w, h, h / 2); x.clip(); x.fillRect(X, Y, w - wm - 3, h); x.restore(); };
+      // خلفية الصفحة
+      x.fillStyle = IV; x.fillRect(0, 0, W, H);
+
+      /* ───────── مكوّنات مشتركة ───────── */
+      const stats = (X, Y, w, h, gap) => { const cards = [[A(d.gens), 'أجيال'], [A(d.bigs.length), 'فروع كبرى'], [A(d.fathers), 'أباً لهم أبناء'], [A(d.avg), 'متوسط الأبناء']], cw = (w - 3 * gap) / 4;
+        cards.forEach(([v, l], i) => { const cx = X + w - (i + 1) * cw - i * gap, m = cx + cw / 2; card(cx, Y, cw, h, 26); x.fillStyle = GOLD; rr(m - 22, Y + 16, 44, 5, 3); x.fill();
+          T(v, m, Y + h * .64, P(700, Math.round(h * .42)), G2, 'center'); T(l, m, Y + h * .9, P(600, 24), MU, 'center'); }); };
+      const rolesCard = (X, Y, w, h) => { card(X, Y, w, h); ttl('تركيبة الأسرة', 'توزيع الأسماء حسب موقعها في الشجرة', X, Y, w);
+        const RC = { grand: ['جد', G1], father: ['أب', '#A7864B'], son: ['ابن', G3], girl: ['بنت', '#B4637B'], cut: ['لا عقب له', '#9A8B6E'] }, n = d.roles.length, iw = (w - 40) / n, R = V ? 42 : 38, LW = V ? 12 : 11;
+        d.roles.forEach(([r, v], i) => { const cx = X + w - 20 - iw * (i + .5), cy = Y + 84 + R + 12, pc = d.rp ? d.rp[i] : Math.round(d.N ? v / d.N * 100 : 0), [lb, col] = RC[r] || [r, G2];
+          if (i) { x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(cx + iw / 2, cy - R); x.lineTo(cx + iw / 2, cy + R + 56); x.stroke(); }
+          x.lineWidth = LW; x.strokeStyle = '#F1EBDD'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
+          x.strokeStyle = col; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.max(.04, Math.min(1, pc / 100)) * Math.PI * 2); x.stroke(); x.lineCap = 'butt';
+          T(A(v), cx, cy + (V ? 13 : 12), P(700, A(v).length > 2 ? (V ? 30 : 27) : (V ? 38 : 34)), INK, 'center');
+          T(lb, cx, cy + R + 36, P(700, V ? 26 : 25), INK, 'center'); T(A(pc) + '%', cx, cy + R + 64, P(600, 22), col, 'center'); }); };
+      const gensCard = (X, Y, w, h) => { card(X, Y, w, h); ttl('نمو الأسرة جيلاً بعد جيل', 'عدد الأسماء في كل جيل، رجالاً ونساءً', X, Y, w, !V);
+        const n = d.byGen.length, mxg = Math.max(...d.byGen), pad = 34, bw = (w - 2 * pad) / n, base = Y + h - 54, top = Y + (V ? 116 : 168), chH = base - top, vf = V ? 25 : 22;
+        if (!V) { x.strokeStyle = '#F1EBDD'; x.lineWidth = 2; [.5, 1].forEach(f => { x.beginPath(); x.moveTo(X + pad, base - chH * f); x.lineTo(X + w - pad, base - chH * f); x.stroke(); }); }
+        x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(X + pad, base); x.lineTo(X + w - pad, base); x.stroke();
+        d.byGen.forEach((v, i) => { const bx = X + w - pad - (i + 1) * bw + bw * .17, wd = bw * .66, bh = Math.max(8, v / mxg * chH), pk = i === d.peak;
+          const g = x.createLinearGradient(0, base - bh, 0, base); g.addColorStop(0, pk ? GOLD : G3); g.addColorStop(1, pk ? '#A7864B' : G1); x.fillStyle = g; rr(bx, base - bh, wd, bh, Math.min(12, wd / 2)); x.fill();
+          T(A(v), bx + wd / 2, base - bh - 12, P(700, vf), pk ? GD : G2, 'center'); T(A(i + 1), bx + wd / 2, base + 36, P(500, 22), MU, 'center'); }); };
+      const branchCard = (X, Y, w, h) => { card(X, Y, w, h); const rows = d.bigs.slice(0, 5), sum5 = rows.reduce((a, r) => a + r[1], 0) || 1, lead = rows[0], lpc = d.tot ? Math.round(lead[1] / d.tot * 100) : 0;
+        ttl('أكبر الفروع', V ? 'نصيب كل فرع من ذرية الفروع الكبرى' : '', X, Y, w);
+        const donut = (cx, cy, DR, DW, nf) => { x.lineWidth = DW; x.lineCap = 'butt'; let a0 = -Math.PI / 2; rows.forEach((r, i) => { const sw = r[1] / sum5 * Math.PI * 2; x.strokeStyle = BSH[i]; x.beginPath(); x.arc(cx, cy, DR, a0 + .02, a0 + sw - .02); x.stroke(); a0 += sw; });
+          T(A(sum5), cx, cy + nf * .22, P(700, nf), INK, 'center'); T('ذرية', cx, cy + nf * .22 + 26, P(500, 19), MU, 'center'); };
+        let ry, rx1, rx0, rh, fs;
+        if (V) { donut(X + 34 + 118, Y + 84 + (h - 84) / 2, 82, 32, 44); rx1 = X + w - 24; rx0 = X + 34 + 118 * 2 + 30; ry = Y + 92; rh = 48; fs = 24; }
+        else { donut(X + 34 + 62, Y + 160, 50, 22, 32); const cr = X + w - 34; x.fillStyle = '#F3E6C4'; rr(cr - 138, Y + 92, 138, 38, 19); x.fill(); T('الأكبر ذرية', cr - 69, Y + 118, P(700, 21), '#6B4E12', 'center');
+          fitT('فرع ' + lead[0], cr, Y + 172, D, 42, w - 34 * 2 - 150, INK, 'right', 26); T(A(lpc) + '% من ذرية الفروع الكبرى', cr, Y + 208, P(600, 22), G2);
+          rx1 = X + w - 20; rx0 = X + 20; ry = Y + 238; rh = 44; fs = 23; }
+        rows.forEach(([nm, v], i) => { const RY = ry + i * rh, bh = rh - 6, cy = RY + bh / 2, pc = d.tot ? Math.round(v / d.tot * 100) : 0, cr = V ? 17 : 15;
+          x.fillStyle = i % 2 ? '#fff' : IV; rr(rx0, RY, rx1 - rx0, bh, 14); x.fill();
+          let mc = '#EFE6D0'; if (i < 3) { mc = x.createLinearGradient(0, cy - cr, 0, cy + cr); mc.addColorStop(0, RKG[i][0]); mc.addColorStop(1, RKG[i][1]); }
+          x.beginPath(); x.arc(rx1 - 10 - cr, cy, cr, 0, 7); x.fillStyle = mc; x.fill(); T(A(i + 1), rx1 - 10 - cr, cy + 7, P(700, V ? 19 : 17), i < 3 ? '#fff' : GD, 'center');
+          const nr = rx1 - 10 - 2 * cr - 12, nw = V ? 250 : 215, f = P(600, fs); T(trunc(nm, f, nw), nr, cy + 8, f, INK);
+          const pcx = rx0 + 14, cnt = rx0 + 14 + (V ? 66 : 62), bl = cnt + (V ? 96 : 84), br = nr - nw - 12;
+          T(A(pc) + '%', pcx, cy + 9, P(700, fs + 2), BSH[Math.min(i, 3)], 'left'); T(A(v) + ' ذرية', cnt, cy + 7, P(500, V ? 18 : 16), MU, 'left');
+          if (br - bl > 40) { const fw = Math.max(10, (br - bl) * v / rows[0][1]); x.fillStyle = '#EFE6D0'; rr(bl, cy - 5, br - bl, 10, 5); x.fill(); const g = x.createLinearGradient(br, 0, br - fw, 0); g.addColorStop(0, BSH[i]); g.addColorStop(1, mixw(BSH[i], .4)); x.fillStyle = g; rr(br - fw, cy - 5, fw, 10, 5); x.fill(); } }); };
+      const verse = (cx, Yv, maxW, fz) => { const vs = '﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾'; fitT(vs, cx, Yv, D, fz, maxW, G2, 'center', 28); T('سورة النساء، الآية ١', cx, Yv + 34, P(500, 22), GD, 'center'); };
+      const qrTile = async (qx, qy, QS) => { const qm = qrM('https://aljunaidli.netlify.app'); x.fillStyle = GOLD2; rr(qx - 2, qy - 2, QS + 24, QS + 24, 24); x.fill(); x.fillStyle = '#fff'; rr(qx, qy, QS + 20, QS + 20, 22); x.fill(); if (qm) qrDraw(x, qm, qx + 10, qy + 10, QS, { logo, c1: G1, c2: G1, ring: GOLD }); };
+
+      if (V) {
+        /* ═════════ عمودي 1080×1920 ═════════ */
+        x.fillStyle = grad(0, -40, W, 540); rr(0, -40, W, 540, 60); x.fill(); ptn(0, -40, W, 540, 60, .06);
+        x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.moveTo(160, 497); x.lineTo(W - 160, 497); x.stroke();
+        seal(W / 2, 92, 48);
+        T('تقرير أسرة الجنيدلي' + (d.nowH ? '  ·  ' + d.nowH : ''), W / 2, 194, P(600, 26), GOLD2, 'center');
+        T('الأسرة في أرقام', W / 2, 288, D(700, 88), '#FFFEFA', 'center');
+        x.fillStyle = 'rgba(255,255,255,.08)'; rr(110, 322, 860, 150, 38); x.fill(); x.strokeStyle = 'rgba(233,210,154,.5)'; x.lineWidth = 2; x.stroke();
+        T(A(d.N), 780, 424, P(700, 96), GOLD2, 'center');
+        x.strokeStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(648, 346); x.lineTo(648, 448); x.stroke();
+        T('اسماً في شجرة الأسرة', 616, 378, P(700, 33), '#FFFEFA');
+        if (d.F) { T(`رجال ${A(d.M)} · بنات ${A(d.F)}`, 616, 418, P(500, 25), '#CFE0DA'); split(150, 436, 466, 10); } else T('من آل جنيدلي إلى اليوم', 616, 418, P(400, 25), '#CFE0DA');
+        stats(60, 524, W - 120, 120, 18);
+        rolesCard(60, 664, W - 120, 270);
+        gensCard(60, 954, W - 120, 270);
+        branchCard(60, 1244, W - 120, 340);
+        verse(W / 2, 1636, W - 160, 36);
+        // الخاتمة: رمز الدخول إلى المنصة
+        const fy = 1696, fh = 194, fg = x.createLinearGradient(60, 0, W - 60, 0); fg.addColorStop(0, G2); fg.addColorStop(1, G1);
+        x.fillStyle = fg; rr(60, fy, W - 120, fh, 34); x.fill(); ptn(60, fy, W - 120, fh, 34, .07); x.fillStyle = GOLD; rr(W / 2 - 40, fy, 80, 4, 2); x.fill();
+        await qrTile(60 + 30, fy + (fh - 150 - 20) / 2, 150);
+        const tr = W - 60 - 44; T('منصة أسرة الجنيدلي', tr, fy + 76, D(700, 50), '#FFFEFA'); x.fillStyle = GOLD; rr(tr - 56, fy + 94, 56, 4, 2); x.fill();
+        T('امسح الرمز وادخل المنصة', tr, fy + 136, P(600, 28), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, fy + 172, P(400, 22), '#CFE0DA');
+      } else {
+        /* ═════════ أفقي 1920×1080 ═════════ */
+        const PX = 1304, PW = 560, PY = 56, PH = 968, pc = PX + PW / 2;
+        x.save(); x.shadowColor = 'rgba(28,68,72,.25)'; x.shadowBlur = 36; x.shadowOffsetY = 12; x.fillStyle = grad(PX, PY, PW, PH); rr(PX, PY, PW, PH, 44); x.fill(); x.restore(); ptn(PX, PY, PW, PH, 44, .06);
+        x.strokeStyle = 'rgba(233,210,154,.55)'; x.lineWidth = 2; rr(PX + 14, PY + 14, PW - 28, PH - 28, 32); x.stroke();
+        seal(pc, 150, 56);
+        T('تقرير أسرة الجنيدلي', pc, 266, P(600, 28), GOLD2, 'center');
+        fitT('الأسرة في أرقام', pc, 354, D, 84, PW - 90, '#FFFEFA', 'center', 40);
+        if (d.nowH) { x.font = P(500, 24); const tw = x.measureText(d.nowH).width + 44; x.fillStyle = 'rgba(255,255,255,.1)'; rr(pc - tw / 2, 384, tw, 44, 22); x.fill(); T(d.nowH, pc, 414, P(500, 24), '#DCEBE5', 'center'); }
+        x.fillStyle = 'rgba(255,255,255,.08)'; rr(PX + 40, 458, PW - 80, 190, 36); x.fill(); x.strokeStyle = 'rgba(233,210,154,.5)'; x.lineWidth = 2; rr(PX + 40, 458, PW - 80, 190, 36); x.stroke();
+        T(A(d.N), pc, 568, P(700, 104), GOLD2, 'center'); T('اسماً في شجرة الأسرة', pc, 620, P(700, 30), '#FFFEFA', 'center');
+        if (d.F) { const tm = d.M + d.F || 1; [['رجال', d.M, pc + 120, '#86C2B4'], ['بنات', d.F, pc - 120, '#E7A3B7']].forEach(([l, v, cx, col]) => { T(A(v), cx, 716, P(700, 46), '#FFFEFA', 'center'); T(l + ' · ' + A(Math.round(v / tm * 100)) + '%', cx, 750, P(500, 23), col, 'center'); }); split(PX + 56, 778, PW - 112, 10); }
+        else T('من آل جنيدلي إلى اليوم', pc, 730, P(500, 26), '#CFE0DA', 'center');
+        x.strokeStyle = 'rgba(233,210,154,.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(PX + 56, 826); x.lineTo(PX + PW - 56, 826); x.stroke();
+        await qrTile(PX + 54, 846, 130);
+        const tr = PX + PW - 54; fitT('منصة أسرة الجنيدلي', tr, 890, D, 38, 296, '#FFFEFA', 'right', 28); x.fillStyle = GOLD; rr(tr - 46, 906, 46, 4, 2); x.fill();
+        T('امسح الرمز وادخل المنصة', tr, 950, P(600, 24), GOLD2); T('ابحث عن اسمك واعرف قرابتك', tr, 984, P(400, 20), '#CFE0DA');
+        const LX = 56, LW = 1220;
+        stats(LX, 56, LW, 130, 22);
+        rolesCard(LX, 206, LW, 240);
+        gensCard(LX + LW - 560, 466, 560, 468);
+        branchCard(LX, 466, LW - 560 - 28, 468);
+        x.fillStyle = GOLD; rr(LX + LW / 2 - 35, 946, 70, 4, 2); x.fill();
+        verse(LX + LW / 2, 1006, LW - 80, 36);
+      }
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-      const file = new File([blob], 'تقرير-أسرة-الجنيدلي.png', { type: 'image/png' });
+      const file = new File([blob], `تقرير-أسرة-الجنيدلي-${V ? 'عمودي-1080x1920' : 'أفقي-1920x1080'}.png`, { type: 'image/png' });
       rpShow(blob, file);
     } catch (e) { console.error(e); toast(gw('ما تجهّزت الصورة، جرّب مرة ثانية', 'ما تجهّزت الصورة، جرّبي مرة ثانية')); }
     finally { btn.innerHTML = old; delete btn.dataset.busy; }
@@ -3760,7 +3781,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (!r.title || !r.date || !r.by) { toast(gw('أكمل العنوان والتاريخ واسمك', 'أكملي العنوان والتاريخ واسمكِ')); return; }
       const wq = await waGet('rq'); if (wq === null) return; Object.assign(r, wq, auGet($('#rq-au')));
       try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (x) { toast(gw('ما انرسل الطلب، جرّب مرة ثانية', 'ما انرسل الطلب، جرّبي مرة ثانية')); return; }
-      S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req', 'event');
+      S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (window.JNDPush && JNDPush.visitor) JNDPush.visitor('req', 'event');
       $('#rq-form').hidden = true; $('#rq-done').hidden = false;
       $('#rq-done-t').textContent = gw('وصل طلبك', 'وصل طلبكِ') + ' للإدارة، وأول ما توافق عليه ينزل في المناسبات. الله يتمم على خير.' + (r.phq ? ' ' + WA_Q() + '.' : '');
       $('#rq-done-a').innerHTML = '<button class="btn" type="button" data-close>تمام</button>';
@@ -3930,7 +3951,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (!x.text || !x.by) { toast(gw('اكتب الاقتراح واسمك', 'اكتبي الاقتراح واسمكِ')); return; }
       const wq = await waGet('sg'); if (wq === null) return; Object.assign(x, wq);
       try { if (S.cfg.addSuggestion) { const r = await S.cfg.addSuggestion(x); if (r && r.id) x.id = r.id; } } catch (er) { toast(gw('ما انرسل، جرّب مرة ثانية', 'ما انرسل، جرّبي مرة ثانية')); return; }
-      S.sugs = (S.sugs || []).concat(x); saveSugs(); phqMark(x); if (S.cfg.addSuggestion && window.JNDPush) JNDPush.visitor('sug');
+      S.sugs = (S.sugs || []).concat(x); saveSugs(); phqMark(x); if (window.JNDPush && JNDPush.visitor) JNDPush.visitor('sug');
       const f = S.me && S.me.gender === 'female';
       $('#sg-form').hidden = true; $('#sg-done').hidden = false; $('#sg-done-h').textContent = f ? 'شكراً لكِ' : 'شكراً لك';
       $('#sg-done-t').textContent = (f ? 'وصل اقتراحك للإدارة، جزاكِ الله خيراً على حرصكِ' : 'وصل اقتراحك للإدارة، جزاك الله خيراً على حرصك') + '.' + (x.phq ? ' ' + WA_Q() + '.' : '');
@@ -4427,7 +4448,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     btn.dataset.busy = 1; btn.disabled = true;
     const r = { id: 'c' + Date.now() + Math.floor(Math.random() * 99), status: 'pending', kind: 'بطاقة', type: 'card', title: ccTitle(opts), spec: opts, by: lineage(S.me, 3), byId: S.me.id, dev: DEV(), at: new Date().toISOString(), ...(await waAuto()) };
     try { if (S.cfg.addRequest) { const x = await S.cfg.addRequest(r); if (x && x.id) r.id = x.id; } } catch (e) { btn.dataset.busy = ''; btn.disabled = false; toast(gw('ما انرسل الطلب، جرّب مرة ثانية', 'ما انرسل الطلب، جرّبي مرة ثانية')); return; }
-    S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (S.cfg.addRequest && window.JNDPush) JNDPush.visitor('req', 'card');   // v61.1: تنبيه المشرف لطلب نشر البطاقة
+    S.reqs = (S.reqs || []).concat(r); saveReqs(); phqMark(r); if (window.JNDPush && JNDPush.visitor) JNDPush.visitor('req', 'card');   // v61.1: تنبيه المشرف لطلب نشر البطاقة
     btn.innerHTML = sv('check') + gw('وصل طلبك للإدارة', 'وصل طلبكِ للإدارة'); toast(gw('وصل طلبك للإدارة، وأول ما توافق الإدارة تنزل في الأخبار', 'وصل طلبكِ للإدارة، وأول ما توافق الإدارة تنزل في الأخبار'));
   }
   // طلب بطاقة في قائمة الإدارة
@@ -5469,6 +5490,24 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const person = n => n ? `<button type="button" class="dl-c" data-q="id:${n.id}">${esc(n.name)}</button>` : '';
 
     // ───── بطاقة الفرد ─────
+    // v82: أين يلتقي نسبك بنسبه (الجد المشترك) من الشجرة مباشرة
+    const meetTxt = (rel, fm) => { if (!rel || !rel.lca || !rel.a || !rel.b) return ''; const w = rel.a === 1 && rel.b === 1 ? 'أبوكما' : 'جدكما المشترك'; return `<br>يلتقي نسبك بنسب${fm ? 'ها' : 'ه'} عند ${w} «${esc(lin(rel.lca))}».`; };
+    // v82: «وش يصير لي فلان» «وش يقرب لي» «وش وصلت قرابته بي» «وين نلتقي أنا وياه»: الجواب من الشجرة مباشرة بأي صيغة، بدون الذكاء
+    const RELRX = /(^| )(وش|ايش|شنو|اي) (يصير|يكون|يطلع|يقرب|يجي|يخصني|صار|يكونلي|وصلت|وصله|وصلته|صلته|صلتها|قرابته|قرابتها|نسبته|نسبتها)( |$)|قرابته (بي|لي|فيني|معي)|قرابتها (بي|لي|معي)|(يقرب|يصير|يكون|يخصني) (لي|لك|مني|ل?ي)( |$)/;
+    const MEETRX = /(وين|فين|عند من|في اي جد|اي جد|متى) (نلتقي|نجتمع|نتلاقى|نتقابل|نشترك|يجمعنا|نلتقى|نلتقون)|(نلتقي|نجتمع|نتلاقى|نتقابل|نشترك) (وياه|وياها|معه|معها|فيه|فيها|عند|في)|(جدنا|الجد) (المشترك|الي يجمعنا|اللي يجمعنا)|(مين|من|وش) (هو )?(جدنا|الجد) (المشترك|الي يجمعنا|اللي يجمعنا)|يجمعنا جد/;
+    const RELF = new Set('يصير يكون يطلع يقرب يجي يخصني صار يكونلي وصلت وصله وصلته صلته صلتها قرابته قرابتها نسبته نسبتها نلتقي نجتمع نتلاقى نتقابل نشترك يجمعنا نلتقى نلتقون وياه وياها معه معها فيه فيها احنا انا انت لي بي لك مني فيني معي وين فين عند متى جدنا الجد المشترك قرابه'.split(' ').map(w => bs(nz(w))));
+    const relPre = z => !/(منهم|منهن|فيهم|فيهن|بينهم|بينهن)/.test(z) && !/(^| )(كم|عدد|عمر|عمره|ابناء|اولاد|ذريه|اخوان|مواليد|ميلاد|مناسبه|حي)( |$)/.test(z) && (RELRX.test(z) || MEETRX.test(z));
+    function relQ(q, z) {
+      if (!relPre(z)) return false;
+      if (!S.me) { add('b', g('افتح اسمك واضغط «هذا أنا» عشان أبيّن لك قرابتك وين يلتقي نسبك بنسبه.', 'افتحي اسمكِ واضغطي «هذي أنا» عشان أبيّن لكِ قرابتكِ وين يلتقي نسبكِ بنسبه.')); return true; }
+      const tk = nameTokens(q).filter(w => !RELF.has(bs(nz(w))));
+      if (tk.length) { const c = find(tk); if (c.length === 1) { LASTP = c[0]; LASTSET = [c[0]]; personCard(c[0], 'rel'); return true; } if (c.length > 1 && c.length <= 6) { pickPerson(c, 'rel'); return true; } return false; }
+      if (LASTSET) LASTSET = LASTSET.filter(n => S.byId[n.id] === n);
+      if (LASTSET && LASTSET.length === 1) { LASTP = LASTSET[0]; personCard(LASTSET[0], 'rel'); return true; }
+      if (LASTSET && LASTSET.length > 1) return nearOf();
+      if (LASTP && S.byId[LASTP.id] === LASTP) { personCard(LASTP, 'rel'); return true; }
+      add('b', `${g('أبشر', 'أبشري')}، عن أي شخص تسأل؟ ${g('اكتب', 'اكتبي')} اسمه مع اسم أبيه، وأبيّن ${g('لك', 'لكِ')} قرابته ووين يلتقي نسبكم.`); return true;
+    }
     function personCard(n, ask) {
       LASTP = n; SAMET = null;
       const fm = n.gender === 'female', ks = kidsOf(n), sons = ks.filter(k => k.gender !== 'female').length, dau = ks.length - sons, grand = ks.reduce((s, k) => s + kidsOf(k).length, 0), all = dsc(n), br = kind(n), sibs = sibsOf(n), w = weddingFor(n);
@@ -5478,7 +5517,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       const chp = []; if (n.parent) chp.push([fm ? 'والدها' : 'والده', 'id:father:' + n.id]); if (sibs.length) chp.push([fm ? 'إخوتها' : 'إخوته', 'id:sibs:' + n.id]); if (!fm && ks.length) chp.push(['أبناؤه', 'id:kids:' + n.id]); if (rel) chp.push(['قرابتي ' + (fm ? 'بها' : 'به'), 'id:rel:' + n.id]);
       const wed = w ? `<div class="dl-ln"><i>${I.cal}</i><span>${esc(wedLabel(w, n))} · <b>${esc(daysWord(daysTo(w.date)))}</b><br><small>${esc(wday(w.date))} ${esc(hStr(w.date))}</small></span></div><button type="button" class="dl-go g" data-ev="${esc(w.id)}"><span>افتح المناسبة</span>${I.cal}${I.go}</button>` : '';
       if (ask === 'where') { add('b w', head + open); return; }
-      if (ask === 'rel') { add('b', `${esc(lin(n))}: ${rel ? (fm ? 'قرابتها بك' : 'قرابته بك') + ' <b>' + esc(rel.t) + '</b>' : (S.me === n ? g('هذا أنت.', 'هذه أنتِ.') : 'ما قدرت أحدد القرابة.')}${open}`); return; }
+      if (ask === 'rel') { add('b', `${esc(lin(n))}: ${rel ? (fm ? 'قرابتها بك' : 'قرابته بك') + ' <b>' + esc(rel.t) + '</b>' + meetTxt(rel, fm) : (S.me === n ? g('هذا أنت.', 'هذه أنتِ.') : 'ما قدرت أحدد القرابة.')}${open}`); return; }
       if (ask === 'father') { add('b', n.parent ? `${fm ? 'والدها' : 'والده'}: <b>${esc(lin(n.parent))}</b>` : 'ما سُجّل له أب في الشجرة.'); if (n.parent) chips([[n.parent.name, 'id:' + n.parent.id]]); return; }
       if (ask === 'sibs') { if (!sibs.length) { add('b', `ما سُجّل ${fm ? 'لها' : 'له'} إخوة في الشجرة.`); return; } add('b', `${fm ? 'إخوتها' : 'إخوته'} (${ar(sibs.length)}): ${g('اضغط', 'اضغطي')} أي اسم ${g('تشوف', 'تشوفين')} بطاقته.`); chips(sibs.slice(0, 24).map(k => [k.name, 'id:' + k.id])); return; }
       const hideB = n.gender === 'female' && n !== S.me;   // ميلاد النساء ما يظهر في المساعد إلا لصاحبتها
@@ -5555,6 +5594,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       if (priv(z)) return true;
       if (cardGo(z)) return true;
       { const nw = nameCntQ(z); if (nw && nameCount(nw)) return true; }
+      if (relQ(q, z)) return true;
       if (LASTSET && relAllQ(z)) return relAll();
       if (LASTSET && closeQ(z)) return nearOf();
       if (/مناسب|زواج|عرس|حفل/.test(z) && /قادم|سابق|ماضي|ماضيه|الموجود|جميع|كل |القريب|جاي|جايه|منتهي|منتهيه|الاخيره|اخر/.test(z) && !/(ابن|بنت|اخو|عم|خال)/.test(z)) { events(z); return true; }
@@ -5646,7 +5686,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     const FORCE = /((عيال|ابناء|اولاد|ذريه)\s+(ابوي|ابي|والدي|جدي))|بالنسبه ل|((ليش|لماذا|ليه).*(ما ظهر|مو ظاهر|مو موجود|ما لقيت|ما يطلع|ما وصل|مافي|ما جاني|ما وصلني))|كم عمر المنصه|مين.*(صمم|سوى|عمل)\s*المنصه/;
     function toAI(q) {   // أسئلة طويلة أو معتمدة على السياق: الذكاء أدق من القواعد المحلية
       if (aiOn === false) return false; const z = nz(q);
-      if (nameCntQ(z) || (LASTSET && (closeQ(z) || relAllQ(z)))) return false;
+      if (nameCntQ(z) || relPre(z) || (LASTSET && (closeQ(z) || relAllQ(z)))) return false;
       if (/مناسب|زواج|عرس|حفل|عقد قران/.test(z) && z.split(' ').length <= 10 && !/(ابن|بنت|اخو|عم|خال)/.test(z)) return false;
       if (/(قرابتي|صلتي|نسبتي)/.test(z)) { try { if (find(nameTokens(q)).length === 1) return false; } catch (e) { } }
       return FORCE.test(z) || z.split(' ').length > 6 || (HIST.length > 0 && FUP.test(z));
@@ -7397,6 +7437,10 @@ body.review-on .nd.lk-ok{opacity:.32;transition:opacity .3s} body.review-on .nd.
 .rp-share{gap:14px!important;letter-spacing:.2px}
 .rp-save{border:1.5px solid #E2D8C3;background:#FFFEFA;color:#1C4448}
 .rp-b:active{transform:scale(.98)}
+.rp-seg{display:flex;margin:0 0 10px}.rp-seg button{flex:1;min-height:44px;font-size:15px}
+.r-fmt{margin:0}.r-fmt button{min-height:44px;padding:0 16px}
+.rpm .rp-c{transition:width .2s}.rpm.h .rp-c{width:min(760px,100%)}.rpm.h .rp-fr img{max-width:100%}.rpm.busy .rp-fr{opacity:.55}
+.r-cover .r-actions{flex-wrap:wrap;align-items:center}
 .rp-tip{margin:12px 4px 2px;text-align:center;font-size:12px;color:#7A857F}
 #jnd-sync{left:12px;bottom:calc(92px + env(safe-area-inset-bottom));border:0;font:700 12.5px inherit;font-family:inherit;cursor:pointer;max-width:calc(100% - 24px)}
 #jnd-sync i{width:9px;height:9px;border-radius:50%;flex:none}
@@ -8523,12 +8567,12 @@ button.br-logo::before{content:'';position:absolute;inset:-6px;border-radius:50%
 .br-logo.mm-all .br-ring circle{stroke:url(#brRingG);stroke-linecap:butt;stroke-width:3}
 .br-logo.mm-new .br-new{background:#5FD08F;color:#0F3B25}
 /* أسفل العارض: التعليق + المشاهدات + نقاط الانتقال */
-.mv-bot{position:absolute;inset-inline:0;bottom:0;z-index:3;padding:44px 0 env(safe-area-inset-bottom);background:linear-gradient(0deg,rgba(8,20,22,.82),rgba(8,20,22,0));pointer-events:none;transition:opacity .2s}
+.mv-bot{position:absolute;inset-inline:0;bottom:0;z-index:3;padding:64px 0 env(safe-area-inset-bottom);background:linear-gradient(0deg,rgba(8,20,22,.88) 0%,rgba(8,20,22,.6) 55%,rgba(8,20,22,0) 100%);pointer-events:none;transition:opacity .2s}
 .mv-bot .mv-cap{position:static;padding:0 20px 6px;background:none}
 .mv.hold .mv-bot,.mv.end .mv-bot .mv-cap{opacity:0}
 .mv-seen{padding:0 14px 4px}
 .mv-bot .mv-cap{font-size:15px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.mv.has-cap .mv-st img{inset:0 0 var(--capH,0) 0;height:calc(100% - var(--capH,0px))}
+.mv.has-cap .mv-st img{inset:0;height:100%}   /* v82: التعليق فوق الصورة بأسفل الشاشة مثل حالة الواتس، ما نقصّ الصورة */
 .mv-seen[hidden]{display:none}
 .mv-sb,.mv-sq{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;font:inherit;font-size:13.5px;font-weight:600;color:#fff}
 .mv-sb{pointer-events:auto;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);cursor:pointer}
