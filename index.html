@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:85},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:86},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -136,6 +136,7 @@ a{color:var(--g)}
 .stage{position:relative;overflow:hidden;min-height:0}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
+.view.scroll{overflow-anchor:none}
 .scroll{overflow:auto}
 /* ─── panel: person ─── */
 .p-head{background:linear-gradient(160deg,#F4F8F5 0%,#fff 60%);border-bottom:1px solid var(--line);position:relative}
@@ -5886,7 +5887,13 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
     $('.app').classList.toggle('nostage', !['tree', 'poster'].includes(view)); document.body.classList.toggle('on-tree', view === 'tree'); document.body.dataset.view = view;
     if (view === 'tree') { if (!T.svg) { treeMount(); treeRender(); treeFit(); if (hasMe() && !S.sel) treeGoMe(true); } else if (S.sel) treeFocus(S.sel); }
     if (view === 'poster') { if (!P.svg) { posterMount(); P.pz.fit(60, 180, 1150, 1520, 10, 3, .2); } posterRender(); if (S.sel && S.sel.x != null) P.pz.center(S.sel.x, S.sel.y, Math.max(P.pz.v.k, 1.6)); }
-    const sv = $('#v-' + view); if (sv && sv.classList.contains('scroll')) sv.scrollTop = 0;
+    const sv = $('#v-' + view);
+    // v86: الصفحة تبدأ من أولها دائماً: على الآيفون يتجاهل المتصفح تصفير التمرير أول لحظة بعد الإظهار (فتفتح بطاقة النسب من منتصفها)، فنعيد التصفير عدة مرات ونوقفه عند أول لمسة من المستخدم
+    if (sv && sv.classList.contains('scroll')) {
+      let live = true; const z = () => { if (live && S.view === view) { sv.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) { } } }, stop = () => { live = false; };
+      z(); requestAnimationFrame(z); [60, 160, 350, 700].forEach(t => setTimeout(z, t)); setTimeout(stop, 800);
+      sv.addEventListener('touchstart', stop, { once: true, passive: true }); sv.addEventListener('wheel', stop, { once: true, passive: true });
+    }
     requestAnimationFrame(() => reveal(sv));
     if (view === 'branches') branchesRender();
     if (view === 'generations') gensRender();
