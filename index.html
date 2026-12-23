@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:90},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:91},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -7342,13 +7342,13 @@ JNDCloud.start({
   document.body.appendChild(how);
   how.onclick=function(e){if(e.target===how||e.target.className==='ins-ok')how.classList.remove('on')};
   var el=document.createElement('div');el.className='ins';el.setAttribute('role','status');
-  el.innerHTML='<button class="ins-x" aria-label="إغلاق">×</button><span class="ins-ic"><img src="'+logo+'" alt=""></span><span class="ins-t"><b>ثبّت المنصة كتطبيق</b><small>أضفها لشاشتك الرئيسية <em>وافتحها بضغطة</em></small></span><button class="ins-go">تثبيت</button><span class="ins-bar"><i></i></span>';
+  el.innerHTML='<button class="ins-x" aria-label="إغلاق">×</button><span class="ins-ic"><img src="'+logo+'" alt=""></span><span class="ins-t"><b>ثبّت المنصة كتطبيق</b><small>أضفها لشاشتك الرئيسية <em>وافتحها بضغطة</em></small></span><button class="ins-go">تثبيت</button><button class="ins-no" type="button">لاحقاً</button><span class="ins-bar"><i></i></span>';
   document.body.appendChild(el);
   var tm;function hide(){el.classList.remove('on');clearTimeout(tm)}
-  el.querySelector('.ins-x').onclick=function(){hide();mark()};
+  el.querySelector('.ins-x').onclick=el.querySelector('.ins-no').onclick=function(){hide();mark()};
   el.querySelector('.ins-go').onclick=function(){hide();mark();if(dp){dp.prompt();dp=null}else how.classList.add('on')};
   var gx=function(e){try{if(!(window.JNDgf&&window.JNDgf())||e.dataset.gx)return;e.dataset.gx='1';var P=[['اضغط ','اضغطي '],['اختر ','اختاري '],['ثبّت المنصة','ثبّتي المنصة'],['جوالك','جوالكِ'],['تطبيقاتك','تطبيقاتكِ'],['وتفتحها','وتفتحينها'],['أضفها لشاشتك','أضيفيها لشاشتكِ'],['وافتحها','وافتحيها']];var w=document.createTreeWalker(e,4),n;while((n=w.nextNode()))P.forEach(function(q){n.nodeValue=n.nodeValue.split(q[0]).join(q[1])})}catch(x){}};
-  window.showInstallHow=function(){gx(how);how.classList.add('on')};window.jndInstall=function(){if(dp){dp.prompt();dp=null}else window.showInstallHow()};window.showInstall=function(){gx(el);el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){hide();mark()},14000)};
+  window.showInstallHow=function(){gx(how);how.classList.add('on')};window.jndInstall=function(){if(dp){dp.prompt();dp=null}else window.showInstallHow()};window.showInstall=function(){gx(el);el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){hide();mark()},60000)};
   function busy(){var g=document.getElementById('guidem');return document.body.classList.contains('gated')||window.__afterGate||(g&&g.classList.contains('open'))||!!document.querySelector('#pv-card.on')}
   function arm(d){if(!mob||standalone||seen())return;setTimeout(function wait(){if(seen()||standalone)return;if(busy()){setTimeout(wait,1000);return}setTimeout(function(){if(seen())return;if(busy())wait();else window.showInstall()},2500)},d)}
   arm(6000);
@@ -9250,6 +9250,21 @@ document.addEventListener('click',function(e){if(e.target.closest('#t-sym'))docu
 .gt-logo{background:transparent}.gt-logo::after{display:none}
 .gt-logo img{width:132px;height:132px}
 .ins-ic{background:transparent;box-shadow:none;border-radius:50%}.ins-ic img{width:48px;height:48px}
+/* v91: دعوتا التثبيت والإشعارات في وسط الشاشة بدل الأسفل، مع تعتيم خفيف، حتى يلاحظها الجميع */
+.ins,.pv-card{left:50%;right:auto;top:50%;bottom:auto;width:min(88vw,350px);max-width:none;margin:0;z-index:81;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:26px 22px 14px;border-radius:28px;transform:translate(-50%,-46%) scale(.94)}
+.ins.on,.pv-card.on{transform:translate(-50%,-50%) scale(1)}
+.ins.on{box-shadow:0 0 0 100vmax rgba(14,34,36,.6),0 18px 40px rgba(10,30,32,.4),inset 0 0 0 1px rgba(227,201,142,.25)}
+.pv-card.on{box-shadow:0 0 0 100vmax rgba(14,34,36,.6),0 18px 40px rgba(10,30,32,.22)}
+.ins-ic{width:68px;height:68px}.ins-ic img{width:64px;height:64px}
+.ins-t{flex:none;width:100%}.ins-t b{font-size:18px;margin-bottom:4px}.ins-t small{font-size:13.5px}
+.ins-go{width:100%;min-height:48px;padding:0 16px;font-size:15px;border-radius:14px}
+.ins-no{width:100%;min-height:44px;border:0;background:transparent;color:#D6E4DF;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ins-x{top:10px;left:10px;width:34px;height:34px;font-size:20px}
+.ins-bar{display:none}
+.pv-ic{width:68px;height:68px;border-radius:22px}.pv-ic svg{width:32px;height:32px}
+.pv-tx{flex:none;width:100%;text-align:center}.pv-tx b{font-size:17px}.pv-tx p{font-size:13.5px;margin-top:4px}
+.pv-a{flex-direction:column;width:100%;margin-top:14px;gap:4px}
+.pv-go{flex:none;min-height:48px}.pv-no{border:0;background:transparent;min-height:44px}
 </style>
 <script>
 /* v61: محرك التلميحات في مكانها: JNDCoach.show(key, [{el, x}], {gf}) . خطوة واحدة في كل مرة، وتلميح واحد في نفس الوقت */
