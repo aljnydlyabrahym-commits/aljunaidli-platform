@@ -26,7 +26,7 @@
 /* تحديث المنصة تلقائياً: أول ما يوصل إصدار جديد (مثبّتة أو لا) تنعاد الصفحة بنفسها في لحظة آمنة: ما فيه نافذة مفتوحة ولا كتابة ولا فيديو شغال، والمستخدم ساكن ثواني.
    لو ما جت لحظة آمنة خلال دقيقتين يطلع الزر القديم، وحماية تمنع تكرار الإعادة في حلقة. */
 (function(){
-  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:91},last=Date.now(),busyUntil=0,started=0,timer=0;
+  var T=window.__jndAU={idle:3500,wait:120000,gap:90000,max:4,build:92},last=Date.now(),busyUntil=0,started=0,timer=0;
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(function(n){addEventListener(n,function(){last=Date.now()},{passive:true,capture:true})});
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function safe(){
@@ -6468,7 +6468,7 @@ window.JNDERR={read:rd,add:function(t,m,w){push(t,m,w)},clear:function(){try{loc
       document.body.insertAdjacentHTML('beforeend', `<aside class="pv-card" id="pv-card" role="dialog" aria-labelledby="pv-t" aria-describedby="pv-d">
         <span class="pv-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${IC.bell}</svg><i></i></span>
         <div class="pv-tx"><b id="pv-t">${ios ? (f ? 'ثبّتي المنصة وتوصلكِ التنبيهات' : 'ثبّت المنصة وتوصلك التنبيهات') : (f ? 'خلّي أخبار الأسرة توصلكِ أول بأول' : 'خلّ أخبار الأسرة توصلك أول بأول')}</b>
-        <p id="pv-d">${ios ? 'في آيفون التنبيهات تشتغل بعد ما تضيف المنصة للشاشة الرئيسية' : 'تنبيه لطيف على الجوال إذا نزل خبر أو قربت مناسبة، بدون إزعاج'}</p>
+        <p id="pv-d">${ios ? (f ? 'في آيفون التنبيهات تشتغل بعد ما تضيفين المنصة للشاشة الرئيسية' : 'في آيفون التنبيهات تشتغل بعد ما تضيف المنصة للشاشة الرئيسية') : (f ? 'يوصلكِ تنبيه إذا نزل خبر أو قربت مناسبة، وتوقفينه متى بغيتِ' : 'يوصلك تنبيه إذا نزل خبر أو قربت مناسبة، وتوقفه متى بغيت')}</p>
         <div class="pv-a"><button type="button" class="pv-go">${ios ? 'كيف أثبّتها' : (f ? 'فعّليها' : 'فعّلها')}</button><button type="button" class="pv-no">لاحقاً</button></div></div></aside>`);
       const c = $('#pv-card'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('on')));
       const close = () => { c.classList.remove('on'); setTimeout(() => c.parentNode && c.parentNode.removeChild(c), 450); };
@@ -7342,12 +7342,12 @@ JNDCloud.start({
   document.body.appendChild(how);
   how.onclick=function(e){if(e.target===how||e.target.className==='ins-ok')how.classList.remove('on')};
   var el=document.createElement('div');el.className='ins';el.setAttribute('role','status');
-  el.innerHTML='<button class="ins-x" aria-label="إغلاق">×</button><span class="ins-ic"><img src="'+logo+'" alt=""></span><span class="ins-t"><b>ثبّت المنصة كتطبيق</b><small>أضفها لشاشتك الرئيسية <em>وافتحها بضغطة</em></small></span><button class="ins-go">تثبيت</button><button class="ins-no" type="button">لاحقاً</button><span class="ins-bar"><i></i></span>';
+  el.innerHTML='<button class="ins-x" aria-label="إغلاق">×</button><span class="ins-ic"><img src="'+logo+'" alt=""></span><span class="ins-t"><b>ثبّت المنصة على جوالك</b><small>على شاشتك الرئيسية، <em>وتفتحها بضغطة مثل أي تطبيق</em></small></span><button class="ins-go">ثبّتها الحين</button><button class="ins-no" type="button">لاحقاً</button><span class="ins-bar"><i></i></span>';
   document.body.appendChild(el);
   var tm;function hide(){el.classList.remove('on');clearTimeout(tm)}
   el.querySelector('.ins-x').onclick=el.querySelector('.ins-no').onclick=function(){hide();mark()};
   el.querySelector('.ins-go').onclick=function(){hide();mark();if(dp){dp.prompt();dp=null}else how.classList.add('on')};
-  var gx=function(e){try{if(!(window.JNDgf&&window.JNDgf())||e.dataset.gx)return;e.dataset.gx='1';var P=[['اضغط ','اضغطي '],['اختر ','اختاري '],['ثبّت المنصة','ثبّتي المنصة'],['جوالك','جوالكِ'],['تطبيقاتك','تطبيقاتكِ'],['وتفتحها','وتفتحينها'],['أضفها لشاشتك','أضيفيها لشاشتكِ'],['وافتحها','وافتحيها']];var w=document.createTreeWalker(e,4),n;while((n=w.nextNode()))P.forEach(function(q){n.nodeValue=n.nodeValue.split(q[0]).join(q[1])})}catch(x){}};
+  var gx=function(e){try{if(!(window.JNDgf&&window.JNDgf())||e.dataset.gx)return;e.dataset.gx='1';var P=[['اضغط ','اضغطي '],['اختر ','اختاري '],['ثبّت المنصة','ثبّتي المنصة'],['جوالك','جوالكِ'],['تطبيقاتك','تطبيقاتكِ'],['وتفتحها','وتفتحينها'],['أضفها لشاشتك','أضيفيها لشاشتكِ'],['وافتحها','وافتحيها'],['على شاشتك','على شاشتكِ'],['ثبّتها الحين','ثبّتيها الحين']];var w=document.createTreeWalker(e,4),n;while((n=w.nextNode()))P.forEach(function(q){n.nodeValue=n.nodeValue.split(q[0]).join(q[1])})}catch(x){}};
   window.showInstallHow=function(){gx(how);how.classList.add('on')};window.jndInstall=function(){if(dp){dp.prompt();dp=null}else window.showInstallHow()};window.showInstall=function(){gx(el);el.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){hide();mark()},60000)};
   function busy(){var g=document.getElementById('guidem');return document.body.classList.contains('gated')||window.__afterGate||(g&&g.classList.contains('open'))||!!document.querySelector('#pv-card.on')}
   function arm(d){if(!mob||standalone||seen())return;setTimeout(function wait(){if(seen()||standalone)return;if(busy()){setTimeout(wait,1000);return}setTimeout(function(){if(seen())return;if(busy())wait();else window.showInstall()},2500)},d)}
@@ -9265,6 +9265,23 @@ document.addEventListener('click',function(e){if(e.target.closest('#t-sym'))docu
 .pv-tx{flex:none;width:100%;text-align:center}.pv-tx b{font-size:17px}.pv-tx p{font-size:13.5px;margin-top:4px}
 .pv-a{flex-direction:column;width:100%;margin-top:14px;gap:4px}
 .pv-go{flex:none;min-height:48px}.pv-no{border:0;background:transparent;min-height:44px}
+/* v91b: صقل الدعوتين: عنوان بخط الرأس، توازن الأسطر، أزرار أرفع، ظل ناعم */
+.ins-t b,.pv-tx b{font-family:var(--display);font-weight:700;line-height:1.5;text-wrap:balance}
+.ins-t b{font-size:21px;margin-bottom:2px}.pv-tx b{font-size:20px;color:#1C4448}
+.ins-t small,.pv-tx p{text-wrap:balance;line-height:1.75}
+.ins{gap:10px;padding:28px 22px 12px;background:radial-gradient(120% 90% at 50% 0%,#4E8A8F,#2D6369 52%,#173A3E)}
+.ins-ic{box-shadow:0 0 0 3px rgba(227,201,142,.55),0 8px 18px rgba(10,30,32,.35)}
+.ins-go{margin-top:6px;box-shadow:0 6px 16px rgba(10,30,32,.3),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .15s}
+.ins-go:active,.pv-go:active{transform:scale(.97)}
+.ins-no{margin-top:-4px;color:#E4EEEA}
+.ins-x{background:rgba(255,254,250,.14);color:#FFFEFA;box-shadow:none;width:44px;height:44px;top:6px;left:6px;display:grid;place-items:center;line-height:1}
+.pv-card{gap:10px;padding:28px 22px 12px;border:0;background:linear-gradient(180deg,#FFFEFA,#F7F1E3);box-shadow:0 0 0 100vmax rgba(14,34,36,.6),0 18px 40px rgba(10,30,32,.3),inset 0 0 0 1px rgba(227,201,142,.7)}
+.pv-card:not(.on){box-shadow:none}
+.pv-ic{box-shadow:0 0 0 3px rgba(227,201,142,.7),0 8px 18px rgba(28,68,72,.3)}
+.pv-tx p{color:#4F5C57}
+.pv-go{background:linear-gradient(135deg,#4E8A8F,#2D6369 60%,#1C4448);box-shadow:0 6px 16px rgba(28,68,72,.3),inset 0 1px 0 rgba(255,255,255,.25);font-size:15px}
+.pv-no{color:#4F5C57}
+.pv-a{gap:0}.pv-a .pv-go{min-height:48px}@media (prefers-reduced-motion:reduce){.ins,.ins-go,.pv-go{transition:none}}
 </style>
 <script>
 /* v61: محرك التلميحات في مكانها: JNDCoach.show(key, [{el, x}], {gf}) . خطوة واحدة في كل مرة، وتلميح واحد في نفس الوقت */
