@@ -1987,7 +1987,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     else B0.sort((a, b) => b.val - a.val);
     const B = B0.slice(0, 6);
     const sx = (v, k, ov) => !sExact ? v : ov ? RPSEED[k] : Math.max(v, RPSEED[k]);
-    return { W, L, visits, act: sx(actL.length, 'act'), fresh, added: sx(added, 'added', 1), pushN: pushN == null ? pushN : sx(pushN, 'push', 1), momP: sx(momP, 'mom'), momV: sx(momV, 'views'), series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
+    return { W, L, visits, act: sx(actL.length, 'act'), fresh, added: sx(added, 'added', 1), pushN: pushN == null ? pushN : sx(pushN, 'push', 1), momP: sx(momP, 'mom'), momV: sx(momV, 'views'), tot: Math.max(L.length, sx(actL.length, 'act')), series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
   }
   const rpValT = v => RP.fair ? (RP.by === 'vis' ? AI(Math.round(v * 10) / 10) + ' لكل فرد' : AI(v) + '٪') : AI(v);
   const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل', all: 'التفعيل والزيارات والتفاعل' };
@@ -2029,6 +2029,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   const RC = { teal: '#1C4448', teal2: '#2D6369', gold: '#C9A45C', gold2: '#E2C483', ivory: '#F7F1E3', ink: '#1F2A2A', mut: '#6B7774', line: '#E2D6B9' };
   const FNT = (w, s, f) => `${w} ${s}px ${f === 'd' ? '"Amiri", serif' : '"IBM Plex Sans Arabic", system-ui, sans-serif'}`;
   function rr(x, c, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); if (c) { x.fillStyle = c; x.fill(); } }
+  function cnum(x, s, cx, cy, f, c) { x.font = f; const m = x.measureText(String(s)); tx(x, s, cx, cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, f, c, 'center'); }   // الرقم يتوسّط الدائرة بالحبر لا بخط الأساس
   function tx(x, s, X, Y, f, c, al) { x.font = f; x.fillStyle = c; x.textAlign = al || 'right'; x.direction = 'rtl'; x.fillText(String(s), X, Y); }
   function fitF(x, s, max, w, sz, fam) { let z = sz; x.font = FNT(w, z, fam); while (z > 12 && x.measureText(String(s)).width > max) { z -= 2; x.font = FNT(w, z, fam); } return FNT(w, z, fam); }
   const loadImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -2058,7 +2059,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   function numCards(x, R, X, Y, W, H, sc) {
     const it = []; if (RP.vis || RP.num) it.push(['group', AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), '']);
-    if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً', '']);
+    if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً', R.tot ? 'من أصل ' + AI(R.tot) + ' اسماً' : '']);
     if (RP.bd) it.push(['user', AI(R.added), 'اسماً أُضيف للشجرة', '']);
     if (RP.push && R.pushN != null) it.push(['bell', AI(R.pushN), 'تنبيهاً أُرسل', '']);
     if (!it.length) return 0; const g = 18 * sc, w = (W - g * (it.length - 1)) / it.length;
@@ -2066,7 +2067,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
       x.fillStyle = col; x.fillRect(cx - w + 30 * sc, Y, w - 60 * sc, 4 * sc);
       nic(x, ik, mx, Y + 38 * sc, 36 * sc, col);
       tx(x, v, mx, Y + 112 * sc, fitF(x, v, w - 24 * sc, 700, 56 * sc, 'd'), col, 'center'); tx(x, t, mx, Y + 148 * sc, fitF(x, t, w - 20 * sc, 700, 23 * sc), NC.ink, 'center');
-      if (s) tx(x, s, mx, Y + 178 * sc, fitF(x, s, w - 20 * sc, 700, 19 * sc), NC.mut, 'center'); });
+      if (s) tx(x, s, mx, Y + 178 * sc, fitF(x, s, w - 20 * sc, 700, 21 * sc), NC.mut, 'center'); });
     return 1;
   }
   function head2(x, t, chip, X, Y, W, sc) { tx(x, t, X + W, Y, FNT(700, 40 * sc, 'd'), RC.teal); x.font = FNT(700, 40 * sc, 'd'); const tw = x.measureText(t).width;
@@ -2085,10 +2086,10 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     const top = [B[1], B[0], B[2]], hs = [150, 205, 110], ws = [W * .26, W * .32, W * .26], g = W * .04; let cx = X + W;
     const col = ['#C8CCCB', RC.gold, '#C48A5C'], rk = [2, 1, 3];
     top.forEach((o, i) => { const w = ws[i]; cx -= w; if (o) { const h = hs[i] * sc, by = Y + 330 * sc - h; const gg = x.createLinearGradient(0, by, 0, by + h); gg.addColorStop(0, RKC[rk[i] - 1][0]); gg.addColorStop(1, RKC[rk[i] - 1][1]); rr(x, gg, cx, by, w, h, 6 * sc); x.fillStyle = RC.gold2; x.fillRect(cx, by, w, 5 * sc);
-        tx(x, AI(rk[i]), cx + w / 2, by + h / 2 + 18 * sc, FNT(700, 52 * sc, 'd'), '#fff', 'center');
+        cnum(x, AI(rk[i]), cx + w / 2, by + h / 2, FNT(700, 52 * sc), '#fff');
         tx(x, o.t, cx + w / 2, by - 50 * sc, fitF(x, o.t, w + 30 * sc, 700, (i === 1 ? 34 : 29) * sc), RC.teal, 'center'); tx(x, rpValT(o.val), cx + w / 2, by - 16 * sc, FNT(700, 22 * sc), '#8E7038', 'center');
         const gy = by - (i === 1 ? 118 : 104) * sc, gr = (i === 1 ? 32 : 26) * sc; x.beginPath(); for (let a = 0; a < 8; a++) { const t = a * Math.PI / 4 + Math.PI / 8; x.lineTo(cx + w / 2 + gr * Math.cos(t), gy + gr * Math.sin(t)); } x.closePath(); x.fillStyle = col[i]; x.fill();
-        tx(x, AI(rk[i]), cx + w / 2, gy + 10 * sc, FNT(700, 26 * sc), '#4A3A1A', 'center'); } cx -= g; });
+        cnum(x, AI(rk[i]), cx + w / 2, gy, FNT(700, 26 * sc), '#4A3A1A'); } cx -= g; });
     return 340 * sc;
   }
   // v68: لوحة الفروع بالمقاييس الثلاثة معاً، بنفس روح صفحة «بيوت أبنائه»: بطاقة لكل فرع، ونسبة كبيرة، وشريط متدرّج بألوان التقارير (أحمر تحت ٤٠٪، برتقالي حتى ٧٠٪، أخضر بعدها)
@@ -2108,7 +2109,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     tx(x, 'المؤشر', X + ic / 2, Y + hdr / 2 + 8 * sc, FNT(700, 23 * sc), RC.gold2, 'center');
     R.forEach((o, i) => { const y0 = Y + hdr + i * rh, mid = y0 + rh / 2; if (i) { x.strokeStyle = RC.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + 20 * sc, y0); x.lineTo(rx - 20 * sc, y0); x.stroke(); }
       let mc = '#EFE6D0'; if (i < 3) { mc = x.createLinearGradient(0, mid - 24 * sc, 0, mid + 24 * sc); mc.addColorStop(0, RKC[i][0]); mc.addColorStop(1, RKC[i][1]); } x.beginPath(); x.arc(rx - 48 * sc, mid, 24 * sc, 0, 7); x.fillStyle = mc; x.fill();   // v71: شارات المراكز بتدرّج التيل نفسه
-      tx(x, AI(i + 1), rx - 48 * sc, mid + 9 * sc, FNT(700, 26 * sc, 'd'), i < 3 ? '#fff' : '#8E7038', 'center');
+      cnum(x, AI(i + 1), rx - 48 * sc, mid, FNT(700, 26 * sc), i < 3 ? '#fff' : '#8E7038');
       tx(x, o.t, nr, mid - 2 * sc, fitF(x, o.t, nw, 700, 30 * sc), RC.ink); tx(x, AI(o.n) + ' فرداً', nr, mid + 26 * sc, FNT(500, 19 * sc), '#8E7038');
       M.forEach(([k, , f], j) => { const cx = cr - j * cw - cw / 2, t = k === 'v' ? o[k] / mx[k] : o[k] / 100, top = o[k] === mx[k] && o[k] > 0, [c1, c2] = npBarC(t * 100), col = c1, bw = cw * .72, bx = cx - bw / 2, by = mid + 14 * sc;
                 const vt = f(o); x.font = FNT(700, 30 * sc); const vw = x.measureText(vt).width; tx(x, vt, cx, mid - 6 * sc, FNT(700, 30 * sc), mixc(col, '#1D2A29', .45), 'center'); if (top) crown(x, cx + vw / 2 + 16 * sc, mid - 15 * sc, 9 * sc, RC.gold);
@@ -2116,7 +2117,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
         if (o[k] > 0) { const fw = Math.max(10 * sc, bw * Math.min(1, t)), fx = bx + bw - fw, g = x.createLinearGradient(bx + bw, 0, fx, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); rr(x, g, fx, by, fw, 10 * sc, 5 * sc); } });
       const rcx = X + ic / 2, rr0 = 29 * sc, ft = Math.max(0, Math.min(1, o.ix / 100)), rc = npBarC(o.ix)[0];
       x.lineWidth = 9 * sc; x.lineCap = 'round'; x.strokeStyle = '#EFE6D0'; x.beginPath(); x.arc(rcx, mid, rr0, 0, 7); x.stroke(); if (ft > 0) { x.strokeStyle = rc; x.beginPath(); x.arc(rcx, mid, rr0, -Math.PI / 2, -Math.PI / 2 + ft * Math.PI * 2); x.stroke(); } x.lineCap = 'butt';
-      tx(x, AI(o.ix), rcx, mid + 9 * sc, FNT(700, 25 * sc), mixc(rc, '#1D2A29', .45), 'center'); });
+      cnum(x, AI(o.ix), rcx, mid, FNT(700, 25 * sc), mixc(rc, '#1D2A29', .45)); });
     // أبطال المقاييس
     const lead = M.map(([k]) => R.reduce((a, o) => (o[k] > a[k] ? o : a), R[0])), same = lead.every(o => o === lead[0]), cy = Y + hdr + n * rh + 8 * sc, ch = 46 * sc, gp = 10 * sc, cx0 = X + 20 * sc, tw = W - 40 * sc;
     const chips = same ? [['يتصدّر المقاييس الثلاثة', lead[0]]] : [['الأعلى تفعيلاً', lead[0]], ['الأكثر زيارة', lead[1]], ['الأكثر تفاعلاً', lead[2]]], w = (tw - gp * (chips.length - 1)) / chips.length;
@@ -2131,7 +2132,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   function rankRows(x, B, X, Y, W, sc) {
     const R = B.slice(3, 6); if (!R.length) return 0; const rh = 52 * sc, H = R.length * rh + 26 * sc, mx = Math.max(...B.map(o => o.val), 1);
     rr(x, '#fff', X, Y, W, H, 22 * sc);
-    R.forEach((o, i) => { const y = Y + 13 * sc + i * rh + rh / 2 + 8 * sc; tx(x, AI(i + 4), X + W - 24 * sc, y, FNT(700, 24 * sc), '#8E7038'); tx(x, o.t, X + W - 66 * sc, y, fitF(x, o.t, W * .3, 700, 28 * sc), RC.ink);
+    R.forEach((o, i) => { const y = Y + 13 * sc + i * rh + rh / 2 + 8 * sc; const my = Y + 13 * sc + i * rh + rh / 2; x.beginPath(); x.arc(X + W - 36 * sc, my, 20 * sc, 0, 7); x.fillStyle = '#EFE6D0'; x.fill(); cnum(x, AI(i + 4), X + W - 36 * sc, my, FNT(700, 24 * sc), '#8E7038'); tx(x, o.t, X + W - 74 * sc, y, fitF(x, o.t, W * .3, 700, 28 * sc), RC.ink);
       const bx = X + 120 * sc, bw = W * .48; rr(x, '#EFE6D0', bx, y - 12 * sc, bw, 10 * sc, 5 * sc); if (o.val > 0) rr(x, RC.teal2, bx + bw * (1 - o.val / mx), y - 12 * sc, Math.max(10 * sc, bw * o.val / mx), 10 * sc, 5 * sc);
       tx(x, rpValT(o.val), X + 24 * sc, y, FNT(700, 22 * sc), RC.ink, 'left'); });
     return H;
@@ -2163,8 +2164,9 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     } else {
       x.save(); x.beginPath(); x.rect(0, 0, W, 300); x.clip(); cover(x, W, 300); x.restore();
       seal(x, img, 150, 140, 62); tx(x, kick, W - M, 80, FNT(600, 26), RC.gold2); tx(x, ttl, W - M, 178, fitF(x, ttl, W - 340, 700, 92, 'd'), '#FFFEFA'); tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W - M, 232, FNT(500, 27), '#D6E4DF');
-      let y = 270; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150; if (!showRank && momRow(x, R, 56, y + 20, W - 112, 80, .8)) y += 100; y += 80;
-      if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; if (ALL) y += board(x, R.B, 56, y + 6, W - 112, .72, H - 160 - 24 - y - 6) + 30; else { y += podium(x, R.B, 200, y, W - 400, .72); const h = rankRows(x, R.B, 56, y + 6, W - 112, .72); y += h + 40; } }
+      let y = 270, mm = 0; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150;
+      if (showRank) { if (momRow(x, R, 56, y + 10, W - 112, 72, .8)) { mm = 1; y += 82; } y += mm ? 46 : 80; } else { if (momRow(x, R, 56, y + 20, W - 112, 80, .8)) y += 100; y += 80; }
+      if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; if (ALL) y += board(x, R.B, 56, y + 6, W - 112, .72, H - 160 - 24 - y - 6) + 30; else { const ps = mm ? .64 : .72; y += podium(x, R.B, mm ? 250 : 200, y, W - (mm ? 500 : 400), ps); const h = rankRows(x, R.B, 56, y + 6, W - 112, ps); y += h + 40; } }
       else if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', 56, y, W - 112, .8); chart(x, R.series, 56, y + 60, W - 112, 260); }
       footer(x, img, W, H - 160, 160, .8);
     }
