@@ -1987,7 +1987,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     else B0.sort((a, b) => b.val - a.val);
     const B = B0.slice(0, 6);
     const sx = (v, k, ov) => !sExact ? v : ov ? RPSEED[k] : Math.max(v, RPSEED[k]);
-    return { W, L, visits, act: sx(actL.length, 'act'), fresh, added: sx(added, 'added', 1), pushN: pushN == null ? pushN : sx(pushN, 'push', 1), momP: sx(momP, 'mom'), momV: sx(momV, 'views'), tot: Math.max(L.length, sx(actL.length, 'act')), series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
+    return { W, L, visits, act: sx(actL.length, 'act'), fresh, added: sx(added, 'added', 1), pushN: pushN == null ? pushN : sx(pushN, 'push', 1), momP: sx(momP, 'mom'), momV: sx(momV, 'views'), tot: Math.max(L.filter(n => P.get(String(n.id))).length, sx(actL.length, 'act')), series, B, brT: brId ? (brList().find(o => String(o.b.id) === brId) || {}).t || '' : '' };
   }
   const rpValT = v => RP.fair ? (RP.by === 'vis' ? AI(Math.round(v * 10) / 10) + ' لكل فرد' : AI(v) + '٪') : AI(v);
   const BYT = { act: 'نسبة التفعيل', vis: 'الزيارات', eng: 'التفاعل', all: 'التفعيل والزيارات والتفاعل' };
@@ -2059,7 +2059,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   }
   function numCards(x, R, X, Y, W, H, sc) {
     const it = []; if (RP.vis || RP.num) it.push(['group', AI(R.visits), 'زيارة خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), '']);
-    if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً', R.tot ? 'من أصل ' + AI(R.tot) + ' اسماً' : '']);
+    if (RP.num) it.push(['act', AI(R.act), 'عضواً مفعّلاً خلال ' + (RP.per === 'm' ? 'الشهر' : RP.per === 'q' ? 'الربع' : 'العام'), R.tot ? 'فعّل المنصة حتى الآن ' + AI(R.tot) : '']);
     if (RP.bd) it.push(['user', AI(R.added), 'اسماً أُضيف للشجرة', '']);
     if (RP.push && R.pushN != null) it.push(['bell', AI(R.pushN), 'تنبيهاً أُرسل', '']);
     if (!it.length) return 0; const g = 18 * sc, w = (W - g * (it.length - 1)) / it.length;
@@ -2164,8 +2164,8 @@ textarea.pn-in{min-height:84px;line-height:1.7}
     } else {
       x.save(); x.beginPath(); x.rect(0, 0, W, 300); x.clip(); cover(x, W, 300); x.restore();
       seal(x, img, 150, 140, 62); tx(x, kick, W - M, 80, FNT(600, 26), RC.gold2); tx(x, ttl, W - M, 178, fitF(x, ttl, W - 340, 700, 92, 'd'), '#FFFEFA'); tx(x, R.brT ? R.brT + ' في منصة أسرة الجنيدلي' : 'في منصة أسرة الجنيدلي', W - M, 232, FNT(500, 27), '#D6E4DF');
-      let y = 270, mm = 0; if (numCards(x, R, 56, y, W - 112, 150, .8)) y += 150;
-      if (showRank) { if (momRow(x, R, 56, y + 10, W - 112, 72, .8)) { mm = 1; y += 82; } y += mm ? 46 : 80; } else { if (momRow(x, R, 56, y + 20, W - 112, 80, .8)) y += 100; y += 80; }
+      let y = 270, mm = 0; if (numCards(x, R, 56, y, W - 112, 162, .8)) y += 162;
+      if (showRank) { if (momRow(x, R, 56, y + 8, W - 112, 72, .8)) { mm = 1; y += 80; } y += mm ? 46 : 70; } else { if (momRow(x, R, 56, y + 14, W - 112, 80, .8)) y += 94; y += 70; }
       if (showRank) { const ALL = RP.by === 'all'; head2(x, 'ترتيب الفروع', ALL ? 'التفعيل · الزيارات · التفاعل' : RP.fair ? BYT[RP.by] + ' داخل الفرع' : BYT[RP.by], 56, y, W - 112, .8); y += 10; if (ALL) y += board(x, R.B, 56, y + 6, W - 112, .72, H - 160 - 24 - y - 6) + 30; else { const ps = mm ? .64 : .72; y += podium(x, R.B, mm ? 250 : 200, y, W - (mm ? 500 : 400), ps); const h = rankRows(x, R.B, 56, y + 6, W - 112, ps); y += h + 40; } }
       else if (RP.vis && R.series.length > 1) { head2(x, 'نبض الزيارات', R.W.days > 92 ? 'شهرياً' : 'يومياً', 56, y, W - 112, .8); chart(x, R.series, 56, y + 60, W - 112, 260); }
       footer(x, img, W, H - 160, 160, .8);
