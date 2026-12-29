@@ -1759,7 +1759,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   try { const s0 = JSON.parse(sessionStorage.getItem('jnd-st') || '{}'); ['v', 'k', 'bk', 'per', 'br'].forEach(k => { if (typeof s0[k] === 'string') STS[k] = s0[k]; }); } catch (e) { }
   const stSave = () => { try { sessionStorage.setItem('jnd-st', JSON.stringify({ v: STS.v, k: STS.k, bk: STS.bk, per: STS.per, br: STS.br })); } catch (e) { } };
   async function stLoad(force) {
-    if (STS.busy || (!force && STS.d && Date.now() - STS.at < 300e3)) return;
+    if (STS.busy || (!force && STS.d && Date.now() - STS.at < 45e3)) return;   // كان ٥ دقائق: التفعيل الجديد كان يتأخر عن المشرف
     STS.busy = true; STS.err = '';
     try { const j = await pnReq('/admin/stats'); if (!j || !Array.isArray(j.daily) || !Array.isArray(j.people)) throw new Error('bad'); STS.d = j; STS.at = Date.now(); }
     catch (e) { STS.err = String(e && e.message) === 'nologin' ? 'سجّل دخول المشرف عشان تشوف الإحصائيات' : 'ما قدرت أوصل لخادم الإحصائيات'; }
@@ -1916,7 +1916,7 @@ textarea.pn-in{min-height:84px;line-height:1.7}
   window.addEventListener('online', liveText); window.addEventListener('offline', liveText);
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {};
     if (d.t !== 'jnd-push' || !isAdmin()) return; if (window.JNDCloud && JNDCloud.poll) JNDCloud.poll(true); LIVE.at = Date.now();
-    if (/admin/.test(d.tag || '') && fgOpen('st', false) && AD.tab === 'rep') stLoad(true); });
+    if (/admin/.test(d.tag || '') && S.view === 'admin' && (AD.tab === 'rep' || AD.tab === 'push')) { stLoad(true); setTimeout(() => stLoad(true), 25e3); } });   // تنبيه تفعيل جديد: نحدّث فوراً ثم مرة ثانية بعد ٢٥ث (ذاكرة الخادم ٢٠ث)
   setInterval(() => {
     if (S.view !== 'admin' || document.hidden || !isAdmin()) return;
     LIVE.k = (LIVE.k + 1) % 3;
